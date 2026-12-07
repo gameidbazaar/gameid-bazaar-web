@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <title>GameID Bazaar — Sign Up</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: #F8FAFC;
+      color: #0F172A;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    }
+
+    .signup-shell {
+      min-height: 100vh;
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #linear113 {
+      width: 100%;
+      padding: 8px 10px;
+      background: #FFFFFF;
+      border-bottom: 1px solid #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .back-btn {
+      width: 38px;
+      height: 38px;
+      border: 1px solid #E2E8F0;
+      border-radius: 11px;
+      background: #FFFFFF;
+      color: #0F172A;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+    .back-btn:hover { background: #F1F5F9; }
+    .back-btn:active { transform: scale(0.95); }
+
+    .brand-chip {
+      font-size: 12px;
+      font-weight: 700;
+      color: #F50057;
+      background: #FFF1F6;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .form-wrap {
+      flex: 1 1 auto;
+      padding: 18px 16px 32px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FDF4F8 50%, #F8FAFC 100%);
+    }
+
+    .page-head {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .page-head h1 {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 800;
+      color: #0F172A;
+    }
+
+    .page-head p {
+      margin: 5px 0 0;
+      font-size: 13px;
+      color: #475569;
+      line-height: 1.5;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field-group {
+      margin-bottom: 13px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .field-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 5px;
+      padding-left: 2px;
+    }
+
+    .input-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      min-height: 50px;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 12px;
+      background: #FFFFFF;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-box:focus-within {
+      border-color: #1A73E8;
+      box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.14);
+    }
+
+    .input-box.has-error {
+      border-color: #D50000 !important;
+      box-shadow: 0 0 0 3px rgba(213, 0, 0, 0.12);
+    }
+
+    .input-box.has-ok {
+      border-color: #16A34A !important;
+    }
+
+    .input-box input,
+    .input-box select {
+      width: 100%;
+      height: 48px;
+      padding: 10px 13px;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 14.5px;
+      color: #0F172A;
+    }
+
+    .input-box input::placeholder {
+      color: #64748B;
+    }
+
+    .date-trigger-btn {
+      border: none;
+      background: transparent;
+      color: #1A73E8;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 0 11px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .toggle-pass-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 0 12px;
+      height: 100%;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .msg-text {
+      display: none;
+      margin-top: 5px;
+      padding-left: 3px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .msg-text.error {
+      display: block;
+      color: #D50000;
+    }
+
+    .msg-text.ok {
+      display: block;
+      color: #15803D;
+    }
+
+    #button1 {
+      width: 100%;
+      height: 52px;
+      margin-top: 14px;
+      border: none;
+      border-radius: 40px;
+      background: linear-gradient(135deg, #F50057 0%, #C51162 100%);
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(245, 0, 87, 0.28);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    #button1:hover { background: linear-gradient(135deg, #E00050 0%, #A30D50 100%); }
+    #button1:active { transform: scale(0.98); }
+    #button1:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .login-link-row {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 13.5px;
+      color: #334155;
+    }
+
+    .login-link-btn {
+      border: none;
+      background: transparent;
+      color: #304FFE;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+    .login-link-btn:hover { text-decoration: underline; }
+
+    .loading-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 20px;
+    }
+    .loading-backdrop.open { display: flex; }
+
+    .loading-card {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 22px 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.3);
+      max-width: 320px;
+      text-align: center;
+    }
+
+    .spinner {
+      width: 38px;
+      height: 38px;
+      border: 4px solid #fce7f3;
+      border-top-color: #F50057;
+      border-radius: 50%;
+      animation: spin360 0.8s linear infinite;
+    }
+
+    .loading-label {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0F172A;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 70;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 540px;
+      background: #FFFFFF;
+      border-radius: 24px 24px 0 0;
+      padding: 22px 18px 24px;
+      text-align: center;
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #0F172A;
+      margin-bottom: 8px;
+    }
+
+    .modal-desc {
+      font-size: 13.5px;
+      color: #475569;
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-outline-red {
+      flex: 1;
+      height: 44px;
+      border-radius: 40px;
+      border: 2px solid #FF0000;
+      background: #FFFFFF;
+      color: #FF0000;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-solid-red {
+      flex: 1;
+      height: 44px;
+      border-radius: 40px;
+      border: none;
+      background: #FF0000;
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .toast-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 90;
+      max-width: 92%;
+      text-align: center;
+    }
+    .toast-bar.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @keyframes spin360 {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (min-width: 768px) {
+      html, body {
+        background: radial-gradient(circle at 20% 20%, #24124d 0%, #090514 70%);
+      }
+
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+
+      .signup-shell {
+        max-width: 540px;
+        min-height: auto;
+        border-radius: 28px;
+        overflow: hidden;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+
+      #linear113 {
+        position: static;
+      }
+
+      .form-wrap {
+        padding: 24px 30px 32px;
+        background: linear-gradient(180deg, #FFFFFF 0%, #FAF5FF 100%);
+      }
+
+      .modal-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+
+      .modal-card {
+        max-width: 420px;
+        border-radius: 24px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .two-col {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="signup-shell">
+    <div id="linear113">
+      <button id="back-btn" type="button" class="back-btn" aria-label="Back">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 12H5"></path>
+          <path d="M12 19l-7-7 7-7"></path>
+        </svg>
+      </button>
+      <span class="brand-chip">GameID Bazaar • Sign Up</span>
+    </div>
+
+    <div class="form-wrap">
+      <div class="page-head">
+        <h1>নতুন অ্যাকাউন্ট তৈরি করুন</h1>
+        <p>সঠিক তথ্য দিয়ে নিচের ফর্মটি পূরণ করে রেজিস্ট্রেশন সম্পন্ন করুন।</p>
+      </div>
+
+      <div class="two-col">
+        <div class="field-group">
+          <label class="field-label" for="fname_input">ফার্স্ট নেম</label>
+          <div id="fname-box" class="input-box">
+            <input id="fname_input" type="text" placeholder="ফার্স্ট নেম লিখুন" autocomplete="given-name" />
+          </div>
+          <div id="fname-msg" class="msg-text"></div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="lname_input">লাস্ট নেম</label>
+          <div id="lname-box" class="input-box">
+            <input id="lname_input" type="text" placeholder="লাস্ট নেম লিখুন" autocomplete="family-name" />
+          </div>
+          <div id="lname-msg" class="msg-text"></div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="dob_input">জন্ম তারিখ</label>
+        <div id="dob-box" class="input-box">
+          <input id="dob_input" type="date" aria-label="জন্ম তারিখ" />
+          <button id="dob-calendar-btn" type="button" class="date-trigger-btn">ক্যালেন্ডার</button>
+        </div>
+        <div id="dob-msg" class="msg-text"></div>
+      </div>
+
+      <div class="two-col">
+        <div class="field-group">
+          <label class="field-label" for="religion_select">ধর্ম</label>
+          <div id="religion-box" class="input-box">
+            <select id="religion_select">
+              <option value="">ধর্ম নির্বাচন করুন</option>
+              <option value="ইসলাম">ইসলাম</option>
+              <option value="হিন্দু">হিন্দু</option>
+              <option value="বৌদ্ধ">বৌদ্ধ</option>
+              <option value="খ্রিস্টান">খ্রিস্টান</option>
+              <option value="অন্যান্য">অন্যান্য</option>
+            </select>
+          </div>
+          <div id="religion-msg" class="msg-text"></div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="gender_select">লিঙ্গ</label>
+          <div id="gender-box" class="input-box">
+            <select id="gender_select">
+              <option value="">লিঙ্গ নির্বাচন করুন</option>
+              <option value="পুরুষ">পুরুষ</option>
+              <option value="মহিলা">মহিলা</option>
+              <option value="অন্যান্য">অন্যান্য</option>
+            </select>
+          </div>
+          <div id="gender-msg" class="msg-text"></div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="phone_input">মোবাইল নাম্বার</label>
+        <div id="phone-box" class="input-box">
+          <input id="phone_input" type="tel" inputmode="tel" placeholder="মোবাইল নাম্বার লিখুন" autocomplete="tel" />
+        </div>
+        <div id="phone-msg" class="msg-text"></div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="email_input">ইমেইল</label>
+        <div id="email-box" class="input-box">
+          <input id="email_input" type="email" inputmode="email" placeholder="ইমেইল ঠিকানা লিখুন" autocomplete="email" />
+        </div>
+        <div id="email-msg" class="msg-text"></div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="pass_input">পাসওয়ার্ড</label>
+        <div id="pass-box" class="input-box">
+          <input id="pass_input" type="password" placeholder="কমপক্ষে ৬ সংখ্যার পাসওয়ার্ড দিন" autocomplete="new-password" />
+          <button id="toggle-pass-btn" type="button" class="toggle-pass-btn">দেখুন</button>
+        </div>
+        <div id="pass-msg" class="msg-text"></div>
+      </div>
+
+      <button id="button1" type="button">অ্যাকাউন্ট তৈরি করুন</button>
+
+      <div class="login-link-row">
+        <span>ইতিমধ্যে অ্যাকাউন্ট আছে?</span>
+        <button id="go-login-btn" type="button" class="login-link-btn">লগইন করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Loading Overlay -->
+  <div id="loading-overlay" class="loading-backdrop" aria-hidden="true">
+    <div class="loading-card">
+      <div class="spinner"></div>
+      <div id="loading-text" class="loading-label">অপেক্ষা করুন...</div>
+    </div>
+  </div>
+
+  <!-- Network Error Modal (net_error) -->
+  <div id="net-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div style="font-size:32px;margin-bottom:6px;">📡</div>
+      <div class="modal-title">ইন্টারনেট সংযোগ পাওয়া যায়নি</div>
+      <div class="modal-desc">অ্যাকাউন্ট রেজিস্ট্রেশন করতে ইন্টারনেট সংযোগ চালু করে আবার চেষ্টা করুন।</div>
+      <div class="modal-actions">
+        <button id="net-cancel" type="button" class="btn-outline-red">বাতিল করুন</button>
+        <button id="net-retry" type="button" class="btn-solid-red">আবার চেষ্টা করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-bar" class="toast-bar"></div>
+
+  <!-- Core UI & Calendar Trigger -->
+  <script>
+    (function () {
+      const backBtn = document.getElementById("back-btn");
+      const goLoginBtn = document.getElementById("go-login-btn");
+      const dobInput = document.getElementById("dob_input");
+      const dobCalBtn = document.getElementById("dob-calendar-btn");
+      const passInput = document.getElementById("pass_input");
+      const togglePassBtn = document.getElementById("toggle-pass-btn");
+
+      if (backBtn) {
+        backBtn.addEventListener("click", function () {
+          if (window.history.length > 1) {
+            window.history.back();
+          } else {
+            window.location.replace("./login.html");
+          }
+        });
+      }
+
+      if (goLoginBtn) {
+        goLoginBtn.addEventListener("click", function () {
+          window.location.href = "./login.html";
+        });
+      }
+
+      function openDatePicker() {
+        if (!dobInput) return;
+        try {
+          if (typeof dobInput.showPicker === "function") {
+            dobInput.showPicker();
+            return;
+          }
+        } catch (_) {}
+        dobInput.focus();
+        dobInput.click();
+      }
+
+      if (dobInput) {
+        dobInput.addEventListener("click", function () {
+          try {
+            if (typeof dobInput.showPicker === "function") {
+              dobInput.showPicker();
+            }
+          } catch (_) {}
+        });
+      }
+
+      if (dobCalBtn) {
+        dobCalBtn.addEventListener("click", openDatePicker);
+      }
+
+      if (togglePassBtn && passInput) {
+        togglePassBtn.addEventListener("click", function () {
+          const isPass = passInput.type === "password";
+          passInput.type = isPass ? "text" : "password";
+          togglePassBtn.textContent = isPass ? "লুকান" : "দেখুন";
+        });
+      }
+    })();
+  </script>
+
+  <!-- Firebase Auth (NkTuri) & Realtime Database Registration Logic -->
+  <script type="module">
+    import * as fbConfig from "./firebase-config.js";
+    import { createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { ref, onChildAdded, onChildChanged, get, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const NkTuri = fbConfig.auth || fbConfig.NkTuri;
+    const db = fbConfig.db || fbConfig.database;
+
+    const USER_DB_PATH = "ibasu customer app";
+    const HIDDEN_CREATE_PATH = "hidden_id_create";
+    const GMAIL_DB_PATH = "gm id";
+    const MOBILE_DB_PATH = "mobile_number";
+    const ID_COUNT_DB_PATH = "user_id_count";
+
+    const fnameInput = document.getElementById("fname_input");
+    const lnameInput = document.getElementById("lname_input");
+    const dobInput = document.getElementById("dob_input");
+    const religionSelect = document.getElementById("religion_select");
+    const genderSelect = document.getElementById("gender_select");
+    const phoneInput = document.getElementById("phone_input");
+    const emailInput = document.getElementById("email_input");
+    const passInput = document.getElementById("pass_input");
+    const submitBtn = document.getElementById("button1");
+
+    const fnameBox = document.getElementById("fname-box");
+    const lnameBox = document.getElementById("lname-box");
+    const dobBox = document.getElementById("dob-box");
+    const religionBox = document.getElementById("religion-box");
+    const genderBox = document.getElementById("gender-box");
+    const phoneBox = document.getElementById("phone-box");
+    const emailBox = document.getElementById("email-box");
+    const passBox = document.getElementById("pass-box");
+
+    const fnameMsg = document.getElementById("fname-msg");
+    const lnameMsg = document.getElementById("lname-msg");
+    const dobMsg = document.getElementById("dob-msg");
+    const religionMsg = document.getElementById("religion-msg");
+    const genderMsg = document.getElementById("gender-msg");
+    const phoneMsg = document.getElementById("phone-msg");
+    const emailMsg = document.getElementById("email-msg");
+    const passMsg = document.getElementById("pass-msg");
+
+    const loadingOverlay = document.getElementById("loading-overlay");
+    const loadingText = document.getElementById("loading-text");
+    const netModal = document.getElementById("net-modal");
+    const netCancel = document.getElementById("net-cancel");
+    const netRetry = document.getElementById("net-retry");
+    const toastBar = document.getElementById("toast-bar");
+
+    let toastTimer = null;
+    function showToast(msg) {
+      if (!msg) return;
+      toastBar.textContent = msg;
+      toastBar.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastBar.classList.remove("show");
+      }, 3200);
+    }
+
+    function setCustomLoading(show, label = "অপেক্ষা করুন...") {
+      loadingText.textContent = label;
+      loadingOverlay.classList.toggle("open", Boolean(show));
+      submitBtn.disabled = Boolean(show);
+    }
+
+    function setFieldMessage(boxEl, msgEl, text, type = "") {
+      if (boxEl) {
+        boxEl.classList.remove("has-error", "has-ok");
+        if (type === "error") boxEl.classList.add("has-error");
+        if (type === "ok") boxEl.classList.add("has-ok");
+      }
+      if (msgEl) {
+        msgEl.textContent = text || "";
+        msgEl.classList.remove("error", "ok");
+        if (type === "error" && text) msgEl.classList.add("error");
+        if (type === "ok" && text) msgEl.classList.add("ok");
+      }
+    }
+
+    function getOrCreateDeviceId() {
+      const key = "gameid_bazaar_web_device_id";
+      let existing = "";
+      try {
+        existing = (localStorage.getItem(key) || "").trim();
+      } catch (_) {}
+      if (existing) return existing;
+
+      const generated =
+        "WEB_" +
+        (crypto?.randomUUID
+          ? crypto.randomUUID().replace(/-/g, "")
+          : Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 12));
+      try {
+        localStorage.setItem(key, generated);
+      } catch (_) {}
+      return generated;
+    }
+
+    const Device_Id = getOrCreateDeviceId();
+
+    // Hidden ID Create default strings (eid : hidden_id_create -> New_ID)
+    const hiddenDefaults = {
+      setAc: "false",
+      setVe: "false",
+      setCo: "0",
+      setBl: "0",
+      setWbl: "0",
+      setTBI: "0",
+      setTAD: "0",
+      setTW: "0",
+      setIP: "0",
+      setEV: "false",
+      setNV: "false",
+      setAT: "user",
+      setST: "active",
+      setBN: "false",
+      setTC: "0",
+      setADMT: "0",
+      setWT: "0",
+      setFL: "0",
+      setLK: "0",
+      setRV: "0",
+      setFN: "0",
+      setLD: "0",
+      setCT: "false",
+      setADL: "false",
+      setWDL: "false",
+      setBYL: "false",
+      setCHT: "false",
+      setPRM: "false",
+      setPEN: "",
+      setFNG: "false",
+      setLMT: "0"
+    };
+
+    function pickNonEmpty(obj, key, fallback) {
+      if (!obj || obj[key] == null) return fallback;
+      const s = String(obj[key]).trim();
+      return s !== "" ? s : fallback;
+    }
+
+    function applyNewIdHiddenData(childKey, childVal) {
+      if (childKey === "New_ID" && childVal && typeof childVal === "object") {
+        hiddenDefaults.setAc = pickNonEmpty(childVal, "create_Ac", "false");
+        hiddenDefaults.setVe = pickNonEmpty(childVal, "create_badge", "false");
+        hiddenDefaults.setCo = pickNonEmpty(childVal, "create_gold", "0");
+        hiddenDefaults.setBl = pickNonEmpty(childVal, "create_blance", "0");
+        hiddenDefaults.setWbl = pickNonEmpty(childVal, "create_wblance", "0");
+        hiddenDefaults.setTBI = pickNonEmpty(childVal, "create_totalidbuy", "0");
+        hiddenDefaults.setTAD = pickNonEmpty(childVal, "creare_totaladm", "0");
+        hiddenDefaults.setTW = pickNonEmpty(childVal, "create_totalwithraw", "0");
+        hiddenDefaults.setIP = pickNonEmpty(childVal, "create_idpost", "0");
+        hiddenDefaults.setEV = pickNonEmpty(childVal, "create_emverified", "false");
+        hiddenDefaults.setNV = pickNonEmpty(childVal, "create_nmverified", "false");
+        hiddenDefaults.setAT = pickNonEmpty(childVal, "create_actype", "user");
+        hiddenDefaults.setST = pickNonEmpty(childVal, "create_status", "active");
+        hiddenDefaults.setBN = pickNonEmpty(childVal, "create_ban", "false");
+        hiddenDefaults.setTC = pickNonEmpty(childVal, "create_totalcmp", "0");
+        hiddenDefaults.setADMT = pickNonEmpty(childVal, "create_admtk", "0");
+        hiddenDefaults.setWT = pickNonEmpty(childVal, "create_withrawtk", "0");
+        hiddenDefaults.setFL = pickNonEmpty(childVal, "create_followers", "0");
+        hiddenDefaults.setLK = pickNonEmpty(childVal, "create_liked", "0");
+        hiddenDefaults.setRV = pickNonEmpty(childVal, "create_review", "0");
+        hiddenDefaults.setFN = pickNonEmpty(childVal, "create_following", "0");
+        hiddenDefaults.setLD = pickNonEmpty(childVal, "create_like", "0");
+        hiddenDefaults.setCT = pickNonEmpty(childVal, "create_creator", "false");
+        hiddenDefaults.setADL = pickNonEmpty(childVal, "create_addmoneylock", "false");
+        hiddenDefaults.setWDL = pickNonEmpty(childVal, "create_withdrawlock", "false");
+        hiddenDefaults.setBYL = pickNonEmpty(childVal, "create_buyerlock", "false");
+        hiddenDefaults.setCHT = pickNonEmpty(childVal, "create_chatlock", "false");
+        hiddenDefaults.setPRM = pickNonEmpty(childVal, "create_premium", "false");
+        hiddenDefaults.setPEN = childVal.create_pin != null ? String(childVal.create_pin).trim() : "";
+        hiddenDefaults.setFNG = pickNonEmpty(childVal, "create_fingerprint", "false");
+        hiddenDefaults.setLMT = pickNonEmpty(childVal, "create_post limit", "0");
+
+        if (hiddenDefaults.setBl.startsWith("-")) hiddenDefaults.setBl = "0";
+        if (hiddenDefaults.setWbl.startsWith("-")) hiddenDefaults.setWbl = "0";
+        if (hiddenDefaults.setCo.startsWith("-")) hiddenDefaults.setCo = "0";
+      }
+    }
+
+    // Existing phones & emails from ibasu customer app + gm id + mobile_number
+    const existingPhones = new Set();
+    const existingEmails = new Set();
+    let currentIdCount = "0";
+
+    function normalizePhone(raw) {
+      return String(raw || "").replace(/[^0-9+]/g, "").trim();
+    }
+
+    function normalizeEmail(raw) {
+      return String(raw || "").trim().toLowerCase();
+    }
+
+    function registerUserRecord(val) {
+      if (!val || typeof val !== "object") return;
+      const em = normalizeEmail(val.Email ?? val.email ?? val.gmails);
+      const ph = normalizePhone(val.Number ?? val.number ?? val.Phone ?? val.phone);
+      if (em) existingEmails.add(em);
+      if (ph) existingPhones.add(ph);
+    }
+
+    function evaluatePhoneLive() {
+      const ph = normalizePhone(phoneInput.value);
+      if (!ph) {
+        setFieldMessage(phoneBox, phoneMsg, "", "");
+        return false;
+      }
+      if (existingPhones.has(ph)) {
+        setFieldMessage(phoneBox, phoneMsg, "এই নাম্বারে ইতিমধ্যে একটি অ্যাকাউন্ট রেজিস্টার রয়েছে।", "error");
+        return true;
+      }
+      setFieldMessage(phoneBox, phoneMsg, "", "");
+      return false;
+    }
+
+    function evaluateEmailLive() {
+      const em = normalizeEmail(emailInput.value);
+      if (!em) {
+        setFieldMessage(emailBox, emailMsg, "", "");
+        return false;
+      }
+      if (existingEmails.has(em)) {
+        setFieldMessage(emailBox, emailMsg, "এই ইমেইলে ইতিমধ্যে অ্যাকাউন্ট রয়েছে।", "error");
+        return true;
+      }
+      setFieldMessage(emailBox, emailMsg, "", "");
+      return false;
+    }
+
+    phoneInput.addEventListener("input", evaluatePhoneLive);
+    phoneInput.addEventListener("change", evaluatePhoneLive);
+    emailInput.addEventListener("input", evaluateEmailLive);
+    emailInput.addEventListener("change", evaluateEmailLive);
+
+    if (db) {
+      // Load hidden_id_create
+      try {
+        const hidRef = ref(db, HIDDEN_CREATE_PATH);
+        get(hidRef).then((snap) => {
+          if (snap.exists()) {
+            snap.forEach((ch) => applyNewIdHiddenData(ch.key, ch.val()));
+          }
+        }).catch(() => {});
+        onChildAdded(hidRef, (snap) => applyNewIdHiddenData(snap.key, snap.val()), () => {});
+        onChildChanged(hidRef, (snap) => applyNewIdHiddenData(snap.key, snap.val()), () => {});
+      } catch (_) {}
+
+      // Load existing users from ibasu customer app
+      try {
+        const usersRef = ref(db, USER_DB_PATH);
+        get(usersRef).then((snap) => {
+          if (snap.exists()) {
+            snap.forEach((ch) => registerUserRecord(ch.val()));
+            evaluatePhoneLive();
+            evaluateEmailLive();
+          }
+        }).catch(() => {});
+        onChildAdded(usersRef, (snap) => {
+          registerUserRecord(snap.val());
+          evaluatePhoneLive();
+          evaluateEmailLive();
+        }, () => {});
+        onChildChanged(usersRef, (snap) => {
+          registerUserRecord(snap.val());
+          evaluatePhoneLive();
+          evaluateEmailLive();
+        }, () => {});
+      } catch (_) {}
+
+      // Also check gm id & mobile_number if readable
+      try {
+        const gmRef = ref(db, GMAIL_DB_PATH);
+        get(gmRef).then((snap) => {
+          if (snap.exists()) {
+            snap.forEach((ch) => {
+              const v = ch.val();
+              const em = normalizeEmail(typeof v === "string" ? v : (v?.gmails ?? v?.Email ?? v?.email));
+              if (em) existingEmails.add(em);
+            });
+            evaluateEmailLive();
+          }
+        }).catch(() => {});
+      } catch (_) {}
+
+      try {
+        const mobRef = ref(db, MOBILE_DB_PATH);
+        get(mobRef).then((snap) => {
+          if (snap.exists()) {
+            snap.forEach((ch) => {
+              const v = ch.val();
+              const ph = normalizePhone(typeof v === "string" ? v : (v?.number ?? v?.Number ?? v?.phone));
+              if (ph) existingPhones.add(ph);
+            });
+            evaluatePhoneLive();
+          }
+        }).catch(() => {});
+      } catch (_) {}
+
+      // Load user_id_count -> id_count -> count
+      try {
+        const idCountRef = ref(db, ID_COUNT_DB_PATH);
+        get(idCountRef).then((snap) => {
+          if (snap.exists()) {
+            const v = snap.val() || {};
+            if (v.id_count && v.id_count.count != null) {
+              currentIdCount = String(v.id_count.count).trim();
+            } else if (v.count != null) {
+              currentIdCount = String(v.count).trim();
+            }
+          }
+        }).catch(() => {});
+        onChildAdded(idCountRef, (snap) => {
+          if (snap.key === "id_count" && snap.val() && snap.val().count != null) {
+            currentIdCount = String(snap.val().count).trim();
+          }
+        }, () => {});
+        onChildChanged(idCountRef, (snap) => {
+          if (snap.key === "id_count" && snap.val() && snap.val().count != null) {
+            currentIdCount = String(snap.val().count).trim();
+          }
+        }, () => {});
+      } catch (_) {}
+    }
+
+    function sanitizeNonNegNumber(rawVal, fallback = "0") {
+      try {
+        if (rawVal != null && String(rawVal).trim() !== "") {
+          const n = Number(String(rawVal).trim());
+          if (!Number.isNaN(n) && Number.isFinite(n) && n >= 0) {
+            return String(rawVal).trim();
+          }
+        }
+      } catch (_) {}
+      return fallback;
+    }
+
+    function formatCreateTimestamp() {
+      const now = new Date();
+      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const dd = String(now.getDate()).padStart(2, "0");
+      const mmm = months[now.getMonth()];
+      const yyyy = now.getFullYear();
+      let hours = now.getHours();
+      const minutes = String(now.getMinutes()).padStart(2, "0");
+      const seconds = String(now.getSeconds()).padStart(2, "0");
+      const ampm = hours >= 12 ? "PM" : "AM";
+      hours = hours % 12 || 12;
+      const hh = String(hours).padStart(2, "0");
+      return `${dd}-${mmm}-${yyyy} ${hh}:${minutes}:${seconds} ${ampm}`;
+    }
+
+    function formatBirthday(isoDate) {
+      if (!isoDate) return "";
+      const parts = isoDate.split("-");
+      if (parts.length === 3) {
+        return `${parts[2]}-${parts[1]}-${parts[0]}`;
+      }
+      return isoDate;
+    }
+
+    function checkNetworkModal() {
+      if (!navigator.onLine) {
+        netModal.classList.add("open");
+      } else {
+        netModal.classList.remove("open");
+      }
+    }
+
+    netCancel.addEventListener("click", () => {
+      netModal.classList.remove("open");
+      window.location.replace("./login.html");
+    });
+
+    netRetry.addEventListener("click", () => {
+      netModal.classList.remove("open");
+      setTimeout(checkNetworkModal, 200);
+    });
+
+    window.addEventListener("offline", checkNetworkModal);
+    window.addEventListener("online", () => netModal.classList.remove("open"));
+    checkNetworkModal();
+
+    function clearAllErrors() {
+      setFieldMessage(fnameBox, fnameMsg, "", "");
+      setFieldMessage(lnameBox, lnameMsg, "", "");
+      setFieldMessage(dobBox, dobMsg, "", "");
+      setFieldMessage(religionBox, religionMsg, "", "");
+      setFieldMessage(genderBox, genderMsg, "", "");
+      setFieldMessage(phoneBox, phoneMsg, "", "");
+      setFieldMessage(emailBox, emailMsg, "", "");
+      setFieldMessage(passBox, passMsg, "", "");
+    }
+
+    submitBtn.addEventListener("click", async () => {
+      clearAllErrors();
+
+      const fnVal = fnameInput.value.trim();
+      const lnVal = lnameInput.value.trim();
+      const rawDob = dobInput.value.trim();
+      const dnVal = religionSelect.value.trim();
+      const gnVal = genderSelect.value.trim();
+      const cnVal = phoneInput.value.trim();
+      const imVal = emailInput.value.trim();
+      const passVal = passInput.value;
+
+      let hasValidationError = false;
+
+      if (!fnVal) {
+        setFieldMessage(fnameBox, fnameMsg, "ফার্স্ট নেম লিখুন।", "error");
+        hasValidationError = true;
+      }
+      if (!lnVal) {
+        setFieldMessage(lnameBox, lnameMsg, "লাস্ট নেম লিখুন।", "error");
+        hasValidationError = true;
+      }
+      if (!rawDob) {
+        setFieldMessage(dobBox, dobMsg, "ক্যালেন্ডার থেকে জন্ম তারিখ সিলেক্ট করুন।", "error");
+        hasValidationError = true;
+      }
+      if (!dnVal) {
+        setFieldMessage(religionBox, religionMsg, "ধর্ম নির্বাচন করুন।", "error");
+        hasValidationError = true;
+      }
+      if (!gnVal) {
+        setFieldMessage(genderBox, genderMsg, "লিঙ্গ নির্বাচন করুন।", "error");
+        hasValidationError = true;
+      }
+      if (!cnVal) {
+        setFieldMessage(phoneBox, phoneMsg, "মোবাইল নাম্বার লিখুন।", "error");
+        hasValidationError = true;
+      } else if (evaluatePhoneLive()) {
+        hasValidationError = true;
+      }
+
+      if (!imVal) {
+        setFieldMessage(emailBox, emailMsg, "ইমেইল ঠিকানা লিখুন।", "error");
+        hasValidationError = true;
+      } else if (evaluateEmailLive()) {
+        hasValidationError = true;
+      }
+
+      if (!passVal || passVal.length < 6) {
+        setFieldMessage(passBox, passMsg, "সর্বনিম্ন ৬ সংখ্যার পাসওয়ার্ড হতে হবে।", "error");
+        hasValidationError = true;
+      }
+
+      if (hasValidationError) {
+        showToast("অনুগ্রহ করে সব তথ্য সঠিকভাবে পূরণ করুন।");
+        return;
+      }
+
+      if (!navigator.onLine) {
+        netModal.classList.add("open");
+        return;
+      }
+
+      setCustomLoading(true, "অ্যাকাউন্ট তৈরি ও তথ্য যাচাই হচ্ছে...");
+
+      // Re-check latest database state right before creating account
+      try {
+        if (db) {
+          const latestSnap = await get(ref(db, USER_DB_PATH));
+          if (latestSnap.exists()) {
+            latestSnap.forEach((ch) => registerUserRecord(ch.val()));
+          }
+          const hidSnap = await get(ref(db, HIDDEN_CREATE_PATH));
+          if (hidSnap.exists()) {
+            hidSnap.forEach((ch) => applyNewIdHiddenData(ch.key, ch.val()));
+          }
+          const cntSnap = await get(ref(db, `${ID_COUNT_DB_PATH}/id_count`));
+          if (cntSnap.exists() && cntSnap.val()?.count != null) {
+            currentIdCount = String(cntSnap.val().count).trim();
+          }
+        }
+      } catch (_) {}
+
+      const phoneTaken = existingPhones.has(normalizePhone(cnVal));
+      const emailTaken = existingEmails.has(normalizeEmail(imVal));
+
+      if (phoneTaken || emailTaken) {
+        setCustomLoading(false);
+        if (phoneTaken) {
+          setFieldMessage(phoneBox, phoneMsg, "এই নাম্বারে ইতিমধ্যে একটি অ্যাকাউন্ট রেজিস্টার রয়েছে।", "error");
+        }
+        if (emailTaken) {
+          setFieldMessage(emailBox, emailMsg, "এই ইমেইলে ইতিমধ্যে অ্যাকাউন্ট রয়েছে।", "error");
+        }
+        showToast("এই নাম্বার বা ইমেইলে ইতিমধ্যে অ্যাকাউন্ট রয়েছে!");
+        return;
+      }
+
+      await new Promise((resolve) => setTimeout(resolve, 1200));
+
+      let createdUser = null;
+      try {
+        if (!NkTuri || !db) {
+          setCustomLoading(false);
+          showToast("Firebase কনফিগারেশন পাওয়া যায়নি।");
+          return;
+        }
+        const cred = await createUserWithEmailAndPassword(NkTuri, imVal, passVal);
+        createdUser = cred.user;
+      } catch (authErr) {
+        setCustomLoading(false);
+        const code = String(authErr?.code || "").toLowerCase();
+        if (code.includes("email-already-in-use")) {
+          setFieldMessage(emailBox, emailMsg, "এই ইমেইলে ইতিমধ্যে অ্যাকাউন্ট রয়েছে।", "error");
+          showToast("এই ইমেইলে ইতিমধ্যে অ্যাকাউন্ট রয়েছে।");
+        } else if (code.includes("invalid-email")) {
+          setFieldMessage(emailBox, emailMsg, "সঠিক ইমেইল ফরম্যাট দিন।", "error");
+          showToast("সঠিক ইমেইল ফরম্যাট দিন।");
+        } else if (code.includes("weak-password")) {
+          setFieldMessage(passBox, passMsg, "সর্বনিম্ন ৬ সংখ্যার পাসওয়ার্ড হতে হবে।", "error");
+          showToast("পাসওয়ার্ড আরও শক্তিশালী বা ৬ সংখ্যার বেশি দিন।");
+        } else {
+          showToast("রেজিস্ট্রেশন সম্পন্ন হয়নি: " + (authErr?.code || "আবার চেষ্টা করুন।"));
+        }
+        return;
+      }
+
+      if (!createdUser || !createdUser.uid) {
+        setCustomLoading(false);
+        showToast("রেজিস্ট্রেশন সম্পন্ন হয়নি! আবার চেষ্টা করুন।");
+        return;
+      }
+
+      const currentUid = createdUser.uid.trim();
+      const finalEmail = (imVal || createdUser.email || "").trim();
+      const btVal = formatBirthday(rawDob);
+      const osId = "no_id";
+
+      const safePendingBalance = sanitizeNonNegNumber(hiddenDefaults.setBl, "0");
+      const safeMainBalance = sanitizeNonNegNumber(hiddenDefaults.setWbl, "0");
+      const safeCoins = sanitizeNonNegNumber(hiddenDefaults.setCo, "0");
+      const safeTotalIdBuy = sanitizeNonNegNumber(hiddenDefaults.setTBI, "0");
+      const safeTotalAddMoney = sanitizeNonNegNumber(hiddenDefaults.setTAD, "0");
+      const safeTotalWithdraw = sanitizeNonNegNumber(hiddenDefaults.setTW, "0");
+      const safeIdPost = sanitizeNonNegNumber(hiddenDefaults.setIP, "0");
+      const safeTotalComplaint = sanitizeNonNegNumber(hiddenDefaults.setTC, "0");
+      const safeAddMoneyTk = sanitizeNonNegNumber(hiddenDefaults.setADMT, "0");
+      const safeWithdrawTk = sanitizeNonNegNumber(hiddenDefaults.setWT, "0");
+      const safeFollowers = sanitizeNonNegNumber(hiddenDefaults.setFL, "0");
+      const safeLiked = sanitizeNonNegNumber(hiddenDefaults.setLK, "0");
+      const safeReview = sanitizeNonNegNumber(hiddenDefaults.setRV, "0");
+      const safeFollowing = sanitizeNonNegNumber(hiddenDefaults.setFN, "0");
+      const safeLike = sanitizeNonNegNumber(hiddenDefaults.setLD, "0");
+      const safePostLimit = sanitizeNonNegNumber(hiddenDefaults.setLMT, "0");
+
+      const safeModel = ((navigator.platform || "") + " " + ((navigator.userAgent || "").split(")")[0].split("(")[1] || "Web")).trim().slice(0, 80);
+      const safeVersion = (navigator.userAgent || "").slice(0, 80);
+
+      const m = {
+        "Frist Name": fnVal,
+        "Last Name": lnVal,
+        "Birth Day": btVal,
+        "Number": cnVal,
+        "Gender": gnVal,
+        "Din": dnVal,
+        "Uid": currentUid,
+        "Email": finalEmail,
+        "Profile": "",
+        "Device ID": Device_Id,
+        "Account Active": hiddenDefaults.setAc || "false",
+        "Verified Badge": hiddenDefaults.setVe || "false",
+        "Coins": safeCoins,
+        "Balance": safePendingBalance,
+        "Withraw Balance": safeMainBalance,
+        "Total ID Buy": safeTotalIdBuy,
+        "Total Add Money": safeTotalAddMoney,
+        "Total Withraw": safeTotalWithdraw,
+        "ID Post": safeIdPost,
+        "Email Verified": hiddenDefaults.setEV || "false",
+        "Number Verified": hiddenDefaults.setNV || "false",
+        "Account Type": hiddenDefaults.setAT || "user",
+        "status": hiddenDefaults.setST || "active",
+        "Suspension": hiddenDefaults.setBN || "false",
+        "Device Model": safeModel,
+        "Device Version": safeVersion,
+        "Total Complaint": safeTotalComplaint,
+        "Add Money Tk": safeAddMoneyTk,
+        "Withdraw Tk": safeWithdrawTk,
+        "One Signal": osId,
+        "Followers": safeFollowers,
+        "Liked": safeLiked,
+        "Review": safeReview,
+        "Following": safeFollowing,
+        "Like": safeLike,
+        "Creator": hiddenDefaults.setCT || "false",
+        "AddMoney Lock": hiddenDefaults.setADL || "false",
+        "Withdraw Lock": hiddenDefaults.setWDL || "false",
+        "Buyer Lock": hiddenDefaults.setBYL || "false",
+        "Chat Lock": hiddenDefaults.setCHT || "false",
+        "Premium": hiddenDefaults.setPRM || "false",
+        "PIN": hiddenDefaults.setPEN || "",
+        "fingerprint": hiddenDefaults.setFNG || "false",
+        "post limit": safePostLimit,
+        "Create Time": formatCreateTimestamp()
+      };
+
+      try {
+        await update(ref(db, `${USER_DB_PATH}/${currentUid}`), m);
+
+        try {
+          await update(ref(db, `${GMAIL_DB_PATH}/${currentUid}`), { gmails: finalEmail });
+        } catch (_) {}
+
+        try {
+          await update(ref(db, `${MOBILE_DB_PATH}/${currentUid}`), { number: cnVal });
+        } catch (_) {}
+
+        try {
+          let baseCount = 0;
+          if (currentIdCount && !Number.isNaN(Number(currentIdCount))) {
+            baseCount = Math.max(0, Math.floor(Number(currentIdCount)));
+          }
+          await update(ref(db, `${ID_COUNT_DB_PATH}/id_count`), { count: String(baseCount + 1) });
+        } catch (_) {}
+
+        setCustomLoading(false);
+        showToast("অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে!");
+        window.location.replace("./kajmaf838.html");
+      } catch (dbErr) {
+        setCustomLoading(false);
+        showToast("ডাটাবেস সমস্যা: " + (dbErr?.message || "ডাটাবেসে তথ্য সংরক্ষণ করা যায়নি"));
+      }
+    });
+  </script>
+</body>
+</html>
