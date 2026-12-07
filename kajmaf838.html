@@ -29,7 +29,7 @@
     }
     .btn {
       margin-top: 16px;
-      padding: 11px 18px;
+      padding: 12px 20px;
       border: none;
       border-radius: 10px;
       background: #ef4444;
@@ -39,8 +39,14 @@
       cursor: pointer;
     }
     .btn:disabled {
-      opacity: 0.6;
+      opacity: 0.65;
       cursor: not-allowed;
+    }
+    .status-note {
+      margin-top: 10px;
+      font-size: 11px;
+      color: #94a3b8;
+      word-break: break-word;
     }
   </style>
 </head>
@@ -49,43 +55,81 @@
     <h2 style="margin:0 0 8px;">Kajmaf838 Activity</h2>
     <p id="user-info" style="margin:0;color:#cbd5e1;font-size:13px;">ইউজার যাচাই হচ্ছে...</p>
     <button id="logout-btn" type="button" class="btn">Logout</button>
+    <div id="debug-note" class="status-note"></div>
   </div>
+
+  <script>
+    (function () {
+      const logoutBtn = document.getElementById("logout-btn");
+      const userInfo = document.getElementById("user-info");
+      const debugNote = document.getElementById("debug-note");
+
+      window.__forceLogoutToSplash = function (reason) {
+        try {
+          sessionStorage.clear();
+          Object.keys(localStorage).forEach((k) => {
+            if (k.includes("firebase") || k.includes("gameid_bazaar")) {
+              localStorage.removeItem(k);
+            }
+          });
+        } catch (_) {}
+
+        if (debugNote && reason) {
+          debugNote.textContent = reason;
+        }
+        window.location.href = "./splash.html?from=logout&t=" + Date.now();
+      };
+
+      logoutBtn.addEventListener("click", function () {
+        logoutBtn.disabled = true;
+        logoutBtn.textContent = "সাইন আউট হচ্ছে...";
+        userInfo.textContent = "অ্যাকাউন্ট থেকে লগআউট করা হচ্ছে...";
+
+        if (typeof window.__firebaseSignOut === "function") {
+          Promise.race([
+            window.__firebaseSignOut(),
+            new Promise((resolve) => setTimeout(resolve, 1500))
+          ])
+            .then(() => window.__forceLogoutToSplash("Signed out via Firebase"))
+            .catch((err) => window.__forceLogoutToSplash("SignOut fallback: " + (err?.message || "")));
+        } else {
+          window.__forceLogoutToSplash("Direct redirect to splash.html");
+        }
+      });
+    })();
+  </script>
 
   <script type="module">
     import { auth as NkTuri, onAuthStateChanged, signOut } from "./firebase-config.js";
 
     const userInfo = document.getElementById("user-info");
-    const logoutBtn = document.getElementById("logout-btn");
-    let signingOut = false;
+    const debugNote = document.getElementById("debug-note");
+    let loggingOut = false;
 
-    onAuthStateChanged(NkTuri, (user) => {
-      if (signingOut) return;
-      if (!user || !user.uid) {
-        window.location.replace("./splash.html");
-        return;
-      }
-      userInfo.textContent = `লগইনকৃত অ্যাকাউন্ট: ${user.email || user.uid}`;
-    });
+    window.__firebaseSignOut = async function () {
+      loggingOut = true;
+      await signOut(NkTuri);
+    };
 
-    logoutBtn.addEventListener("click", async () => {
-      if (signingOut) return;
-      signingOut = true;
-      logoutBtn.disabled = true;
-      logoutBtn.textContent = "সাইন আউট হচ্ছে...";
-      userInfo.textContent = "অ্যাকাউন্ট থেকে লগআউট করা হচ্ছে...";
-
-      try {
-        await signOut(NkTuri);
-      } catch (err) {
-        console.error("Sign out error:", err);
-      } finally {
-        try {
-          sessionStorage.clear();
-          localStorage.removeItem("gameid_bazaar_logged_in");
-        } catch (_) {}
-        window.location.replace("./splash.html");
-      }
-    });
+    try {
+      onAuthStateChanged(
+        NkTuri,
+        (user) => {
+          if (loggingOut) return;
+          if (!user || !user.uid) {
+            window.location.replace("./splash.html");
+            return;
+          }
+          userInfo.textContent = `লগইনকৃত অ্যাকাউন্ট: ${user.email || user.uid}`;
+          debugNote.textContent = "Firebase Auth connected";
+        },
+        (err) => {
+          debugNote.textContent = "Auth listener error: " + (err?.message || "");
+        }
+      );
+    } catch (e) {
+      debugNote.textContent = "Module error: " + (e?.message || "");
+    }
   </script>
 </body>
 </html>
