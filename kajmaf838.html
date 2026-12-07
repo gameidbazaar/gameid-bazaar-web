@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <title>GameID Bazaar — Kajmaf838</title>
   <style>
     * { box-sizing: border-box; }
@@ -28,13 +29,18 @@
     }
     .btn {
       margin-top: 16px;
-      padding: 10px 16px;
+      padding: 11px 18px;
       border: none;
       border-radius: 10px;
       background: #ef4444;
       color: #fff;
       font-weight: 700;
+      font-size: 14px;
       cursor: pointer;
+    }
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
   </style>
 </head>
@@ -50,9 +56,11 @@
 
     const userInfo = document.getElementById("user-info");
     const logoutBtn = document.getElementById("logout-btn");
+    let signingOut = false;
 
     onAuthStateChanged(NkTuri, (user) => {
-      if (!user) {
+      if (signingOut) return;
+      if (!user || !user.uid) {
         window.location.replace("./splash.html");
         return;
       }
@@ -60,8 +68,23 @@
     });
 
     logoutBtn.addEventListener("click", async () => {
-      await signOut(NkTuri);
-      window.location.replace("./splash.html");
+      if (signingOut) return;
+      signingOut = true;
+      logoutBtn.disabled = true;
+      logoutBtn.textContent = "সাইন আউট হচ্ছে...";
+      userInfo.textContent = "অ্যাকাউন্ট থেকে লগআউট করা হচ্ছে...";
+
+      try {
+        await signOut(NkTuri);
+      } catch (err) {
+        console.error("Sign out error:", err);
+      } finally {
+        try {
+          sessionStorage.clear();
+          localStorage.removeItem("gameid_bazaar_logged_in");
+        } catch (_) {}
+        window.location.replace("./splash.html");
+      }
     });
   </script>
 </body>
