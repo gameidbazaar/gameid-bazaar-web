@@ -9,8 +9,8 @@
     body {
       margin: 0;
       min-height: 100vh;
-      background: #090d16;
-      color: #f8fafc;
+      background: #0F0724;
+      color: #ffffff;
       font-family: system-ui, -apple-system, Arial, sans-serif;
       display: flex;
       align-items: center;
@@ -18,7 +18,8 @@
     }
     .gate-txt {
       font-size: 13px;
-      color: #94a3b8;
+      color: #cbd5e1;
+      font-weight: 600;
     }
   </style>
 </head>
@@ -37,11 +38,11 @@
       redirected = true;
       if (isLoggedIn) {
         localStorage.setItem(SESSION_KEY, "1");
-        gateTxt.textContent = "হোম পেইজে যাওয়া হচ্ছে...";
+        gateTxt.textContent = "কাজম্যাপে যাওয়া হচ্ছে...";
         window.location.replace("./kajmaf838.html");
       } else {
         localStorage.removeItem(SESSION_KEY);
-        gateTxt.textContent = "রেজিস্টার অথবা লগইন পেইজে যাওয়া হচ্ছে...";
+        gateTxt.textContent = "স্প্ল্যাশ স্ক্রিনে যাওয়া হচ্ছে...";
         window.location.replace("./splash.html");
       }
     }
