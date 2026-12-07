@@ -120,6 +120,10 @@
       font-size: 14px;
       cursor: pointer;
     }
+    .auth-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
     .auth-status {
       margin-top: 10px;
       font-size: 12px;
@@ -629,6 +633,25 @@
       font-weight: 800;
       color: #0f172a;
     }
+    .sheet-input,
+    .sheet-select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 13.5px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    .sheet-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 4px;
+    }
     .policy-box {
       background: #f8fafc;
       border: 1px solid #cbd5e1;
@@ -882,6 +905,78 @@
     </div>
   </div>
 
+  <!-- UPLOAD ID MODAL -->
+  <div id="upload-modal" class="modal-bg">
+    <div class="sheet-panel">
+      <h3 class="sheet-title">নতুন আইডি প্যাকেজ পোস্ট করুন</h3>
+      <div id="upload-meta-bar" style="font-size:12px;color:#475569;margin-bottom:10px;background:#f8fafc;padding:8px 10px;border-radius:10px;border:1px solid #e2e8f0;">
+        পোস্ট লিমিট: <strong id="up-limit-val">0</strong> • পোস্ট ফি: <strong id="up-fee-val">0</strong> টাকা
+      </div>
+
+      <label class="sheet-label" for="up-title">প্যাকেজ টাইটেল</label>
+      <input id="up-title" type="text" class="sheet-input" placeholder="যেমন: Evo Max + 70 Level ID" />
+
+      <div class="two-col">
+        <div>
+          <label class="sheet-label" for="up-category">গেম ক্যাটাগরি</label>
+          <input id="up-category" type="text" class="sheet-input" placeholder="Free Fire" />
+        </div>
+        <div>
+          <label class="sheet-label" for="up-gamename">আইডি নাম</label>
+          <input id="up-gamename" type="text" class="sheet-input" placeholder="In-game Name" />
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <label class="sheet-label" for="up-price">দাম (টাকা)</label>
+          <input id="up-price" type="number" class="sheet-input" placeholder="1500" />
+        </div>
+        <div>
+          <label class="sheet-label" for="up-discount">ডিসকাউন্ট (টাকা)</label>
+          <input id="up-discount" type="number" class="sheet-input" placeholder="0" />
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <label class="sheet-label" for="up-uid">আইডি কোড / UID</label>
+          <input id="up-uid" type="text" class="sheet-input" placeholder="123456789" />
+        </div>
+        <div>
+          <label class="sheet-label" for="up-level">লেভেল</label>
+          <input id="up-level" type="text" class="sheet-input" placeholder="70" />
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <label class="sheet-label" for="up-region">অঞ্চল / সার্ভার</label>
+          <input id="up-region" type="text" class="sheet-input" placeholder="BD" />
+        </div>
+        <div>
+          <label class="sheet-label" for="up-support">সাপোর্ট মাধ্যম</label>
+          <select id="up-support" class="sheet-select">
+            <option value="chat">চ্যাট করুন</option>
+            <option value="phone">কল করুন</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="sheet-label" for="up-phone">যোগাযোগ নাম্বার</label>
+      <input id="up-phone" type="tel" class="sheet-input" placeholder="01XXXXXXXXX" />
+
+      <label class="sheet-label" for="up-banner">ব্যানার / থাম্বনেইল ইমেজ URL</label>
+      <input id="up-banner" type="url" class="sheet-input" placeholder="https://..." />
+
+      <label class="sheet-label" for="up-video">ভিডিও লিংক URL</label>
+      <input id="up-video" type="url" class="sheet-input" placeholder="https://..." />
+
+      <button id="up-submit-btn" type="button" class="auth-submit">পোস্ট আপলোড করুন</button>
+      <button id="up-close-btn" type="button" class="btn-close-sheet">বন্ধ করুন</button>
+    </div>
+  </div>
+
   <!-- COMMENTS & REPLIES SHEET -->
   <div id="cmt-modal" class="modal-bg">
     <div class="sheet-panel">
@@ -1032,6 +1127,54 @@
       if (snap.exists()) syncNotificationApiConfig(snap.val());
     });
 
+    // Post Fee & Upload State (mirrors Android upload activity + onCreate)
+    let pfee = "0";
+    let isPostUploadBusy = false;
+    let totalPostCount = 0;
+    let userPostCount = 0;
+    let pt0Value = "0";
+
+    const POST_LIMIT_PREFS_KEY = "id_upload_prefs_v1";
+    function getPostLimitPrefs() {
+      try {
+        return JSON.parse(localStorage.getItem(POST_LIMIT_PREFS_KEY) || "{}");
+      } catch (_) {
+        return {};
+      }
+    }
+    function savePostLimitPrefs(obj) {
+      try {
+        localStorage.setItem(POST_LIMIT_PREFS_KEY, JSON.stringify(obj));
+      } catch (_) {}
+    }
+
+    function formatPostTime(d) {
+      const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mmm = months[d.getMonth()];
+      const yyyy = d.getFullYear();
+      let h = d.getHours();
+      const ampm = h >= 12 ? "PM" : "AM";
+      h = h % 12 || 12;
+      const hh = String(h).padStart(2, "0");
+      const mm = String(d.getMinutes()).padStart(2, "0");
+      const ss = String(d.getSeconds()).padStart(2, "0");
+      return `${dd}-${mmm}-${yyyy}  ${hh}:${mm}:${ss} ${ampm}`;
+    }
+
+    function updateUploadMetaDisplay() {
+      const prefs = getPostLimitPrefs();
+      const limText = String(myProfile.postLimit ?? prefs.current_post_limit ?? "0").trim() || "0";
+      let feeNum = 0;
+      try {
+        feeNum = Math.max(0, Math.floor(Number(String(pfee || "0").trim()) || 0));
+      } catch (_) {
+        feeNum = 0;
+      }
+      document.getElementById("up-limit-val").textContent = limText;
+      document.getElementById("up-fee-val").textContent = String(feeNum);
+    }
+
     let authMode = "login";
     let currentUser = null;
     let isSliderVisible = true;
@@ -1041,6 +1184,8 @@
       badge: "",
       balance: 0,
       totalBuy: 0,
+      postLimit: "0",
+      idPost: "0",
       isCreator: false,
       isSuspended: false,
       buyerLock: "true",
@@ -1413,15 +1558,241 @@
       renderPosts();
     });
 
+    // UPLOAD ID MODAL + TRANSACTION LOGIC
+    const uploadModal = document.getElementById("upload-modal");
+    const upSubmitBtn = document.getElementById("up-submit-btn");
+
+    function openUploadModal() {
+      if (!currentUser) {
+        alert("আগে লগইন করুন।");
+        return;
+      }
+      if (myProfile.isSuspended) {
+        alert("আপনার অ্যাকাউন্টটি সাসপেন্ড করা হয়েছে।");
+        return;
+      }
+      updateUploadMetaDisplay();
+      uploadModal.classList.add("open");
+    }
+
+    document.getElementById("up-close-btn").addEventListener("click", () => {
+      uploadModal.classList.remove("open");
+    });
+
+    upSubmitBtn.addEventListener("click", async () => {
+      if (isPostUploadBusy) return;
+
+      if (!navigator.onLine) {
+        alert("নেটওয়ার্ক সমস্যা হয়েছে। নেট সংযোগ চালু করে আবার চেষ্টা করুন।");
+        return;
+      }
+
+      if (!currentUser || !auth.currentUser) {
+        alert("আগে লগইন করুন।");
+        return;
+      }
+
+      let parsedPostFee = 0;
+      try {
+        const rawFeeStr = String(pfee || "0").trim();
+        parsedPostFee = Number(rawFeeStr === "" ? "0" : rawFeeStr);
+        if (Number.isNaN(parsedPostFee)) parsedPostFee = 0;
+      } catch (_) {
+        parsedPostFee = 0;
+      }
+      const postFeeAmount = Math.max(0, Math.floor(parsedPostFee));
+
+      isPostUploadBusy = true;
+      upSubmitBtn.disabled = true;
+      upSubmitBtn.textContent = "আপলোড হচ্ছে...";
+
+      const postLimitPrefsUp = getPostLimitPrefs();
+      const currentAuthUid = auth.currentUser.uid;
+      const userRef = ref(db, `ibasu customer app/${currentAuthUid}`);
+
+      try {
+        const txResult = await runTransaction(userRef, (userData) => {
+          if (!userData || typeof userData !== "object") {
+            return;
+          }
+
+          let rawLimStr = "";
+          if (userData["post limit"] !== undefined && userData["post limit"] !== null) {
+            rawLimStr = String(userData["post limit"]).trim();
+          }
+
+          if (rawLimStr.toLowerCase() === "limit_over" || rawLimStr.toLowerCase() === "0_locked") {
+            return;
+          }
+
+          let curLimit = 0;
+          try {
+            if (rawLimStr !== "") {
+              curLimit = Math.floor(Number(rawLimStr) || 0);
+            }
+          } catch (_) {
+            curLimit = 0;
+          }
+
+          let currentWithraw = 0;
+          if (userData["Withraw Balance"] !== undefined && userData["Withraw Balance"] !== null) {
+            try {
+              currentWithraw = Math.floor(Number(String(userData["Withraw Balance"]).trim()) || 0);
+            } catch (_) {
+              currentWithraw = 0;
+            }
+          }
+          if (currentWithraw < 0) currentWithraw = 0;
+
+          if (postFeeAmount > 0 && currentWithraw < postFeeAmount) {
+            return;
+          }
+
+          const nextWithraw = Math.max(0, currentWithraw - postFeeAmount);
+          userData["Withraw Balance"] = String(nextWithraw);
+
+          let currentIdPost = 0;
+          if (userData["ID Post"] !== undefined && userData["ID Post"] !== null) {
+            try {
+              currentIdPost = Math.floor(Number(String(userData["ID Post"]).trim()) || 0);
+            } catch (_) {
+              currentIdPost = 0;
+            }
+          } else if (pt0Value && pt0Value.trim() !== "") {
+            try {
+              currentIdPost = Math.floor(Number(pt0Value.trim()) || 0);
+            } catch (_) {
+              currentIdPost = 0;
+            }
+          }
+          userData["ID Post"] = String(Math.max(0, currentIdPost) + 1);
+
+          if (curLimit > 0) {
+            const nextLimit = curLimit - 1;
+            if (nextLimit <= 0) {
+              userData["post limit"] = "limit_over";
+            } else {
+              userData["post limit"] = String(nextLimit);
+            }
+          } else {
+            userData["post limit"] = "0";
+          }
+
+          return userData;
+        });
+
+        if (!txResult.committed) {
+          const latestLim = String(postLimitPrefsUp.current_post_limit || myProfile.postLimit || "0").trim();
+          if (latestLim.toLowerCase() === "limit_over" || latestLim.toLowerCase() === "0_locked") {
+            alert("আপনার পোস্ট লিমিট শেষ হয়ে গেছে");
+          } else {
+            alert("পোস্ট ফি পর্যাপ্ত নেই বা নেটওয়ার্ক সমস্যা হয়েছে।");
+          }
+          isPostUploadBusy = false;
+          upSubmitBtn.disabled = false;
+          upSubmitBtn.textContent = "পোস্ট আপলোড করুন";
+          return;
+        }
+
+        const updatedData = txResult.snapshot?.val() || {};
+        let updatedLimStr = "0";
+        if (updatedData["post limit"] !== undefined && updatedData["post limit"] !== null) {
+          updatedLimStr = String(updatedData["post limit"]).trim() || "0";
+        }
+        savePostLimitPrefs({
+          ...postLimitPrefsUp,
+          post_limit_loaded: true,
+          current_post_limit: updatedLimStr
+        });
+
+        const postRef = ref(db, "Nxuri_Publish");
+        const key = push(postRef).key || String(Date.now());
+        const postTimeFormatted = formatPostTime(new Date());
+
+        const titleVal = document.getElementById("up-title").value.trim();
+        const catVal = document.getElementById("up-category").value.trim();
+        const gmNameVal = document.getElementById("up-gamename").value.trim();
+        const priceVal = document.getElementById("up-price").value.trim();
+        const disVal = document.getElementById("up-discount").value.trim() || "0";
+        const uidCodeVal = document.getElementById("up-uid").value.trim();
+        const levelVal = document.getElementById("up-level").value.trim() || "0";
+        const regionVal = document.getElementById("up-region").value.trim();
+        const supportVal = document.getElementById("up-support").value || "chat";
+        const phoneVal = document.getElementById("up-phone").value.trim();
+        const bannerVal = document.getElementById("up-banner").value.trim();
+        const videoVal = document.getElementById("up-video").value.trim();
+
+        const mp = {
+          Nxuri_Profile_User: myProfile.avatar || "",
+          Nxuri_Banner: bannerVal,
+          Nxuri_Gm_Video: videoVal,
+          Nxuri_User_Name: myProfile.fullName || "",
+          Nxuri_Id_Title: titleVal,
+          Nxuri_Gm_Catagory: catVal,
+          Nxuri_Gm_Name: gmNameVal,
+          Nxuri_Gm_Price: priceVal,
+          Nxuri_Gm_Uid: uidCodeVal,
+          Nxuri_Gm_Level: levelVal,
+          Nxuri_Gm_support: supportVal,
+          Nxuri_Gm_phone: phoneVal,
+          Nxuri_Gm_region: regionVal,
+          Nxuri_Cat: catVal,
+          Nxuri_Status: "true",
+          Nxuri_Discount: disVal,
+          Uid: currentAuthUid,
+          Key: key,
+          ky: key,
+          follower: "0",
+          like: "0",
+          following: "0",
+          view: "0",
+          "creator level": "0",
+          warning: "false",
+          "Post Time": postTimeFormatted
+        };
+
+        await update(ref(db, `Nxuri_Publish/${key}`), mp);
+
+        const nextUserPostCount = Math.max(0, Number(userPostCount) || 0) + 1;
+        await update(ref(db, `user_id_count/${currentAuthUid}`), {
+          id: String(nextUserPostCount),
+          Uid: currentAuthUid
+        });
+
+        const nextTotalPostCount = Math.max(0, Number(totalPostCount) || 0) + 1;
+        await update(ref(db, "Total_Post/Total"), {
+          id: String(nextTotalPostCount)
+        });
+
+        if (String(setON).trim().toLowerCase() === "true") {
+          await _JakariyaNotification(
+            setBot,
+            setKey,
+            "নতুন প্যাকেজ পোস্ট করেছেন",
+            `${myProfile.fullName || ""} নতুন প্যাকেজ পোস্ট করেছেন। প্যাকেজ নাম ${titleVal} প্যাকেজের দাম ${priceVal} টাকা`
+          );
+        }
+
+        uploadModal.classList.remove("open");
+        alert("পোস্ট সফলভাবে আপলোড হয়েছে!");
+      } catch (err) {
+        alert("পোস্ট আপলোডে সমস্যা হয়েছে: " + (err.message || "আবার চেষ্টা করুন।"));
+      } finally {
+        isPostUploadBusy = false;
+        upSubmitBtn.disabled = false;
+        upSubmitBtn.textContent = "পোস্ট আপলোড করুন";
+      }
+    });
+
     // Bottom Nav Actions
     document.getElementById("bnav-home").addEventListener("click", () => {
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
     document.getElementById("bnav-wallet").addEventListener("click", () => {
-      alert(`আপনার বর্তমান ওয়ালেট ব্যালেন্স: ৳${myProfile.balance}\nমোট আইডি ক্রয়: ${myProfile.totalBuy}`);
+      alert(`আপনার বর্তমান ওয়ালেট ব্যালেন্স: ৳${myProfile.balance}\nমোট আইডি ক্রয়: ${myProfile.totalBuy}\nপোস্ট লিমিট: ${myProfile.postLimit}`);
     });
     document.getElementById("bnav-plus").addEventListener("click", () => {
-      alert("নতুন আইডি পোস্ট করার ফিচার শীঘ্রই যুক্ত হচ্ছে।");
+      openUploadModal();
     });
     document.getElementById("bnav-shop").addEventListener("click", () => {
       document.getElementById("posts-feed").scrollIntoView({ behavior: "smooth" });
@@ -1430,11 +1801,17 @@
       if (currentUser) openSellerProfile(currentUser.uid, myProfile.fullName);
     });
 
+    // onCreate / Auth State Init
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
       if (user) {
         setScreenState(true);
+        const prefs = getPostLimitPrefs();
+        if (prefs.post_limit_loaded && prefs.current_post_limit) {
+          myProfile.postLimit = String(prefs.current_post_limit);
+        }
         await loadMyProfile(user.uid);
+        updateUploadMetaDisplay();
         if (!listenersStarted) {
           startHomeListeners();
           listenersStarted = true;
@@ -1464,17 +1841,30 @@
       if (currentUser && uid === currentUser.uid) {
         const isCreator = parseBool(d["Creator"]);
         const isSuspended = parseBool(d["Suspension"]);
+        const limStr = d["post limit"] !== undefined && d["post limit"] !== null ? String(d["post limit"]).trim() : "0";
+        const idPostStr = d["ID Post"] !== undefined && d["ID Post"] !== null ? String(d["ID Post"]).trim() : "0";
+        pt0Value = idPostStr;
+
         myProfile = {
           fullName: fullName || (currentUser.displayName || "ইউজার"),
           avatar,
           badge,
           balance: Number(d["Withraw Balance"] || 0) || 0,
           totalBuy: Number(d["Total ID Buy"] || 0) || 0,
+          postLimit: limStr || "0",
+          idPost: idPostStr || "0",
           isCreator,
           isSuspended,
           buyerLock: parseBool(d["Buyer Lock"]) ? "true" : "false",
           chatLock: parseBool(d["Chat Lock"]) ? "true" : "false"
         };
+
+        savePostLimitPrefs({
+          ...getPostLimitPrefs(),
+          post_limit_loaded: true,
+          current_post_limit: myProfile.postLimit
+        });
+        updateUploadMetaDisplay();
 
         const plusBtn = document.getElementById("bnav-plus");
         const plusPh = document.getElementById("bnav-plus-placeholder");
@@ -1500,13 +1890,42 @@
         if (fSnap.exists()) {
           Object.keys(fSnap.val() || {}).forEach((k) => followingCache.add(k));
         }
+        const uCntSnap = await get(ref(db, `user_id_count/${uid}`));
+        if (uCntSnap.exists()) {
+          userPostCount = Number(uCntSnap.val()?.id || 0) || 0;
+        }
+        const tPostSnap = await get(ref(db, "Total_Post/Total"));
+        if (tPostSnap.exists()) {
+          totalPostCount = Number(tPostSnap.val()?.id || 0) || 0;
+        }
       } catch (e) {}
     }
 
     function startHomeListeners() {
       onValue(ref(db, "New_ID"), (snap) => {
-        if (snap.exists()) applyNewIdConfig(snap.val());
+        if (snap.exists()) {
+          const val = snap.val();
+          applyNewIdConfig(val);
+          if (val && typeof val === "object" && val.post_fee !== undefined && val.post_fee !== null) {
+            pfee = String(val.post_fee).trim();
+            updateUploadMetaDisplay();
+          }
+        }
       });
+
+      onValue(ref(db, "Total_Post/Total"), (snap) => {
+        if (snap.exists()) {
+          totalPostCount = Number(snap.val()?.id || 0) || 0;
+        }
+      });
+
+      if (currentUser) {
+        onValue(ref(db, `user_id_count/${currentUser.uid}`), (snap) => {
+          if (snap.exists()) {
+            userPostCount = Number(snap.val()?.id || 0) || 0;
+          }
+        });
+      }
 
       onValue(ref(db, "id_count"), (snap) => {
         if (!snap.exists()) return;
