@@ -602,7 +602,7 @@
     .sheet-panel {
       width: 100%;
       max-width: 680px;
-      max-height: 86vh;
+      max-height: 88vh;
       background: #ffffff;
       border-radius: 24px 24px 0 0;
       padding: 16px;
@@ -610,9 +610,36 @@
     }
     .sheet-title {
       margin: 0 0 10px;
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 800;
       color: #0f172a;
+    }
+    .policy-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 12px;
+      max-height: 230px;
+      overflow-y: auto;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #1e293b;
+      margin-bottom: 12px;
+    }
+    .policy-box h4 {
+      margin: 10px 0 4px;
+      font-size: 13.5px;
+      color: #0f172a;
+    }
+    .policy-box h4:first-child {
+      margin-top: 0;
+    }
+    .policy-box ul {
+      margin: 4px 0 8px;
+      padding-left: 18px;
+    }
+    .policy-box li {
+      margin-bottom: 4px;
     }
     .cmt-list {
       max-height: 300px;
@@ -672,7 +699,7 @@
     .btn-close-sheet {
       width: 100%;
       margin-top: 10px;
-      padding: 10px;
+      padding: 11px;
       border-radius: 12px;
       border: 1px solid #cbd5e1;
       background: #f1f5f9;
@@ -887,12 +914,50 @@
   <!-- BUY CONFIRM MODAL -->
   <div id="buy-modal" class="modal-bg">
     <div class="sheet-panel">
-      <h3 class="sheet-title">আইডি ক্রয় নিশ্চিত করুন</h3>
-      <img id="buy-banner-img" src="" alt="" style="width:100%;height:150px;object-fit:cover;border-radius:14px;margin-bottom:10px;background:#0f172a;" />
-      <p id="buy-summary-text" style="font-size:13.5px;color:#334155;margin:0 0 12px;line-height:1.5;"></p>
+      <h3 class="sheet-title">গেম আইডি কেনা ও রিফান্ড নীতিমালা</h3>
+
+      <div class="policy-box">
+        <h4>১. আইডি কেনার সাধারণ নিয়মাবলি</h4>
+        <ul>
+          <li>কেনাকাটা ও চ্যাট ফিচার ব্যবহারের জন্য ব্যবহারকারীর অ্যাকাউন্ট সক্রিয় থাকতে হবে। অ্যাকাউন্ট সাসপেন্ড বা বায়ার লক থাকলে ক্রয় কার্যক্রম সাময়িকভাবে বন্ধ থাকবে।</li>
+          <li>অর্ডার কনফার্ম করার আগে ওয়ালেটে পর্যাপ্ত ব্যালেন্স থাকতে হবে। ডিসকাউন্ট প্রযোজ্য থাকলে চূড়ান্ত মূল্য স্বয়ংক্রিয়ভাবে হিসাব হবে।</li>
+          <li>কেনার আগে পোস্টের গেম নাম, আইডি নাম, আইডি কোড, অঞ্চল, লেভেল এবং ভিডিও/বর্ণনা ভালোভাবে যাচাই করে নিতে হবে।</li>
+          <li>সব অর্ডার ও যোগাযোগ প্ল্যাটফর্মের ভেতরে সম্পন্ন করতে হবে। বাইরের কোনো ব্যক্তিগত লিংক বা মাধ্যমের লেনদেনের দায়ভার প্ল্যাটফর্ম নেবে না।</li>
+        </ul>
+
+        <h4>২. ডেলিভারি ও হ্যান্ডওভার প্রক্রিয়া</h4>
+        <ul>
+          <li>অর্ডার করার পর স্ট্যাটাস Pending হিসেবে রেকর্ড হয় এবং সেলার বা সিস্টেম ভেরিফিকেশনের মাধ্যমে আইডি লগইন/অ্যাক্সেস হস্তান্তর প্রক্রিয়া সম্পন্ন করা হয়।</li>
+          <li>আইডি হাতে পাওয়ার পর ক্রেতাকে দ্রুত লগইন করে লিংক/সিকিউরিটি তথ্য নিরাপদভাবে আপডেট করে নিতে হবে।</li>
+        </ul>
+
+        <h4>৩. রিফান্ড নীতিমালা (কখন রিফান্ড প্রযোজ্য)</h4>
+        <ul>
+          <li><strong>আইডি ডেলিভারি না পেলে:</strong> নির্ধারিত সময়ের মধ্যে সেলার আইডি হস্তান্তর করতে ব্যর্থ হলে বা অর্ডার বাতিল হলে কেটে নেওয়া টাকা ওয়ালেটে রিফান্ড করা হবে।</li>
+          <li><strong>বর্ণনার সাথে বড় ধরনের অমিল থাকলে:</strong> পোস্টে উল্লেখিত মূল তথ্যের সাথে আইডির বাস্তব অবস্থায় গুরুতর অমিল প্রমাণিত হলে রিভিউ শেষে রিফান্ড বিবেচনা করা হবে।</li>
+          <li><strong>টেকনিক্যাল বা সিস্টেম ত্রুটি:</strong> পেমেন্ট বা অর্ডার প্রসেসিংয়ে সিস্টেমজনিত ভুলের কারণে অতিরিক্ত টাকা কাটা গেলে যাচাই সাপেক্ষে ফেরত দেওয়া হবে।</li>
+        </ul>
+
+        <h4>৪. কখন রিফান্ড প্রযোজ্য নয়</h4>
+        <ul>
+          <li>ক্রেতা নিজে ভুল বুঝে বা মন পরিবর্তনের কারণে আইডি ফেরত দিতে চাইলে।</li>
+          <li>আইডি সফলভাবে হস্তান্তর ও গ্রহণ হওয়ার পর ক্রেতার অবহেলায় আইডি ব্যান, সাসপেন্ড, হ্যাক বা লগইন সমস্যা হলে।</li>
+          <li>প্ল্যাটফর্মের নিয়ম ভঙ্গ করে বা চ্যাট/অর্ডার হিস্ট্রির বাইরে লেনদেন করলে।</li>
+        </ul>
+
+        <h4>৫. অভিযোগ ও রিফান্ড আবেদন প্রক্রিয়া</h4>
+        <ul>
+          <li>কোনো সমস্যা বা রিফান্ডের প্রয়োজন হলে অর্ডার আইডি ও প্রয়োজনীয় স্ক্রিনশট/ভিডিও প্রমাণসহ সাপোর্ট বা কমপ্লেইন সেকশনের মাধ্যমে জানাতে হবে।</li>
+          <li>যাচাই-বাছাই শেষে অনুমোদিত রিফান্ড ব্যবহারকারীর প্ল্যাটফর্ম ওয়ালেটে যুক্ত করা হবে।</li>
+        </ul>
+      </div>
+
+      <img id="buy-banner-img" src="" alt="" style="width:100%;height:155px;object-fit:cover;border-radius:14px;margin-bottom:10px;background:#0f172a;" />
+      <p id="buy-summary-text" style="font-size:13.5px;font-weight:700;color:#0f172a;margin:0 0 12px;line-height:1.5;"></p>
+
       <div style="display:flex;gap:10px;">
-        <button id="buy-cancel-btn" type="button" class="btn-close-sheet" style="margin-top:0;flex:1;">এখন নয়</button>
-        <button id="buy-confirm-btn" type="button" class="auth-submit" style="flex:1;">হ্যাঁ, কিনুন</button>
+        <button id="buy-cancel-btn" type="button" class="btn-close-sheet" style="margin-top:0;flex:1;">না</button>
+        <button id="buy-confirm-btn" type="button" class="auth-submit" style="flex:1;">হ্যাঁ</button>
       </div>
       <div id="buy-status-msg" style="margin-top:8px;font-size:12px;font-weight:700;color:#b91c1c;"></div>
     </div>
@@ -953,7 +1018,6 @@
       chatLock: "true"
     };
 
-    // Default ID creation fields synced from Firebase `New_ID` and `id_count`
     let newIdDefaults = {
       setAc: "false",
       setVe: "false",
@@ -1178,7 +1242,6 @@
           await signInWithEmailAndPassword(auth, email, password);
           localStorage.setItem(SESSION_CACHE_KEY, "1");
         } else {
-          // Ensure latest New_ID and id_count before creating account
           try {
             const newIdSnap = await get(ref(db, "New_ID"));
             if (newIdSnap.exists()) applyNewIdConfig(newIdSnap.val());
@@ -1374,12 +1437,10 @@
     }
 
     function startHomeListeners() {
-      // New_ID defaults for account creation
       onValue(ref(db, "New_ID"), (snap) => {
         if (snap.exists()) applyNewIdConfig(snap.val());
       });
 
-      // id_count for user ID count
       onValue(ref(db, "id_count"), (snap) => {
         if (!snap.exists()) return;
         const val = snap.val();
@@ -1388,7 +1449,6 @@
           : String(val ?? "0").trim();
       });
 
-      // 1. User accounts (ibasu customer app)
       onValue(ref(db, "ibasu customer app"), (snap) => {
         const raw = snap.val();
         if (!raw || typeof raw !== "object") return;
@@ -1400,7 +1460,6 @@
         renderPosts();
       });
 
-      // 2. Verified Badge config (Verified_Badge_73 -> V Badge)
       onValue(ref(db, "Verified_Badge_73"), (snap) => {
         const raw = snap.val();
         const vBadge = raw && typeof raw === "object" ? (raw["V Badge"] || raw.V_Badge || raw) : null;
@@ -1414,7 +1473,6 @@
         }
       });
 
-      // 3. Home Notice (Home_Notice -> Hm Notice -> Notice)
       onValue(ref(db, "Home_Notice"), (snap) => {
         const val = snap.val();
         let msg = "";
@@ -1437,14 +1495,12 @@
         }
       });
 
-      // 4. Maintenance
       onValue(ref(db, "maintenance"), (snap) => {
         const v = snap.val();
         const active = v === true || String(v).toLowerCase() === "true" || String(v).toLowerCase() === "on";
         maintenanceBar.style.display = active ? "block" : "none";
       });
 
-      // 5. Slider (home_screen_slider) - Auto hide when empty/absent
       onValue(ref(db, "home_screen_slider"), (snap) => {
         const raw = snap.val();
         sliderSlides = [];
@@ -1461,7 +1517,6 @@
         renderSlider();
       });
 
-      // 6. Posts (Nxuri_Publish)
       onValue(ref(db, "Nxuri_Publish"), (snap) => {
         const raw = snap.val();
         postsRaw = [];
@@ -1981,7 +2036,10 @@
     function openBuyModal(post, amount, sellerName) {
       pendingBuyPost = { post, amount, sellerName };
       buyStatusMsg.textContent = "";
-      document.getElementById("buy-banner-img").src = String(post.Nxuri_Banner || "");
+      const imgSrc = String(post.Nxuri_Banner || post.Nxuri_Profile_User || "").trim();
+      const buyImg = document.getElementById("buy-banner-img");
+      buyImg.src = imgSrc;
+      buyImg.style.display = imgSrc ? "block" : "none";
       document.getElementById("buy-summary-text").textContent =
         `${post.Nxuri_Id_Title || "আইডি"} — মূল্য ৳${amount} (সেলার: ${sellerName})`;
       buyModal.classList.add("open");
