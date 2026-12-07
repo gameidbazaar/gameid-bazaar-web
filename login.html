@@ -714,7 +714,7 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         toastBar.classList.remove("show");
-      }, 3000);
+      }, 3200);
     }
 
     function setCustomLoading(show, label = "অপেক্ষা করুন...") {
@@ -747,7 +747,6 @@
       showToast(msg);
     }
 
-    // Device_Id
     function getOrCreateDeviceId() {
       const key = "gameid_bazaar_web_device_id";
       let existing = "";
@@ -769,7 +768,6 @@
 
     const Device_Id = getOrCreateDeviceId();
 
-    // sn : support_id -> help (WhatsApp, Support)
     let help = "";
     let call = "";
 
@@ -780,13 +778,6 @@
       }
     }
 
-    if (db) {
-      const supportRef = ref(db, "support_id");
-      onChildAdded(supportRef, (snap) => consumeSupportChild(snap.key, snap.val()));
-      onChildChanged(supportRef, (snap) => consumeSupportChild(snap.key, snap.val()));
-    }
-
-    // id_buy_and_sell_user lists (gmails, dv, type, fng)
     const gmails = [];
     const dv = [];
     const type = [];
@@ -798,7 +789,7 @@
 
       const rawEmailObj = val.Email ?? val.email;
       let emailStr = rawEmailObj == null ? "" : String(rawEmailObj).trim();
-      if ("null".equalsIgnoreCase ? false : emailStr.toLowerCase() === "null") emailStr = "";
+      if (emailStr.toLowerCase() === "null") emailStr = "";
 
       const rawDevObj = val["Device ID"] ?? val["Device_Id"];
       let devStr = rawDevObj == null ? "" : String(rawDevObj).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "").trim();
@@ -821,6 +812,12 @@
     }
 
     if (db) {
+      try {
+        const supportRef = ref(db, "support_id");
+        onChildAdded(supportRef, (snap) => consumeSupportChild(snap.key, snap.val()), () => {});
+        onChildChanged(supportRef, (snap) => consumeSupportChild(snap.key, snap.val()), () => {});
+      } catch (_) {}
+
       const usersRef = ref(db, "id_buy_and_sell_user");
       get(usersRef)
         .then((snap) => {
@@ -832,8 +829,11 @@
         .catch(() => {
           usersLoaded = true;
         });
-      onChildAdded(usersRef, (snap) => consumeUserChild(snap.val()));
-      onChildChanged(usersRef, (snap) => consumeUserChild(snap.val()));
+
+      try {
+        onChildAdded(usersRef, (snap) => consumeUserChild(snap.val()), () => {});
+        onChildChanged(usersRef, (snap) => consumeUserChild(snap.val()), () => {});
+      } catch (_) {}
     } else {
       usersLoaded = true;
     }
@@ -885,7 +885,6 @@
       }
     });
 
-    // Password Reset via Firebase Auth (NkTuri)
     async function triggerPasswordReset() {
       const targetEmail = resetEmailInput ? resetEmailInput.value.trim() : "";
       if (resetEmailError) {
@@ -978,7 +977,6 @@
       return `${dd}-${mmm}-${yyyy} ${hh}:${minutes} ${ampm}`;
     }
 
-    // Login Button Click
     loginBtn.addEventListener("click", async () => {
       clearFieldErrors();
 
@@ -1017,6 +1015,7 @@
 
       setCustomLoading(true, "লগইন যাচাই করা হচ্ছে...");
 
+      let currentUser = null;
       try {
         if (!NkTuri || !db) {
           setCustomLoading(false);
@@ -1025,91 +1024,11 @@
         }
 
         const cred = await signInWithEmailAndPassword(NkTuri, inputEmail, inputPass);
-        const currentUser = cred.user;
+        currentUser = cred.user;
         if (!currentUser || !currentUser.uid) {
           setCustomLoading(false);
           showToast("সেশন পাওয়া যায়নি, আবার চেষ্টা করুন।");
           return;
-        }
-
-        const currentUid = currentUser.uid.trim();
-        const safeDeviceId = Device_Id;
-        const safeModel = ((navigator.platform || "") + " " + (navigator.userAgent || "").split(")")[0].split("(")[1] || "Web").trim().slice(0, 80);
-        const safeVersion = (navigator.userAgent || "").slice(0, 80);
-
-        const userSnap = await get(ref(db, `id_buy_and_sell_user/${currentUid}`));
-        let dbDeviceId = "";
-        let dbPin = "";
-        let dbAccountType = "";
-
-        if (userSnap.exists()) {
-          const uVal = userSnap.val() || {};
-          const devObj = uVal["Device ID"] ?? uVal["Device_Id"];
-          if (devObj != null) dbDeviceId = String(devObj).trim();
-          if (dbDeviceId.toLowerCase() === "null") dbDeviceId = "";
-
-          const pinObj = uVal["PIN"] ?? uVal["Pin"] ?? uVal["pin"];
-          if (pinObj != null) dbPin = String(pinObj).trim();
-          if (dbPin.toLowerCase() === "null") dbPin = "";
-
-          const typeObj = uVal["Account Type"];
-          if (typeObj != null) dbAccountType = String(typeObj).trim();
-          if (dbAccountType.toLowerCase() === "null") dbAccountType = "";
-        }
-
-        if (dbDeviceId && safeDeviceId && dbDeviceId !== safeDeviceId) {
-          setCustomLoading(false);
-          try {
-            await signOut(NkTuri);
-          } catch (_) {}
-          openSupportDialog(
-            "ডিভাইস যাচাই প্রয়োজন",
-            "এই অ্যাকাউন্টটি ইতিমধ্যে অন্য একটি ডিভাইসে লগইন করা আছে। অন্য ডিভাইস থেকে লগআউট করতে বা ডিভাইস পরিবর্তন করতে চাইলে অনুগ্রহ করে সাপোর্টে যোগাযোগ করুন।",
-            "চ্যাট করুন"
-          );
-          return;
-        }
-
-        const ma = {
-          "Device Model": safeModel,
-          "Device Version": safeVersion
-        };
-        if (!dbDeviceId && safeDeviceId) {
-          ma["Device ID"] = safeDeviceId;
-        }
-        if (dbAccountType) {
-          ma["Account Type"] = dbAccountType;
-        }
-        await update(ref(db, `id_buy_and_sell_user/${currentUid}`), ma);
-
-        const hasPinLock =
-          Boolean(dbPin) &&
-          dbPin.toLowerCase() !== "false" &&
-          dbPin.toLowerCase() !== "null" &&
-          /^[0-9]{4,8}$/.test(dbPin);
-
-        const historyRef = push(ref(db, "user_history"));
-        const generatedKey = historyRef.key;
-        if (generatedKey) {
-          const lo = {
-            Hold: "Login",
-            Number: "New Device Login",
-            TrxId: safeModel,
-            Amount: formatNowDateTime(),
-            Key: generatedKey,
-            Uid: currentUid,
-            Status: "Login Successful",
-            date: ""
-          };
-          await update(ref(db, `user_history/${generatedKey}`), lo);
-        }
-
-        setCustomLoading(false);
-        showToast("লগইন সফল হয়েছে!");
-        if (hasPinLock) {
-          window.location.replace("./pin.html");
-        } else {
-          window.location.replace("./kajmaf838.html");
         }
       } catch (err) {
         setCustomLoading(false);
@@ -1154,6 +1073,103 @@
         } else {
           showToast("লগইন করা যায়নি: " + (err?.code || err?.message || "আবার চেষ্টা করুন।"));
         }
+        return;
+      }
+
+      // Auth succeeded -> Check Device Bind & User Node in Realtime DB
+      const currentUid = currentUser.uid.trim();
+      const safeDeviceId = Device_Id;
+      const safeModel = ((navigator.platform || "") + " " + ((navigator.userAgent || "").split(")")[0].split("(")[1] || "Web")).trim().slice(0, 80);
+      const safeVersion = (navigator.userAgent || "").slice(0, 80);
+
+      let dbDeviceId = "";
+      let dbPin = "";
+      let dbAccountType = "";
+
+      try {
+        const userSnap = await get(ref(db, `id_buy_and_sell_user/${currentUid}`));
+        if (userSnap.exists()) {
+          const uVal = userSnap.val() || {};
+          const devObj = uVal["Device ID"] ?? uVal["Device_Id"];
+          if (devObj != null) dbDeviceId = String(devObj).trim();
+          if (dbDeviceId.toLowerCase() === "null") dbDeviceId = "";
+
+          const pinObj = uVal["PIN"] ?? uVal["Pin"] ?? uVal["pin"];
+          if (pinObj != null) dbPin = String(pinObj).trim();
+          if (dbPin.toLowerCase() === "null") dbPin = "";
+
+          const typeObj = uVal["Account Type"];
+          if (typeObj != null) dbAccountType = String(typeObj).trim();
+          if (dbAccountType.toLowerCase() === "null") dbAccountType = "";
+        }
+      } catch (dbErr) {
+        setCustomLoading(false);
+        showToast("id_buy_and_sell_user পারমিশন এরর: " + (dbErr?.message || "Permission denied"));
+        return;
+      }
+
+      // Device binding verification
+      if (dbDeviceId && safeDeviceId && dbDeviceId !== safeDeviceId) {
+        setCustomLoading(false);
+        try {
+          await signOut(NkTuri);
+        } catch (_) {}
+        openSupportDialog(
+          "ডিভাইস যাচাই প্রয়োজন",
+          "এই অ্যাকাউন্টটি ইতিমধ্যে অন্য একটি ডিভাইসে লগইন করা আছে। অন্য ডিভাইস থেকে লগআউট করতে বা ডিভাইস পরিবর্তন করতে চাইলে অনুগ্রহ করে সাপোর্টে যোগাযোগ করুন।",
+          "চ্যাট করুন"
+        );
+        return;
+      }
+
+      try {
+        const ma = {
+          "Device Model": safeModel,
+          "Device Version": safeVersion
+        };
+        if (!dbDeviceId && safeDeviceId) {
+          ma["Device ID"] = safeDeviceId;
+        }
+        if (dbAccountType) {
+          ma["Account Type"] = dbAccountType;
+        }
+        await update(ref(db, `id_buy_and_sell_user/${currentUid}`), ma);
+      } catch (updErr) {
+        setCustomLoading(false);
+        showToast("ডিভাইস আপডেট পারমিশন এরর: " + (updErr?.message || "Permission denied"));
+        return;
+      }
+
+      const hasPinLock =
+        Boolean(dbPin) &&
+        dbPin.toLowerCase() !== "false" &&
+        dbPin.toLowerCase() !== "null" &&
+        /^[0-9]{4,8}$/.test(dbPin);
+
+      try {
+        const historyRef = push(ref(db, "user_history"));
+        const generatedKey = historyRef.key;
+        if (generatedKey) {
+          const lo = {
+            Hold: "Login",
+            Number: "New Device Login",
+            TrxId: safeModel,
+            Amount: formatNowDateTime(),
+            Key: generatedKey,
+            Uid: currentUid,
+            Status: "Login Successful",
+            date: ""
+          };
+          await update(ref(db, `user_history/${generatedKey}`), lo);
+        }
+      } catch (_) {}
+
+      setCustomLoading(false);
+      showToast("লগইন সফল হয়েছে!");
+      if (hasPinLock) {
+        window.location.replace("./pin.html");
+      } else {
+        window.location.replace("./kajmaf838.html");
       }
     });
   </script>
