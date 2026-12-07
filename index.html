@@ -206,6 +206,9 @@
       padding: 8px 10px 10px;
       border-bottom: 1px solid #e2e8f0;
     }
+    .slider-stage {
+      margin-bottom: 8px;
+    }
     .slider-card {
       position: relative;
       border-radius: 14px;
@@ -240,7 +243,6 @@
       background: #2563eb;
     }
     .notice-strip {
-      margin-top: 8px;
       background: #fff9c4;
       border: 1px solid #fde047;
       border-radius: 10px;
@@ -767,12 +769,14 @@
 
     <!-- Slider + Notice -->
     <div id="slider-body" class="slider-wrap">
-      <div class="slider-card">
-        <img id="slider-img" src="" alt="Slider Banner" />
+      <div id="slider-stage" class="slider-stage hidden">
+        <div class="slider-card">
+          <img id="slider-img" src="" alt="Slider Banner" />
+        </div>
+        <div id="slider-dots" class="slider-dots"></div>
       </div>
-      <div id="slider-dots" class="slider-dots"></div>
 
-      <div class="notice-strip">
+      <div id="notice-strip" class="notice-strip">
         <span>📢</span>
         <span id="notice-text">আসসালামুয়ালাইকুম প্রিয় গ্রাহক...</span>
       </div>
@@ -938,8 +942,10 @@
     const toggleSliderBtn = document.getElementById("toggle-slider-btn");
     const toggleSliderText = document.getElementById("toggle-slider-text");
     const sliderBody = document.getElementById("slider-body");
+    const sliderStage = document.getElementById("slider-stage");
     const sliderImg = document.getElementById("slider-img");
     const sliderDots = document.getElementById("slider-dots");
+    const noticeStrip = document.getElementById("notice-strip");
     const noticeText = document.getElementById("notice-text");
     const postsFeed = document.getElementById("posts-feed");
     const emptyFeed = document.getElementById("empty-feed");
@@ -1157,12 +1163,21 @@
       onValue(ref(db, "Home_Notice"), (snap) => {
         const val = snap.val();
         if (!val) {
-          noticeText.textContent = "আসসালামুয়ালাইকুম প্রিয় গ্রাহক...";
+          noticeText.textContent = "";
+          noticeStrip.classList.add("hidden");
           return;
         }
-        if (typeof val === "string") noticeText.textContent = val;
+        let msg = "";
+        if (typeof val === "string") msg = val.trim();
         else if (typeof val === "object") {
-          noticeText.textContent = String(val.notice || val.text || val.message || Object.values(val)[0] || "নোটিস");
+          msg = String(val.notice || val.text || val.message || Object.values(val)[0] || "").trim();
+        }
+        if (!msg) {
+          noticeText.textContent = "";
+          noticeStrip.classList.add("hidden");
+        } else {
+          noticeText.textContent = msg;
+          noticeStrip.classList.remove("hidden");
         }
       });
 
@@ -1173,15 +1188,16 @@
         maintenanceBar.style.display = active ? "block" : "none";
       });
 
-      // Slider (home_screen_slider)
+      // Slider (home_screen_slider) - Auto hide when empty/absent
       onValue(ref(db, "home_screen_slider"), (snap) => {
         const raw = snap.val();
         sliderSlides = [];
         if (raw && typeof raw === "object") {
-          Object.values(raw).forEach((item) => {
+          const entries = Array.isArray(raw) ? raw : Object.values(raw);
+          entries.forEach((item) => {
             if (item && typeof item === "object") {
-              const imgUrl = String(item["img url"] || item.img_url || item.image || "").trim();
-              const actUrl = String(item["activity url"] || item.activity_url || item.url || "").trim();
+              const imgUrl = String(item["img url"] || item.img_url || item.image || item.img || "").trim();
+              const actUrl = String(item["activity url"] || item.activity_url || item.url || item.link || "").trim();
               if (imgUrl) sliderSlides.push({ imgUrl, actUrl });
             }
           });
@@ -1210,40 +1226,77 @@
       });
     }
 
-    function renderSlider() {
-      if (sliderTimer) clearInterval(sliderTimer);
+    function hideSliderStage() {
+      if (sliderTimer) {
+        clearInterval(sliderTimer);
+        sliderTimer = null;
+      }
+      sliderImg.removeAttribute("src");
+      sliderImg.onclick = null;
       sliderDots.innerHTML = "";
-      if (!sliderSlides.length) {
-        sliderImg.src = "";
+      sliderStage.classList.add("hidden");
+    }
+
+    function renderSlider() {
+      if (sliderTimer) {
+        clearInterval(sliderTimer);
+        sliderTimer = null;
+      }
+      sliderDots.innerHTML = "";
+
+      if (!Array.isArray(sliderSlides) || sliderSlides.length === 0) {
+        hideSliderStage();
         return;
       }
+
+      sliderStage.classList.remove("hidden");
       sliderIndex = sliderIndex % sliderSlides.length;
+
+      sliderImg.onerror = () => {
+        const current = sliderSlides[sliderIndex];
+        sliderSlides = sliderSlides.filter((s) => s !== current);
+        if (sliderSlides.length === 0) {
+          hideSliderStage();
+        } else {
+          renderSlider();
+        }
+      };
+
       const showAt = (idx) => {
-        sliderIndex = idx;
-        const slide = sliderSlides[idx];
+        if (!sliderSlides.length) {
+          hideSliderStage();
+          return;
+        }
+        sliderIndex = ((idx % sliderSlides.length) + sliderSlides.length) % sliderSlides.length;
+        const slide = sliderSlides[sliderIndex];
         sliderImg.src = slide.imgUrl;
         sliderImg.onclick = () => {
           if (slide.actUrl) window.open(slide.actUrl, "_blank", "noopener");
         };
         Array.from(sliderDots.children).forEach((dot, dIdx) => {
-          dot.classList.toggle("active", dIdx === idx);
+          dot.classList.toggle("active", dIdx === sliderIndex);
         });
       };
 
-      sliderSlides.forEach((_, idx) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "dot" + (idx === sliderIndex ? " active" : "");
-        b.addEventListener("click", () => showAt(idx));
-        sliderDots.appendChild(b);
-      });
+      if (sliderSlides.length > 1) {
+        sliderSlides.forEach((_, idx) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "dot" + (idx === sliderIndex ? " active" : "");
+          b.addEventListener("click", () => showAt(idx));
+          sliderDots.appendChild(b);
+        });
+      }
+
       showAt(sliderIndex);
 
-      sliderTimer = setInterval(() => {
-        if (sliderSlides.length > 1) {
-          showAt((sliderIndex + 1) % sliderSlides.length);
-        }
-      }, 3500);
+      if (sliderSlides.length > 1) {
+        sliderTimer = setInterval(() => {
+          if (sliderSlides.length > 1) {
+            showAt(sliderIndex + 1);
+          }
+        }, 3500);
+      }
     }
 
     function fetchSellerInfo(sellerUid) {
@@ -1421,12 +1474,10 @@
           </div>
         `;
 
-        // Avatar -> Profile Sheet
         card.querySelector(".avatar-circle").addEventListener("click", () => {
           if (sellerUid) openSellerProfile(sellerUid, seller.name);
         });
 
-        // Follow button
         const followBtnEl = card.querySelector(".follow-btn");
         if (followBtnEl && sellerUid) {
           followBtnEl.addEventListener("click", async () => {
@@ -1449,26 +1500,22 @@
           });
         }
 
-        // Video button
         card.querySelector(".btn-video").addEventListener("click", () => {
           const vidUrl = String(p.Nxuri_Gm_Video || "").trim();
           if (vidUrl) window.open(vidUrl, "_blank", "noopener");
           else alert("ভিডিও লিংক পাওয়া যায় নি");
         });
 
-        // Copy UID
         card.querySelector(".code-val").addEventListener("click", async () => {
           const codeTxt = String(p.Nxuri_Gm_Uid || "");
           try { await navigator.clipboard.writeText(codeTxt); } catch (e) {}
           alert("আইডি কোড কপি হয়েছে");
         });
 
-        // Buy button
         card.querySelector(".btn-buy").addEventListener("click", () => {
           openBuyModal(p, finalAmount, seller.name);
         });
 
-        // Support (Chat / Phone)
         card.querySelector(".btn-support").addEventListener("click", async () => {
           if (!currentUser) return alert("আগে লগইন করুন");
           if (myProfile.chatLock !== "true") return alert("সিস্টেম ব্লক");
@@ -1493,7 +1540,6 @@
           }
         });
 
-        // Like button
         card.querySelector(".like-pill").addEventListener("click", async () => {
           if (!currentUser || !p.key) return alert("আগে লগইন করুন");
           const willLike = !likedCache[p.key]?.likedByMe;
@@ -1511,7 +1557,6 @@
           }
         });
 
-        // Open Comments Sheet
         const openCmt = () => openCommentSheet(p.key, sellerUid, String(p.Nxuri_Id_Title || "কমেন্টসমূহ"));
         card.querySelector(".comment-pill").addEventListener("click", openCmt);
         card.querySelector(".last-comment-box").addEventListener("click", openCmt);
