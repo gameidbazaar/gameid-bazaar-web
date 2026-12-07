@@ -430,17 +430,17 @@
 
       <div class="two-col">
         <div class="field-group">
-          <label class="field-label" for="fname_input">ফার্স্ট নেম</label>
+          <label class="field-label" for="fname_input">প্রথম নেম</label>
           <div id="fname-box" class="input-box">
-            <input id="fname_input" type="text" placeholder="ফার্স্ট নেম লিখুন" autocomplete="given-name" />
+            <input id="fname_input" type="text" placeholder="প্রথম নেম লিখুন" autocomplete="given-name" />
           </div>
           <div id="fname-msg" class="msg-text"></div>
         </div>
 
         <div class="field-group">
-          <label class="field-label" for="lname_input">লাস্ট নেম</label>
+          <label class="field-label" for="lname_input">শেষ নাম</label>
           <div id="lname-box" class="input-box">
-            <input id="lname_input" type="text" placeholder="লাস্ট নেম লিখুন" autocomplete="family-name" />
+            <input id="lname_input" type="text" placeholder="শেষ নাম লিখুন" autocomplete="family-name" />
           </div>
           <div id="lname-msg" class="msg-text"></div>
         </div>
@@ -488,7 +488,7 @@
       <div class="field-group">
         <label class="field-label" for="phone_input">মোবাইল নাম্বার</label>
         <div id="phone-box" class="input-box">
-          <input id="phone_input" type="tel" inputmode="tel" placeholder="মোবাইল নাম্বার লিখুন" autocomplete="tel" />
+          <input id="phone_input" type="tel" inputmode="tel" value="+88" placeholder="+8801XXXXXXXXX" autocomplete="tel" />
         </div>
         <div id="phone-msg" class="msg-text"></div>
       </div>
@@ -685,6 +685,57 @@
       }
     }
 
+    // Always keep +88 prefix in phone input and append typed digits/number cleanly
+    function formatPhoneWithPlus88() {
+      let raw = String(phoneInput.value || "");
+      // Convert Bangla digits if any
+      const bnMap = { "০": "0", "১": "1", "২": "2", "৩": "3", "৪": "4", "৫": "5", "৬": "6", "৭": "7", "৮": "8", "৯": "9" };
+      raw = raw.replace(/[০-৯]/g, (d) => bnMap[d]);
+
+      let digitsOnly = raw.replace(/[^0-9]/g, "");
+      if (digitsOnly.startsWith("880")) {
+        digitsOnly = "0" + digitsOnly.slice(3);
+      } else if (digitsOnly.startsWith("88") && digitsOnly.length > 11) {
+        digitsOnly = digitsOnly.slice(2);
+      }
+
+      const formatted = "+88" + digitsOnly;
+      if (phoneInput.value !== formatted) {
+        phoneInput.value = formatted;
+      }
+      return formatted;
+    }
+
+    // Returns canonical 11-digit BD local number (01XXXXXXXXX) when possible
+    function getCanonical11Digit(raw) {
+      const bnMap = { "০": "0", "১": "1", "২": "2", "৩": "3", "৪": "4", "৫": "5", "৬": "6", "৭": "7", "৮": "8", "৯": "9" };
+      const cleaned = String(raw || "").replace(/[০-৯]/g, (d) => bnMap[d]).replace(/[^0-9]/g, "");
+      if (!cleaned) return "";
+      if (cleaned.startsWith("880") && cleaned.length >= 13) {
+        return cleaned.slice(2, 13);
+      }
+      if (cleaned.startsWith("88") && cleaned.length >= 12) {
+        const rest = cleaned.slice(2);
+        return rest.startsWith("0") ? rest.slice(0, 11) : ("0" + rest).slice(0, 11);
+      }
+      if (cleaned.startsWith("0") && cleaned.length >= 11) {
+        return cleaned.slice(0, 11);
+      }
+      if (cleaned.length === 10 && cleaned.startsWith("1")) {
+        return "0" + cleaned;
+      }
+      return cleaned;
+    }
+
+    function getFinalSavePhone() {
+      const formatted = formatPhoneWithPlus88();
+      const canonical = getCanonical11Digit(formatted);
+      if (/^01[0-9]{9}$/.test(canonical)) {
+        return "+88" + canonical;
+      }
+      return formatted;
+    }
+
     function getOrCreateDeviceId() {
       const key = "gameid_bazaar_web_device_id";
       let existing = "";
@@ -706,7 +757,6 @@
 
     const Device_Id = getOrCreateDeviceId();
 
-    // Hidden ID Create default strings (eid : hidden_id_create -> New_ID)
     const hiddenDefaults = {
       setAc: "false",
       setVe: "false",
@@ -787,13 +837,27 @@
       }
     }
 
-    // Existing phones & emails from ibasu customer app + gm id + mobile_number
-    const existingPhones = new Set();
+    const existingPhoneKeys = new Set();
     const existingEmails = new Set();
     let currentIdCount = "0";
 
-    function normalizePhone(raw) {
-      return String(raw || "").replace(/[^0-9+]/g, "").trim();
+    function addPhoneToRegistry(rawPhone) {
+      const canon11 = getCanonical11Digit(rawPhone);
+      if (canon11) existingPhoneKeys.add(canon11);
+      const digitsOnly = String(rawPhone || "").replace(/[^0-9]/g, "");
+      if (digitsOnly) existingPhoneKeys.add(digitsOnly);
+    }
+
+    function isPhoneAlreadyRegistered(rawPhone) {
+      const canon11 = getCanonical11Digit(rawPhone);
+      const digitsOnly = String(rawPhone || "").replace(/[^0-9]/g, "");
+      if (canon11 && canon11.length >= 10 && existingPhoneKeys.has(canon11)) {
+        return true;
+      }
+      if (digitsOnly && digitsOnly.length >= 10 && existingPhoneKeys.has(digitsOnly)) {
+        return true;
+      }
+      return false;
     }
 
     function normalizeEmail(raw) {
@@ -803,18 +867,19 @@
     function registerUserRecord(val) {
       if (!val || typeof val !== "object") return;
       const em = normalizeEmail(val.Email ?? val.email ?? val.gmails);
-      const ph = normalizePhone(val.Number ?? val.number ?? val.Phone ?? val.phone);
+      const ph = val.Number ?? val.number ?? val.Phone ?? val.phone;
       if (em) existingEmails.add(em);
-      if (ph) existingPhones.add(ph);
+      if (ph) addPhoneToRegistry(ph);
     }
 
     function evaluatePhoneLive() {
-      const ph = normalizePhone(phoneInput.value);
-      if (!ph) {
+      const formatted = formatPhoneWithPlus88();
+      const extraPart = formatted.slice(3);
+      if (!extraPart) {
         setFieldMessage(phoneBox, phoneMsg, "", "");
         return false;
       }
-      if (existingPhones.has(ph)) {
+      if (isPhoneAlreadyRegistered(formatted)) {
         setFieldMessage(phoneBox, phoneMsg, "এই নাম্বারে ইতিমধ্যে একটি অ্যাকাউন্ট রেজিস্টার রয়েছে।", "error");
         return true;
       }
@@ -836,13 +901,15 @@
       return false;
     }
 
+    phoneInput.addEventListener("focus", () => {
+      formatPhoneWithPlus88();
+    });
     phoneInput.addEventListener("input", evaluatePhoneLive);
     phoneInput.addEventListener("change", evaluatePhoneLive);
     emailInput.addEventListener("input", evaluateEmailLive);
     emailInput.addEventListener("change", evaluateEmailLive);
 
     if (db) {
-      // Load hidden_id_create
       try {
         const hidRef = ref(db, HIDDEN_CREATE_PATH);
         get(hidRef).then((snap) => {
@@ -854,7 +921,6 @@
         onChildChanged(hidRef, (snap) => applyNewIdHiddenData(snap.key, snap.val()), () => {});
       } catch (_) {}
 
-      // Load existing users from ibasu customer app
       try {
         const usersRef = ref(db, USER_DB_PATH);
         get(usersRef).then((snap) => {
@@ -876,7 +942,6 @@
         }, () => {});
       } catch (_) {}
 
-      // Also check gm id & mobile_number if readable
       try {
         const gmRef = ref(db, GMAIL_DB_PATH);
         get(gmRef).then((snap) => {
@@ -897,15 +962,14 @@
           if (snap.exists()) {
             snap.forEach((ch) => {
               const v = ch.val();
-              const ph = normalizePhone(typeof v === "string" ? v : (v?.number ?? v?.Number ?? v?.phone));
-              if (ph) existingPhones.add(ph);
+              const ph = typeof v === "string" ? v : (v?.number ?? v?.Number ?? v?.phone);
+              if (ph) addPhoneToRegistry(ph);
             });
             evaluatePhoneLive();
           }
         }).catch(() => {});
       } catch (_) {}
 
-      // Load user_id_count -> id_count -> count
       try {
         const idCountRef = ref(db, ID_COUNT_DB_PATH);
         get(idCountRef).then((snap) => {
@@ -1008,18 +1072,19 @@
       const rawDob = dobInput.value.trim();
       const dnVal = religionSelect.value.trim();
       const gnVal = genderSelect.value.trim();
-      const cnVal = phoneInput.value.trim();
+      const cnVal = getFinalSavePhone();
+      const extraPhoneDigits = cnVal.replace(/^\+88/, "").trim();
       const imVal = emailInput.value.trim();
       const passVal = passInput.value;
 
       let hasValidationError = false;
 
       if (!fnVal) {
-        setFieldMessage(fnameBox, fnameMsg, "ফার্স্ট নেম লিখুন।", "error");
+        setFieldMessage(fnameBox, fnameMsg, "প্রথম নেম লিখুন।", "error");
         hasValidationError = true;
       }
       if (!lnVal) {
-        setFieldMessage(lnameBox, lnameMsg, "লাস্ট নেম লিখুন।", "error");
+        setFieldMessage(lnameBox, lnameMsg, "শেষ নাম লিখুন।", "error");
         hasValidationError = true;
       }
       if (!rawDob) {
@@ -1034,7 +1099,7 @@
         setFieldMessage(genderBox, genderMsg, "লিঙ্গ নির্বাচন করুন।", "error");
         hasValidationError = true;
       }
-      if (!cnVal) {
+      if (!extraPhoneDigits) {
         setFieldMessage(phoneBox, phoneMsg, "মোবাইল নাম্বার লিখুন।", "error");
         hasValidationError = true;
       } else if (evaluatePhoneLive()) {
@@ -1065,7 +1130,6 @@
 
       setCustomLoading(true, "অ্যাকাউন্ট তৈরি ও তথ্য যাচাই হচ্ছে...");
 
-      // Re-check latest database state right before creating account
       try {
         if (db) {
           const latestSnap = await get(ref(db, USER_DB_PATH));
@@ -1083,7 +1147,7 @@
         }
       } catch (_) {}
 
-      const phoneTaken = existingPhones.has(normalizePhone(cnVal));
+      const phoneTaken = isPhoneAlreadyRegistered(cnVal);
       const emailTaken = existingEmails.has(normalizeEmail(imVal));
 
       if (phoneTaken || emailTaken) {
