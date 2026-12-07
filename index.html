@@ -301,22 +301,25 @@
       font-weight: 700;
       color: #0f172a;
     }
-    .verified-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      background: #dbeafe;
-      color: #1d4ed8;
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
-    .verified-pill img {
-      width: 14px;
-      height: 14px;
+    .badge-only-img {
+      width: 18px;
+      height: 18px;
       object-fit: contain;
       border-radius: 999px;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    .badge-only-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-size: 11px;
+      font-weight: 800;
     }
     .follow-btn {
       padding: 5px 11px;
@@ -701,6 +704,14 @@
   </style>
 </head>
 <body>
+  <script>
+    const SESSION_CACHE_KEY = "gameid_bazaar_logged_in";
+    const hasCachedSession = localStorage.getItem(SESSION_CACHE_KEY) === "1";
+    document.write(`<style id="boot-visibility">${
+      hasCachedSession ? "#auth-screen{display:none!important;}" : "#home-shell{display:none!important;}"
+    }</style>`);
+  </script>
+
   <!-- LOGIN / REGISTER -->
   <div id="auth-screen" class="auth-screen">
     <div class="auth-card">
@@ -767,7 +778,7 @@
   </div>
 
   <!-- HOME WEB PORTAL -->
-  <div id="home-shell" class="app-shell hidden">
+  <div id="home-shell" class="app-shell">
     <div id="suspend-banner" class="suspend-banner">
       🚫 আপনার অ্যাকাউন্টটি সাময়িকভাবে সাসপেন্ড করা হয়েছে। বিস্তারিত জানতে সাপোর্টে যোগাযোগ করুন।
     </div>
@@ -778,7 +789,7 @@
 
     <!-- Top Search Header -->
     <div class="top-search-bar">
-      <input id="search-input" type="text" class="search-box" placeholder="অনুসন্ধান করুন (আইডি কোড, গেম বা নাম)..." />
+      <input id="search-input" type="text" class="search-box" placeholder="অনুসন্ধান করুন" />
       <button id="refresh-btn" type="button" class="icon-btn">রিফ্রেশ</button>
       <button id="logout-btn" type="button" class="logout-chip">Logout</button>
     </div>
@@ -892,6 +903,8 @@
     import {
       getAuth,
       onAuthStateChanged,
+      setPersistence,
+      browserLocalPersistence,
       signInWithEmailAndPassword,
       createUserWithEmailAndPassword,
       updateProfile,
@@ -924,6 +937,7 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getDatabase(app);
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
 
     let authMode = "login";
     let currentUser = null;
@@ -938,6 +952,43 @@
       buyerLock: "true",
       chatLock: "true"
     };
+
+    // Default ID creation fields synced from Firebase `New_ID` and `id_count`
+    let newIdDefaults = {
+      setAc: "false",
+      setVe: "false",
+      setCo: "0",
+      setBl: "0",
+      setWbl: "0",
+      setTBI: "0",
+      setTAD: "0",
+      setTW: "0",
+      setIP: "0",
+      setEV: "false",
+      setNV: "false",
+      setAT: "user",
+      setST: "active",
+      setBN: "false",
+      setTC: "0",
+      setADMT: "0",
+      setWT: "0",
+      setFL: "0",
+      setLK: "0",
+      setRV: "0",
+      setFN: "0",
+      setLD: "0",
+      setCT: "false",
+      setADL: "false",
+      setWDL: "false",
+      setBYL: "false",
+      setCHT: "false",
+      setPRM: "false",
+      setPEN: "",
+      setFNG: "false",
+      setLMT: "0",
+      idCount: "0"
+    };
+
     let badgeAssets = { blue: "", red: "", green: "" };
     let postsRaw = [];
     let sliderSlides = [];
@@ -984,6 +1035,75 @@
     const noticeText = document.getElementById("notice-text");
     const postsFeed = document.getElementById("posts-feed");
     const emptyFeed = document.getElementById("empty-feed");
+
+    function setScreenState(loggedIn) {
+      const bootStyle = document.getElementById("boot-visibility");
+      if (bootStyle) bootStyle.remove();
+      if (loggedIn) {
+        localStorage.setItem(SESSION_CACHE_KEY, "1");
+        authScreen.classList.add("hidden");
+        homeShell.classList.remove("hidden");
+      } else {
+        localStorage.removeItem(SESSION_CACHE_KEY);
+        homeShell.classList.add("hidden");
+        authScreen.classList.remove("hidden");
+      }
+    }
+
+    function readFieldOrDefault(obj, key, fallback) {
+      if (!obj || typeof obj !== "object") return fallback;
+      const val = obj[key];
+      if (val === undefined || val === null) return fallback;
+      const str = String(val).trim();
+      return str === "" ? fallback : str;
+    }
+
+    function applyNewIdConfig(rawNewId) {
+      if (!rawNewId || typeof rawNewId !== "object") return;
+      let setAc = readFieldOrDefault(rawNewId, "create_Ac", "false");
+      let setVe = readFieldOrDefault(rawNewId, "create_badge", "false");
+      let setCo = readFieldOrDefault(rawNewId, "create_gold", "0");
+      let setBl = readFieldOrDefault(rawNewId, "create_blance", "0");
+      let setWbl = readFieldOrDefault(rawNewId, "create_wblance", "0");
+      let setTBI = readFieldOrDefault(rawNewId, "create_totalidbuy", "0");
+      let setTAD = readFieldOrDefault(rawNewId, "creare_totaladm", "0");
+      let setTW = readFieldOrDefault(rawNewId, "create_totalwithraw", "0");
+      let setIP = readFieldOrDefault(rawNewId, "create_idpost", "0");
+      let setEV = readFieldOrDefault(rawNewId, "create_emverified", "false");
+      let setNV = readFieldOrDefault(rawNewId, "create_nmverified", "false");
+      let setAT = readFieldOrDefault(rawNewId, "create_actype", "user");
+      let setST = readFieldOrDefault(rawNewId, "create_status", "active");
+      let setBN = readFieldOrDefault(rawNewId, "create_ban", "false");
+      let setTC = readFieldOrDefault(rawNewId, "create_totalcmp", "0");
+      let setADMT = readFieldOrDefault(rawNewId, "create_admtk", "0");
+      let setWT = readFieldOrDefault(rawNewId, "create_withrawtk", "0");
+      let setFL = readFieldOrDefault(rawNewId, "create_followers", "0");
+      let setLK = readFieldOrDefault(rawNewId, "create_liked", "0");
+      let setRV = readFieldOrDefault(rawNewId, "create_review", "0");
+      let setFN = readFieldOrDefault(rawNewId, "create_following", "0");
+      let setLD = readFieldOrDefault(rawNewId, "create_like", "0");
+      let setCT = readFieldOrDefault(rawNewId, "create_creator", "false");
+      let setADL = readFieldOrDefault(rawNewId, "create_addmoneylock", "false");
+      let setWDL = readFieldOrDefault(rawNewId, "create_withdrawlock", "false");
+      let setBYL = readFieldOrDefault(rawNewId, "create_buyerlock", "false");
+      let setCHT = readFieldOrDefault(rawNewId, "create_chatlock", "false");
+      let setPRM = readFieldOrDefault(rawNewId, "create_premium", "false");
+      let setPEN = readFieldOrDefault(rawNewId, "create_pin", "");
+      let setFNG = readFieldOrDefault(rawNewId, "create_fingerprint", "false");
+      let setLMT = readFieldOrDefault(rawNewId, "create_post limit", "0");
+
+      if (setBl.startsWith("-")) setBl = "0";
+      if (setWbl.startsWith("-")) setWbl = "0";
+      if (setCo.startsWith("-")) setCo = "0";
+
+      newIdDefaults = {
+        ...newIdDefaults,
+        setAc, setVe, setCo, setBl, setWbl, setTBI, setTAD, setTW, setIP,
+        setEV, setNV, setAT, setST, setBN, setTC, setADMT, setWT, setFL,
+        setLK, setRV, setFN, setLD, setCT, setADL, setWDL, setBYL, setCHT,
+        setPRM, setPEN, setFNG, setLMT
+      };
+    }
 
     function parseBool(v) {
       if (typeof v === "boolean") return v;
@@ -1056,7 +1176,23 @@
       try {
         if (authMode === "login") {
           await signInWithEmailAndPassword(auth, email, password);
+          localStorage.setItem(SESSION_CACHE_KEY, "1");
         } else {
+          // Ensure latest New_ID and id_count before creating account
+          try {
+            const newIdSnap = await get(ref(db, "New_ID"));
+            if (newIdSnap.exists()) applyNewIdConfig(newIdSnap.val());
+          } catch (_) {}
+          try {
+            const cntSnap = await get(ref(db, "id_count"));
+            if (cntSnap.exists()) {
+              const cv = cntSnap.val();
+              newIdDefaults.idCount = typeof cv === "object" && cv !== null
+                ? String(cv.count ?? "0").trim()
+                : String(cv ?? "0").trim();
+            }
+          } catch (_) {}
+
           const fnVal = document.getElementById("reg-fname").value.trim();
           const lnVal = document.getElementById("reg-lname").value.trim();
           const btVal = document.getElementById("reg-dob").value.trim();
@@ -1085,42 +1221,46 @@
             "Email": email,
             "Profile": "",
             "Device ID": "web_browser",
-            "Account Active": "false",
-            "Verified Badge": "false",
-            "Coins": "0",
-            "Total ID Buy": "0",
-            "Total Add Money": "0",
-            "Total Withraw": "0",
-            "ID Post": "0",
-            "Email Verified": "false",
-            "Number Verified": "false",
-            "Account Type": "user",
-            "status": "active",
-            "Suspension": "false",
+            "Account Active": newIdDefaults.setAc,
+            "Verified Badge": newIdDefaults.setVe,
+            "Coins": newIdDefaults.setCo,
+            "Balance": newIdDefaults.setBl,
+            "Withraw Balance": newIdDefaults.setWbl,
+            "Total ID Buy": newIdDefaults.setTBI,
+            "Total Add Money": newIdDefaults.setTAD,
+            "Total Withraw": newIdDefaults.setTW,
+            "ID Post": newIdDefaults.setIP,
+            "Email Verified": newIdDefaults.setEV,
+            "Number Verified": newIdDefaults.setNV,
+            "Account Type": newIdDefaults.setAT,
+            "status": newIdDefaults.setST,
+            "Suspension": newIdDefaults.setBN,
             "Device Model": navigator.platform || "Web",
             "Device Version": navigator.userAgent || "Browser",
-            "Total Complaint": "0",
-            "Add Money Tk": "0",
-            "Withdraw Tk": "0",
+            "Total Complaint": newIdDefaults.setTC,
+            "Add Money Tk": newIdDefaults.setADMT,
+            "Withdraw Tk": newIdDefaults.setWT,
             "One Signal": "no_id",
-            "Followers": "0",
-            "Liked": "0",
-            "Review": "0",
-            "Following": "0",
-            "Like": "0",
-            "Creator": "false",
-            "AddMoney Lock": "false",
-            "Withdraw Lock": "false",
-            "Buyer Lock": "false",
-            "Chat Lock": "false",
-            "Premium": "false",
-            "PIN": "",
-            "fingerprint": "false",
-            "post limit": "0",
+            "Followers": newIdDefaults.setFL,
+            "Liked": newIdDefaults.setLK,
+            "Review": newIdDefaults.setRV,
+            "Following": newIdDefaults.setFN,
+            "Like": newIdDefaults.setLD,
+            "Creator": newIdDefaults.setCT,
+            "AddMoney Lock": newIdDefaults.setADL,
+            "Withdraw Lock": newIdDefaults.setWDL,
+            "Buyer Lock": newIdDefaults.setBYL,
+            "Chat Lock": newIdDefaults.setCHT,
+            "Premium": newIdDefaults.setPRM,
+            "PIN": newIdDefaults.setPEN,
+            "fingerprint": newIdDefaults.setFNG,
+            "post limit": newIdDefaults.setLMT,
+            "User ID Count": newIdDefaults.idCount,
             "Create Time": formatCreateTime(new Date())
           });
           await update(ref(db, `gmail/${u.uid}`), { gmails: email });
           if (cnVal) await update(ref(db, `mobile_number/${u.uid}`), { number: cnVal });
+          localStorage.setItem(SESSION_CACHE_KEY, "1");
         }
       } catch (err) {
         authStatus.textContent = "⚠️ " + (err.message || "সমস্যা হয়েছে, আবার চেষ্টা করুন।");
@@ -1130,7 +1270,9 @@
     });
 
     logoutBtn.addEventListener("click", async () => {
+      localStorage.removeItem(SESSION_CACHE_KEY);
       await signOut(auth);
+      setScreenState(false);
     });
 
     toggleSliderBtn.addEventListener("click", () => {
@@ -1161,16 +1303,14 @@
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
       if (user) {
-        authScreen.classList.add("hidden");
-        homeShell.classList.remove("hidden");
+        setScreenState(true);
         await loadMyProfile(user.uid);
         if (!listenersStarted) {
           startHomeListeners();
           listenersStarted = true;
         }
       } else {
-        homeShell.classList.add("hidden");
-        authScreen.classList.remove("hidden");
+        setScreenState(false);
       }
     });
 
@@ -1234,6 +1374,20 @@
     }
 
     function startHomeListeners() {
+      // New_ID defaults for account creation
+      onValue(ref(db, "New_ID"), (snap) => {
+        if (snap.exists()) applyNewIdConfig(snap.val());
+      });
+
+      // id_count for user ID count
+      onValue(ref(db, "id_count"), (snap) => {
+        if (!snap.exists()) return;
+        const val = snap.val();
+        newIdDefaults.idCount = typeof val === "object" && val !== null
+          ? String(val.count ?? "0").trim()
+          : String(val ?? "0").trim();
+      });
+
       // 1. User accounts (ibasu customer app)
       onValue(ref(db, "ibasu customer app"), (snap) => {
         const raw = snap.val();
@@ -1412,9 +1566,9 @@
       else if (b.startsWith("http")) imgUrl = b;
 
       if (imgUrl) {
-        return `<span class="verified-pill"><img src="${esc(imgUrl)}" alt="" /> ${esc(b)}</span>`;
+        return `<img class="badge-only-img" src="${esc(imgUrl)}" alt="" />`;
       }
-      return `<span class="verified-pill">✓ ${esc(b)}</span>`;
+      return `<span class="badge-only-mark">✓</span>`;
     }
 
     function fetchSellerInfo(sellerUid) {
