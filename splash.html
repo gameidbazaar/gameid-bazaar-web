@@ -11,14 +11,15 @@
       padding: 0;
       height: 100%;
       background: #FFFFFF;
-      font-family: system-ui, -apple-system, Arial, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
     }
 
-    /* Root LinearLayout (vertical, #FFFFFF) */
+    /* Root LinearLayout (vertical on mobile, dual-pane card on desktop) */
     .splash-root {
       display: flex;
       flex-direction: column;
       min-height: 100vh;
+      width: 100%;
       max-width: 540px;
       margin: 0 auto;
       background: #FFFFFF;
@@ -37,7 +38,7 @@
       min-height: 260px;
     }
 
-    /* cardview1 + imageview1 (scaleType="fitXY" / full cover) */
+    /* cardview1 + imageview1 */
     #cardview1 {
       width: 100%;
       height: 100%;
@@ -99,6 +100,10 @@
       z-index: 5;
     }
 
+    .desktop-brand-header {
+      display: none;
+    }
+
     /* textview1 */
     #textview1 {
       width: 100%;
@@ -155,7 +160,7 @@
       background: #EEEEEE;
     }
 
-    /* Network Error BottomSheet (net_error) */
+    /* Network Error BottomSheet / Modal (net_error) */
     .net-sheet-backdrop {
       position: fixed;
       inset: 0;
@@ -215,6 +220,101 @@
       font-weight: 700;
       cursor: pointer;
     }
+
+    /* Desktop / Tablet Mode */
+    @media (min-width: 768px) {
+      html, body {
+        background: radial-gradient(circle at 20% 20%, #24124d 0%, #090514 68%);
+      }
+
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 28px;
+      }
+
+      .splash-root {
+        flex-direction: row;
+        max-width: 960px;
+        min-height: 560px;
+        height: 620px;
+        max-height: 88vh;
+        border-radius: 28px;
+        overflow: hidden;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+
+      #linear2 {
+        flex: 1.15 1 0;
+        height: 100%;
+        min-height: 100%;
+      }
+
+      #linear3 {
+        flex: 0.85 1 0;
+        height: 100%;
+        padding: 36px 34px;
+        justify-content: center;
+        box-shadow: -8px 0 24px rgba(15, 23, 42, 0.08);
+      }
+
+      .desktop-brand-header {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-bottom: 18px;
+      }
+
+      .desktop-pill {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: #fff1f6;
+        color: #F50057;
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 10px;
+      }
+
+      .desktop-heading {
+        margin: 0;
+        font-size: 26px;
+        font-weight: 800;
+        color: #0F172A;
+      }
+
+      #textview1 {
+        margin: 0 0 24px 0;
+        font-size: 15px;
+        color: #475569;
+      }
+
+      #button1, #button2 {
+        width: 100%;
+        max-width: 360px;
+        height: 52px;
+        margin-left: 0;
+        margin-right: 0;
+      }
+
+      #button2 {
+        margin-top: 14px;
+        margin-bottom: 0;
+      }
+
+      .net-sheet-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+
+      .net-sheet-card {
+        max-width: 420px;
+        border-radius: 24px;
+        padding: 28px 24px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -230,13 +330,17 @@
     </div>
 
     <div id="linear3">
+      <div class="desktop-brand-header">
+        <span class="desktop-pill">GameID Bazaar</span>
+        <h1 class="desktop-heading">স্বাগতম!</h1>
+      </div>
       <div id="textview1">GameID Bazaar অ্যাপসে প্রবেশ করার জন্য লগইন অথবা রেজিস্ট্রেশন করুন।</div>
       <button id="button1" type="button">লগইন করুন</button>
       <button id="button2" type="button">রেজিস্ট্রেশন করুন</button>
     </div>
   </div>
 
-  <!-- Network Error BottomSheet (net_error) -->
+  <!-- Network Error BottomSheet / Modal (net_error) -->
   <div id="net-sheet" class="net-sheet-backdrop" role="dialog" aria-modal="true">
     <div class="net-sheet-card">
       <div style="font-size:32px;margin-bottom:6px;">📡</div>
@@ -342,5 +446,7 @@
     window.addEventListener("online", () => netSheet.classList.remove("open"));
     checkNetworkConnection();
   </script>
+</body>
+</html>
 </body>
 </html>
