@@ -24,38 +24,36 @@
   </style>
 </head>
 <body>
-  <div id="gate-txt" class="gate-txt">লোড হচ্ছে...</div>
+  <div id="gate-txt" class="gate-txt">Firebase Auth যাচাই করা হচ্ছে...</div>
 
   <script type="module">
     import { auth as NkTuri, onAuthStateChanged } from "./firebase-config.js";
 
     const gateTxt = document.getElementById("gate-txt");
-    const SESSION_KEY = "gameid_bazaar_logged_in";
     let redirected = false;
 
-    function routeUser(isLoggedIn) {
+    function routeByAuth(user) {
       if (redirected) return;
       redirected = true;
-      if (isLoggedIn) {
-        localStorage.setItem(SESSION_KEY, "1");
-        gateTxt.textContent = "হোম পেইজে যাওয়া হচ্ছে...";
+
+      if (user && user.uid) {
+        gateTxt.textContent = "কাজম্যাপ অ্যাক্টিভিটিতে যাওয়া হচ্ছে...";
         window.location.replace("./kajmaf838.html");
       } else {
-        localStorage.removeItem(SESSION_KEY);
-        gateTxt.textContent = "রেজিস্টার অথবা লগইন পেইজে যাওয়া হচ্ছে...";
+        gateTxt.textContent = "স্প্ল্যাশ অ্যাক্টিভিটিতে যাওয়া হচ্ছে...";
         window.location.replace("./splash.html");
       }
     }
 
     onAuthStateChanged(NkTuri, (user) => {
-      routeUser(Boolean(user));
+      routeByAuth(user);
     });
 
     setTimeout(() => {
       if (!redirected) {
-        routeUser(localStorage.getItem(SESSION_KEY) === "1");
+        routeByAuth(NkTuri.currentUser);
       }
-    }, 2500);
+    }, 3000);
   </script>
 </body>
 </html>
