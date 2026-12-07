@@ -301,7 +301,7 @@
       align-self: center;
       max-width: 420px;
       margin: 16px;
-      border-radius: 28px;
+      border-radius: 36px;
       padding: 24px 20px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
     }
@@ -535,12 +535,12 @@
     </div>
   </div>
 
-  <!-- Forgot Password Popup Modal -->
+  <!-- Password Reset Popup Modal -->
   <div id="reset-modal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card center-dialog">
       <div class="modal-title">পাসওয়ার্ড রিসেট করুন</div>
       <div class="modal-desc">
-        আপনার অ্যাকাউন্টের ইমেইল ঠিকানা লিখুন। আমরা আপনার ইমেইলে পাসওয়ার্ড রিসেট করার লিংক পাঠিয়ে দেব।
+        আপনার অ্যাকাউন্টের ইমেইল ঠিকানা লিখুন। আমরা আপনার ইমেইলে পাসওয়ার্ড রিসেট লিংক পাঠিয়ে দেব।
       </div>
       <div class="modal-input-wrap">
         <input
@@ -559,7 +559,7 @@
     </div>
   </div>
 
-  <!-- Custom Loading Overlay -->
+  <!-- Custom Loading Overlay (_Custom_Loading) -->
   <div id="loading-overlay" class="loading-backdrop" aria-hidden="true">
     <div class="loading-card">
       <div class="spinner"></div>
@@ -567,7 +567,7 @@
     </div>
   </div>
 
-  <!-- Network Error Sheet -->
+  <!-- Network Error Sheet (net_error) -->
   <div id="net-modal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div style="font-size:32px;margin-bottom:6px;">📡</div>
@@ -580,16 +580,16 @@
     </div>
   </div>
 
-  <!-- Device Mismatch AlertDialog -->
-  <div id="device-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <!-- Dialog (d): Device Mismatch & Reset Error Support Dialog -->
+  <div id="support-dialog" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card center-dialog">
-      <div class="modal-title">ডিভাইস যাচাই প্রয়োজন</div>
-      <div class="modal-desc">
+      <div id="dialog-title" class="modal-title">ডিভাইস যাচাই প্রয়োজন</div>
+      <div id="dialog-desc" class="modal-desc">
         এই অ্যাকাউন্টটি ইতিমধ্যে অন্য একটি ডিভাইসে লগইন করা আছে। অন্য ডিভাইস থেকে লগআউট করতে বা ডিভাইস পরিবর্তন করতে চাইলে অনুগ্রহ করে সাপোর্টে যোগাযোগ করুন।
       </div>
       <div class="modal-actions">
-        <button id="device-call-btn" type="button" class="btn-outline-red">কল করুন</button>
-        <button id="device-chat-btn" type="button" class="btn-solid-red">চ্যাট করুন</button>
+        <button id="dialog-call-btn" type="button" class="btn-outline-red">কল করুন</button>
+        <button id="dialog-chat-btn" type="button" class="btn-solid-red">চ্যাট করুন</button>
       </div>
     </div>
   </div>
@@ -671,21 +671,14 @@
     })();
   </script>
 
-  <!-- Firebase Auth & Realtime Database Logic -->
+  <!-- Firebase Auth (NkTuri) & Realtime Database Logic -->
   <script type="module">
-    import {
-      auth as NkTuri,
-      db,
-      signInWithEmailAndPassword,
-      signOut,
-      ref,
-      onChildAdded,
-      onChildChanged,
-      get,
-      update,
-      push
-    } from "./firebase-config.js";
-    import { sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import * as fbConfig from "./firebase-config.js";
+    import { signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { ref, onChildAdded, onChildChanged, get, update, push } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const NkTuri = fbConfig.auth || fbConfig.NkTuri;
+    const db = fbConfig.db || fbConfig.database;
 
     const emailInput = document.getElementById("im");
     const passInput = document.getElementById("edittext2");
@@ -706,9 +699,11 @@
     const netCancel = document.getElementById("net-cancel");
     const netRetry = document.getElementById("net-retry");
 
-    const deviceModal = document.getElementById("device-modal");
-    const deviceCallBtn = document.getElementById("device-call-btn");
-    const deviceChatBtn = document.getElementById("device-chat-btn");
+    const supportDialog = document.getElementById("support-dialog");
+    const dialogTitle = document.getElementById("dialog-title");
+    const dialogDesc = document.getElementById("dialog-desc");
+    const dialogCallBtn = document.getElementById("dialog-call-btn");
+    const dialogChatBtn = document.getElementById("dialog-chat-btn");
     const toastBar = document.getElementById("toast-bar");
 
     let toastTimer = null;
@@ -719,7 +714,7 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         toastBar.classList.remove("show");
-      }, 3200);
+      }, 3000);
     }
 
     function setCustomLoading(show, label = "অপেক্ষা করুন...") {
@@ -752,6 +747,7 @@
       showToast(msg);
     }
 
+    // Device_Id
     function getOrCreateDeviceId() {
       const key = "gameid_bazaar_web_device_id";
       let existing = "";
@@ -773,50 +769,107 @@
 
     const Device_Id = getOrCreateDeviceId();
 
-    // Support info (sn : support_id -> help)
-    let supportHelpUrl = "";
-    let supportCallPhone = "";
+    // sn : support_id -> help (WhatsApp, Support)
+    let help = "";
+    let call = "";
 
     function consumeSupportChild(key, val) {
       if (key === "help" && val && typeof val === "object") {
-        if (val.WhatsApp != null) supportHelpUrl = String(val.WhatsApp).trim();
-        if (val.Support != null) supportCallPhone = String(val.Support).trim();
+        if (val.WhatsApp != null) help = String(val.WhatsApp).trim();
+        if (val.Support != null) call = String(val.Support).trim();
       }
     }
 
-    const supportRef = ref(db, "support_id");
-    onChildAdded(supportRef, (snap) => consumeSupportChild(snap.key, snap.val()));
-    onChildChanged(supportRef, (snap) => consumeSupportChild(snap.key, snap.val()));
+    if (db) {
+      const supportRef = ref(db, "support_id");
+      onChildAdded(supportRef, (snap) => consumeSupportChild(snap.key, snap.val()));
+      onChildChanged(supportRef, (snap) => consumeSupportChild(snap.key, snap.val()));
+    }
 
-    // Known registered emails from RTDB (id_buy_and_sell_user)
-    const knownEmails = new Set();
-    let usersListLoaded = false;
+    // id_buy_and_sell_user lists (gmails, dv, type, fng)
+    const gmails = [];
+    const dv = [];
+    const type = [];
+    const fng = [];
+    let usersLoaded = false;
 
-    function collectEmailFromUserNode(val) {
+    function consumeUserChild(val) {
       if (!val || typeof val !== "object") return;
-      const e = val.Email ?? val.email ?? "";
-      const clean = String(e).trim().toLowerCase();
-      if (clean && clean !== "null") {
-        knownEmails.add(clean);
-      }
+
+      const rawEmailObj = val.Email ?? val.email;
+      let emailStr = rawEmailObj == null ? "" : String(rawEmailObj).trim();
+      if ("null".equalsIgnoreCase ? false : emailStr.toLowerCase() === "null") emailStr = "";
+
+      const rawDevObj = val["Device ID"] ?? val["Device_Id"];
+      let devStr = rawDevObj == null ? "" : String(rawDevObj).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "").trim();
+      if (devStr.toLowerCase() === "null") devStr = "";
+      if (devStr.length > 128) devStr = devStr.slice(0, 128);
+
+      const rawTypeObj = val["Account Type"];
+      let typeStr = rawTypeObj == null ? "" : String(rawTypeObj).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "").trim();
+      if (typeStr.toLowerCase() === "null") typeStr = "";
+      if (typeStr.length > 40) typeStr = typeStr.slice(0, 40);
+
+      const rawPinObj = val.PIN ?? val.Pin ?? val.pin;
+      let pinStr = rawPinObj == null ? "" : String(rawPinObj).trim();
+      if (pinStr.toLowerCase() === "null") pinStr = "";
+
+      if (emailStr && !gmails.includes(emailStr)) gmails.push(emailStr);
+      if (devStr && !dv.includes(devStr)) dv.push(devStr);
+      if (typeStr && !type.includes(typeStr)) type.push(typeStr);
+      if (pinStr && !fng.includes(pinStr)) fng.push(pinStr);
     }
 
-    const usersRef = ref(db, "id_buy_and_sell_user");
-    get(usersRef)
-      .then((snap) => {
-        if (snap.exists()) {
-          snap.forEach((child) => {
-            collectEmailFromUserNode(child.val());
-          });
-        }
-        usersListLoaded = true;
-      })
-      .catch(() => {
-        usersListLoaded = true;
-      });
+    if (db) {
+      const usersRef = ref(db, "id_buy_and_sell_user");
+      get(usersRef)
+        .then((snap) => {
+          if (snap.exists()) {
+            snap.forEach((child) => consumeUserChild(child.val()));
+          }
+          usersLoaded = true;
+        })
+        .catch(() => {
+          usersLoaded = true;
+        });
+      onChildAdded(usersRef, (snap) => consumeUserChild(snap.val()));
+      onChildChanged(usersRef, (snap) => consumeUserChild(snap.val()));
+    } else {
+      usersLoaded = true;
+    }
 
-    onChildAdded(usersRef, (snap) => collectEmailFromUserNode(snap.val()));
-    onChildChanged(usersRef, (snap) => collectEmailFromUserNode(snap.val()));
+    function openSupportDialog(title, message, chatLabel = "চ্যাট করুন") {
+      dialogTitle.textContent = title;
+      dialogDesc.textContent = message;
+      dialogChatBtn.textContent = chatLabel;
+      supportDialog.classList.add("open");
+    }
+
+    dialogCallBtn.addEventListener("click", () => {
+      supportDialog.classList.remove("open");
+      if (!call || !call.trim()) {
+        showToast("কোনো হটলাইন নাম্বার পাওয়া যায়নি।");
+      } else {
+        const num = call.trim();
+        const href = num.startsWith("tel:") ? num : "tel:" + num;
+        window.location.href = href;
+      }
+    });
+
+    dialogChatBtn.addEventListener("click", () => {
+      supportDialog.classList.remove("open");
+      if (!help || !help.trim()) {
+        showToast("কোনো চ্যাট আইডি পাওয়া যায়নি।");
+      } else {
+        window.open(help.trim(), "_blank", "noopener,noreferrer");
+      }
+    });
+
+    supportDialog.addEventListener("click", (e) => {
+      if (e.target === supportDialog) {
+        supportDialog.classList.remove("open");
+      }
+    });
 
     emailInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
@@ -832,7 +885,7 @@
       }
     });
 
-    // Send Password Reset Email via Firebase Auth
+    // Password Reset via Firebase Auth (NkTuri)
     async function triggerPasswordReset() {
       const targetEmail = resetEmailInput ? resetEmailInput.value.trim() : "";
       if (resetEmailError) {
@@ -865,27 +918,15 @@
         if (emailInput && !emailInput.value.trim()) {
           emailInput.value = targetEmail;
         }
-        showToast("রিসেট ইমেইল পাঠানো হয়েছে");
-      } catch (err) {
+        showToast("রিসেট ইমেইল পাঠানো হয়েছে।");
+      } catch (_) {
         setCustomLoading(false);
-        const code = String(err?.code || "").toLowerCase();
-        if (code.includes("user-not-found")) {
-          if (resetEmailInput) resetEmailInput.classList.add("has-error");
-          if (resetEmailError) {
-            resetEmailError.textContent = "এই ইমেইলে কোনো অ্যাকাউন্ট নেই।";
-            resetEmailError.classList.add("visible");
-          }
-          showToast("এই ইমেইলে কোনো অ্যাকাউন্ট নেই।");
-        } else if (code.includes("invalid-email")) {
-          if (resetEmailInput) resetEmailInput.classList.add("has-error");
-          if (resetEmailError) {
-            resetEmailError.textContent = "সঠিক ইমেইল ঠিকানা দিন।";
-            resetEmailError.classList.add("visible");
-          }
-          showToast("সঠিক ইমেইল ঠিকানা দিন।");
-        } else {
-          showToast("রিসেট ইমেইল পাঠানো যায়নি, আবার চেষ্টা করুন।");
-        }
+        resetModal.classList.remove("open");
+        openSupportDialog(
+          "সমস্যা হয়েছে",
+          "একটি সমস্যা হয়েছে। অনুগ্রহ করে কিছুক্ষণ পরে আবার চেষ্টা করুন। অথবা সাপোর্টে যোগাযোগ করুন।",
+          "মেসেজ করুন"
+        );
       }
     }
 
@@ -923,29 +964,6 @@
     window.addEventListener("online", () => netModal.classList.remove("open"));
     checkNetworkModal();
 
-    deviceCallBtn.addEventListener("click", () => {
-      if (!supportCallPhone) {
-        showToast("কোনো হটলাইন নাম্বার পাওয়া যায়নি।");
-        return;
-      }
-      const cleaned = supportCallPhone.startsWith("tel:") ? supportCallPhone : "tel:" + supportCallPhone;
-      window.location.href = cleaned;
-    });
-
-    deviceChatBtn.addEventListener("click", () => {
-      if (!supportHelpUrl) {
-        showToast("কোনো চ্যাট আইডি পাওয়া যায়নি।");
-        return;
-      }
-      window.open(supportHelpUrl, "_blank", "noopener,noreferrer");
-    });
-
-    deviceModal.addEventListener("click", (e) => {
-      if (e.target === deviceModal) {
-        deviceModal.classList.remove("open");
-      }
-    });
-
     function formatNowDateTime() {
       const now = new Date();
       const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -960,24 +978,35 @@
       return `${dd}-${mmm}-${yyyy} ${hh}:${minutes} ${ampm}`;
     }
 
+    // Login Button Click
     loginBtn.addEventListener("click", async () => {
       clearFieldErrors();
 
-      const inputEmail = emailInput.value.trim();
-      const inputPass = passInput.value;
+      const rawEmail = emailInput ? emailInput.value.toString() : "";
+      const rawPass = passInput ? passInput.value.toString() : "";
+
+      if (rawEmail === "") {
+        setEmailError("লগইন ইমেইল লিখুন।");
+        return;
+      }
+      if (rawPass === "") {
+        setPassError("লগইন পাসওয়ার্ড লিখুন।");
+        return;
+      }
+      if (rawPass.length <= 5) {
+        setPassError("সর্বনিম্ন ৬ সংখ্যার পাসওয়ার্ড হতে হবে।");
+        return;
+      }
+
+      const inputEmail = rawEmail.trim();
+      const inputPass = rawPass;
 
       if (!inputEmail) {
-        setEmailError("ইমেইল লিখুন");
+        setEmailError("ইমেইল দিন।");
         return;
       }
-
       if (!inputPass) {
-        setPassError("পাসওয়ার্ড লিখুন");
-        return;
-      }
-
-      if (inputPass.length <= 5) {
-        setPassError("সর্বনিম্ন ৬ সংখ্যার পাসওয়ার্ড হতে হবে।");
+        setPassError("পাসওয়ার্ড দিন।");
         return;
       }
 
@@ -989,6 +1018,12 @@
       setCustomLoading(true, "লগইন যাচাই করা হচ্ছে...");
 
       try {
+        if (!NkTuri || !db) {
+          setCustomLoading(false);
+          showToast("Firebase কনফিগারেশন পাওয়া যায়নি, firebase-config.js চেক করুন।");
+          return;
+        }
+
         const cred = await signInWithEmailAndPassword(NkTuri, inputEmail, inputPass);
         const currentUser = cred.user;
         if (!currentUser || !currentUser.uid) {
@@ -998,50 +1033,65 @@
         }
 
         const currentUid = currentUser.uid.trim();
-        const safeModel = (navigator.platform || "Web Browser").slice(0, 60);
+        const safeDeviceId = Device_Id;
+        const safeModel = ((navigator.platform || "") + " " + (navigator.userAgent || "").split(")")[0].split("(")[1] || "Web").trim().slice(0, 80);
         const safeVersion = (navigator.userAgent || "").slice(0, 80);
 
         const userSnap = await get(ref(db, `id_buy_and_sell_user/${currentUid}`));
         let dbDeviceId = "";
+        let dbPin = "";
         let dbAccountType = "";
 
         if (userSnap.exists()) {
           const uVal = userSnap.val() || {};
-          const devRaw = uVal["Device ID"] ?? uVal["Device_Id"] ?? "";
-          dbDeviceId = String(devRaw).trim();
+          const devObj = uVal["Device ID"] ?? uVal["Device_Id"];
+          if (devObj != null) dbDeviceId = String(devObj).trim();
           if (dbDeviceId.toLowerCase() === "null") dbDeviceId = "";
 
-          const typeRaw = uVal["Account Type"] ?? "";
-          dbAccountType = String(typeRaw).trim();
+          const pinObj = uVal["PIN"] ?? uVal["Pin"] ?? uVal["pin"];
+          if (pinObj != null) dbPin = String(pinObj).trim();
+          if (dbPin.toLowerCase() === "null") dbPin = "";
+
+          const typeObj = uVal["Account Type"];
+          if (typeObj != null) dbAccountType = String(typeObj).trim();
           if (dbAccountType.toLowerCase() === "null") dbAccountType = "";
         }
 
-        // Device binding check
-        if (dbDeviceId && Device_Id && dbDeviceId !== Device_Id) {
+        if (dbDeviceId && safeDeviceId && dbDeviceId !== safeDeviceId) {
           setCustomLoading(false);
           try {
             await signOut(NkTuri);
           } catch (_) {}
-          deviceModal.classList.add("open");
+          openSupportDialog(
+            "ডিভাইস যাচাই প্রয়োজন",
+            "এই অ্যাকাউন্টটি ইতিমধ্যে অন্য একটি ডিভাইসে লগইন করা আছে। অন্য ডিভাইস থেকে লগআউট করতে বা ডিভাইস পরিবর্তন করতে চাইলে অনুগ্রহ করে সাপোর্টে যোগাযোগ করুন।",
+            "চ্যাট করুন"
+          );
           return;
         }
 
-        const userUpdatePayload = {
+        const ma = {
           "Device Model": safeModel,
           "Device Version": safeVersion
         };
-        if (!dbDeviceId && Device_Id) {
-          userUpdatePayload["Device ID"] = Device_Id;
+        if (!dbDeviceId && safeDeviceId) {
+          ma["Device ID"] = safeDeviceId;
         }
         if (dbAccountType) {
-          userUpdatePayload["Account Type"] = dbAccountType;
+          ma["Account Type"] = dbAccountType;
         }
-        await update(ref(db, `id_buy_and_sell_user/${currentUid}`), userUpdatePayload);
+        await update(ref(db, `id_buy_and_sell_user/${currentUid}`), ma);
+
+        const hasPinLock =
+          Boolean(dbPin) &&
+          dbPin.toLowerCase() !== "false" &&
+          dbPin.toLowerCase() !== "null" &&
+          /^[0-9]{4,8}$/.test(dbPin);
 
         const historyRef = push(ref(db, "user_history"));
         const generatedKey = historyRef.key;
         if (generatedKey) {
-          await update(ref(db, `user_history/${generatedKey}`), {
+          const lo = {
             Hold: "Login",
             Number: "New Device Login",
             TrxId: safeModel,
@@ -1050,38 +1100,59 @@
             Uid: currentUid,
             Status: "Login Successful",
             date: ""
-          });
+          };
+          await update(ref(db, `user_history/${generatedKey}`), lo);
         }
 
         setCustomLoading(false);
         showToast("লগইন সফল হয়েছে!");
-        window.location.replace("./kajmaf838.html");
+        if (hasPinLock) {
+          window.location.replace("./pin.html");
+        } else {
+          window.location.replace("./kajmaf838.html");
+        }
       } catch (err) {
         setCustomLoading(false);
-        const errCode = String(err?.code || "").toLowerCase();
-        const errMsg = String(err?.message || "").toLowerCase();
-        const emailFoundInDb = usersListLoaded && knownEmails.size > 0 && knownEmails.has(inputEmail.toLowerCase());
+        const errorCode = String(err?.code || "").toLowerCase();
+        const rawError = String(err?.message || "").toLowerCase();
+
+        const emailExistsInList = gmails.some(
+          (item) => item && String(item).trim().toLowerCase() === inputEmail.toLowerCase()
+        );
 
         if (
-          errCode.includes("user-not-found") ||
-          errMsg.includes("user-not-found") ||
-          errMsg.includes("no user record") ||
-          (usersListLoaded && knownEmails.size > 0 && !emailFoundInDb && !errCode.includes("invalid-credential") && !errMsg.includes("invalid-credential"))
+          errorCode.includes("user-not-found") ||
+          rawError.includes("user-not-found") ||
+          rawError.includes("no user corresponding") ||
+          rawError.includes("no user record") ||
+          (usersLoaded && gmails.length > 0 && !emailExistsInList && !errorCode.includes("invalid-credential") && !rawError.includes("invalid-credential"))
         ) {
-          setEmailError("এই ইমেইলে কোনো অ্যাকাউন্ট নেই");
+          setEmailError("এই ইমেইলে কোনো অ্যাকাউন্ট নেই।");
         } else if (
-          errCode.includes("wrong-password") ||
-          errCode.includes("invalid-credential") ||
-          errMsg.includes("wrong-password") ||
-          errMsg.includes("invalid-credential")
+          errorCode.includes("wrong-password") ||
+          errorCode.includes("invalid-credential") ||
+          rawError.includes("wrong-password") ||
+          rawError.includes("invalid_login_credentials") ||
+          rawError.includes("invalid-credential") ||
+          rawError.includes("password") ||
+          rawError.includes("credential")
         ) {
-          setPassError("পাসওয়ার্ড ভুল হয়েছে।");
-        } else if (errCode.includes("invalid-email") || errMsg.includes("invalid-email")) {
-          setEmailError("সঠিক ইমেইল ফরম্যাট দিন।");
-        } else if (errCode.includes("network") || errMsg.includes("network")) {
+          setPassError("পাসওয়ার্ড ভুল হয়েছে।");
+        } else if (
+          errorCode.includes("invalid-email") ||
+          rawError.includes("invalid-email") ||
+          rawError.includes("format") ||
+          rawError.includes("malformed")
+        ) {
+          showToast("সঠিক ইমেইল ফরম্যাট দিন।");
+        } else if (
+          errorCode.includes("network") ||
+          rawError.includes("network") ||
+          rawError.includes("connect")
+        ) {
           showToast("ইন্টারনেট সংযোগ চেক করুন!");
         } else {
-          showToast("লগইন করা যায়নি, আবার চেষ্টা করুন।");
+          showToast("লগইন করা যায়নি: " + (err?.code || err?.message || "আবার চেষ্টা করুন।"));
         }
       }
     });
