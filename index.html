@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GameID Bazaar — Official Portal</title>
+  <title>GameID Bazaar — Login & Portal</title>
   <style>
     * {
       box-sizing: border-box;
@@ -19,12 +19,23 @@
       max-width: 780px;
       margin: 0 auto;
     }
+    .auth-box {
+      max-width: 420px;
+      margin: 30px auto;
+    }
     .card {
       background: #111827;
       border: 1px solid #1e293b;
       border-radius: 20px;
       padding: 18px;
       margin-bottom: 14px;
+    }
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
     .top-tag {
       display: inline-block;
@@ -46,6 +57,83 @@
       color: #94a3b8;
       font-size: 13px;
       line-height: 1.5;
+    }
+    .tab-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 16px 0;
+    }
+    .tab-btn {
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid #283548;
+      background: #1e293b;
+      color: #94a3b8;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #2563eb;
+      border-color: #3b82f6;
+      color: #ffffff;
+    }
+    .form-group {
+      margin-bottom: 12px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #283548;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus {
+      border-color: #38bdf8;
+    }
+    .submit-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .logout-btn {
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid #ef4444;
+      background: #2a1215;
+      color: #fca5a5;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .status-msg {
+      margin-top: 10px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #fbbf24;
+      min-height: 18px;
     }
     .notice-box {
       margin-top: 14px;
@@ -114,18 +202,60 @@
       font-size: 13px;
       margin: 0;
     }
+    .hidden {
+      display: none;
+    }
   </style>
 </head>
 <body>
-  <div class="container">
+  <!-- LOGIN / REGISTER SECTION -->
+  <div id="auth-section" class="auth-box">
+    <div class="card">
+      <span class="top-tag">GAMEID BAZAAR • ACCOUNT</span>
+      <h1 id="auth-title">Login</h1>
+      <p id="auth-subtitle" class="subtitle">আপনার অ্যাকাউন্টে লগইন করে লাইভ লিস্টিং ও নোটিস দেখুন</p>
+
+      <div class="tab-row">
+        <button id="tab-login" type="button" class="tab-btn active">Login</button>
+        <button id="tab-register" type="button" class="tab-btn">Register</button>
+      </div>
+
+      <form id="auth-form">
+        <div id="name-field" class="form-group hidden">
+          <label for="user-name">আপনার নাম</label>
+          <input id="user-name" type="text" placeholder="যেমন: হৃদয়" />
+        </div>
+
+        <div class="form-group">
+          <label for="user-email">ইমেইল</label>
+          <input id="user-email" type="email" required placeholder="example@gmail.com" />
+        </div>
+
+        <div class="form-group">
+          <label for="user-password">পাসওয়ার্ড</label>
+          <input id="user-password" type="password" required minlength="6" placeholder="কমপক্ষে ৬ অক্ষর" />
+        </div>
+
+        <button id="auth-submit" type="submit" class="submit-btn">Login করুন</button>
+      </form>
+
+      <div id="auth-status" class="status-msg"></div>
+    </div>
+  </div>
+
+  <!-- MAIN PORTAL SECTION -->
+  <div id="portal-section" class="container hidden">
     <div id="maintenance-box" class="maintenance-banner">
       ⚠️ বর্তমানে ওয়েবসাইট/সার্ভিস রক্ষণাবেক্ষণের কাজ চলছে। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।
     </div>
 
     <div class="card">
-      <span class="top-tag">GAMEID BAZAAR • LIVE PORTAL</span>
+      <div class="top-row">
+        <span class="top-tag">GAMEID BAZAAR • LIVE PORTAL</span>
+        <button id="logout-btn" type="button" class="logout-btn">Logout</button>
+      </div>
       <h1>GameID Bazaar</h1>
-      <p class="subtitle">গেমিং আইডি মার্কেটপ্লেস ও লাইভ আপডেট ড্যাশবোর্ড</p>
+      <p id="welcome-user" class="subtitle">স্বাগতম!</p>
       <div id="notice-text" class="notice-box">
         📢 নোটিস লোড হচ্ছে...
       </div>
@@ -141,6 +271,14 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      updateProfile,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
@@ -155,61 +293,150 @@
     };
 
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const db = getDatabase(app);
+
+    let mode = "login"; // "login" or "register"
+    let dbListenersStarted = false;
+
+    const authSection = document.getElementById("auth-section");
+    const portalSection = document.getElementById("portal-section");
+    const tabLogin = document.getElementById("tab-login");
+    const tabRegister = document.getElementById("tab-register");
+    const nameField = document.getElementById("name-field");
+    const authTitle = document.getElementById("auth-title");
+    const authSubtitle = document.getElementById("auth-subtitle");
+    const authForm = document.getElementById("auth-form");
+    const authSubmit = document.getElementById("auth-submit");
+    const authStatus = document.getElementById("auth-status");
+    const logoutBtn = document.getElementById("logout-btn");
+    const welcomeUser = document.getElementById("welcome-user");
 
     const noticeEl = document.getElementById("notice-text");
     const maintenanceEl = document.getElementById("maintenance-box");
     const listingsEl = document.getElementById("listings-container");
 
-    // 1. Home_Notice রিড করা
-    onValue(ref(db, "Home_Notice"), (snap) => {
-      const val = snap.val();
-      if (!val) {
-        noticeEl.textContent = "📢 বর্তমানে কোনো বিশেষ নোটিস নেই।";
-        return;
+    function setMode(newMode) {
+      mode = newMode;
+      authStatus.textContent = "";
+      if (mode === "login") {
+        tabLogin.classList.add("active");
+        tabRegister.classList.remove("active");
+        nameField.classList.add("hidden");
+        authTitle.textContent = "Login";
+        authSubtitle.textContent = "আপনার অ্যাকাউন্টে লগইন করে লাইভ লিস্টিং ও নোটিস দেখুন";
+        authSubmit.textContent = "Login করুন";
+      } else {
+        tabRegister.classList.add("active");
+        tabLogin.classList.remove("active");
+        nameField.classList.remove("hidden");
+        authTitle.textContent = "Register";
+        authSubtitle.textContent = "নতুন অ্যাকাউন্ট তৈরি করে GameID Bazaar-এ যুক্ত হোন";
+        authSubmit.textContent = "Register করুন";
       }
-      if (typeof val === "string") {
-        noticeEl.textContent = "📢 " + val;
-      } else if (typeof val === "object") {
-        const firstText = val.notice || val.text || val.message || Object.values(val)[0];
-        noticeEl.textContent = "📢 " + (firstText || "আপডেট নোটিস পাওয়া গেছে");
+    }
+
+    tabLogin.addEventListener("click", () => setMode("login"));
+    tabRegister.addEventListener("click", () => setMode("register"));
+
+    authForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("user-email").value.trim();
+      const password = document.getElementById("user-password").value;
+      const fullName = document.getElementById("user-name").value.trim();
+
+      authSubmit.disabled = true;
+      authStatus.textContent = mode === "login" ? "লগইন হচ্ছে..." : "অ্যাকাউন্ট তৈরি হচ্ছে...";
+
+      try {
+        if (mode === "login") {
+          await signInWithEmailAndPassword(auth, email, password);
+          authStatus.textContent = "✅ সফলভাবে লগইন হয়েছে!";
+        } else {
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          if (fullName && cred.user) {
+            await updateProfile(cred.user, { displayName: fullName });
+          }
+          authStatus.textContent = "✅ রেজিস্ট্রেশন সফল হয়েছে!";
+        }
+      } catch (err) {
+        authStatus.textContent = "⚠️ " + (err.message || "সমস্যা হয়েছে, আবার চেষ্টা করুন।");
+      } finally {
+        authSubmit.disabled = false;
       }
-    }, (err) => {
-      noticeEl.textContent = "⚠️ নোটিস লোড করা যায়নি (" + err.message + ")";
     });
 
-    // 2. maintenance স্ট্যাটাস চেক করা
-    onValue(ref(db, "maintenance"), (snap) => {
-      const mVal = snap.val();
-      const isActive = mVal === true || String(mVal).toLowerCase() === "true" || String(mVal).toLowerCase() === "on";
-      maintenanceEl.style.display = isActive ? "block" : "none";
+    logoutBtn.addEventListener("click", async () => {
+      await signOut(auth);
     });
 
-    // 3. upload_id_data থেকে লিস্টিং দেখানো
-    onValue(ref(db, "upload_id_data"), (snap) => {
-      const data = snap.val();
-      if (!data || typeof data !== "object") {
-        listingsEl.innerHTML = '<p class="empty-msg">এখনো কোনো লিস্টিং যুক্ত হয়নি বা পারমিশন সীমিত আছে।</p>';
-        return;
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        authSection.classList.add("hidden");
+        portalSection.classList.remove("hidden");
+        const label = user.displayName ? `${user.displayName} (${user.email})` : user.email;
+        welcomeUser.textContent = `লগইনকৃত ইউজার: ${label}`;
+        if (!dbListenersStarted) {
+          startDatabaseListeners();
+          dbListenersStarted = true;
+        }
+      } else {
+        portalSection.classList.add("hidden");
+        authSection.classList.remove("hidden");
       }
-
-      const entries = Object.entries(data).reverse().slice(0, 12);
-      listingsEl.innerHTML = entries.map(([key, item]) => {
-        if (!item || typeof item !== "object") return "";
-        const title = item.title || item.id_name || item.name || ("ID #" + key);
-        const price = item.price || item.amount || "";
-        const info = item.description || item.details || item.category || "";
-        return `
-          <div class="item-card">
-            <h3 class="item-title">${escapeHtml(String(title))}</h3>
-            ${info ? `<p class="item-meta">${escapeHtml(String(info))}</p>` : ""}
-            ${price ? `<span class="price-tag">৳ ${escapeHtml(String(price))}</span>` : ""}
-          </div>
-        `;
-      }).join("") || '<p class="empty-msg">কোনো লিস্টিং দেখানোর মতো ডেটা পাওয়া যায়নি।</p>';
-    }, (err) => {
-      listingsEl.innerHTML = `<p class="empty-msg">⚠️ ডেটা লোড সমস্যা: ${escapeHtml(err.message)}</p>`;
     });
+
+    function startDatabaseListeners() {
+      // 1. Home_Notice
+      onValue(ref(db, "Home_Notice"), (snap) => {
+        const val = snap.val();
+        if (!val) {
+          noticeEl.textContent = "📢 বর্তমানে কোনো বিশেষ নোটিস নেই।";
+          return;
+        }
+        if (typeof val === "string") {
+          noticeEl.textContent = "📢 " + val;
+        } else if (typeof val === "object") {
+          const firstText = val.notice || val.text || val.message || Object.values(val)[0];
+          noticeEl.textContent = "📢 " + (firstText || "আপডেট নোটিস পাওয়া গেছে");
+        }
+      }, (err) => {
+        noticeEl.textContent = "⚠️ নোটিস লোড করা যায়নি (" + err.message + ")";
+      });
+
+      // 2. maintenance
+      onValue(ref(db, "maintenance"), (snap) => {
+        const mVal = snap.val();
+        const isActive = mVal === true || String(mVal).toLowerCase() === "true" || String(mVal).toLowerCase() === "on";
+        maintenanceEl.style.display = isActive ? "block" : "none";
+      });
+
+      // 3. upload_id_data
+      onValue(ref(db, "upload_id_data"), (snap) => {
+        const data = snap.val();
+        if (!data || typeof data !== "object") {
+          listingsEl.innerHTML = '<p class="empty-msg">এখনো কোনো লিস্টিং যুক্ত হয়নি।</p>';
+          return;
+        }
+
+        const entries = Object.entries(data).reverse().slice(0, 12);
+        listingsEl.innerHTML = entries.map(([key, item]) => {
+          if (!item || typeof item !== "object") return "";
+          const title = item.title || item.id_name || item.name || ("ID #" + key);
+          const price = item.price || item.amount || "";
+          const info = item.description || item.details || item.category || "";
+          return `
+            <div class="item-card">
+              <h3 class="item-title">${escapeHtml(String(title))}</h3>
+              ${info ? `<p class="item-meta">${escapeHtml(String(info))}</p>` : ""}
+              ${price ? `<span class="price-tag">৳ ${escapeHtml(String(price))}</span>` : ""}
+            </div>
+          `;
+        }).join("") || '<p class="empty-msg">কোনো লিস্টিং দেখানোর মতো ডেটা পাওয়া যায়নি।</p>';
+      }, (err) => {
+        listingsEl.innerHTML = `<p class="empty-msg">⚠️ ডেটা লোড সমস্যা: ${escapeHtml(err.message)}</p>`;
+      });
+    }
 
     function escapeHtml(str) {
       return str
