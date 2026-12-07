@@ -857,12 +857,26 @@
       }
     });
 
+    function normalizeChatActionViewTarget(rawHelp) {
+      const val = String(rawHelp || "").trim();
+      if (!val) return "";
+      if (/^(https?:\/\/|intent:\/\/|whatsapp:\/\/)/i.test(val)) {
+        return val;
+      }
+      const digitsOnly = val.replace(/[^0-9]/g, "");
+      if (digitsOnly.length >= 6) {
+        return "https://wa.me/" + digitsOnly;
+      }
+      return "https://" + val;
+    }
+
     dialogChatBtn.addEventListener("click", () => {
       supportDialog.classList.remove("open");
       if (!help || !help.trim()) {
         showToast("কোনো চ্যাট আইডি পাওয়া যায়নি।");
       } else {
-        window.open(help.trim(), "_blank", "noopener,noreferrer");
+        const chatUrl = normalizeChatActionViewTarget(help);
+        window.location.href = chatUrl;
       }
     });
 
