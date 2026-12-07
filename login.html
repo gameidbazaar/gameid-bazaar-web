@@ -16,7 +16,6 @@
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
     }
 
-    /* Root LinearLayout */
     .login-shell {
       min-height: 100vh;
       width: 100%;
@@ -27,7 +26,6 @@
       flex-direction: column;
     }
 
-    /* linear2 (Top bar) */
     #linear2 {
       width: 100%;
       padding: 8px;
@@ -73,7 +71,6 @@
       border-radius: 999px;
     }
 
-    /* ScrollView + linear1 */
     #vscroll1 {
       flex: 1 1 auto;
       width: 100%;
@@ -94,7 +91,6 @@
       display: none;
     }
 
-    /* textview1 */
     #textview1 {
       margin: 4px 12px 24px 12px;
       text-align: center;
@@ -108,7 +104,6 @@
       border-radius: 12px;
     }
 
-    /* Outlined Input Fields */
     .field-group {
       margin: 0 12px 14px 12px;
       display: flex;
@@ -180,7 +175,6 @@
       display: block;
     }
 
-    /* forgot_password */
     .forgot-row {
       display: flex;
       justify-content: flex-end;
@@ -200,7 +194,6 @@
       text-decoration: underline;
     }
 
-    /* button1 (#F50057, radius 40px) */
     #button1 {
       width: calc(100% - 24px);
       height: 52px;
@@ -219,7 +212,6 @@
     #button1:active { transform: scale(0.98); }
     #button1:disabled { opacity: 0.65; cursor: not-allowed; }
 
-    /* linear3 (Register link) */
     #linear3 {
       margin-top: 20px;
       display: flex;
@@ -246,7 +238,6 @@
     }
     #textview3:hover { text-decoration: underline; }
 
-    /* Custom Loading Overlay (_Custom_Loading) */
     .loading-backdrop {
       position: fixed;
       inset: 0;
@@ -285,7 +276,6 @@
       color: #0F172A;
     }
 
-    /* Dialog / BottomSheet (net_error & Device Lock) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -359,7 +349,6 @@
       cursor: pointer;
     }
 
-    /* Toast Message */
     .toast-bar {
       position: fixed;
       left: 50%;
@@ -387,7 +376,6 @@
       to { transform: rotate(360deg); }
     }
 
-    /* Desktop / Tablet Mode */
     @media (min-width: 768px) {
       html, body {
         background: radial-gradient(circle at 20% 20%, #24124d 0%, #090514 70%);
@@ -447,7 +435,6 @@
 </head>
 <body>
   <div class="login-shell">
-    <!-- Top Bar (linear2) -->
     <div id="linear2">
       <button id="back-btn" type="button" class="back-btn" aria-label="Back">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -458,7 +445,6 @@
       <span class="top-brand-chip">GameID Bazaar</span>
     </div>
 
-    <!-- Scrollable Form Container (vscroll1 + linear1) -->
     <div id="vscroll1">
       <div id="linear1">
         <div class="desktop-title-wrap">
@@ -470,7 +456,6 @@
           আপনার অ্যাকাউন্টটি লগইন করতে নিচের বক্সে ইমেইল এবং পাসওয়ার্ড দিন। অথবা আপনার যদি একাউন্ট না থাকে তাহলে রেজিস্ট্রেশন করুন।
         </div>
 
-        <!-- Email Input (textinputlayout1 + im) -->
         <div class="field-group">
           <div id="email-box" class="input-box">
             <input
@@ -484,7 +469,6 @@
           <div id="email-error" class="error-msg"></div>
         </div>
 
-        <!-- Password Input (textinputlayout2 + edittext2) -->
         <div class="field-group">
           <div id="pass-box" class="input-box">
             <input
@@ -499,15 +483,12 @@
           <div id="pass-error" class="error-msg"></div>
         </div>
 
-        <!-- Forgot Password (forgot_password) -->
         <div class="forgot-row">
           <button id="forgot_password" type="button">পাসওয়ার্ড ভুলে গেছেন?</button>
         </div>
 
-        <!-- Login Button (button1) -->
         <button id="button1" type="button">লগইন করুন</button>
 
-        <!-- Register Row (linear3) -->
         <div id="linear3">
           <span id="textview2">কোনো একাউন্ট নেই?</span>
           <button id="textview3" type="button">রেজিস্ট্রেশন করুন</button>
@@ -516,7 +497,6 @@
     </div>
   </div>
 
-  <!-- Custom Loading Overlay (_Custom_Loading) -->
   <div id="loading-overlay" class="loading-backdrop" aria-hidden="true">
     <div class="loading-card">
       <div class="spinner"></div>
@@ -524,7 +504,6 @@
     </div>
   </div>
 
-  <!-- Network Error Sheet (net_error) -->
   <div id="net-modal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div style="font-size:32px;margin-bottom:6px;">📡</div>
@@ -537,7 +516,6 @@
     </div>
   </div>
 
-  <!-- Device Mismatch AlertDialog -->
   <div id="device-modal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card center-dialog">
       <div class="modal-title">ডিভাইস যাচাই প্রয়োজন</div>
@@ -551,7 +529,6 @@
     </div>
   </div>
 
-  <!-- Toast -->
   <div id="toast-bar" class="toast-bar"></div>
 
   <script type="module">
@@ -632,7 +609,6 @@
       showToast(msg);
     }
 
-    // Device_Id binding (persistent per browser/device)
     function getOrCreateDeviceId() {
       const key = "gameid_bazaar_web_device_id";
       let existing = "";
@@ -654,7 +630,6 @@
 
     const Device_Id = getOrCreateDeviceId();
 
-    // Support info (sn : support_id -> help)
     let supportHelpUrl = "";
     let supportCallPhone = "";
 
@@ -669,21 +644,6 @@
     onChildAdded(supportRef, (snap) => consumeSupportChild(snap.key, snap.val()));
     onChildChanged(supportRef, (snap) => consumeSupportChild(snap.key, snap.val()));
 
-    // Users list cache (id_buy_and_sell_user)
-    const gmails = new Set();
-    function consumeUserChild(val) {
-      if (!val || typeof val !== "object") return;
-      const rawEmail = val.Email != null ? String(val.Email).trim() : "";
-      if (rawEmail && rawEmail.toLowerCase() !== "null") {
-        gmails.add(rawEmail.toLowerCase());
-      }
-    }
-
-    const usersRef = ref(db, "id_buy_and_sell_user");
-    onChildAdded(usersRef, (snap) => consumeUserChild(snap.val()));
-    onChildChanged(usersRef, (snap) => consumeUserChild(snap.val()));
-
-    // Back click
     backBtn.addEventListener("click", () => {
       if (window.history.length > 1) {
         window.history.back();
@@ -692,14 +652,12 @@
       }
     });
 
-    // Password toggle
     togglePassBtn.addEventListener("click", () => {
       const isPass = passInput.type === "password";
       passInput.type = isPass ? "text" : "password";
       togglePassBtn.textContent = isPass ? "লুকান" : "দেখুন";
     });
 
-    // Enter key navigation
     emailInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
@@ -714,12 +672,10 @@
       }
     });
 
-    // Register navigation (textview3 -> signup.html)
     registerBtn.addEventListener("click", () => {
       window.location.href = "./signup.html";
     });
 
-    // Forgot password
     forgotBtn.addEventListener("click", async () => {
       clearFieldErrors();
       const targetEmail = emailInput.value.trim();
@@ -745,7 +701,6 @@
       }
     });
 
-    // Network modal (net_error)
     function checkNetworkModal() {
       if (!navigator.onLine) {
         netModal.classList.add("open");
@@ -768,7 +723,6 @@
     window.addEventListener("online", () => netModal.classList.remove("open"));
     checkNetworkModal();
 
-    // Device mismatch modal actions
     deviceCallBtn.addEventListener("click", () => {
       if (!supportCallPhone) {
         showToast("কোনো হটলাইন নাম্বার পাওয়া যায়নি।");
@@ -806,7 +760,6 @@
       return `${dd}-${mmm}-${yyyy} ${hh}:${minutes} ${ampm}`;
     }
 
-    // Login Button Click
     loginBtn.addEventListener("click", async () => {
       clearFieldErrors();
 
@@ -850,7 +803,6 @@
 
         const userSnap = await get(ref(db, `id_buy_and_sell_user/${currentUid}`));
         let dbDeviceId = "";
-        let dbPin = "";
         let dbAccountType = "";
 
         if (userSnap.exists()) {
@@ -859,16 +811,11 @@
           dbDeviceId = String(devRaw).trim();
           if (dbDeviceId.toLowerCase() === "null") dbDeviceId = "";
 
-          const pinRaw = uVal["PIN"] ?? uVal["Pin"] ?? uVal["pin"] ?? "";
-          dbPin = String(pinRaw).trim();
-          if (dbPin.toLowerCase() === "null") dbPin = "";
-
           const typeRaw = uVal["Account Type"] ?? "";
           dbAccountType = String(typeRaw).trim();
           if (dbAccountType.toLowerCase() === "null") dbAccountType = "";
         }
 
-        // Device binding check
         if (dbDeviceId && Device_Id && dbDeviceId !== Device_Id) {
           setCustomLoading(false);
           try {
@@ -878,7 +825,6 @@
           return;
         }
 
-        // Bind & update device info in RTDB
         const userUpdatePayload = {
           "Device Model": safeModel,
           "Device Version": safeVersion
@@ -891,7 +837,6 @@
         }
         await update(ref(db, `id_buy_and_sell_user/${currentUid}`), userUpdatePayload);
 
-        // Save login history (l2 : user_history)
         const historyRef = push(ref(db, "user_history"));
         const generatedKey = historyRef.key;
         if (generatedKey) {
@@ -909,41 +854,23 @@
 
         setCustomLoading(false);
         showToast("লগইন সফল হয়েছে!");
-
-        const hasPinLock =
-          Boolean(dbPin) &&
-          dbPin.toLowerCase() !== "false" &&
-          dbPin.toLowerCase() !== "null" &&
-          /^[0-9]{4,8}$/.test(dbPin);
-
-        if (hasPinLock) {
-          window.location.replace("./pin.html");
-        } else {
-          window.location.replace("./kajmaf838.html");
-        }
+        window.location.replace("./kajmaf838.html");
       } catch (err) {
         setCustomLoading(false);
         const errCode = String(err?.code || "").toLowerCase();
         const errMsg = String(err?.message || "").toLowerCase();
-        const emailExistsInList = gmails.has(inputEmail.toLowerCase());
 
-        if (
-          errCode.includes("user-not-found") ||
-          errMsg.includes("user-not-found") ||
-          errMsg.includes("no user record") ||
-          (!emailExistsInList && !errCode.includes("network") && !errMsg.includes("network"))
-        ) {
+        if (errCode.includes("user-not-found") || errMsg.includes("user-not-found") || errMsg.includes("no user record")) {
           setEmailError("এই ইমেইলে কোনো অ্যাকাউন্ট নেই।");
         } else if (
           errCode.includes("wrong-password") ||
           errCode.includes("invalid-credential") ||
           errMsg.includes("wrong-password") ||
-          errMsg.includes("invalid-credential") ||
-          errMsg.includes("password")
+          errMsg.includes("invalid-credential")
         ) {
-          setPassError("পাসওয়ার্ড ভুল হয়েছে।");
+          setPassError("ইমেইল অথবা পাসওয়ার্ড ভুল হয়েছে।");
         } else if (errCode.includes("invalid-email") || errMsg.includes("invalid-email")) {
-          showToast("সঠিক ইমেইল ফরম্যাট দিন।");
+          setEmailError("সঠিক ইমেইল ফরম্যাট দিন।");
         } else if (errCode.includes("network") || errMsg.includes("network")) {
           showToast("ইন্টারনেট সংযোগ চেক করুন!");
         } else {
