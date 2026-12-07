@@ -7,78 +7,216 @@
   <title>GameID Bazaar</title>
   <style>
     * { box-sizing: border-box; }
-    body {
+    html, body {
       margin: 0;
-      min-height: 100vh;
+      padding: 0;
+      height: 100%;
+      width: 100%;
       background: #0F0724;
-      color: #ffffff;
+      color: #FFFFFF;
       font-family: system-ui, -apple-system, Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    .boot-screen {
+      min-height: 100vh;
+      width: 100%;
+      background: radial-gradient(circle at 50% 35%, #23114c 0%, #0F0724 72%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 24px;
       text-align: center;
-      gap: 8px;
     }
-    .gate-txt {
-      font-size: 14px;
-      color: #f8fafc;
-      font-weight: 700;
+
+    .logo-stage {
+      width: 128px;
+      height: 128px;
+      border-radius: 30px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), 0 0 28px rgba(245, 0, 87, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      animation: logoZoomPulse 1.8s ease-in-out infinite;
     }
-    .gate-sub {
-      font-size: 12px;
-      color: #94a3b8;
-      max-width: 360px;
-      word-break: break-word;
+
+    #brand-logo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .logo-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 900;
+      color: #FFFFFF;
+      background: linear-gradient(135deg, #F50057, #7c3aed);
+    }
+
+    .logo-fallback.hidden {
+      display: none;
+    }
+
+    .brand-title {
+      margin-top: 18px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #FFFFFF;
+    }
+
+    .dots-loader {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 20px;
+    }
+
+    .dots-loader span {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #F50057;
+      display: inline-block;
+      animation: dotBounce 1.1s infinite ease-in-out;
+    }
+
+    .dots-loader span:nth-child(2) {
+      animation-delay: 0.18s;
+      background: #ff4081;
+    }
+
+    .dots-loader span:nth-child(3) {
+      animation-delay: 0.36s;
+      background: #a855f7;
+    }
+
+    .status-text {
+      margin-top: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+      min-height: 18px;
+    }
+
+    @keyframes logoZoomPulse {
+      0% {
+        transform: scale(0.94);
+      }
+      50% {
+        transform: scale(1.06);
+      }
+      100% {
+        transform: scale(0.94);
+      }
+    }
+
+    @keyframes dotBounce {
+      0%, 80%, 100% {
+        transform: translateY(0) scale(0.85);
+        opacity: 0.45;
+      }
+      40% {
+        transform: translateY(-6px) scale(1.15);
+        opacity: 1;
+      }
     }
   </style>
 </head>
 <body>
-  <div id="gate-txt" class="gate-txt">Firebase Auth যাচাই করা হচ্ছে...</div>
-  <div id="gate-sub" class="gate-sub">NkTuri session চেক হচ্ছে</div>
+  <div class="boot-screen">
+    <div class="logo-stage">
+      <img id="brand-logo" src="./assets/logo.png" alt="GameID Bazaar" />
+      <div id="logo-fallback" class="logo-fallback hidden">GB</div>
+    </div>
+
+    <div class="brand-title">GameID Bazaar</div>
+
+    <div class="dots-loader" aria-label="Loading">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+
+    <div id="status-text" class="status-text">অ্যাকাউন্ট যাচাই করা হচ্ছে...</div>
+  </div>
 
   <script type="module">
     import { auth as NkTuri, onAuthStateChanged } from "./firebase-config.js";
 
-    const gateTxt = document.getElementById("gate-txt");
-    const gateSub = document.getElementById("gate-sub");
-    let done = false;
+    const brandLogo = document.getElementById("brand-logo");
+    const logoFallback = document.getElementById("logo-fallback");
+    const statusText = document.getElementById("status-text");
 
-    function go(path, label, detail) {
-      if (done) return;
-      done = true;
-      gateTxt.textContent = label;
-      gateSub.textContent = detail || "";
+    const MIN_SPLASH_MS = 1600;
+    const startTime = Date.now();
+    let resolvedUser = undefined;
+    let authReady = false;
+    let redirected = false;
+
+    brandLogo.addEventListener("load", () => {
+      logoFallback.classList.add("hidden");
+    });
+
+    brandLogo.addEventListener("error", () => {
+      brandLogo.style.display = "none";
+      logoFallback.classList.remove("hidden");
+    });
+
+    function finishRouting() {
+      if (redirected || !authReady) return;
+      const elapsed = Date.now() - startTime;
+      const remaining = Math.max(0, MIN_SPLASH_MS - elapsed);
+
       setTimeout(() => {
-        window.location.replace(path);
-      }, 250);
-    }
+        if (redirected) return;
+        redirected = true;
 
-    try {
-      onAuthStateChanged(
-        NkTuri,
-        (user) => {
-          if (user && user.uid) {
-            go("./kajmaf838.html", "লগইন পাওয়া গেছে", `UID: ${user.uid}`);
-          } else {
-            go("./splash.html", "লগইন নেই — Splash পেজে যাওয়া হচ্ছে", "user = null");
-          }
-        },
-        (err) => {
-          go("./splash.html", "Auth ত্রুটি — Splash পেজে যাওয়া হচ্ছে", err?.message || "Auth error");
+        if (resolvedUser && resolvedUser.uid) {
+          statusText.textContent = "লগইন পাওয়া গেছে...";
+          window.location.replace("./kajmaf838.html");
+        } else {
+          statusText.textContent = "স্প্ল্যাশ স্ক্রিনে যাওয়া হচ্ছে...";
+          window.location.replace("./splash.html");
         }
-      );
-    } catch (e) {
-      go("./splash.html", "Config ত্রুটি — Splash পেজে যাওয়া হচ্ছে", e?.message || "Import error");
+      }, remaining);
     }
 
-    // ৪ সেকেন্ডের মধ্যে Auth রেসপন্স না এলে নিরাপদভাবে Splash পেজে পাঠাবে
-    setTimeout(() => {
-      if (!done) {
-        go("./splash.html", "সময় শেষ — Splash পেজে যাওয়া হচ্ছে", "No auth session");
+    onAuthStateChanged(
+      NkTuri,
+      (user) => {
+        resolvedUser = user || null;
+        authReady = true;
+        finishRouting();
+      },
+      () => {
+        resolvedUser = null;
+        authReady = true;
+        finishRouting();
       }
-    }, 4000);
+    );
+
+    // কোনো কারণে Auth কলব্যাক আটকে গেলে ৩.৫ সেকেন্ড পর সেফ ফলব্যাক
+    setTimeout(() => {
+      if (!authReady) {
+        resolvedUser = NkTuri.currentUser || null;
+        authReady = true;
+        finishRouting();
+      }
+    }, 3500);
   </script>
 </body>
 </html>
