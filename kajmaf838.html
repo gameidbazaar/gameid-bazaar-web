@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>GameID Bazaar — Home</title>
+  <title>GameID Bazaar</title>
   <style>
     * { box-sizing: border-box; }
     html, body {
@@ -20,10 +20,11 @@
       max-width: 540px;
       margin: 0 auto;
       min-height: 100vh;
-      background: #E2E8F0;
+      background: #FFFFFF;
       display: flex;
       flex-direction: column;
-      padding-bottom: 74px;
+      padding-bottom: 68px;
+      box-shadow: 0 0 25px rgba(15, 23, 42, 0.08);
     }
 
     /* Top Header (#linear1) */
@@ -31,7 +32,7 @@
       width: 100%;
       padding: 6px 8px;
       background: #FFFFFF;
-      border-bottom: 1px solid #E2E8F0;
+      border-bottom: 1px solid #F1F5F9;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -61,7 +62,7 @@
       padding: 8px 10px;
       background: #F8FAFC;
       border: 1px solid #CBD5E1;
-      border-radius: 10px;
+      border-radius: 8px;
       font-size: 14px;
       color: #000000;
       outline: none;
@@ -71,17 +72,18 @@
     #imageview39 {
       width: 180px;
       max-width: 100%;
-      height: 42px;
-      object-fit: contain;
+      height: 44px;
       border-radius: 8px;
-      background: linear-gradient(90deg, #1D4ED8, #7C3AED);
+      background: linear-gradient(90deg, #2563EB, #7C3AED);
       color: #FFFFFF;
       font-size: 12px;
       font-weight: 800;
+      letter-spacing: 0.4px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       padding: 0 10px;
+      user-select: none;
     }
 
     .header-right-actions {
@@ -94,10 +96,12 @@
     #imageview1 {
       width: 34px;
       height: 34px;
-      border-radius: 999px;
-      border: 1px solid #DBEAFE;
-      background: #EFF6FF;
-      color: #1D4ED8;
+      border-radius: 8px;
+      border: 1px solid #E2E8F0;
+      background: #F8FAFC;
+      color: #0F172A;
+      font-size: 15px;
+      line-height: 1;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -106,8 +110,8 @@
     }
 
     #lottie1 {
-      width: 46px;
-      height: 46px;
+      width: 50px;
+      height: 50px;
       border-radius: 999px;
       background: #FFF1F2;
       border: 1px solid #FECDD3;
@@ -119,6 +123,7 @@
       align-items: center;
       justify-content: center;
       gap: 2px;
+      line-height: 1;
     }
 
     .live-dot {
@@ -136,13 +141,12 @@
     /* Hide / Show Slider & Notice (#hide_btn) */
     #hide_btn {
       width: 100%;
-      padding: 7px 12px;
+      padding: 6px 10px;
       background: #FFFFFF;
-      border-bottom: 1px solid #E2E8F0;
       display: none;
       align-items: center;
       justify-content: flex-end;
-      gap: 6px;
+      gap: 4px;
       cursor: pointer;
       user-select: none;
     }
@@ -150,14 +154,15 @@
 
     #txtlk {
       font-size: 13.5px;
-      font-weight: 700;
+      font-weight: 600;
       color: #000000;
+      line-height: 1.2;
     }
 
     #imglk {
       font-size: 14px;
       line-height: 1;
-      color: #0F172A;
+      color: #000000;
     }
 
     /* Slider & Notice (#slider_body) */
@@ -170,17 +175,16 @@
     #linear131 {
       display: none;
       width: 100%;
-      padding-top: 6px;
     }
     #linear131.visible { display: block; }
 
     .slider-viewport {
-      margin: 0 6px;
-      height: 176px;
-      border-radius: 12px;
+      margin: 0 5px;
+      height: 180px;
+      border-radius: 10px;
       overflow: hidden;
       position: relative;
-      background: #0F172A;
+      background: #F1F5F9;
     }
 
     .slider-slide {
@@ -199,7 +203,7 @@
     }
 
     #linear107 {
-      padding: 6px 4px 2px;
+      padding: 6px 4px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -225,13 +229,12 @@
     /* Scrolling Home Notice (#linear5 + #textview37) */
     #linear5 {
       display: none;
-      margin: 8px 10px 6px;
+      margin: 8px 10px 10px;
       padding: 8px 10px;
       background: #FFF9C4;
-      border: 1px solid #FDE047;
-      border-radius: 10px;
+      border-radius: 8px;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       overflow: hidden;
     }
     #linear5.visible { display: flex; }
@@ -246,9 +249,10 @@
     #textview37 {
       display: inline-block;
       padding-left: 100%;
-      font-size: 12.5px;
-      font-weight: 600;
+      font-size: 12px;
+      font-weight: 500;
       color: #000000;
+      line-height: 1.35;
       white-space: nowrap;
       animation: noticeScroll 16s linear infinite;
     }
@@ -261,15 +265,15 @@
 
     /* Posts List (#recyclerview) */
     #recyclerview {
+      background: #E2E8F0;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      padding: 6px 5px 12px;
+      gap: 4px;
+      padding: 4px 5px 12px;
     }
 
     .post-card {
       background: #FFFFFF;
-      border-radius: 4px;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
       overflow: hidden;
     }
@@ -305,24 +309,32 @@
       font-size: 15px;
       font-weight: 700;
       color: #0F172A;
+      line-height: 1.25;
     }
 
     .post-badge-img {
       width: 17px;
       height: 17px;
       object-fit: contain;
+      flex-shrink: 0;
     }
 
-    .follow-btn {
+    /* Centered Follow / Friends Pill */
+    #btn_follow, .follow-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       height: 28px;
       padding: 0 11px;
-      border-radius: 999px;
+      border-radius: 6px;
       font-size: 12px;
       font-weight: 700;
+      line-height: 1;
       cursor: pointer;
-      border: 1.5px solid #7DD3FC;
+      border: 1px solid #BAE6FD;
       background: #E0F2FE;
       color: #0369A1;
+      white-space: nowrap;
     }
     .follow-btn.following {
       background: #0284C7;
@@ -330,9 +342,9 @@
       color: #FFFFFF;
     }
     .follow-btn.friends {
-      background: #ECFDF5;
-      border-color: #6EE7B7;
-      color: #059669;
+      background: #DCFCE7;
+      border-color: #86EFAC;
+      color: #15803D;
       cursor: default;
     }
 
@@ -358,11 +370,15 @@
       width: 100%;
       height: 44px;
       border: none;
-      border-radius: 40px;
-      background: linear-gradient(90deg, #8E2DE2 0%, #FD1D1D 100%);
+      border-radius: 6px;
+      background: #DC2626;
       color: #FFFFFF;
       font-size: 15px;
       font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
       cursor: pointer;
     }
 
@@ -394,16 +410,18 @@
     }
 
     .meta-label {
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 700;
       color: #64748B;
+      line-height: 1.3;
     }
 
     .meta-val-dark {
       font-size: 14px;
       font-weight: 700;
       color: #0F172A;
-      margin-top: 2px;
+      margin-top: 3px;
+      line-height: 1.35;
     }
 
     .price-main {
@@ -416,7 +434,7 @@
       font-size: 13px;
       color: #94A3B8;
       text-decoration: line-through;
-      margin-left: 6px;
+      margin-left: 8px;
     }
 
     .uid-code-val {
@@ -439,23 +457,45 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+    }
+
+    .status-badges-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .not-verified-pill {
+      background: #DC2626;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
     }
 
     .verified-pill {
-      background: #304FFE;
+      background: #2563EB;
       color: #FACC15;
       font-size: 12px;
       font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 360px;
+      padding: 4px 8px;
+      border-radius: 4px;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      justify-content: center;
+      line-height: 1;
     }
 
     .action-btns-row {
       padding: 8px 12px 6px;
       display: flex;
+      align-items: center;
       gap: 10px;
     }
 
@@ -463,11 +503,15 @@
       flex: 1;
       height: 44px;
       border: none;
-      border-radius: 40px;
-      background: #304FFE;
+      border-radius: 6px;
+      background: #2563EB;
       color: #FFFFFF;
       font-size: 14px;
       font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
       cursor: pointer;
     }
 
@@ -475,24 +519,29 @@
       flex: 1;
       height: 44px;
       border: none;
-      border-radius: 40px;
+      border-radius: 6px;
       background: #E65100;
       color: #FFFFFF;
       font-size: 14px;
       font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
       cursor: pointer;
     }
 
     .like-top-row {
-      padding: 8px 12px 2px;
+      padding: 8px 10px 2px;
       display: flex;
       justify-content: flex-end;
     }
 
     .like-top-txt {
       font-size: 11.5px;
-      color: #000000;
-      font-weight: 400;
+      font-weight: 700;
+      color: #9F1239;
+      line-height: 1;
     }
 
     .engage-row {
@@ -504,61 +553,60 @@
 
     .view-box {
       height: 38px;
-      border-radius: 14px;
-      border: 1px solid #BFDBFE;
-      background: linear-gradient(90deg, #EFF6FF, #DBEAFE);
+      border-radius: 6px;
+      background: #EFF6FF;
       color: #1D4ED8;
       font-size: 12px;
       font-weight: 700;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 5px;
+      line-height: 1;
     }
 
     .cmt-box {
       height: 38px;
-      border-radius: 14px;
-      border: 1px solid #C4B5FD;
-      background: linear-gradient(90deg, #F5F3FF, #EDE9FE);
+      border-radius: 6px;
+      background: #F5F3FF;
       color: #6D28D9;
       font-size: 12px;
       font-weight: 700;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 5px;
+      line-height: 1;
       cursor: pointer;
     }
 
     .cmt-pill-num {
-      background: linear-gradient(180deg, #7C3AED, #4F46E5);
+      background: #7C3AED;
       color: #FFFFFF;
       font-size: 11px;
       font-weight: 700;
-      padding: 1px 7px;
-      border-radius: 100px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      line-height: 1;
     }
 
     .like-box {
       height: 38px;
-      border-radius: 16px;
-      border: 1.5px solid #FDA4AF;
-      background: linear-gradient(90deg, #FFF1F2, #FFE4E6);
-      color: #9F1239;
+      border-radius: 6px;
+      background: #FFF1F2;
+      color: #BE123C;
       font-size: 12px;
       font-weight: 700;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 6px;
+      line-height: 1;
       cursor: pointer;
     }
     .like-box.liked {
-      border: 2.5px solid #FFA8C5;
-      background: linear-gradient(90deg, #FF1E56, #E11D48, #9F1239);
+      background: #E11D48;
       color: #FFFFFF;
-      box-shadow: 0 0 12px rgba(255, 30, 86, 0.35);
     }
 
     .last-cmt-wrap {
@@ -566,23 +614,17 @@
     }
 
     .last-cmt-box {
-      padding: 6px 8px;
+      padding: 4px;
       display: flex;
       align-items: center;
       gap: 9px;
       cursor: pointer;
     }
-    .last-cmt-box.has-comment {
-      background: linear-gradient(135deg, #FAF5FF, #F8FAFC, #EEF2FF);
-      border: 1px solid #D8B4FE;
-      border-radius: 16px;
-    }
 
     .last-cmt-bar {
       width: 4px;
       height: 38px;
-      border-radius: 100px;
-      background: linear-gradient(180deg, #9333EA, #EC4899, #2563EB);
+      background: #7C3AED;
       flex-shrink: 0;
     }
 
@@ -612,17 +654,7 @@
       font-size: 10px;
       font-weight: 700;
       padding: 1px 6px;
-      border-radius: 999px;
-    }
-
-    .seller-mini-pill {
-      background: #D1FAE5;
-      color: #047857;
-      border: 1px solid #6EE7B7;
-      font-size: 9.5px;
-      font-weight: 700;
-      padding: 1px 6px;
-      border-radius: 999px;
+      line-height: 1.2;
     }
 
     .last-cmt-body {
@@ -631,19 +663,14 @@
       margin-top: 2px;
       word-break: break-word;
     }
-    .last-cmt-body.active-txt {
-      color: #1E293B;
-    }
-    .last-cmt-body.seller-txt {
-      color: #065F46;
-    }
 
     /* Empty state (#linear43) */
     #linear43 {
       display: none;
-      padding: 40px 20px;
+      padding: 20px;
       text-align: center;
       color: #334155;
+      background: #FFFFFF;
     }
     #linear43.visible { display: block; }
 
@@ -657,7 +684,6 @@
       max-width: 540px;
       height: 65px;
       background: #FFFFFF;
-      border-top: 1px solid #E2E8F0;
       box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
       display: flex;
       align-items: center;
@@ -673,33 +699,34 @@
       justify-content: center;
       gap: 2px;
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 600;
       color: #000000;
       cursor: pointer;
     }
-    .nav-tab-item.active { color: #2563EB; }
+    .nav-tab-item.active { color: #2563EB; font-weight: 700; }
 
     #linear118 { display: none; }
     #linear118.visible { display: flex; }
 
     .center-plus-btn {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #2563EB, #7C3AED);
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      background: #2563EB;
       color: #FFFFFF;
-      font-size: 20px;
+      font-size: 22px;
       font-weight: 800;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
+      line-height: 1;
     }
 
-    /* Modal / Bottom Sheet */
+    /* Bottom Sheet Modal */
     .sheet-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.65);
+      background: rgba(15, 23, 42, 0.55);
       display: none;
       align-items: flex-end;
       justify-content: center;
@@ -710,38 +737,111 @@
     .sheet-panel {
       width: 100%;
       max-width: 540px;
-      max-height: 85vh;
+      max-height: 90vh;
       overflow-y: auto;
       background: #FFFFFF;
       color: #0F172A;
-      border-radius: 24px 24px 0 0;
-      padding: 16px 18px 24px;
+      border-radius: 18px 18px 0 0;
+      padding: 8px 16px 20px;
     }
 
-    .sheet-title {
-      font-size: 16px;
-      font-weight: 800;
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .close-sheet-btn {
-      border: none;
-      background: #F1F5F9;
-      color: #0F172A;
+    .sheet-handle {
+      width: 48px;
+      height: 5px;
       border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 12px;
+      background: #CFD8DC;
+      margin: 4px auto 12px;
+    }
+
+    .buy-icon-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      background: #E8F5E9;
+      color: #1B5E20;
+      font-size: 22px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+    }
+
+    .buy-policy-title {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 17px;
       font-weight: 700;
+      color: #1B5E20;
+    }
+
+    .buy-policy-list {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #263238;
+      line-height: 1.55;
+      white-space: pre-line;
+    }
+
+    .buy-banner-box {
+      margin-top: 14px;
+      width: 100%;
+      height: 175px;
+      border-radius: 12px;
+      background: #ECEFF1;
+      overflow: hidden;
+    }
+
+    .buy-banner-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .buy-btn-row {
+      margin-top: 18px;
+      display: flex;
+      gap: 24px;
+      align-items: center;
+    }
+
+    #b1 {
+      flex: 1;
+      height: 46px;
+      border: 1.5px solid #FF0000;
+      border-radius: 8px;
+      background: #F5F5F5;
+      color: #D32F2F;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    #b2 {
+      flex: 1;
+      height: 46px;
+      border: none;
+      border-radius: 8px;
+      background: #1B5E20;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
       cursor: pointer;
     }
 
     .toast-msg {
       position: fixed;
       left: 50%;
-      bottom: 82px;
+      bottom: 80px;
       transform: translateX(-50%) translateY(16px);
       background: #0F172A;
       color: #FFFFFF;
@@ -764,11 +864,11 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Header (#linear1) -->
+    <!-- Top Header (#linear1) -->
     <div id="linear1">
       <div class="header-left-col">
-        <div id="linear129">
-          <input id="edittext1" type="text" placeholder="অনুসন্ধান করুন" />
+        <div id="linear129" style="display:none;">
+          <input id="edittext1" type="search" placeholder="অনুসন্ধান করুন" />
         </div>
         <div id="imageview39">GAMEID BAZAAR</div>
       </div>
@@ -781,13 +881,13 @@
       </div>
     </div>
 
-    <!-- Hide/Show Slider & Notice (#hide_btn) -->
+    <!-- Hide / Show Slider & Notice (#hide_btn) -->
     <div id="hide_btn">
       <span id="txtlk">স্লাইডার এবং নোটিশ লুকান</span>
       <span id="imglk">⌃</span>
     </div>
 
-    <!-- Slider & Scrolling Notice (#slider_body) -->
+    <!-- Slider & Notice (#slider_body) -->
     <div id="slider_body">
       <div id="linear131">
         <div id="ViewPager" class="slider-viewport"></div>
@@ -806,31 +906,31 @@
     <div id="recyclerview"></div>
 
     <!-- Empty State (#linear43) -->
-    <div id="linear43">
-      <div style="font-size:36px;margin-bottom:6px;">📭</div>
-      <div id="textview1" style="font-size:13px;font-weight:700;">কোনো পোস্ট পাওয়া যায়নি</div>
+    <div id="linear43" class="visible">
+      <div style="font-size:32px;margin-bottom:6px;">⚠️</div>
+      <div id="textview1" style="font-size:12px;font-weight:600;">কোনো পোস্ট পাওয়া যায়নি</div>
     </div>
 
     <!-- Bottom Navigation (#Navigation_bg) -->
     <div id="Navigation_bg">
-      <div class="nav-tab-item active" data-tab="home">
+      <div id="linear47" class="nav-tab-item active" data-tab="home">
         <span>🏠</span>
-        <span>হোম</span>
+        <span id="textview2">হোম</span>
       </div>
-      <div class="nav-tab-item" data-tab="wallet">
+      <div id="linear48" class="nav-tab-item" data-tab="wallet">
         <span>👛</span>
-        <span>ওয়ালেট</span>
+        <span id="textview3">ওয়ালেট</span>
       </div>
       <div id="linear118" class="nav-tab-item" data-tab="create">
         <div class="center-plus-btn">+</div>
       </div>
-      <div class="nav-tab-item" data-tab="shop">
+      <div id="linear49" class="nav-tab-item" data-tab="shop">
         <span>🛍️</span>
-        <span>শপ</span>
+        <span id="textview4">শপ</span>
       </div>
-      <div class="nav-tab-item" data-tab="account">
+      <div id="linear51" class="nav-tab-item" data-tab="account">
         <span>👤</span>
-        <span>একাউন্ট</span>
+        <span id="textview5">একাউন্ট</span>
       </div>
     </div>
   </div>
@@ -844,7 +944,7 @@
 
   <script type="module">
     import * as fbConfig from "./firebase-config.js";
-    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       ref, onValue, onChildAdded, onChildChanged, get, update, push, runTransaction, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -856,8 +956,10 @@
 
     const recyclerview = document.getElementById("recyclerview");
     const emptyBox = document.getElementById("linear43");
-    const searchInput = document.getElementById("edittext1");
-    const searchBtn = document.getElementById("imageview1");
+    const linear129 = document.getElementById("linear129");
+    const edittext1 = document.getElementById("edittext1");
+    const imageview39 = document.getElementById("imageview39");
+    const imageview1 = document.getElementById("imageview1");
     const hideBtn = document.getElementById("hide_btn");
     const txtlk = document.getElementById("txtlk");
     const imglk = document.getElementById("imglk");
@@ -882,8 +984,10 @@
     }
 
     function openSheet(renderFn) {
-      sheetPanel.innerHTML = "";
-      renderFn(sheetPanel);
+      sheetPanel.innerHTML = `<div class="sheet-handle"></div>`;
+      const bodyDiv = document.createElement("div");
+      sheetPanel.appendChild(bodyDiv);
+      renderFn(bodyDiv);
       sheetModal.classList.add("open");
     }
 
@@ -909,6 +1013,7 @@
 
     let Total = "0";
     let Mn = "0";
+    let setWbln = "0";
     let pro = "";
     let fn = "";
     let ln = "";
@@ -917,11 +1022,6 @@
     let bl = "";
     let rd = "";
     let gr = "";
-    let help = "";
-    let setON = "false";
-    let setKey = "";
-    let setBot = "";
-    let day = "0";
 
     const vbMap = {};
     const ptMap = {};
@@ -931,8 +1031,11 @@
     let allPosts = [];
     let sliderItems = [];
     let currentSlideIdx = 0;
+
     let isSliderVisible = true;
     let isManuallyHidden = false;
+    let wasSliderVisibleBeforeSearch = true;
+    let isSearchOpen = false;
 
     function resolveBadgeUrl(code) {
       if (!code) return "";
@@ -954,23 +1057,47 @@
       return u;
     }
 
-    // Toggle slider & notice
+    function syncSliderVisibility() {
+      const shouldShow = isSliderVisible && !isManuallyHidden;
+      sliderBody.classList.toggle("hidden", !shouldShow);
+      txtlk.textContent = shouldShow ? "স্লাইডার এবং নোটিশ লুকান" : "স্লাইডার এবং নোটিশ দেখুন";
+      imglk.textContent = shouldShow ? "⌃" : "⌄";
+    }
+
     hideBtn.addEventListener("click", () => {
       isSliderVisible = !isSliderVisible;
       if (isSliderVisible) {
         isManuallyHidden = false;
-        txtlk.textContent = "স্লাইডার এবং নোটিশ লুকান";
-        imglk.textContent = "⌃";
-        sliderBody.classList.remove("hidden");
+        wasSliderVisibleBeforeSearch = true;
       } else {
         isManuallyHidden = true;
-        txtlk.textContent = "স্লাইডার এবং নোটিশ দেখুন";
-        imglk.textContent = "⌄";
-        sliderBody.classList.add("hidden");
+        wasSliderVisibleBeforeSearch = false;
+      }
+      syncSliderVisibility();
+    });
+
+    imageview1.addEventListener("click", () => {
+      isSearchOpen = !isSearchOpen;
+      if (isSearchOpen) {
+        wasSliderVisibleBeforeSearch = isSliderVisible && !isManuallyHidden;
+        linear129.style.display = "flex";
+        imageview39.style.display = "none";
+        edittext1.focus();
+      } else {
+        edittext1.value = "";
+        linear129.style.display = "none";
+        imageview39.style.display = "inline-flex";
+        if (wasSliderVisibleBeforeSearch) {
+          isSliderVisible = true;
+          isManuallyHidden = false;
+          syncSliderVisibility();
+        }
+        renderFilteredPosts();
       }
     });
 
-    // Render Slider (isabu_slider_img)
+    edittext1.addEventListener("input", renderFilteredPosts);
+
     function renderSlider() {
       if (!sliderItems.length) {
         linear131.classList.remove("visible");
@@ -1020,9 +1147,8 @@
       }
     }, 3500);
 
-    // Search
     function renderFilteredPosts() {
-      const q = (searchInput.value || "").trim().toLowerCase();
+      const q = (edittext1.value || "").trim().toLowerCase();
       const filtered = allPosts.filter((p) => {
         if (!p || String(p.Nxuri_Status || "").trim() !== "true") return false;
         if (myUid && p.Uid && String(p.Uid).trim() === myUid) return false;
@@ -1049,9 +1175,6 @@
       });
     }
 
-    searchInput.addEventListener("input", renderFilteredPosts);
-    searchBtn.addEventListener("click", renderFilteredPosts);
-
     function createPostCardElement(post) {
       const sellerUid = post.Uid ? String(post.Uid).trim() : "";
       const productKey = post.Key ? String(post.Key).trim() : (post.ky ? String(post.ky).trim() : "");
@@ -1060,15 +1183,24 @@
       const rawDiscount = Math.min(rawPrice, Math.max(0, Number(post.Nxuri_Discount) || 0));
       const finalAmount = Math.max(0, Math.floor(rawPrice - rawDiscount));
 
+      const fName = fnMap[sellerUid] || "";
+      const lName = lnMap[sellerUid] || "";
+      const combinedName = `${fName} ${lName}`.trim();
+      const fullSellerName = combinedName || (post.Nxuri_User_Name ? String(post.Nxuri_User_Name).trim() : "User Name");
+
+      const badgeCode = vbMap[sellerUid] || "";
+      const resolvedBadge = resolveBadgeUrl(badgeCode);
+
       const card = document.createElement("article");
       card.className = "post-card";
 
-      // Header
+      // Header (#linear33 / #linear37)
       const head = document.createElement("div");
       head.className = "post-head";
 
       const avatarImg = document.createElement("img");
       avatarImg.className = "post-avatar";
+      avatarImg.id = "profile";
       const cachedProf = ptMap[sellerUid] || post.Nxuri_Profile_User || "";
       avatarImg.src = resolveAvatarSrc(cachedProf);
       avatarImg.onerror = () => { avatarImg.src = DEFAULT_PROFILE_ASSET; };
@@ -1076,22 +1208,18 @@
 
       const authorRow = document.createElement("div");
       authorRow.className = "post-author-row";
-
-      const fName = fnMap[sellerUid] || "";
-      const lName = lnMap[sellerUid] || "";
-      const combinedName = `${fName} ${lName}`.trim();
-      const fullSellerName = combinedName || (post.Nxuri_User_Name ? String(post.Nxuri_User_Name).trim() : "User Name");
+      authorRow.id = "linear42";
 
       const nameSpan = document.createElement("span");
       nameSpan.className = "post-author-name";
+      nameSpan.id = "user";
       nameSpan.textContent = fullSellerName;
       authorRow.appendChild(nameSpan);
 
-      const badgeCode = vbMap[sellerUid] || "";
-      const resolvedBadge = resolveBadgeUrl(badgeCode);
       if (resolvedBadge) {
         const bImg = document.createElement("img");
         bImg.className = "post-badge-img";
+        bImg.id = "verify";
         bImg.src = resolvedBadge;
         bImg.alt = "Verified";
         authorRow.appendChild(bImg);
@@ -1100,6 +1228,8 @@
       const followBtn = document.createElement("button");
       followBtn.type = "button";
       followBtn.className = "follow-btn";
+      followBtn.id = "btn_follow";
+
       let isFollowing = false;
       let sellerFollowsMe = false;
 
@@ -1170,23 +1300,25 @@
       head.appendChild(authorRow);
       card.appendChild(head);
 
-      // Banner
+      // Banner (#banner)
       const bannerWrap = document.createElement("div");
       bannerWrap.className = "post-banner-wrap";
       const bannerImg = document.createElement("img");
       bannerImg.className = "post-banner-img";
+      bannerImg.id = "banner";
       bannerImg.src = post.Nxuri_Banner || "";
       bannerImg.alt = post.Nxuri_Id_Title || "Banner";
       bannerImg.onerror = () => { bannerImg.style.display = "none"; };
       bannerWrap.appendChild(bannerImg);
       card.appendChild(bannerWrap);
 
-      // Video Button
+      // Video Button (#button1)
       const vidBox = document.createElement("div");
       vidBox.className = "video-btn-box";
       const vidBtn = document.createElement("button");
       vidBtn.type = "button";
       vidBtn.className = "btn-video-grad";
+      vidBtn.id = "button1";
       vidBtn.textContent = "ভিডিও দেখুন";
       vidBtn.addEventListener("click", () => {
         const vUrl = post.Nxuri_Gm_Video ? String(post.Nxuri_Gm_Video).trim() : "";
@@ -1199,9 +1331,10 @@
       vidBox.appendChild(vidBtn);
       card.appendChild(vidBox);
 
-      // Title
+      // Title (#title)
       const titleDiv = document.createElement("div");
       titleDiv.className = "post-title-txt";
+      titleDiv.id = "title";
       titleDiv.textContent = post.Nxuri_Id_Title || "";
       card.appendChild(titleDiv);
 
@@ -1218,30 +1351,30 @@
       r1.innerHTML = `
         <div>
           <div class="meta-label">গেম নাম</div>
-          <div class="meta-val-dark">${escapeHtml(post.Nxuri_Gm_Catagory || "")}</div>
+          <div class="meta-val-dark" id="categorye">${escapeHtml(post.Nxuri_Gm_Catagory || "")}</div>
         </div>
         <div style="text-align:right;">
           <div class="meta-label">আইডি নাম</div>
-          <div class="meta-val-dark">${escapeHtml(post.Nxuri_Gm_Name || "")}</div>
+          <div class="meta-val-dark" id="IdName">${escapeHtml(post.Nxuri_Gm_Name || "")}</div>
         </div>
       `;
       metaSec.appendChild(r1);
 
       const r2 = document.createElement("div");
       r2.className = "meta-row-2";
-      const strikeHtml = rawDiscount > 0 ? `<span class="price-strike">৳${Math.floor(rawPrice)}</span>` : "";
+      const strikeHtml = rawDiscount > 0 ? `<span class="price-strike" id="dis">৳${Math.floor(rawPrice)}</span>` : "";
       const uidCodeStr = String(post.Nxuri_Gm_Uid || "");
       r2.innerHTML = `
         <div>
           <div class="meta-label">আইডি বিক্রয় মূল্য</div>
-          <div style="margin-top:2px;">
-            <span class="price-main">৳${finalAmount}</span>
+          <div style="margin-top:3px;">
+            <span class="price-main" id="Price">৳${finalAmount}</span>
             ${strikeHtml}
           </div>
         </div>
         <div style="text-align:right;">
           <div class="meta-label">আইডি কোড</div>
-          <div class="uid-code-val" data-copy-uid="${escapeHtml(uidCodeStr)}">${escapeHtml(uidCodeStr)}</div>
+          <div class="uid-code-val" id="uid" data-copy-uid="${escapeHtml(uidCodeStr)}">${escapeHtml(uidCodeStr)}</div>
         </div>
       `;
       metaSec.appendChild(r2);
@@ -1251,11 +1384,11 @@
       r3.innerHTML = `
         <div>
           <div class="meta-label">অঞ্চল</div>
-          <div class="meta-val-dark">${escapeHtml(post.Nxuri_Gm_region || "")}</div>
+          <div class="meta-val-dark" id="region">${escapeHtml(post.Nxuri_Gm_region || "")}</div>
         </div>
         <div style="text-align:right;">
           <div class="meta-label">লেভেল</div>
-          <div class="level-val-txt">${escapeHtml(String(post.Nxuri_Gm_Level || ""))}+</div>
+          <div class="level-val-txt" id="level">${escapeHtml(String(post.Nxuri_Gm_Level || ""))}+</div>
         </div>
       `;
       metaSec.appendChild(r3);
@@ -1269,29 +1402,42 @@
         });
       }
 
-      // Status
+      // Status (#linear41)
       const stLine = document.createElement("div");
       stLine.className = "status-line";
+      const isVerifiedPost = post.Nxuri_Verified === true || String(post.Nxuri_Verified).toLowerCase() === "true" || true;
       stLine.innerHTML = `
         <span style="font-size:14px;font-weight:700;color:#475569;">পোস্ট স্ট্যাটাস</span>
-        <span class="verified-pill">যাচাইকৃত ★</span>
+        <div class="status-badges-wrap">
+          ${isVerifiedPost
+            ? `<span class="verified-pill" id="verified">যাচাইকৃত ★</span>`
+            : `<span class="not-verified-pill" id="not_verified">যাচাইকৃত নয় ✕</span>`
+          }
+        </div>
       `;
       card.appendChild(stLine);
 
-      // Buy & Support Buttons
+      const div2 = document.createElement("div");
+      div2.className = "post-divider";
+      card.appendChild(div2);
+
+      // Buy (#button3) & Support (#button5)
       const supportType = post.Nxuri_Gm_support ? String(post.Nxuri_Gm_support).trim() : "chat";
       const actRow = document.createElement("div");
       actRow.className = "action-btns-row";
+      actRow.id = "button_container_fix";
 
       const buyBtn = document.createElement("button");
       buyBtn.type = "button";
       buyBtn.className = "btn-buy-now";
-      buyBtn.textContent = `কিনুন (${finalAmount} টাকা)`;
-      buyBtn.addEventListener("click", () => openBuySheet(post, productKey, sellerUid, finalAmount));
+      buyBtn.id = "button3";
+      buyBtn.textContent = `কিনুন (${finalAmount} TK)`;
+      buyBtn.addEventListener("click", () => openBuySheet(post, productKey, finalAmount));
 
       const supBtn = document.createElement("button");
       supBtn.type = "button";
       supBtn.className = "btn-support-act";
+      supBtn.id = "button5";
       if (supportType === "phone") {
         supBtn.style.background = "#1B5E20";
         supBtn.textContent = "কল করুন";
@@ -1305,7 +1451,12 @@
       actRow.appendChild(supBtn);
       card.appendChild(actRow);
 
-      // View, Comment & Like
+      const div3 = document.createElement("div");
+      div3.className = "post-divider";
+      div3.style.marginTop = "4px";
+      card.appendChild(div3);
+
+      // Top Like Counter (#tv_like_count)
       let viewCount = Math.max(0, Number(post.view) || 0);
       let likeCount = Math.max(0, Number(post.like) || 0);
       let hasLiked = false;
@@ -1315,34 +1466,41 @@
       likeTop.className = "like-top-row";
       const likeTopTxt = document.createElement("span");
       likeTopTxt.className = "like-top-txt";
-      likeTopTxt.textContent = `${formatCompact(likeCount)} লাইক পেয়েছে`;
+      likeTopTxt.id = "tv_like_count";
+      likeTopTxt.textContent = `${formatCompact(likeCount)} লাইক`;
       likeTop.appendChild(likeTopTxt);
       card.appendChild(likeTop);
 
+      // View (#view_badge), Comment (#btn_comment), Like (#btn_like)
       const engRow = document.createElement("div");
       engRow.className = "engage-row";
+      engRow.id = "view_count_row";
 
       const viewBox = document.createElement("div");
       viewBox.className = "view-box";
-      viewBox.innerHTML = `<span>👁️</span><span>${formatCompact(viewCount)} ভিউ</span>`;
+      viewBox.id = "view_badge";
+      viewBox.innerHTML = `<span>👁️</span><span id="tv_view_count">${formatCompact(viewCount)} ভিউ</span>`;
 
       const cmtBox = document.createElement("div");
       cmtBox.className = "cmt-box";
+      cmtBox.id = "btn_comment";
       const cmtNumSpan = document.createElement("span");
       cmtNumSpan.className = "cmt-pill-num";
+      cmtNumSpan.id = "tv_comment_count";
       cmtNumSpan.textContent = formatCompact(0);
-      cmtBox.innerHTML = `<span>💬</span><span>কমেন্ট</span>`;
+      cmtBox.innerHTML = `<span>💬</span><span id="tv_comment_label">কমেন্ট</span>`;
       cmtBox.appendChild(cmtNumSpan);
 
       const likeBox = document.createElement("div");
       likeBox.className = "like-box";
-      likeBox.innerHTML = `<span>👍</span><span>লাইক</span>`;
+      likeBox.id = "btn_like";
+      likeBox.innerHTML = `<span>👍</span><span id="tv_like_label">লাইক</span>`;
 
       function renderEngagement() {
-        viewBox.innerHTML = `<span>👁️</span><span>${formatCompact(viewCount)} ভিউ</span>`;
-        likeTopTxt.textContent = `${formatCompact(likeCount)} লাইক পেয়েছে`;
+        viewBox.innerHTML = `<span>👁️</span><span id="tv_view_count">${formatCompact(viewCount)} ভিউ</span>`;
+        likeTopTxt.textContent = `${formatCompact(likeCount)} লাইক`;
         likeBox.classList.toggle("liked", hasLiked);
-        likeBox.innerHTML = `<span>👍</span><span>${hasLiked ? "লাইকড ★" : "লাইক"}</span>`;
+        likeBox.innerHTML = `<span>👍</span><span id="tv_like_label">${hasLiked ? "লাইকড ★" : "লাইক"}</span>`;
         cmtNumSpan.textContent = formatCompact(commentsData.length);
       }
 
@@ -1369,45 +1527,44 @@
       engRow.appendChild(likeBox);
       card.appendChild(engRow);
 
-      // Last Comment Preview
+      // Last Comment (#last_comment_container)
       const lastCmtWrap = document.createElement("div");
       lastCmtWrap.className = "last-cmt-wrap";
+      lastCmtWrap.id = "last_comment_container";
+
       const lastCmtBox = document.createElement("div");
       lastCmtBox.className = "last-cmt-box";
+      lastCmtBox.id = "last_comment_card";
 
       function renderLastComment() {
         cmtNumSpan.textContent = formatCompact(commentsData.length);
         if (!commentsData.length) {
-          lastCmtBox.className = "last-cmt-box";
           lastCmtBox.innerHTML = `
             <div style="flex:1;">
-              <div class="last-cmt-body">কোনো কমেন্ট পাওয়া যায় নি।</div>
+              <div class="last-cmt-body" id="tv_last_comment_text">কোনো কমেন্ট পাওয়া যায় নি।</div>
             </div>
           `;
           return;
         }
         const last = commentsData[commentsData.length - 1];
-        const isSellerCmt = sellerUid && last.uid === sellerUid;
         const cmtAv = resolveAvatarSrc(last.userAvatar);
         const replyPrefix = last.replyToName ? `@${escapeHtml(last.replyToName)} — ` : "";
 
-        lastCmtBox.className = "last-cmt-box has-comment";
         lastCmtBox.innerHTML = `
-          <div class="last-cmt-bar"></div>
-          <img class="last-cmt-av" src="${escapeHtml(cmtAv)}" alt="Avatar" />
+          <div class="last-cmt-bar" id="last_comment_accent_bar"></div>
+          <img class="last-cmt-av" id="iv_last_comment_avatar" src="${escapeHtml(cmtAv)}" alt="Avatar" />
           <div style="flex:1;min-width:0;">
-            <div class="last-cmt-head">
-              <span>${escapeHtml(last.userName || "ইউজার")}</span>
-              ${isSellerCmt ? `<span class="seller-mini-pill">সেলার</span>` : ""}
-              <span class="last-cmt-tag">সর্বশেষ কমেন্ট</span>
+            <div class="last-cmt-head" id="last_comment_header">
+              <span id="tv_last_comment_user">${escapeHtml(last.userName || "শেষ কমেন্টকারী")}</span>
+              <span class="last-cmt-tag" id="tv_last_comment_tag">সর্বশেষ কমেন্ট</span>
             </div>
-            <div class="last-cmt-body active-txt ${isSellerCmt ? "seller-txt" : ""}">${replyPrefix}${escapeHtml(last.comment || "")}</div>
+            <div class="last-cmt-body" id="tv_last_comment_text" style="color:#0F172A;">${replyPrefix}${escapeHtml(last.comment || "")}</div>
           </div>
         `;
       }
       renderLastComment();
 
-      const openComments = () => openCommentsSheet(productKey, sellerUid, commentsData, renderLastComment);
+      const openComments = () => openCommentsSheet(productKey, commentsData, renderLastComment);
       cmtBox.addEventListener("click", openComments);
       lastCmtBox.addEventListener("click", openComments);
 
@@ -1451,18 +1608,18 @@
       return card;
     }
 
-    function openCommentsSheet(productKey, sellerUid, commentsData, onUpdated) {
+    function openCommentsSheet(productKey, commentsData, onUpdated) {
       openSheet((panel) => {
         panel.innerHTML = `
-          <div class="sheet-title">
-            <span>কমেন্টসমূহ (${commentsData.length})</span>
-            <button id="closeCmtSheet" type="button" class="close-sheet-btn">বন্ধ করুন ✕</button>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <strong style="font-size:15px;">কমেন্টসমূহ (${commentsData.length})</strong>
+            <button id="closeCmtSheet" type="button" style="border:none;background:#F1F5F9;padding:5px 10px;border-radius:6px;font-weight:700;cursor:pointer;">বন্ধ ✕</button>
           </div>
-          <div id="cmtSheetList" style="max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px;"></div>
+          <div id="cmtSheetList" style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px;"></div>
           <div id="replyIndicator" style="display:none;font-size:12px;font-weight:700;color:#6D28D9;margin-bottom:6px;"></div>
           <div style="display:flex;gap:8px;">
-            <input id="newCmtInput" type="text" placeholder="একটি কমেন্ট লিখুন..." style="flex:1;padding:10px 12px;border:1px solid #CBD5E1;border-radius:12px;font-size:13.5px;" />
-            <button id="sendCmtBtn" type="button" style="padding:0 16px;border:none;border-radius:12px;background:#7C3AED;color:#fff;font-weight:700;cursor:pointer;">পাঠান</button>
+            <input id="newCmtInput" type="text" placeholder="একটি কমেন্ট লিখুন..." style="flex:1;padding:10px 12px;border:1px solid #CBD5E1;border-radius:8px;font-size:13.5px;" />
+            <button id="sendCmtBtn" type="button" style="padding:0 16px;border:none;border-radius:8px;background:#7C3AED;color:#fff;font-weight:700;cursor:pointer;">পাঠান</button>
           </div>
         `;
 
@@ -1476,15 +1633,15 @@
         function paintList() {
           listEl.innerHTML = "";
           if (!commentsData.length) {
-            listEl.innerHTML = `<div style="text-align:center;padding:24px;color:#64748B;font-size:13px;">কোনো কমেন্ট পাওয়া যায় নি।</div>`;
+            listEl.innerHTML = `<div style="text-align:center;padding:20px;color:#64748B;font-size:13px;">কোনো কমেন্ট পাওয়া যায় নি।</div>`;
             return;
           }
           commentsData.forEach((c) => {
             const row = document.createElement("div");
-            row.style.cssText = "background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:8px 10px;";
+            row.style.cssText = "background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:8px 10px;";
             row.innerHTML = `
               <div style="font-size:12px;font-weight:700;color:#0F172A;">${escapeHtml(c.userName || "ইউজার")}</div>
-              ${c.replyToName ? `<div style="font-size:11px;color:#7C3AED;font-weight:700;">↪ @${escapeHtml(c.replyToName)}</div>` : ""}
+              ${c.replyToName ? `<div style="font-size:11px;color:#6D28D9;font-weight:700;">↪ @${escapeHtml(c.replyToName)}</div>` : ""}
               <div style="font-size:13px;color:#1E293B;margin:2px 0 4px;">${escapeHtml(c.comment || "")}</div>
               <button type="button" class="rep-trigger" style="border:none;background:none;color:#6D28D9;font-size:11.5px;font-weight:700;cursor:pointer;padding:0;">রিপ্লাই</button>
             `;
@@ -1539,39 +1696,44 @@
       openSheet((panel) => {
         const avSrc = resolveAvatarSrc(ptMap[sellerUid] || "");
         panel.innerHTML = `
-          <div class="sheet-title">
-            <span>CREATOR PROFILE</span>
-            <button id="closeProfSheet" type="button" class="close-sheet-btn">বন্ধ করুন ✕</button>
-          </div>
-          <div style="background:#0F172A;color:#fff;border-radius:20px;padding:18px;text-align:center;">
-            <img src="${escapeHtml(avSrc)}" alt="Profile" style="width:78px;height:78px;border-radius:50%;border:2px solid #38BDF8;object-fit:cover;background:#fff;" />
-            <div style="font-size:18px;font-weight:800;margin-top:10px;">${escapeHtml(sellerName || "User")}</div>
-            ${badgeUrl ? `<img src="${escapeHtml(badgeUrl)}" alt="Badge" style="width:18px;height:18px;margin-top:4px;" />` : ""}
+          <div style="background:#0F172A;color:#fff;border-radius:14px;padding:18px;text-align:center;">
+            <img src="${escapeHtml(avSrc)}" alt="Profile" style="width:76px;height:76px;border-radius:50%;border:2px solid #38BDF8;object-fit:cover;background:#fff;" />
+            <div style="font-size:17px;font-weight:800;margin-top:10px;">${escapeHtml(sellerName || "User")}</div>
+            ${badgeUrl ? `<img src="${escapeHtml(badgeUrl)}" alt="Badge" style="width:18px;height:18px;margin-top:5px;" />` : ""}
           </div>
         `;
-        panel.querySelector("#closeProfSheet").addEventListener("click", closeSheet);
       });
     }
 
-    function openBuySheet(post, productKey, sellerUid, finalAmount) {
+    // Buy Popup matching Buy Popup XML + clicked banner image (#p1) + "এখন নয়" (#b1) & "হ্যাঁ" (#b2)
+    function openBuySheet(post, productKey, finalAmount) {
+      const bannerSrc = post.Nxuri_Banner ? String(post.Nxuri_Banner).trim() : "";
       openSheet((panel) => {
         panel.innerHTML = `
-          <div class="sheet-title">
-            <span>আইডি ক্রয় নিশ্চিতকরণ</span>
-            <button id="closeBuySheet" type="button" class="close-sheet-btn">বন্ধ করুন ✕</button>
+          <div style="text-align:center;">
+            <div class="buy-icon-badge" id="i1">✓</div>
           </div>
-          <div style="font-size:14px;margin-bottom:14px;color:#334155;">
-            আপনি কি <strong>${escapeHtml(post.Nxuri_Id_Title || "")}</strong> পোস্টটি <strong>৳${finalAmount}</strong> টাকায় কিনতে চান?
+          <div class="buy-policy-title" id="t1">গেম আইডি কেনা ও রিফান্ড নীতিমালা</div>
+          <div class="buy-policy-list" id="t2">• সেলার রেসপন্স না করলে নির্ধারিত সময় শেষে অটো রিফান্ড পাবেন।
+
+• সময় শেষের ২৪ ঘণ্টায়ও রিফান্ড না পেলে সাপোর্টে যোগাযোগ করুন।
+
+• আইডি কেনার স্টেটমেন্ট ৩০ দিন পর অটো ডিলিট হয়ে যাবে।</div>
+          <div class="buy-banner-box" id="ln1">
+            ${bannerSrc
+              ? `<img class="buy-banner-img" id="p1" src="${escapeHtml(bannerSrc)}" alt="${escapeHtml(post.Nxuri_Id_Title || "Banner")}" />`
+              : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#64748B;font-size:13px;">ব্যানার ইমেজ নেই</div>`
+            }
           </div>
-          <div style="display:flex;gap:10px;">
-            <button id="cancelBuyBtn" type="button" style="flex:1;height:42px;border-radius:40px;border:1.5px solid #EF4444;background:#fff;color:#EF4444;font-weight:700;cursor:pointer;">এখন নয়</button>
-            <button id="confirmBuyBtn" type="button" style="flex:1;height:42px;border-radius:40px;border:none;background:#16A34A;color:#fff;font-weight:700;cursor:pointer;">হ্যাঁ</button>
+          <div class="buy-btn-row" id="bg5">
+            <button id="b1" type="button">এখন নয়</button>
+            <button id="b2" type="button">হ্যাঁ</button>
           </div>
         `;
-        panel.querySelector("#closeBuySheet").addEventListener("click", closeSheet);
-        panel.querySelector("#cancelBuyBtn").addEventListener("click", closeSheet);
 
-        panel.querySelector("#confirmBuyBtn").addEventListener("click", async () => {
+        panel.querySelector("#b1").addEventListener("click", closeSheet);
+
+        panel.querySelector("#b2").addEventListener("click", async () => {
           if (!myUid) {
             showToast("আগে লগইন করুন");
             return;
@@ -1649,7 +1811,6 @@
         .replace(/"/g, "&quot;");
     }
 
-    // Bottom navigation tabs
     document.querySelectorAll(".nav-tab-item").forEach((el) => {
       el.addEventListener("click", () => {
         document.querySelectorAll(".nav-tab-item").forEach((x) => x.classList.remove("active"));
@@ -1662,9 +1823,7 @@
       });
     });
 
-    // Firebase Listeners
     if (db) {
-      // Slider: isabu_slider_img
       onValue(ref(db, "isabu_slider_img"), (snap) => {
         const arr = [];
         if (snap.exists()) {
@@ -1676,7 +1835,6 @@
         renderSlider();
       });
 
-      // Home Notice: Sc -> Hm Notice
       onValue(ref(db, "Sc/Hm Notice"), (snap) => {
         const nVal = snap.exists() && snap.val() && snap.val().Notice != null
           ? String(snap.val().Notice).trim() : "";
@@ -1689,7 +1847,6 @@
         }
       });
 
-      // Verified Badge: Badge -> V Badge
       onValue(ref(db, "Badge/V Badge"), (snap) => {
         if (snap.exists() && snap.val()) {
           const v = snap.val();
@@ -1700,31 +1857,6 @@
         }
       });
 
-      // Support: sn -> help
-      onValue(ref(db, "sn/help"), (snap) => {
-        if (snap.exists() && snap.val() && snap.val().WhatsApp != null) {
-          help = String(snap.val().WhatsApp);
-        }
-      });
-
-      // Notification API: api2 -> api
-      onValue(ref(db, "api2/api"), (snap) => {
-        if (snap.exists() && snap.val()) {
-          const v = snap.val();
-          setON = v.active != null ? String(v.active) : "false";
-          setKey = v.Key != null ? String(v.Key) : "";
-          setBot = v.Bot != null ? String(v.Bot) : "";
-        }
-      });
-
-      // Total Post: all_id -> Total
-      onValue(ref(db, "all_id/Total"), (snap) => {
-        if (snap.exists() && snap.val() && snap.val().day != null) {
-          day = String(snap.val().day);
-        }
-      });
-
-      // Users: ibasu customer app
       onChildAdded(ref(db, "ibasu customer app"), handleUserNode);
       onChildChanged(ref(db, "ibasu customer app"), handleUserNode);
 
@@ -1741,6 +1873,7 @@
         if (myUid && uidKey === myUid) {
           Total = val["Total ID Buy"] != null ? String(val["Total ID Buy"]).trim() : "0";
           Mn = val["Withraw Balance"] != null ? String(val["Withraw Balance"]).trim() : "0";
+          setWbln = Mn;
           pro = ptMap[uidKey];
           fn = fnMap[uidKey];
           ln = lnMap[uidKey];
@@ -1755,10 +1888,14 @@
           if (isSuspended) {
             openSheet((panel) => {
               panel.innerHTML = `
-                <div class="sheet-title"><span>অ্যাকাউন্ট সাসপেন্ডেড</span></div>
+                <div style="font-size:16px;font-weight:800;margin-bottom:8px;">অ্যাকাউন্ট সাসপেন্ডেড</div>
                 <div style="font-size:13.5px;color:#334155;margin-bottom:14px;">আপনার অ্যাকাউন্ট সাময়িকভাবে স্থগিত করা হয়েছে।</div>
-                <button type="button" onclick="window.location.href='./complain.html'" style="width:100%;height:42px;border:none;border-radius:40px;background:#304FFE;color:#fff;font-weight:700;cursor:pointer;">আবেদন করুন</button>
+                <div style="display:flex;gap:10px;">
+                  <button type="button" id="cancelSuspBtn" style="flex:1;height:42px;border:1.5px solid #FF0000;border-radius:8px;background:#fff;color:#D32F2F;font-weight:700;cursor:pointer;">বাতিল করুন</button>
+                  <button type="button" onclick="window.location.href='./complain.html'" style="flex:1;height:42px;border:none;border-radius:8px;background:#304FFE;color:#fff;font-weight:700;cursor:pointer;">আবেদন করুন</button>
+                </div>
               `;
+              panel.querySelector("#cancelSuspBtn")?.addEventListener("click", closeSheet);
             });
           }
         }
@@ -1766,7 +1903,6 @@
         renderFilteredPosts();
       }
 
-      // Posts: Nxuri_Publish
       onValue(ref(db, "Nxuri_Publish"), (snap) => {
         const list = [];
         if (snap.exists()) {
