@@ -119,6 +119,7 @@
       border: 1.5px solid #CBD5E1;
       border-radius: 12px;
       background: #FFFFFF;
+      overflow: hidden;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
@@ -134,6 +135,21 @@
 
     .input-box.has-ok {
       border-color: #16A34A !important;
+    }
+
+    .phone-prefix-tag {
+      height: 48px;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #0F172A;
+      background: #F1F5F9;
+      border-right: 1px solid #E2E8F0;
+      user-select: none;
+      flex-shrink: 0;
     }
 
     .input-box input,
@@ -488,7 +504,8 @@
       <div class="field-group">
         <label class="field-label" for="phone_input">মোবাইল নাম্বার</label>
         <div id="phone-box" class="input-box">
-          <input id="phone_input" type="tel" inputmode="tel" value="+88" placeholder="+8801XXXXXXXXX" autocomplete="tel" />
+          <span class="phone-prefix-tag" aria-hidden="true">+88</span>
+          <input id="phone_input" type="tel" inputmode="numeric" placeholder="01XXXXXXXXX" autocomplete="off" />
         </div>
         <div id="phone-msg" class="msg-text"></div>
       </div>
@@ -685,28 +702,7 @@
       }
     }
 
-    // Always keep +88 prefix in phone input and append typed digits/number cleanly
-    function formatPhoneWithPlus88() {
-      let raw = String(phoneInput.value || "");
-      // Convert Bangla digits if any
-      const bnMap = { "০": "0", "১": "1", "২": "2", "৩": "3", "৪": "4", "৫": "5", "৬": "6", "৭": "7", "৮": "8", "৯": "9" };
-      raw = raw.replace(/[০-৯]/g, (d) => bnMap[d]);
-
-      let digitsOnly = raw.replace(/[^0-9]/g, "");
-      if (digitsOnly.startsWith("880")) {
-        digitsOnly = "0" + digitsOnly.slice(3);
-      } else if (digitsOnly.startsWith("88") && digitsOnly.length > 11) {
-        digitsOnly = digitsOnly.slice(2);
-      }
-
-      const formatted = "+88" + digitsOnly;
-      if (phoneInput.value !== formatted) {
-        phoneInput.value = formatted;
-      }
-      return formatted;
-    }
-
-    // Returns canonical 11-digit BD local number (01XXXXXXXXX) when possible
+    // Extract clean 11-digit BD local number (01XXXXXXXXX) from any stored or typed format
     function getCanonical11Digit(raw) {
       const bnMap = { "০": "0", "১": "1", "২": "2", "৩": "3", "৪": "4", "৫": "5", "৬": "6", "৭": "7", "৮": "8", "৯": "9" };
       const cleaned = String(raw || "").replace(/[০-৯]/g, (d) => bnMap[d]).replace(/[^0-9]/g, "");
@@ -727,13 +723,19 @@
       return cleaned;
     }
 
+    // Builds "+8801XXXXXXXXX" from the phone input field without mutating cursor during typing
     function getFinalSavePhone() {
-      const formatted = formatPhoneWithPlus88();
-      const canonical = getCanonical11Digit(formatted);
-      if (/^01[0-9]{9}$/.test(canonical)) {
-        return "+88" + canonical;
+      const bnMap = { "০": "0", "১": "1", "২": "2", "৩": "3", "৪": "4", "৫": "5", "৬": "6", "৭": "7", "৮": "8", "৯": "9" };
+      const rawDigits = String(phoneInput.value || "").replace(/[০-৯]/g, (d) => bnMap[d]).replace(/[^0-9]/g, "").trim();
+      if (!rawDigits) return "+88";
+      const canon = getCanonical11Digit(rawDigits);
+      if (/^01[0-9]{9}$/.test(canon)) {
+        return "+88" + canon;
       }
-      return formatted;
+      if (rawDigits.startsWith("88")) {
+        return "+" + rawDigits;
+      }
+      return "+88" + rawDigits;
     }
 
     function getOrCreateDeviceId() {
@@ -873,13 +875,12 @@
     }
 
     function evaluatePhoneLive() {
-      const formatted = formatPhoneWithPlus88();
-      const extraPart = formatted.slice(3);
-      if (!extraPart) {
+      const raw = String(phoneInput.value || "").trim();
+      if (!raw) {
         setFieldMessage(phoneBox, phoneMsg, "", "");
         return false;
       }
-      if (isPhoneAlreadyRegistered(formatted)) {
+      if (isPhoneAlreadyRegistered(raw)) {
         setFieldMessage(phoneBox, phoneMsg, "এই নাম্বারে ইতিমধ্যে একটি অ্যাকাউন্ট রেজিস্টার রয়েছে।", "error");
         return true;
       }
@@ -901,9 +902,6 @@
       return false;
     }
 
-    phoneInput.addEventListener("focus", () => {
-      formatPhoneWithPlus88();
-    });
     phoneInput.addEventListener("input", evaluatePhoneLive);
     phoneInput.addEventListener("change", evaluatePhoneLive);
     emailInput.addEventListener("input", evaluateEmailLive);
@@ -1072,8 +1070,8 @@
       const rawDob = dobInput.value.trim();
       const dnVal = religionSelect.value.trim();
       const gnVal = genderSelect.value.trim();
+      const rawPhoneTyped = phoneInput.value.trim();
       const cnVal = getFinalSavePhone();
-      const extraPhoneDigits = cnVal.replace(/^\+88/, "").trim();
       const imVal = emailInput.value.trim();
       const passVal = passInput.value;
 
@@ -1099,7 +1097,7 @@
         setFieldMessage(genderBox, genderMsg, "লিঙ্গ নির্বাচন করুন।", "error");
         hasValidationError = true;
       }
-      if (!extraPhoneDigits) {
+      if (!rawPhoneTyped) {
         setFieldMessage(phoneBox, phoneMsg, "মোবাইল নাম্বার লিখুন।", "error");
         hasValidationError = true;
       } else if (evaluatePhoneLive()) {
