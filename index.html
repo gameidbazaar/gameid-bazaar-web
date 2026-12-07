@@ -621,8 +621,8 @@
     .sheet-panel {
       width: 100%;
       max-width: 680px;
-      max-height: 88vh;
-      background: #ffffff;
+      max-height: 90vh;
+      background: #f8fafc;
       border-radius: 24px 24px 0 0;
       padding: 16px;
       overflow-y: auto;
@@ -633,15 +633,29 @@
       font-weight: 800;
       color: #0f172a;
     }
+    .up-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .up-card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 10px;
+    }
     .sheet-input,
     .sheet-select {
       width: 100%;
+      height: 48px;
       padding: 10px 12px;
       border-radius: 12px;
       border: 1px solid #cbd5e1;
-      background: #f8fafc;
+      background: #ffffff;
       color: #0f172a;
-      font-size: 13.5px;
+      font-size: 14px;
       margin-bottom: 10px;
       outline: none;
     }
@@ -651,6 +665,64 @@
       font-weight: 700;
       color: #334155;
       margin-bottom: 4px;
+    }
+    .limit-strip {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .limit-badge-box {
+      background: #ecfdf5;
+      color: #059669;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .chk-row {
+      display: flex;
+      gap: 10px;
+      background: #f8fafc;
+      padding: 8px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+    .chk-item {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #0f172a;
+      cursor: pointer;
+    }
+    .fee-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+    }
+    .up-toast-banner {
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 10px;
     }
     .policy-box {
       background: #f8fafc;
@@ -732,7 +804,7 @@
       padding: 11px;
       border-radius: 12px;
       border: 1px solid #cbd5e1;
-      background: #f1f5f9;
+      background: #ffffff;
       color: #0f172a;
       font-weight: 700;
       cursor: pointer;
@@ -752,7 +824,7 @@
       margin-bottom: 12px;
     }
     .stat-box {
-      background: #f8fafc;
+      background: #ffffff;
       border: 1px solid #e2e8f0;
       border-radius: 14px;
       padding: 12px;
@@ -905,75 +977,123 @@
     </div>
   </div>
 
-  <!-- UPLOAD ID MODAL -->
+  <!-- UPLOAD ID MODAL (XML + BUTTON VALIDATION + FIREBASE UPLOAD) -->
   <div id="upload-modal" class="modal-bg">
     <div class="sheet-panel">
-      <h3 class="sheet-title">নতুন আইডি প্যাকেজ পোস্ট করুন</h3>
-      <div id="upload-meta-bar" style="font-size:12px;color:#475569;margin-bottom:10px;background:#f8fafc;padding:8px 10px;border-radius:10px;border:1px solid #e2e8f0;">
-        পোস্ট লিমিট: <strong id="up-limit-val">0</strong> • পোস্ট ফি: <strong id="up-fee-val">0</strong> টাকা
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 class="sheet-title" style="margin:0;">আইডি আপলোড</h3>
+        <span style="background:#eff6ff;color:#2563eb;font-size:11px;font-weight:700;padding:4px 10px;border-radius:8px;">আইডি আপলোড</span>
       </div>
 
-      <label class="sheet-label" for="up-title">প্যাকেজ টাইটেল</label>
-      <input id="up-title" type="text" class="sheet-input" placeholder="যেমন: Evo Max + 70 Level ID" />
+      <div id="up-toast-banner" class="up-toast-banner hidden"></div>
 
-      <div class="two-col">
+      <!-- Post Limit Card -->
+      <div id="post_limit_card" class="limit-strip">
         <div>
-          <label class="sheet-label" for="up-category">গেম ক্যাটাগরি</label>
-          <input id="up-category" type="text" class="sheet-input" placeholder="Free Fire" />
+          <div style="font-size:14px;font-weight:700;color:#0f172a;">পোস্ট লিমিট</div>
+          <div id="post_limit_status" style="font-size:12px;color:#64748b;margin-top:2px;">অবশিষ্ট পোস্ট করার সুযোগ</div>
         </div>
-        <div>
-          <label class="sheet-label" for="up-gamename">আইডি নাম</label>
-          <input id="up-gamename" type="text" class="sheet-input" placeholder="In-game Name" />
-        </div>
-      </div>
-
-      <div class="two-col">
-        <div>
-          <label class="sheet-label" for="up-price">দাম (টাকা)</label>
-          <input id="up-price" type="number" class="sheet-input" placeholder="1500" />
-        </div>
-        <div>
-          <label class="sheet-label" for="up-discount">ডিসকাউন্ট (টাকা)</label>
-          <input id="up-discount" type="number" class="sheet-input" placeholder="0" />
+        <div id="post_limit_badge" class="limit-badge-box">
+          <span id="post_limit_count">0</span> <span id="post_limit_unit">টি বাকি</span>
         </div>
       </div>
 
-      <div class="two-col">
-        <div>
-          <label class="sheet-label" for="up-uid">আইডি কোড / UID</label>
-          <input id="up-uid" type="text" class="sheet-input" placeholder="123456789" />
+      <!-- Preview Banner -->
+      <div id="linear113" class="up-card hidden" style="padding:10px;text-align:center;">
+        <img id="imageview41" src="" alt="" style="width:100%;max-height:185px;object-fit:contain;border-radius:10px;background:#f1f5f9;" />
+      </div>
+
+      <!-- Media & Post Info -->
+      <div class="up-card">
+        <div class="up-card-title">মিডিয়া ও পোস্ট তথ্য</div>
+
+        <label class="sheet-label" for="thumnail">প্রোফাইল লিংক</label>
+        <input id="thumnail" type="text" class="sheet-input" placeholder="প্রোফাইল লিংক" />
+
+        <label class="sheet-label" for="link">ভিডিও লিংক</label>
+        <input id="link" type="text" class="sheet-input" placeholder="ভিডিও লিংক" />
+
+        <label class="sheet-label" for="title">টাইটেল</label>
+        <input id="title" type="text" class="sheet-input" placeholder="টাইটেল" style="margin-bottom:0;" />
+      </div>
+
+      <!-- Game ID Details -->
+      <div class="up-card">
+        <div class="up-card-title">আইডি বিবরণ</div>
+
+        <label class="sheet-label" for="spinner1">গেম নাম</label>
+        <select id="spinner1" class="sheet-select">
+          <option value="গেম নাম সিলেক্ট করুন">গেম নাম সিলেক্ট করুন</option>
+          <option value="ফ্রী ফায়ার">ফ্রী ফায়ার</option>
+          <option value="পাবজি">পাবজি</option>
+        </select>
+
+        <label class="sheet-label" for="all_uid">আইডি কোড</label>
+        <input id="all_uid" type="number" class="sheet-input" placeholder="আইডি কোড" />
+
+        <label class="sheet-label" for="all_game_name">আইডি নাম</label>
+        <input id="all_game_name" type="text" class="sheet-input" placeholder="আইডি নাম" />
+
+        <label class="sheet-label" for="spinner2">অঞ্চল</label>
+        <select id="spinner2" class="sheet-select">
+          <option value="অঞ্চল সিলেক্ট করুন">অঞ্চল সিলেক্ট করুন</option>
+          <option value="বাংলাদেশ">বাংলাদেশ</option>
+        </select>
+
+        <label class="sheet-label" for="id_level">আইডি লেভেল</label>
+        <input id="id_level" type="number" class="sheet-input" placeholder="আইডি লেভেল" />
+
+        <label class="sheet-label" for="price">আইডি বিক্রয় মূল্য</label>
+        <input id="price" type="number" class="sheet-input" placeholder="আইডি বিক্রয় মূল্য" style="margin-bottom:0;" />
+      </div>
+
+      <!-- Contact & Post Fee -->
+      <div class="up-card">
+        <div class="up-card-title">যোগাযোগের মাধ্যম টিক চিহ্ন দিন।</div>
+
+        <div class="chk-row">
+          <label class="chk-item">
+            <input id="checkbox1" type="checkbox" />
+            <span>কল করুন</span>
+          </label>
+          <label class="chk-item">
+            <input id="checkbox2" type="checkbox" />
+            <span>চ্যাট করুন</span>
+          </label>
         </div>
-        <div>
-          <label class="sheet-label" for="up-level">লেভেল</label>
-          <input id="up-level" type="text" class="sheet-input" placeholder="70" />
+
+        <div class="fee-box">
+          <span style="font-size:14px;color:#334155;">পোস্ট ফি</span>
+          <span id="postfee" style="font-size:16px;color:#d50000;">100 টাকা</span>
         </div>
       </div>
 
-      <div class="two-col">
-        <div>
-          <label class="sheet-label" for="up-region">অঞ্চল / সার্ভার</label>
-          <input id="up-region" type="text" class="sheet-input" placeholder="BD" />
-        </div>
-        <div>
-          <label class="sheet-label" for="up-support">সাপোর্ট মাধ্যম</label>
-          <select id="up-support" class="sheet-select">
-            <option value="chat">চ্যাট করুন</option>
-            <option value="phone">কল করুন</option>
-          </select>
-        </div>
-      </div>
-
-      <label class="sheet-label" for="up-phone">যোগাযোগ নাম্বার</label>
-      <input id="up-phone" type="tel" class="sheet-input" placeholder="01XXXXXXXXX" />
-
-      <label class="sheet-label" for="up-banner">ব্যানার / থাম্বনেইল ইমেজ URL</label>
-      <input id="up-banner" type="url" class="sheet-input" placeholder="https://..." />
-
-      <label class="sheet-label" for="up-video">ভিডিও লিংক URL</label>
-      <input id="up-video" type="url" class="sheet-input" placeholder="https://..." />
-
-      <button id="up-submit-btn" type="button" class="auth-submit">পোস্ট আপলোড করুন</button>
+      <button id="button1" type="button" class="auth-submit" style="background:#304ffe;height:52px;font-size:16px;">সাবমিট</button>
       <button id="up-close-btn" type="button" class="btn-close-sheet">বন্ধ করুন</button>
+    </div>
+  </div>
+
+  <!-- RULES DIALOG MODAL -->
+  <div id="rules-modal" class="modal-bg">
+    <div class="sheet-panel">
+      <h3 class="sheet-title">গেম আইডি পোস্ট করার নিয়মাবলি</h3>
+      <div class="policy-box" style="max-height:none;">
+        <ul>
+          <li>প্রোফাইল স্ক্রিনশট postimages.org-এ আপলোড করে Direct Link দিন।</li>
+          <li>YouTube বা Google Drive-এ ভিডিও আপলোড করে লিংক দিন।</li>
+          <li>বাইন্ড ইমেইল ক্যান্সেল করে পোস্ট করুন, নাহলে পেমেন্ট লক থাকবে।</li>
+          <li>পোস্ট আপলোডের পর যাচাইয়ের জন্য GameID Bazaar কর্তৃপক্ষ আপনাকে কল করতে পারে। কলের মাধ্যমে অ্যাপ্রুভ হলে পোস্টটি সবাই দেখতে পারবে। অন্যথায় পোস্টটি বাতিল হয়ে যেতে পারে।</li>
+          <li>আইডির সঠিক তথ্য দিন ও অ্যাপের নিয়ম মেনে লেনদেন করুন।</li>
+        </ul>
+      </div>
+      <label class="chk-item" style="margin-bottom:12px;padding:6px 4px;">
+        <input id="dont-show-rules-chk" type="checkbox" />
+        <span>আর দেখাবেন না</span>
+      </label>
+      <div style="display:flex;gap:10px;">
+        <button id="rules-back-btn" type="button" class="btn-close-sheet" style="margin-top:0;flex:1;color:#d32f2f;">পিছনে ফিরুন</button>
+        <button id="rules-ok-btn" type="button" class="auth-submit" style="flex:1;background:#1b5e20;">ঠিক আছে</button>
+      </div>
     </div>
   </div>
 
@@ -1127,12 +1247,20 @@
       if (snap.exists()) syncNotificationApiConfig(snap.val());
     });
 
-    // Post Fee & Upload State (mirrors Android upload activity + onCreate)
-    let pfee = "0";
+    // Upload Activity State (mirrors onCreate + button validation + Firebase upload)
+    let pfee = "100";
+    let isUploadCheckBusy = false;
     let isPostUploadBusy = false;
+    let connect = "";
     let totalPostCount = 0;
     let userPostCount = 0;
     let pt0Value = "0";
+    let mnValue = "0";
+    let nkValue = "";
+    let pikValue = "";
+    let numValue = "";
+    let stetValue = "true";
+    let disValue = "0";
 
     const POST_LIMIT_PREFS_KEY = "id_upload_prefs_v1";
     function getPostLimitPrefs() {
@@ -1146,6 +1274,19 @@
       try {
         localStorage.setItem(POST_LIMIT_PREFS_KEY, JSON.stringify(obj));
       } catch (_) {}
+    }
+
+    function showUploadToast(msg, isError = true) {
+      const banner = document.getElementById("up-toast-banner");
+      banner.textContent = msg;
+      banner.style.background = isError ? "#fef2f2" : "#ecfdf5";
+      banner.style.borderColor = isError ? "#fca5a5" : "#6ee7b7";
+      banner.style.color = isError ? "#991b1b" : "#065f46";
+      banner.classList.remove("hidden");
+      clearTimeout(showUploadToast._t);
+      showUploadToast._t = setTimeout(() => {
+        banner.classList.add("hidden");
+      }, 2500);
     }
 
     function formatPostTime(d) {
@@ -1162,17 +1303,72 @@
       return `${dd}-${mmm}-${yyyy}  ${hh}:${mm}:${ss} ${ampm}`;
     }
 
-    function updateUploadMetaDisplay() {
+    function refreshPostLimitUi() {
       const prefs = getPostLimitPrefs();
-      const limText = String(myProfile.postLimit ?? prefs.current_post_limit ?? "0").trim() || "0";
+      const isLoaded = Boolean(prefs.post_limit_loaded);
+      let rawLimit = String(myProfile.postLimit ?? prefs.current_post_limit ?? "0").trim();
+      if (!rawLimit) rawLimit = "0";
+
+      const countEl = document.getElementById("post_limit_count");
+      const unitEl = document.getElementById("post_limit_unit");
+      const statusEl = document.getElementById("post_limit_status");
+      const badgeEl = document.getElementById("post_limit_badge");
+      const feeEl = document.getElementById("postfee");
+
       let feeNum = 0;
       try {
         feeNum = Math.max(0, Math.floor(Number(String(pfee || "0").trim()) || 0));
       } catch (_) {
         feeNum = 0;
       }
-      document.getElementById("up-limit-val").textContent = limText;
-      document.getElementById("up-fee-val").textContent = String(feeNum);
+      if (feeEl) feeEl.textContent = `${feeNum} টাকা`;
+
+      if (!isLoaded) {
+        countEl.textContent = "...";
+        unitEl.textContent = "লোড হচ্ছে";
+        statusEl.textContent = "পোস্ট লিমিট যাচাই করা হচ্ছে...";
+        countEl.style.color = "#64748b";
+        unitEl.style.color = "#64748b";
+        statusEl.style.color = "#64748b";
+        badgeEl.style.background = "#f1f5f9";
+        return;
+      }
+
+      if (rawLimit.toLowerCase() === "limit_over" || rawLimit.toLowerCase() === "0_locked") {
+        countEl.textContent = "0";
+        unitEl.textContent = "টি বাকি";
+        statusEl.textContent = "আপনার পোস্ট লিমিট শেষ হয়ে গেছে";
+        countEl.style.color = "#dc2626";
+        unitEl.style.color = "#dc2626";
+        statusEl.style.color = "#dc2626";
+        badgeEl.style.background = "#fef2f2";
+        return;
+      }
+
+      let limitVal = 0;
+      try {
+        limitVal = Math.floor(Number(rawLimit) || 0);
+      } catch (_) {
+        limitVal = 0;
+      }
+
+      if (limitVal <= 0) {
+        countEl.textContent = "∞";
+        unitEl.textContent = "আনলিমিটেড";
+        statusEl.textContent = "আপনি আনলিমিটেড পোস্ট করতে পারবেন";
+        countEl.style.color = "#2563eb";
+        unitEl.style.color = "#2563eb";
+        statusEl.style.color = "#475569";
+        badgeEl.style.background = "#eff6ff";
+      } else {
+        countEl.textContent = String(limitVal);
+        unitEl.textContent = "টি বাকি";
+        statusEl.textContent = `আপনি আর ${limitVal} টি পোস্ট করতে পারবেন`;
+        countEl.style.color = "#059669";
+        unitEl.style.color = "#059669";
+        statusEl.style.color = "#475569";
+        badgeEl.style.background = "#ecfdf5";
+      }
     }
 
     let authMode = "login";
@@ -1558,9 +1754,64 @@
       renderPosts();
     });
 
-    // UPLOAD ID MODAL + TRANSACTION LOGIC
+    // UPLOAD MODAL + RULES DIALOG + CHECKBOXES + VALIDATION + FIREBASE UPLOAD
     const uploadModal = document.getElementById("upload-modal");
-    const upSubmitBtn = document.getElementById("up-submit-btn");
+    const rulesModal = document.getElementById("rules-modal");
+    const upSubmitBtn = document.getElementById("button1");
+    const chk1 = document.getElementById("checkbox1");
+    const chk2 = document.getElementById("checkbox2");
+    const bannerInput = document.getElementById("thumnail");
+    const previewCard = document.getElementById("linear113");
+    const previewImg = document.getElementById("imageview41");
+
+    chk1.addEventListener("change", () => {
+      if (chk1.checked) {
+        chk2.checked = false;
+        connect = "phone";
+      } else if (!chk2.checked) {
+        connect = "";
+      }
+    });
+
+    chk2.addEventListener("change", () => {
+      if (chk2.checked) {
+        chk1.checked = false;
+        connect = "chat";
+      } else if (!chk1.checked) {
+        connect = "";
+      }
+    });
+
+    bannerInput.addEventListener("input", () => {
+      const u = bannerInput.value.trim();
+      if (u && (u.startsWith("http://") || u.startsWith("https://"))) {
+        previewImg.src = u;
+        previewCard.classList.remove("hidden");
+      } else {
+        previewImg.removeAttribute("src");
+        previewCard.classList.add("hidden");
+      }
+    });
+
+    function openRulesDialogIfNeeded() {
+      const prefs = getPostLimitPrefs();
+      if (!prefs.dont_show_rules_dialog) {
+        document.getElementById("dont-show-rules-chk").checked = false;
+        rulesModal.classList.add("open");
+      }
+    }
+
+    document.getElementById("rules-ok-btn").addEventListener("click", () => {
+      if (document.getElementById("dont-show-rules-chk").checked) {
+        savePostLimitPrefs({ ...getPostLimitPrefs(), dont_show_rules_dialog: true });
+      }
+      rulesModal.classList.remove("open");
+    });
+
+    document.getElementById("rules-back-btn").addEventListener("click", () => {
+      rulesModal.classList.remove("open");
+      uploadModal.classList.remove("open");
+    });
 
     function openUploadModal() {
       if (!currentUser) {
@@ -1571,8 +1822,10 @@
         alert("আপনার অ্যাকাউন্টটি সাসপেন্ড করা হয়েছে।");
         return;
       }
-      updateUploadMetaDisplay();
+      document.getElementById("up-toast-banner").classList.add("hidden");
+      refreshPostLimitUi();
       uploadModal.classList.add("open");
+      openRulesDialogIfNeeded();
     }
 
     document.getElementById("up-close-btn").addEventListener("click", () => {
@@ -1580,34 +1833,91 @@
     });
 
     upSubmitBtn.addEventListener("click", async () => {
-      if (isPostUploadBusy) return;
+      if (isUploadCheckBusy || isPostUploadBusy) return;
 
-      if (!navigator.onLine) {
-        alert("নেটওয়ার্ক সমস্যা হয়েছে। নেট সংযোগ চালু করে আবার চেষ্টা করুন।");
+      const thumnailVal = document.getElementById("thumnail").value.trim();
+      const linkVal = document.getElementById("link").value.trim();
+      const titleVal = document.getElementById("title").value.trim();
+      const topVal = document.getElementById("spinner1").value.trim();
+      const uidCodeVal = document.getElementById("all_uid").value.trim();
+      const gmNameVal = document.getElementById("all_game_name").value.trim();
+      const regionVal = document.getElementById("spinner2").value.trim();
+      const levelVal = document.getElementById("id_level").value.trim();
+      const priceVal = document.getElementById("price").value.trim();
+
+      let validationError = null;
+      if (!thumnailVal) {
+        validationError = "গেম আইডি প্রোফাইল লিংক দিন";
+      } else if (!linkVal) {
+        validationError = "ভিডিও লিংক দিন।";
+      } else if (!titleVal) {
+        validationError = "টাইটেল লিখুন।";
+      } else if (!topVal || topVal === "গেম নাম সিলেক্ট করুন") {
+        validationError = "বিভাগ সিলেক্ট করুন";
+      } else if (!uidCodeVal) {
+        validationError = "গেম আইডি লিখুন";
+      } else if (!gmNameVal) {
+        validationError = "গেম আইডি নাম লিখুন";
+      } else if (!regionVal || regionVal === "অঞ্চল সিলেক্ট করুন") {
+        validationError = "অঞ্চল সিলেক্ট করুন";
+      } else if (!levelVal) {
+        validationError = "গেম আইডি লেভেল লিখুন";
+      } else if (!priceVal) {
+        validationError = "গেম আইডি বিক্রয় মূল্য লিখুন";
+      } else if (!chk1.checked && !chk2.checked) {
+        validationError = "যোগাযোগ মাধ্যম সিলেক্ট করুন";
+      } else if (!navigator.onLine) {
+        validationError = "নেটওয়ার্ক সমস্যা হয়েছে।";
+      }
+
+      if (validationError) {
+        showUploadToast(validationError, true);
         return;
       }
 
-      if (!currentUser || !auth.currentUser) {
-        alert("আগে লগইন করুন।");
+      // পোস্ট লিমিট চেক ("limit_over" হলে আটকাবে; "0" হলে আনলিমিটেড)
+      const postLimitPrefsBtn = getPostLimitPrefs();
+      let savedLim = String(myProfile.postLimit ?? postLimitPrefsBtn.current_post_limit ?? "0").trim();
+      if (!savedLim) savedLim = "0";
+
+      if (savedLim.toLowerCase() === "limit_over" || savedLim.toLowerCase() === "0_locked") {
+        document.getElementById("post_limit_count").textContent = "0";
+        document.getElementById("post_limit_count").style.color = "#dc2626";
+        document.getElementById("post_limit_unit").textContent = "টি বাকি";
+        document.getElementById("post_limit_unit").style.color = "#dc2626";
+        document.getElementById("post_limit_status").textContent = "আপনার পোস্ট লিমিট শেষ হয়ে গেছে";
+        document.getElementById("post_limit_status").style.color = "#dc2626";
+        showUploadToast("আপনার পোস্ট লিমিট শেষ হয়ে গেছে", true);
         return;
       }
 
-      let parsedPostFee = 0;
+      let userBal = 0.0;
+      let feeVal = 0.0;
       try {
-        const rawFeeStr = String(pfee || "0").trim();
-        parsedPostFee = Number(rawFeeStr === "" ? "0" : rawFeeStr);
-        if (Number.isNaN(parsedPostFee)) parsedPostFee = 0;
+        const balSource = (mnValue && mnValue.trim() !== "") ? mnValue.trim() : String(myProfile.balance || 0);
+        userBal = Number(balSource);
+        feeVal = Number((pfee && pfee.trim() !== "") ? pfee.trim() : "0");
+        if (Number.isNaN(userBal)) userBal = 0.0;
+        if (Number.isNaN(feeVal)) feeVal = 0.0;
       } catch (_) {
-        parsedPostFee = 0;
+        userBal = 0.0;
+        feeVal = 0.0;
       }
-      const postFeeAmount = Math.max(0, Math.floor(parsedPostFee));
 
+      if (userBal < feeVal) {
+        showUploadToast("আপনার অ্যাকাউন্টে পর্যাপ্ত পরিমাণ ব্যালেন্স নেই", true);
+        return;
+      }
+
+      // Firebase data upload transaction + publish
+      isUploadCheckBusy = true;
       isPostUploadBusy = true;
       upSubmitBtn.disabled = true;
       upSubmitBtn.textContent = "আপলোড হচ্ছে...";
 
+      const postFeeAmount = Math.max(0, Math.floor(feeVal));
       const postLimitPrefsUp = getPostLimitPrefs();
-      const currentAuthUid = auth.currentUser.uid;
+      const currentAuthUid = auth.currentUser ? auth.currentUser.uid : "";
       const userRef = ref(db, `ibasu customer app/${currentAuthUid}`);
 
       try {
@@ -1684,13 +1994,10 @@
         if (!txResult.committed) {
           const latestLim = String(postLimitPrefsUp.current_post_limit || myProfile.postLimit || "0").trim();
           if (latestLim.toLowerCase() === "limit_over" || latestLim.toLowerCase() === "0_locked") {
-            alert("আপনার পোস্ট লিমিট শেষ হয়ে গেছে");
+            showUploadToast("আপনার পোস্ট লিমিট শেষ হয়ে গেছে", true);
           } else {
-            alert("পোস্ট ফি পর্যাপ্ত নেই বা নেটওয়ার্ক সমস্যা হয়েছে।");
+            showUploadToast("পোস্ট ফি পর্যাপ্ত নেই বা নেটওয়ার্ক সমস্যা হয়েছে।", true);
           }
-          isPostUploadBusy = false;
-          upSubmitBtn.disabled = false;
-          upSubmitBtn.textContent = "পোস্ট আপলোড করুন";
           return;
         }
 
@@ -1699,46 +2006,40 @@
         if (updatedData["post limit"] !== undefined && updatedData["post limit"] !== null) {
           updatedLimStr = String(updatedData["post limit"]).trim() || "0";
         }
+        myProfile.postLimit = updatedLimStr;
+        if (updatedData["Withraw Balance"] !== undefined) {
+          mnValue = String(updatedData["Withraw Balance"]).trim();
+          myProfile.balance = Number(mnValue) || 0;
+        }
+
         savePostLimitPrefs({
           ...postLimitPrefsUp,
           post_limit_loaded: true,
           current_post_limit: updatedLimStr
         });
+        refreshPostLimitUi();
 
-        const postRef = ref(db, "Nxuri_Publish");
-        const key = push(postRef).key || String(Date.now());
+        const key = push(ref(db, "Nxuri_Publish")).key || String(Date.now());
         const postTimeFormatted = formatPostTime(new Date());
-
-        const titleVal = document.getElementById("up-title").value.trim();
-        const catVal = document.getElementById("up-category").value.trim();
-        const gmNameVal = document.getElementById("up-gamename").value.trim();
-        const priceVal = document.getElementById("up-price").value.trim();
-        const disVal = document.getElementById("up-discount").value.trim() || "0";
-        const uidCodeVal = document.getElementById("up-uid").value.trim();
-        const levelVal = document.getElementById("up-level").value.trim() || "0";
-        const regionVal = document.getElementById("up-region").value.trim();
-        const supportVal = document.getElementById("up-support").value || "chat";
-        const phoneVal = document.getElementById("up-phone").value.trim();
-        const bannerVal = document.getElementById("up-banner").value.trim();
-        const videoVal = document.getElementById("up-video").value.trim();
+        const activeConnect = chk1.checked ? "phone" : (chk2.checked ? "chat" : connect);
 
         const mp = {
-          Nxuri_Profile_User: myProfile.avatar || "",
-          Nxuri_Banner: bannerVal,
-          Nxuri_Gm_Video: videoVal,
-          Nxuri_User_Name: myProfile.fullName || "",
+          Nxuri_Profile_User: pikValue || myProfile.avatar || "",
+          Nxuri_Banner: thumnailVal,
+          Nxuri_Gm_Video: linkVal,
+          Nxuri_User_Name: nkValue || myProfile.fullName || "",
           Nxuri_Id_Title: titleVal,
-          Nxuri_Gm_Catagory: catVal,
+          Nxuri_Gm_Catagory: topVal,
           Nxuri_Gm_Name: gmNameVal,
           Nxuri_Gm_Price: priceVal,
           Nxuri_Gm_Uid: uidCodeVal,
           Nxuri_Gm_Level: levelVal,
-          Nxuri_Gm_support: supportVal,
-          Nxuri_Gm_phone: phoneVal,
+          Nxuri_Gm_support: activeConnect,
+          Nxuri_Gm_phone: numValue || "",
           Nxuri_Gm_region: regionVal,
-          Nxuri_Cat: catVal,
-          Nxuri_Status: "true",
-          Nxuri_Discount: disVal,
+          Nxuri_Cat: topVal,
+          Nxuri_Status: stetValue || "true",
+          Nxuri_Discount: disValue || "0",
           Uid: currentAuthUid,
           Key: key,
           ky: key,
@@ -1769,18 +2070,34 @@
             setBot,
             setKey,
             "নতুন প্যাকেজ পোস্ট করেছেন",
-            `${myProfile.fullName || ""} নতুন প্যাকেজ পোস্ট করেছেন। প্যাকেজ নাম ${titleVal} প্যাকেজের দাম ${priceVal} টাকা`
+            `${nkValue || myProfile.fullName || ""} নতুন প্যাকেজ পোস্ট করেছেন। প্যাকেজ নাম ${titleVal} প্যাকেজের দাম ${priceVal} টাকা`
           );
         }
+
+        // Reset form fields after successful post
+        document.getElementById("thumnail").value = "";
+        document.getElementById("link").value = "";
+        document.getElementById("title").value = "";
+        document.getElementById("spinner1").value = "গেম নাম সিলেক্ট করুন";
+        document.getElementById("all_uid").value = "";
+        document.getElementById("all_game_name").value = "";
+        document.getElementById("spinner2").value = "অঞ্চল সিলেক্ট করুন";
+        document.getElementById("id_level").value = "";
+        document.getElementById("price").value = "";
+        chk1.checked = false;
+        chk2.checked = false;
+        connect = "";
+        previewCard.classList.add("hidden");
 
         uploadModal.classList.remove("open");
         alert("পোস্ট সফলভাবে আপলোড হয়েছে!");
       } catch (err) {
-        alert("পোস্ট আপলোডে সমস্যা হয়েছে: " + (err.message || "আবার চেষ্টা করুন।"));
+        showUploadToast("পোস্ট আপলোডে সমস্যা হয়েছে: " + (err.message || "আবার চেষ্টা করুন।"), true);
       } finally {
+        isUploadCheckBusy = false;
         isPostUploadBusy = false;
         upSubmitBtn.disabled = false;
-        upSubmitBtn.textContent = "পোস্ট আপলোড করুন";
+        upSubmitBtn.textContent = "সাবমিট";
       }
     });
 
@@ -1810,8 +2127,8 @@
         if (prefs.post_limit_loaded && prefs.current_post_limit) {
           myProfile.postLimit = String(prefs.current_post_limit);
         }
+        refreshPostLimitUi();
         await loadMyProfile(user.uid);
-        updateUploadMetaDisplay();
         if (!listenersStarted) {
           startHomeListeners();
           listenersStarted = true;
@@ -1843,13 +2160,20 @@
         const isSuspended = parseBool(d["Suspension"]);
         const limStr = d["post limit"] !== undefined && d["post limit"] !== null ? String(d["post limit"]).trim() : "0";
         const idPostStr = d["ID Post"] !== undefined && d["ID Post"] !== null ? String(d["ID Post"]).trim() : "0";
+        const balStr = d["Withraw Balance"] !== undefined && d["Withraw Balance"] !== null ? String(d["Withraw Balance"]).trim() : "0";
+        const phoneStr = d["Number"] !== undefined && d["Number"] !== null ? String(d["Number"]).trim() : "";
+
         pt0Value = idPostStr;
+        mnValue = balStr;
+        nkValue = fullName;
+        pikValue = avatar;
+        numValue = phoneStr;
 
         myProfile = {
           fullName: fullName || (currentUser.displayName || "ইউজার"),
           avatar,
           badge,
-          balance: Number(d["Withraw Balance"] || 0) || 0,
+          balance: Number(balStr) || 0,
           totalBuy: Number(d["Total ID Buy"] || 0) || 0,
           postLimit: limStr || "0",
           idPost: idPostStr || "0",
@@ -1864,7 +2188,7 @@
           post_limit_loaded: true,
           current_post_limit: myProfile.postLimit
         });
-        updateUploadMetaDisplay();
+        refreshPostLimitUi();
 
         const plusBtn = document.getElementById("bnav-plus");
         const plusPh = document.getElementById("bnav-plus-placeholder");
@@ -1908,7 +2232,7 @@
           applyNewIdConfig(val);
           if (val && typeof val === "object" && val.post_fee !== undefined && val.post_fee !== null) {
             pfee = String(val.post_fee).trim();
-            updateUploadMetaDisplay();
+            refreshPostLimitUi();
           }
         }
       });
