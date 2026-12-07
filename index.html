@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GameID Bazaar — Home & Wallet Portal</title>
+  <title>GameID Bazaar — Home, Wallet & Shop Portal</title>
   <style>
     * {
       box-sizing: border-box;
@@ -186,7 +186,8 @@
       .top-search-bar {
         border-radius: 0 0 16px 16px;
       }
-      #posts-feed {
+      #posts-feed,
+      #shop-orders-list {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 14px;
@@ -546,6 +547,117 @@
       justify-content: center;
       gap: 6px;
       margin-top: 8px;
+    }
+
+    /* SHOP ACTIVITY VIEW (ListView1 + Custom View + Auto Refund) */
+    .shop-view {
+      padding: 12px;
+    }
+    .shop-summary-card {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .shop-filter-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+    }
+    .shop-filter-chip {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .shop-filter-chip.active {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+    }
+    .order-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .order-top-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .order-thumb {
+      width: 68px;
+      height: 68px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #0f172a;
+      flex-shrink: 0;
+    }
+    .order-status-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .st-pending {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fcd34d;
+    }
+    .st-completed {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
+    }
+    .st-refunded {
+      background: #dbeafe;
+      color: #1d4ed8;
+      border: 1px solid #93c5fd;
+    }
+    .st-cancelled {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+    }
+    .order-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #e2e8f0;
+      font-size: 12.5px;
+    }
+    .order-timer-bar {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
 
     /* POST CARD */
@@ -1121,7 +1233,7 @@
     <div class="auth-card">
       <span class="dark-badge">GAMEID BAZAAR • ACCOUNT</span>
       <h1 id="auth-heading" class="auth-title">Login</h1>
-      <p id="auth-sub" class="auth-sub">অ্যাকাউন্টে লগইন করে হোম ও ওয়ালেট পোর্টাল দেখুন</p>
+      <p id="auth-sub" class="auth-sub">অ্যাকাউন্টে লগইন করে হোম, ওয়ালেট ও শপ পোর্টাল দেখুন</p>
 
       <div class="auth-tabs">
         <button id="tab-login" type="button" class="auth-tab active">Login</button>
@@ -1181,7 +1293,7 @@
     </div>
   </div>
 
-  <!-- MAIN PORTAL SHELL (HOME + WALLET) -->
+  <!-- MAIN PORTAL SHELL (HOME + WALLET + SHOP) -->
   <div id="home-shell" class="app-shell">
     <div id="suspend-banner" class="suspend-banner">
       🚫 আপনার অ্যাকাউন্টটি সাময়িকভাবে সাসপেন্ড করা হয়েছে। বিস্তারিত জানতে সাপোর্টে যোগাযোগ করুন।
@@ -1292,6 +1404,35 @@
           <div id="recyclerview1" class="wallet-ind-row"></div>
         </div>
       </div>
+    </div>
+
+    <!-- SHOP ACTIVITY SECTION (Purchased IDs + Auto Expiry Refund) -->
+    <div id="shop-section" class="shop-view hidden">
+      <div class="wallet-topbar">
+        <div style="font-size:17px;font-weight:800;color:#0f172a;">🛍️ শপ অ্যাক্টিভিটি (কেনা আইডি)</div>
+        <button id="shop-back-home-btn" type="button" class="icon-btn">← হোমে ফিরুন</button>
+      </div>
+
+      <div class="shop-summary-card">
+        <div>
+          <div style="font-size:12px;color:#bfdbfe;font-weight:700;">মোট কেনা আইডি</div>
+          <div id="shop-total-orders" style="font-size:22px;font-weight:800;">0 টি</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:12px;color:#fde68a;font-weight:700;">সেলার রেসপন্স টাইমআউট</div>
+          <div style="font-size:13px;font-weight:800;">২৪ ঘণ্টা (মেয়াদ শেষে অটো রিফান্ড)</div>
+        </div>
+      </div>
+
+      <div class="shop-filter-bar">
+        <button type="button" class="shop-filter-chip active" data-filter="all">সব অর্ডার</button>
+        <button type="button" class="shop-filter-chip" data-filter="Pending">পেন্ডিং</button>
+        <button type="button" class="shop-filter-chip" data-filter="Completed">সম্পন্ন</button>
+        <button type="button" class="shop-filter-chip" data-filter="Refunded">অটো রিফান্ডেড</button>
+      </div>
+
+      <div id="shop-orders-list"></div>
+      <div id="empty-shop" class="empty-state hidden">আপনি এখনো কোনো গেম আইডি কেনেন নি।</div>
     </div>
 
     <!-- Bottom Navigation -->
@@ -1469,7 +1610,7 @@
       <div class="policy-box">
         <ul>
           <li>কেনার আগে গেম নাম, আইডি কোড, লেভেল ও বিবরণ যাচাই করে নিন; অর্ডার ও চ্যাট প্ল্যাটফর্মের ভেতরেই রাখুন।</li>
-          <li>আইডি না পেলে বা বর্ণনার সাথে বড় অমিল প্রমাণিত হলে ওয়ালেটে রিফান্ড পাবেন।</li>
+          <li>আইডি না পেলে বা বর্ণনার সাথে বড় অমিল প্রমাণিত হলে ওয়ালেটে রিফান্ড পাবেন। সেলার ২৪ ঘণ্টার মধ্যে রেসপন্স না করলে মেয়াদ শেষে অটো টাকা ব্যাক আসবে।</li>
           <li>মন পরিবর্তনের কারণে বা আইডি গ্রহণের পর ক্রেতার অবহেলায় কোনো সমস্যা হলে রিফান্ড প্রযোজ্য নয়।</li>
           <li>সমস্যা হলে অর্ডার আইডি ও প্রমাণসহ সাপোর্টে যোগাযোগ করুন।</li>
         </ul>
@@ -1580,7 +1721,13 @@
       if (snap.exists()) syncNotificationApiConfig(snap.val());
     });
 
-    // Wallet & Upload State
+    // Wallet, Shop & Upload State
+    const AUTO_REFUND_DURATION_MS = 24 * 60 * 60 * 1000; // ২৪ ঘণ্টা সেলার রেসপন্স টাইমআউট
+    let myOrdersList = [];
+    let shopFilter = "all";
+    let shopTimerInterval = null;
+    const refundingOrderKeys = new Set();
+
     let pfee = "100";
     let pose = "0";
     let co = "0";
@@ -1905,6 +2052,7 @@
     let sliderTimer = null;
     let listenersStarted = false;
     let idCountUidListenerStarted = false;
+    let ordersListenerStarted = false;
 
     const usersCache = {};
     const commentsCache = {};
@@ -1949,27 +2097,217 @@
 
     const homeSection = document.getElementById("home-section");
     const walletSection = document.getElementById("wallet-section");
+    const shopSection = document.getElementById("shop-section");
     const bnavHome = document.getElementById("bnav-home");
     const bnavWallet = document.getElementById("bnav-wallet");
+    const bnavShop = document.getElementById("bnav-shop");
 
     function switchMainTab(tab) {
       activeTab = tab;
+      homeSection.classList.add("hidden");
+      walletSection.classList.add("hidden");
+      shopSection.classList.add("hidden");
+      bnavHome.classList.remove("active");
+      bnavWallet.classList.remove("active");
+      bnavShop.classList.remove("active");
+
       if (tab === "wallet") {
-        homeSection.classList.add("hidden");
         walletSection.classList.remove("hidden");
-        bnavHome.classList.remove("active");
         bnavWallet.classList.add("active");
         applyPendingMeterVisuals();
         applyWithdrawMeterVisuals();
         renderWalletSlider();
+      } else if (tab === "shop") {
+        shopSection.classList.remove("hidden");
+        bnavShop.classList.add("active");
+        checkAndRefundExpiredOrders();
+        renderShopOrders();
       } else {
-        walletSection.classList.add("hidden");
         homeSection.classList.remove("hidden");
-        bnavWallet.classList.remove("active");
         bnavHome.classList.add("active");
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
+
+    // SHOP ACTIVITY: ListView1 + Custom View + Auto Refund on Timeout
+    function listenBuyerOrders(uid) {
+      if (!uid || ordersListenerStarted) return;
+      ordersListenerStarted = true;
+
+      onValue(ref(db, "Id_Buy_User_ibu"), (snap) => {
+        const raw = snap.val();
+        const list = [];
+        if (raw && typeof raw === "object") {
+          Object.entries(raw).forEach(([key, val]) => {
+            if (val && typeof val === "object" && String(val["id Buyer"] || "").trim() === uid) {
+              const createdAt = Number(val.createdAt || val.timestamp || 0) || Date.parse(val.Date || "") || Date.now();
+              const expiresAt = Number(val.expiresAt || (createdAt + AUTO_REFUND_DURATION_MS));
+              list.push({
+                key,
+                ...val,
+                createdAt,
+                expiresAt
+              });
+            }
+          });
+        }
+        list.sort((a, b) => b.createdAt - a.createdAt);
+        myOrdersList = list;
+        document.getElementById("shop-total-orders").textContent = `${myOrdersList.length} টি`;
+        checkAndRefundExpiredOrders();
+        renderShopOrders();
+      });
+
+      if (!shopTimerInterval) {
+        shopTimerInterval = setInterval(() => {
+          if (!currentUser) return;
+          checkAndRefundExpiredOrders();
+          if (!shopSection.classList.contains("hidden")) {
+            renderShopOrders();
+          }
+        }, 1000);
+      }
+    }
+
+    async function checkAndRefundExpiredOrders() {
+      if (!currentUser || !myOrdersList.length) return;
+      const now = Date.now();
+
+      for (const order of myOrdersList) {
+        const st = String(order.Status || "Pending").trim();
+        const isResponded = Boolean(order.sellerResponse || order.deliveredAt);
+        if (st === "Pending" && !isResponded && now >= Number(order.expiresAt || 0)) {
+          if (refundingOrderKeys.has(order.key)) continue;
+          refundingOrderKeys.add(order.key);
+
+          const refundAmount = Math.max(0, Math.floor(Number(order["id Price"] || 0) || 0));
+          const orderRef = ref(db, `Id_Buy_User_ibu/${order.key}`);
+          const userRef = ref(db, `ibasu customer app/${currentUser.uid}`);
+
+          try {
+            const ordTx = await runTransaction(orderRef, (cur) => {
+              if (!cur || typeof cur !== "object") return;
+              if (String(cur.Status || "Pending") !== "Pending") return;
+              if (cur.sellerResponse || cur.deliveredAt) return;
+              cur.Status = "Refunded";
+              cur.refundReason = "সেলার নির্ধারিত সময়ে রেসপন্স না করায় অটো টাকা ব্যাক হয়েছে";
+              cur.refundedAt = Date.now();
+              return cur;
+            });
+
+            if (ordTx.committed && refundAmount > 0) {
+              await runTransaction(userRef, (uData) => {
+                if (!uData || typeof uData !== "object") return;
+                const prevW = Math.max(0, Math.floor(Number(uData["Withraw Balance"] ?? uData["Withdraw Balance"] ?? 0) || 0));
+                uData["Withraw Balance"] = String(prevW + refundAmount);
+                return uData;
+              });
+              showToast(`⏳ "${order["id Title"] || "আইডি"}"-এর মেয়াদ শেষ হওয়ায় ৳${refundAmount} অটো রিফান্ড হয়েছে!`, "warning");
+            }
+          } catch (_) {
+          } finally {
+            refundingOrderKeys.delete(order.key);
+          }
+        }
+      }
+    }
+
+    function formatRemainingTime(msLeft) {
+      if (msLeft <= 0) return "মেয়াদ শেষ";
+      const totalSec = Math.floor(msLeft / 1000);
+      const hrs = Math.floor(totalSec / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      return `${String(hrs).padStart(2, "0")}ঘ:${String(mins).padStart(2, "0")}মি:${String(secs).padStart(2, "0")}সে`;
+    }
+
+    function getOrderStatusBadge(status) {
+      const st = String(status || "Pending").trim();
+      if (st === "Completed") return `<span class="order-status-pill st-completed">সম্পন্ন ✓</span>`;
+      if (st === "Refunded") return `<span class="order-status-pill st-refunded">অটো রিফান্ডেড ↩</span>`;
+      if (st === "Cancelled") return `<span class="order-status-pill st-cancelled">বাতিল ✕</span>`;
+      return `<span class="order-status-pill st-pending">পেন্ডিং ⏳</span>`;
+    }
+
+    function renderShopOrders() {
+      const listEl = document.getElementById("shop-orders-list");
+      const emptyEl = document.getElementById("empty-shop");
+      if (!listEl || !emptyEl) return;
+
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = myOrdersList.filter((o) => {
+        const st = String(o.Status || "Pending").trim();
+        if (shopFilter !== "all" && st !== shopFilter) return false;
+        if (!q) return true;
+        return JSON.stringify(o).toLowerCase().includes(q);
+      });
+
+      listEl.innerHTML = "";
+      if (!filtered.length) {
+        emptyEl.classList.remove("hidden");
+        return;
+      }
+      emptyEl.classList.add("hidden");
+
+      const now = Date.now();
+      filtered.forEach((o) => {
+        const st = String(o.Status || "Pending").trim();
+        const price = Math.max(0, Math.floor(Number(o["id Price"] || 0) || 0));
+        const remMs = Math.max(0, Number(o.expiresAt || 0) - now);
+        const card = document.createElement("div");
+        card.className = "order-card";
+        card.innerHTML = `
+          <div class="order-top-row">
+            <img class="order-thumb" src="${esc(String(o["id Banner"] || ""))}" onerror="this.style.background='#334155'" alt="" />
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <span style="font-size:14.5px;font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(String(o["id Title"] || "গেম আইডি"))}</span>
+                ${getOrderStatusBadge(st)}
+              </div>
+              <div style="font-size:12px;color:#64748b;margin-top:3px;">${esc(String(o["id Category"] || ""))} • ${esc(String(o["id Region"] || ""))}</div>
+              <div style="font-size:15px;font-weight:800;color:#15803d;margin-top:3px;">৳${price}</div>
+            </div>
+          </div>
+
+          <div class="order-meta-grid">
+            <div><strong>আইডি নাম:</strong> ${esc(String(o["id Name"] || "-"))}</div>
+            <div><strong>লেভেল:</strong> ${esc(String(o["id Level"] || "-"))}</div>
+            <div><strong>আইডি কোড:</strong> <span style="color:#2563eb;font-weight:700;cursor:pointer;" class="copy-order-uid">${esc(String(o["id Uid"] || "-"))}</span></div>
+            <div><strong>তারিখ:</strong> ${esc(String(o["Date"] || "-"))}</div>
+          </div>
+
+          <div class="order-timer-bar">
+            ${st === "Pending"
+              ? `<span>⏱️ সেলার রেসপন্স বাকি:</span><span style="color:#b45309;">${formatRemainingTime(remMs)}</span>`
+              : st === "Refunded"
+                ? `<span style="color:#1d4ed8;">✅ ${esc(String(o.refundReason || "মেয়াদ শেষে টাকা ওয়ালেটে ফেরত এসেছে"))}</span>`
+                : `<span>অর্ডার আইডি: #${esc(String(o.key || "").slice(-6))}</span>`
+            }
+          </div>
+        `;
+
+        const copyUidEl = card.querySelector(".copy-order-uid");
+        if (copyUidEl) {
+          copyUidEl.addEventListener("click", async () => {
+            try { await navigator.clipboard.writeText(String(o["id Uid"] || "")); } catch (_) {}
+            showToast("আইডি কোড কপি হয়েছে", "success");
+          });
+        }
+
+        listEl.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll(".shop-filter-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".shop-filter-chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        shopFilter = chip.dataset.filter || "all";
+        renderShopOrders();
+      });
+    });
+
+    document.getElementById("shop-back-home-btn").addEventListener("click", () => switchMainTab("home"));
 
     function updateNetworkStatus() {
       offlineBar.style.display = navigator.onLine ? "none" : "block";
@@ -2093,7 +2431,7 @@
         tabRegister.classList.remove("active");
         regExtra.classList.add("hidden");
         authHeading.textContent = "Login";
-        authSub.textContent = "অ্যাকাউন্টে লগইন করে হোম ও ওয়ালেট পোর্টাল দেখুন";
+        authSub.textContent = "অ্যাকাউন্টে লগইন করে হোম, ওয়ালেট ও শপ পোর্টাল দেখুন";
         authBtn.textContent = "Login করুন";
       } else {
         tabRegister.classList.add("active");
@@ -2211,11 +2549,15 @@
 
     toggleSliderBtn.addEventListener("click", () => applySliderVisibilityState(!isSliderVisible));
 
-    searchInput.addEventListener("input", () => renderPosts());
+    searchInput.addEventListener("input", () => {
+      renderPosts();
+      renderShopOrders();
+    });
     searchInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
         renderPosts();
+        renderShopOrders();
         searchInput.blur();
       }
     });
@@ -2223,6 +2565,8 @@
       updateNetworkStatus();
       renderPosts();
       renderWalletSlider();
+      checkAndRefundExpiredOrders();
+      renderShopOrders();
     });
 
     // WALLET BUTTONS (button1 = উত্তোলন করুন, button2 = টাকা যোগ করুন)
@@ -2526,11 +2870,8 @@
     // Bottom Nav Actions
     bnavHome.addEventListener("click", () => switchMainTab("home"));
     bnavWallet.addEventListener("click", () => switchMainTab("wallet"));
+    bnavShop.addEventListener("click", () => switchMainTab("shop"));
     document.getElementById("bnav-plus").addEventListener("click", () => openUploadModal());
-    document.getElementById("bnav-shop").addEventListener("click", () => {
-      switchMainTab("home");
-      document.getElementById("posts-feed").scrollIntoView({ behavior: "smooth" });
-    });
     document.getElementById("bnav-account").addEventListener("click", () => {
       if (currentUser) openSellerProfile(currentUser.uid, myProfile.fullName);
     });
@@ -2545,6 +2886,7 @@
         }
         refreshPostLimitUi();
         await loadMyProfile(user.uid);
+        listenBuyerOrders(user.uid);
         if (!listenersStarted) {
           startHomeListeners();
           listenersStarted = true;
@@ -3348,6 +3690,7 @@
         buyStatusMsg.textContent = "পর্যাপ্ত ব্যালেন্স নেই। আগে অ্যাডমানি করুন।";
         return;
       }
+      const nowMs = Date.now();
       const orderKey = push(ref(db, "Id_Buy_User_ibu")).key;
       const newBal = Math.max(0, myProfile.balance - amount);
       const newTotal = myProfile.totalBuy + 1;
@@ -3365,7 +3708,9 @@
         "Status": "Pending",
         "id Buyer": currentUser.uid,
         "Uid": String(post.Uid || ""),
-        "Date": new Date().toLocaleString()
+        "Date": new Date().toLocaleString(),
+        "createdAt": nowMs,
+        "expiresAt": nowMs + AUTO_REFUND_DURATION_MS
       });
       await update(ref(db, `ibasu customer app/${currentUser.uid}`), {
         "Withraw Balance": String(newBal),
@@ -3380,7 +3725,8 @@
       );
 
       buyModal.classList.remove("open");
-      showToast(`${sellerName} প্যাকেজ অর্ডার সম্পন্ন হয়েছে!`, "success");
+      showToast(`${sellerName} প্যাকেজ অর্ডার সম্পন্ন হয়েছে! শপ অ্যাক্টিভিটিতে দেখুন।`, "success");
+      switchMainTab("shop");
     });
 
     function esc(s) {
