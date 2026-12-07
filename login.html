@@ -679,6 +679,7 @@
 
     const NkTuri = fbConfig.auth || fbConfig.NkTuri;
     const db = fbConfig.db || fbConfig.database;
+    const USER_DB_PATH = "ibasu customer app";
 
     const emailInput = document.getElementById("im");
     const passInput = document.getElementById("edittext2");
@@ -818,7 +819,7 @@
         onChildChanged(supportRef, (snap) => consumeSupportChild(snap.key, snap.val()), () => {});
       } catch (_) {}
 
-      const usersRef = ref(db, "id_buy_and_sell_user");
+      const usersRef = ref(db, USER_DB_PATH);
       get(usersRef)
         .then((snap) => {
           if (snap.exists()) {
@@ -1076,7 +1077,6 @@
         return;
       }
 
-      // Auth succeeded -> Check Device Bind & User Node in Realtime DB
       const currentUid = currentUser.uid.trim();
       const safeDeviceId = Device_Id;
       const safeModel = ((navigator.platform || "") + " " + ((navigator.userAgent || "").split(")")[0].split("(")[1] || "Web")).trim().slice(0, 80);
@@ -1087,7 +1087,7 @@
       let dbAccountType = "";
 
       try {
-        const userSnap = await get(ref(db, `id_buy_and_sell_user/${currentUid}`));
+        const userSnap = await get(ref(db, `${USER_DB_PATH}/${currentUid}`));
         if (userSnap.exists()) {
           const uVal = userSnap.val() || {};
           const devObj = uVal["Device ID"] ?? uVal["Device_Id"];
@@ -1104,11 +1104,10 @@
         }
       } catch (dbErr) {
         setCustomLoading(false);
-        showToast("id_buy_and_sell_user পারমিশন এরর: " + (dbErr?.message || "Permission denied"));
+        showToast("ibasu customer app পারমিশন এরর: " + (dbErr?.message || "Permission denied"));
         return;
       }
 
-      // Device binding verification
       if (dbDeviceId && safeDeviceId && dbDeviceId !== safeDeviceId) {
         setCustomLoading(false);
         try {
@@ -1133,7 +1132,7 @@
         if (dbAccountType) {
           ma["Account Type"] = dbAccountType;
         }
-        await update(ref(db, `id_buy_and_sell_user/${currentUid}`), ma);
+        await update(ref(db, `${USER_DB_PATH}/${currentUid}`), ma);
       } catch (updErr) {
         setCustomLoading(false);
         showToast("ডিভাইস আপডেট পারমিশন এরর: " + (updErr?.message || "Permission denied"));
