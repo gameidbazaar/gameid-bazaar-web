@@ -299,9 +299,9 @@
 
     .modal-card.center-dialog {
       align-self: center;
-      max-width: 400px;
+      max-width: 420px;
       margin: 16px;
-      border-radius: 36px;
+      border-radius: 28px;
       padding: 24px 20px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
     }
@@ -317,7 +317,30 @@
       font-size: 13.5px;
       color: #475569;
       line-height: 1.55;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
+    }
+
+    .modal-input-wrap {
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .modal-input {
+      width: 100%;
+      height: 48px;
+      padding: 10px 14px;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 12px;
+      font-size: 14.5px;
+      color: #0F172A;
+      outline: none;
+    }
+    .modal-input:focus {
+      border-color: #1A73E8;
+      box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.14);
+    }
+    .modal-input.has-error {
+      border-color: #D50000;
     }
 
     .modal-actions {
@@ -347,6 +370,21 @@
       font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    .btn-solid-pink {
+      flex: 1;
+      height: 44px;
+      border-radius: 40px;
+      border: none;
+      background: #F50057;
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-solid-pink:hover {
+      background: #C51162;
     }
 
     .toast-bar {
@@ -497,6 +535,31 @@
     </div>
   </div>
 
+  <!-- Forgot Password Popup Modal -->
+  <div id="reset-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card center-dialog">
+      <div class="modal-title">পাসওয়ার্ড রিসেট করুন</div>
+      <div class="modal-desc">
+        আপনার অ্যাকাউন্টের জিমেইল/ইমেইল ঠিকানা লিখুন। আমরা আপনার ইমেইলে পাসওয়ার্ড রিসেট করার লিংক পাঠিয়ে দেব।
+      </div>
+      <div class="modal-input-wrap">
+        <input
+          id="reset-email-input"
+          type="email"
+          class="modal-input"
+          placeholder="example@gmail.com"
+          autocomplete="email"
+        />
+        <div id="reset-email-error" class="error-msg"></div>
+      </div>
+      <div class="modal-actions">
+        <button id="reset-cancel-btn" type="button" class="btn-outline-red">বাতিল</button>
+        <button id="reset-send-btn" type="button" class="btn-solid-pink">রিসেট লিংক পাঠান</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Loading Overlay -->
   <div id="loading-overlay" class="loading-backdrop" aria-hidden="true">
     <div class="loading-card">
       <div class="spinner"></div>
@@ -504,6 +567,7 @@
     </div>
   </div>
 
+  <!-- Network Error Sheet -->
   <div id="net-modal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div style="font-size:32px;margin-bottom:6px;">📡</div>
@@ -516,6 +580,7 @@
     </div>
   </div>
 
+  <!-- Device Mismatch AlertDialog -->
   <div id="device-modal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card center-dialog">
       <div class="modal-title">ডিভাইস যাচাই প্রয়োজন</div>
@@ -531,6 +596,82 @@
 
   <div id="toast-bar" class="toast-bar"></div>
 
+  <!-- Core UI & Navigation Listeners (Non-module so UI buttons never fail) -->
+  <script>
+    (function () {
+      const backBtn = document.getElementById("back-btn");
+      const passInput = document.getElementById("edittext2");
+      const togglePassBtn = document.getElementById("toggle-pass");
+      const registerBtn = document.getElementById("textview3");
+      const forgotBtn = document.getElementById("forgot_password");
+      const resetModal = document.getElementById("reset-modal");
+      const resetEmailInput = document.getElementById("reset-email-input");
+      const resetEmailError = document.getElementById("reset-email-error");
+      const resetCancelBtn = document.getElementById("reset-cancel-btn");
+      const emailInput = document.getElementById("im");
+
+      if (backBtn) {
+        backBtn.addEventListener("click", function () {
+          if (window.history.length > 1) {
+            window.history.back();
+          } else {
+            window.location.replace("./splash.html");
+          }
+        });
+      }
+
+      if (togglePassBtn && passInput) {
+        togglePassBtn.addEventListener("click", function () {
+          const isPass = passInput.type === "password";
+          passInput.type = isPass ? "text" : "password";
+          togglePassBtn.textContent = isPass ? "লুকান" : "দেখুন";
+        });
+      }
+
+      if (registerBtn) {
+        registerBtn.addEventListener("click", function () {
+          window.location.href = "./signup.html";
+        });
+      }
+
+      function openResetPopup() {
+        if (!resetModal) return;
+        if (resetEmailError) {
+          resetEmailError.textContent = "";
+          resetEmailError.classList.remove("visible");
+        }
+        if (resetEmailInput) {
+          resetEmailInput.classList.remove("has-error");
+          const currentLoginEmail = emailInput ? emailInput.value.trim() : "";
+          if (currentLoginEmail && !resetEmailInput.value.trim()) {
+            resetEmailInput.value = currentLoginEmail;
+          }
+        }
+        resetModal.classList.add("open");
+        setTimeout(function () {
+          if (resetEmailInput) resetEmailInput.focus();
+        }, 60);
+      }
+
+      function closeResetPopup() {
+        if (resetModal) resetModal.classList.remove("open");
+      }
+
+      if (forgotBtn) {
+        forgotBtn.addEventListener("click", openResetPopup);
+      }
+      if (resetCancelBtn) {
+        resetCancelBtn.addEventListener("click", closeResetPopup);
+      }
+      if (resetModal) {
+        resetModal.addEventListener("click", function (e) {
+          if (e.target === resetModal) closeResetPopup();
+        });
+      }
+    })();
+  </script>
+
+  <!-- Firebase Auth & Realtime Database Logic -->
   <script type="module">
     import {
       auth as NkTuri,
@@ -546,17 +687,18 @@
     } from "./firebase-config.js";
     import { sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-    const backBtn = document.getElementById("back-btn");
     const emailInput = document.getElementById("im");
     const passInput = document.getElementById("edittext2");
     const emailBox = document.getElementById("email-box");
     const passBox = document.getElementById("pass-box");
     const emailError = document.getElementById("email-error");
     const passError = document.getElementById("pass-error");
-    const togglePassBtn = document.getElementById("toggle-pass");
-    const forgotBtn = document.getElementById("forgot_password");
     const loginBtn = document.getElementById("button1");
-    const registerBtn = document.getElementById("textview3");
+
+    const resetModal = document.getElementById("reset-modal");
+    const resetEmailInput = document.getElementById("reset-email-input");
+    const resetEmailError = document.getElementById("reset-email-error");
+    const resetSendBtn = document.getElementById("reset-send-btn");
 
     const loadingOverlay = document.getElementById("loading-overlay");
     const loadingText = document.getElementById("loading-text");
@@ -577,13 +719,14 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         toastBar.classList.remove("show");
-      }, 2800);
+      }, 3000);
     }
 
     function setCustomLoading(show, label = "অপেক্ষা করুন...") {
       loadingText.textContent = label;
       loadingOverlay.classList.toggle("open", Boolean(show));
       loginBtn.disabled = Boolean(show);
+      if (resetSendBtn) resetSendBtn.disabled = Boolean(show);
     }
 
     function clearFieldErrors() {
@@ -644,20 +787,6 @@
     onChildAdded(supportRef, (snap) => consumeSupportChild(snap.key, snap.val()));
     onChildChanged(supportRef, (snap) => consumeSupportChild(snap.key, snap.val()));
 
-    backBtn.addEventListener("click", () => {
-      if (window.history.length > 1) {
-        window.history.back();
-      } else {
-        window.location.replace("./splash.html");
-      }
-    });
-
-    togglePassBtn.addEventListener("click", () => {
-      const isPass = passInput.type === "password";
-      passInput.type = isPass ? "text" : "password";
-      togglePassBtn.textContent = isPass ? "লুকান" : "দেখুন";
-    });
-
     emailInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
@@ -672,34 +801,73 @@
       }
     });
 
-    registerBtn.addEventListener("click", () => {
-      window.location.href = "./signup.html";
-    });
+    // Send Password Reset Email via Firebase Auth
+    async function triggerPasswordReset() {
+      const targetEmail = resetEmailInput ? resetEmailInput.value.trim() : "";
+      if (resetEmailError) {
+        resetEmailError.textContent = "";
+        resetEmailError.classList.remove("visible");
+      }
+      if (resetEmailInput) resetEmailInput.classList.remove("has-error");
 
-    forgotBtn.addEventListener("click", async () => {
-      clearFieldErrors();
-      const targetEmail = emailInput.value.trim();
       if (!targetEmail) {
-        setEmailError("পাসওয়ার্ড রিসেট করতে ইমেইল লিখুন।");
+        if (resetEmailInput) resetEmailInput.classList.add("has-error");
+        if (resetEmailError) {
+          resetEmailError.textContent = "পাসওয়ার্ড রিসেট করতে ইমেইল লিখুন।";
+          resetEmailError.classList.add("visible");
+        }
+        showToast("পাসওয়ার্ড রিসেট করতে ইমেইল লিখুন।");
         return;
       }
-      setCustomLoading(true, "রিসেট লিংক পাঠানো হচ্ছে...");
+
+      if (!navigator.onLine) {
+        netModal.classList.add("open");
+        return;
+      }
+
+      setCustomLoading(true, "রিসেট ইমেইল পাঠানো হচ্ছে...");
       try {
         await sendPasswordResetEmail(NkTuri, targetEmail);
         setCustomLoading(false);
-        showToast("আপনার ইমেইলে পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে।");
+        resetModal.classList.remove("open");
+        if (emailInput && !emailInput.value.trim()) {
+          emailInput.value = targetEmail;
+        }
+        showToast("আপনার জিমেইল/ইমেইলে পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে।");
       } catch (err) {
         setCustomLoading(false);
         const code = String(err?.code || "").toLowerCase();
         if (code.includes("user-not-found")) {
-          setEmailError("এই ইমেইলে কোনো অ্যাকাউন্ট নেই।");
+          if (resetEmailInput) resetEmailInput.classList.add("has-error");
+          if (resetEmailError) {
+            resetEmailError.textContent = "এই ইমেইলে কোনো অ্যাকাউন্ট নেই।";
+            resetEmailError.classList.add("visible");
+          }
+          showToast("এই ইমেইলে কোনো অ্যাকাউন্ট নেই।");
         } else if (code.includes("invalid-email")) {
-          setEmailError("সঠিক ইমেইল ফরম্যাট দিন।");
+          if (resetEmailInput) resetEmailInput.classList.add("has-error");
+          if (resetEmailError) {
+            resetEmailError.textContent = "সঠিক ইমেইল ঠিকানা দিন।";
+            resetEmailError.classList.add("visible");
+          }
+          showToast("সঠিক ইমেইল ঠিকানা দিন।");
         } else {
-          showToast("রিসেট লিংক পাঠানো যায়নি, আবার চেষ্টা করুন।");
+          showToast("রিসেট ইমেইল পাঠানো যায়নি, আবার চেষ্টা করুন।");
         }
       }
-    });
+    }
+
+    if (resetSendBtn) {
+      resetSendBtn.addEventListener("click", triggerPasswordReset);
+    }
+    if (resetEmailInput) {
+      resetEmailInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          triggerPasswordReset();
+        }
+      });
+    }
 
     function checkNetworkModal() {
       if (!navigator.onLine) {
