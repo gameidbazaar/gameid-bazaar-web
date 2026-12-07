@@ -128,12 +128,21 @@
       line-height: 1.4;
     }
 
-    /* HOME APP SHELL */
+    /* HOME WEB SHELL */
     .app-shell {
       max-width: 680px;
       margin: 0 auto;
       background: #f1f5f9;
       min-height: 100vh;
+    }
+    .suspend-banner {
+      display: none;
+      background: #7f1d1d;
+      color: #fef2f2;
+      padding: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
     }
     .maintenance-bar {
       display: none;
@@ -255,7 +264,7 @@
       color: #0f172a;
     }
 
-    /* POST CARD (CUSTOM LIST DESIGN) */
+    /* POST CARD */
     .post-card {
       background: #ffffff;
       margin-top: 8px;
@@ -293,11 +302,20 @@
       color: #0f172a;
     }
     .verified-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       background: #dbeafe;
       color: #1d4ed8;
       font-size: 10.5px;
       font-weight: 700;
       padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .verified-pill img {
+      width: 14px;
+      height: 14px;
+      object-fit: contain;
       border-radius: 999px;
     }
     .follow-btn {
@@ -748,8 +766,12 @@
     </div>
   </div>
 
-  <!-- HOME ACTIVITY PORTAL -->
+  <!-- HOME WEB PORTAL -->
   <div id="home-shell" class="app-shell hidden">
+    <div id="suspend-banner" class="suspend-banner">
+      🚫 আপনার অ্যাকাউন্টটি সাময়িকভাবে সাসপেন্ড করা হয়েছে। বিস্তারিত জানতে সাপোর্টে যোগাযোগ করুন।
+    </div>
+
     <div id="maintenance-bar" class="maintenance-bar">
       ⚠️ বর্তমানে সার্ভিস রক্ষণাবেক্ষণের কাজ চলছে। অনুগ্রহ করে কিছুক্ষণ পর চেষ্টা করুন।
     </div>
@@ -776,9 +798,9 @@
         <div id="slider-dots" class="slider-dots"></div>
       </div>
 
-      <div id="notice-strip" class="notice-strip">
+      <div id="notice-strip" class="notice-strip hidden">
         <span>📢</span>
-        <span id="notice-text">আসসালামুয়ালাইকুম প্রিয় গ্রাহক...</span>
+        <span id="notice-text"></span>
       </div>
     </div>
 
@@ -797,7 +819,8 @@
         <span>ওয়ালেট</span>
       </button>
       <div style="display:flex;align-items:center;justify-content:center;">
-        <button id="bnav-plus" type="button" class="nav-center-btn">+</button>
+        <button id="bnav-plus" type="button" class="nav-center-btn hidden">+</button>
+        <span id="bnav-plus-placeholder" style="font-size:10px;color:#94a3b8;">Bazaar</span>
       </div>
       <button id="bnav-shop" type="button" class="nav-item">
         <span>🛍️</span>
@@ -904,7 +927,18 @@
 
     let authMode = "login";
     let currentUser = null;
-    let myProfile = { fullName: "ইউজার", avatar: "", badge: "", balance: 0, totalBuy: 0, buyerLock: "true", chatLock: "true" };
+    let myProfile = {
+      fullName: "ইউজার",
+      avatar: "",
+      badge: "",
+      balance: 0,
+      totalBuy: 0,
+      isCreator: false,
+      isSuspended: false,
+      buyerLock: "true",
+      chatLock: "true"
+    };
+    let badgeAssets = { blue: "", red: "", green: "" };
     let postsRaw = [];
     let sliderSlides = [];
     let sliderIndex = 0;
@@ -926,6 +960,7 @@
 
     const authScreen = document.getElementById("auth-screen");
     const homeShell = document.getElementById("home-shell");
+    const suspendBanner = document.getElementById("suspend-banner");
     const tabLogin = document.getElementById("tab-login");
     const tabRegister = document.getElementById("tab-register");
     const regExtra = document.getElementById("reg-extra");
@@ -949,6 +984,11 @@
     const noticeText = document.getElementById("notice-text");
     const postsFeed = document.getElementById("posts-feed");
     const emptyFeed = document.getElementById("empty-feed");
+
+    function parseBool(v) {
+      if (typeof v === "boolean") return v;
+      return String(v || "").trim().toLowerCase() === "true";
+    }
 
     function formatCompact(num) {
       const n = Math.max(0, Number(num) || 0);
@@ -1030,6 +1070,7 @@
           if (fullName) await updateProfile(u, { displayName: fullName });
 
           await update(ref(db, `ibasu customer app/${u.uid}`), {
+            "First Name": fnVal,
             "Frist Name": fnVal,
             "Last Name": lnVal,
             "Birth Day": btVal,
@@ -1133,23 +1174,57 @@
       }
     });
 
+    function applyUserData(uid, d) {
+      if (!d || typeof d !== "object") return;
+      const fn = String(d["First Name"] || d["Frist Name"] || "").trim();
+      const ln = String(d["Last Name"] || "").trim();
+      const fullName = `${fn} ${ln}`.trim() || "User";
+      const avatar = String(d["Profile"] || "").trim();
+      const badge = String(d["Verified Badge"] || "").trim();
+
+      usersCache[uid] = {
+        ...(usersCache[uid] || {}),
+        name: fullName,
+        avatar,
+        badge,
+        followers: Number(d["Followers"] || 0) || 0,
+        likes: Number(d["Likes"] || 0) || 0
+      };
+
+      if (currentUser && uid === currentUser.uid) {
+        const isCreator = parseBool(d["Creator"]);
+        const isSuspended = parseBool(d["Suspension"]);
+        myProfile = {
+          fullName: fullName || (currentUser.displayName || "ইউজার"),
+          avatar,
+          badge,
+          balance: Number(d["Withraw Balance"] || 0) || 0,
+          totalBuy: Number(d["Total ID Buy"] || 0) || 0,
+          isCreator,
+          isSuspended,
+          buyerLock: parseBool(d["Buyer Lock"]) ? "true" : "false",
+          chatLock: parseBool(d["Chat Lock"]) ? "true" : "false"
+        };
+
+        const plusBtn = document.getElementById("bnav-plus");
+        const plusPh = document.getElementById("bnav-plus-placeholder");
+        if (isCreator) {
+          plusBtn.classList.remove("hidden");
+          plusPh.classList.add("hidden");
+        } else {
+          plusBtn.classList.add("hidden");
+          plusPh.classList.remove("hidden");
+        }
+
+        suspendBanner.style.display = isSuspended ? "block" : "none";
+      }
+    }
+
     async function loadMyProfile(uid) {
       try {
         const snap = await get(ref(db, `ibasu customer app/${uid}`));
         if (snap.exists()) {
-          const d = snap.val() || {};
-          const fn = String(d["First Name"] || d["Frist Name"] || "").trim();
-          const ln = String(d["Last Name"] || "").trim();
-          const full = `${fn} ${ln}`.trim() || (currentUser.displayName || "ইউজার");
-          myProfile = {
-            fullName: full,
-            avatar: String(d["Profile"] || "").trim(),
-            badge: String(d["Verified Badge"] || "").trim(),
-            balance: Number(d["Withraw Balance"] || 0) || 0,
-            totalBuy: Number(d["Total ID Buy"] || 0) || 0,
-            buyerLock: String(d["Buyer Lock"] || "true"),
-            chatLock: String(d["Chat Lock"] || "true")
-          };
+          applyUserData(uid, snap.val());
         }
         const fSnap = await get(ref(db, `ibasu customer app/${uid}/Following_Users`));
         if (fSnap.exists()) {
@@ -1159,18 +1234,45 @@
     }
 
     function startHomeListeners() {
-      // Home Notice
+      // 1. User accounts (ibasu customer app)
+      onValue(ref(db, "ibasu customer app"), (snap) => {
+        const raw = snap.val();
+        if (!raw || typeof raw !== "object") return;
+        Object.entries(raw).forEach(([uid, data]) => {
+          if (data && typeof data === "object") {
+            applyUserData(uid, data);
+          }
+        });
+        renderPosts();
+      });
+
+      // 2. Verified Badge config (Verified_Badge_73 -> V Badge)
+      onValue(ref(db, "Verified_Badge_73"), (snap) => {
+        const raw = snap.val();
+        const vBadge = raw && typeof raw === "object" ? (raw["V Badge"] || raw.V_Badge || raw) : null;
+        if (vBadge && typeof vBadge === "object") {
+          badgeAssets = {
+            blue: String(vBadge.blue || "").trim(),
+            red: String(vBadge.red || "").trim(),
+            green: String(vBadge.green || "").trim()
+          };
+          renderPosts();
+        }
+      });
+
+      // 3. Home Notice (Home_Notice -> Hm Notice -> Notice)
       onValue(ref(db, "Home_Notice"), (snap) => {
         const val = snap.val();
-        if (!val) {
-          noticeText.textContent = "";
-          noticeStrip.classList.add("hidden");
-          return;
-        }
         let msg = "";
-        if (typeof val === "string") msg = val.trim();
-        else if (typeof val === "object") {
-          msg = String(val.notice || val.text || val.message || Object.values(val)[0] || "").trim();
+        if (typeof val === "string") {
+          msg = val.trim();
+        } else if (val && typeof val === "object") {
+          const hm = val["Hm Notice"] || val.Hm_Notice || val;
+          if (typeof hm === "string") {
+            msg = hm.trim();
+          } else if (hm && typeof hm === "object") {
+            msg = String(hm.Notice || hm.notice || hm.text || hm.message || "").trim();
+          }
         }
         if (!msg) {
           noticeText.textContent = "";
@@ -1181,14 +1283,14 @@
         }
       });
 
-      // Maintenance
+      // 4. Maintenance
       onValue(ref(db, "maintenance"), (snap) => {
         const v = snap.val();
         const active = v === true || String(v).toLowerCase() === "true" || String(v).toLowerCase() === "on";
         maintenanceBar.style.display = active ? "block" : "none";
       });
 
-      // Slider (home_screen_slider) - Auto hide when empty/absent
+      // 5. Slider (home_screen_slider) - Auto hide when empty/absent
       onValue(ref(db, "home_screen_slider"), (snap) => {
         const raw = snap.val();
         sliderSlides = [];
@@ -1205,7 +1307,7 @@
         renderSlider();
       });
 
-      // Posts (Nxuri_Publish)
+      // 6. Posts (Nxuri_Publish)
       onValue(ref(db, "Nxuri_Publish"), (snap) => {
         const raw = snap.val();
         postsRaw = [];
@@ -1299,21 +1401,28 @@
       }
     }
 
+    function getBadgeHtml(badgeVal) {
+      const b = String(badgeVal || "").trim();
+      if (!b || b.toLowerCase() === "false") return "";
+      const lower = b.toLowerCase();
+      let imgUrl = "";
+      if (lower.includes("blue") && badgeAssets.blue) imgUrl = badgeAssets.blue;
+      else if (lower.includes("red") && badgeAssets.red) imgUrl = badgeAssets.red;
+      else if (lower.includes("green") && badgeAssets.green) imgUrl = badgeAssets.green;
+      else if (b.startsWith("http")) imgUrl = b;
+
+      if (imgUrl) {
+        return `<span class="verified-pill"><img src="${esc(imgUrl)}" alt="" /> ${esc(b)}</span>`;
+      }
+      return `<span class="verified-pill">✓ ${esc(b)}</span>`;
+    }
+
     function fetchSellerInfo(sellerUid) {
       if (!sellerUid || usersCache[sellerUid]) return;
       usersCache[sellerUid] = { name: "User", avatar: "", badge: "", followers: 0, likes: 0 };
       get(ref(db, `ibasu customer app/${sellerUid}`)).then((snap) => {
         if (!snap.exists()) return;
-        const d = snap.val() || {};
-        const fn = String(d["First Name"] || d["Frist Name"] || "").trim();
-        const ln = String(d["Last Name"] || "").trim();
-        usersCache[sellerUid] = {
-          name: `${fn} ${ln}`.trim() || "User",
-          avatar: String(d["Profile"] || "").trim(),
-          badge: String(d["Verified Badge"] || "").trim(),
-          followers: Number(d["Followers"] || 0) || 0,
-          likes: Number(d["Likes"] || 0) || 0
-        };
+        applyUserData(sellerUid, snap.val());
         renderPosts();
       }).catch(() => {});
     }
@@ -1384,7 +1493,7 @@
             <img class="avatar-circle" src="${esc(seller.avatar)}" onerror="this.style.background='#cbd5e1'" alt="" />
             <div class="seller-meta">
               <span class="seller-name">${esc(seller.name)}</span>
-              ${seller.badge && seller.badge !== "false" ? `<span class="verified-pill">✓ ${esc(seller.badge)}</span>` : ""}
+              ${getBadgeHtml(seller.badge)}
               ${sellerUid && currentUser && sellerUid !== currentUser.uid ? `
                 <button type="button" class="follow-btn ${isFriends ? "friends" : isFollowing ? "following" : ""}">
                   ${isFriends ? "ফ্রেন্ডস" : isFollowing ? "ফলোয়িং" : "+ ফলো"}
@@ -1513,11 +1622,13 @@
         });
 
         card.querySelector(".btn-buy").addEventListener("click", () => {
+          if (myProfile.isSuspended) return alert("আপনার অ্যাকাউন্টটি সাসপেন্ড করা হয়েছে।");
           openBuyModal(p, finalAmount, seller.name);
         });
 
         card.querySelector(".btn-support").addEventListener("click", async () => {
           if (!currentUser) return alert("আগে লগইন করুন");
+          if (myProfile.isSuspended) return alert("আপনার অ্যাকাউন্টটি সাসপেন্ড করা হয়েছে।");
           if (myProfile.chatLock !== "true") return alert("সিস্টেম ব্লক");
           if (supportType === "phone") {
             const ph = String(p.Nxuri_Gm_phone || "").trim();
