@@ -27,7 +27,7 @@
   <div id="gate-txt" class="gate-txt">লোড হচ্ছে...</div>
 
   <script type="module">
-    import { auth, onAuthStateChanged } from "./firebase-config.js";
+    import { auth as NkTuri, onAuthStateChanged } from "./firebase-config.js";
 
     const gateTxt = document.getElementById("gate-txt");
     const SESSION_KEY = "gameid_bazaar_logged_in";
@@ -38,16 +38,16 @@
       redirected = true;
       if (isLoggedIn) {
         localStorage.setItem(SESSION_KEY, "1");
-        gateTxt.textContent = "কাজম্যাপে যাওয়া হচ্ছে...";
+        gateTxt.textContent = "হোম পেইজে যাওয়া হচ্ছে...";
         window.location.replace("./kajmaf838.html");
       } else {
         localStorage.removeItem(SESSION_KEY);
-        gateTxt.textContent = "স্প্ল্যাশ স্ক্রিনে যাওয়া হচ্ছে...";
+        gateTxt.textContent = "রেজিস্টার অথবা লগইন পেইজে যাওয়া হচ্ছে...";
         window.location.replace("./splash.html");
       }
     }
 
-    onAuthStateChanged(auth, (user) => {
+    onAuthStateChanged(NkTuri, (user) => {
       routeUser(Boolean(user));
     });
 
