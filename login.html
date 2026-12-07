@@ -540,14 +540,14 @@
     <div class="modal-card center-dialog">
       <div class="modal-title">পাসওয়ার্ড রিসেট করুন</div>
       <div class="modal-desc">
-        আপনার অ্যাকাউন্টের জিমেইল/ইমেইল ঠিকানা লিখুন। আমরা আপনার ইমেইলে পাসওয়ার্ড রিসেট করার লিংক পাঠিয়ে দেব।
+        আপনার অ্যাকাউন্টের ইমেইল ঠিকানা লিখুন। আমরা আপনার ইমেইলে পাসওয়ার্ড রিসেট করার লিংক পাঠিয়ে দেব।
       </div>
       <div class="modal-input-wrap">
         <input
           id="reset-email-input"
           type="email"
           class="modal-input"
-          placeholder="example@gmail.com"
+          placeholder="ইমেইল"
           autocomplete="email"
         />
         <div id="reset-email-error" class="error-msg"></div>
@@ -596,7 +596,7 @@
 
   <div id="toast-bar" class="toast-bar"></div>
 
-  <!-- Core UI & Navigation Listeners (Non-module so UI buttons never fail) -->
+  <!-- Core UI & Navigation Listeners -->
   <script>
     (function () {
       const backBtn = document.getElementById("back-btn");
@@ -643,7 +643,7 @@
         if (resetEmailInput) {
           resetEmailInput.classList.remove("has-error");
           const currentLoginEmail = emailInput ? emailInput.value.trim() : "";
-          if (currentLoginEmail && !resetEmailInput.value.trim()) {
+          if (currentLoginEmail) {
             resetEmailInput.value = currentLoginEmail;
           }
         }
@@ -719,7 +719,7 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         toastBar.classList.remove("show");
-      }, 3000);
+      }, 3200);
     }
 
     function setCustomLoading(show, label = "অপেক্ষা করুন...") {
@@ -773,6 +773,7 @@
 
     const Device_Id = getOrCreateDeviceId();
 
+    // Support info (sn : support_id -> help)
     let supportHelpUrl = "";
     let supportCallPhone = "";
 
@@ -786,6 +787,36 @@
     const supportRef = ref(db, "support_id");
     onChildAdded(supportRef, (snap) => consumeSupportChild(snap.key, snap.val()));
     onChildChanged(supportRef, (snap) => consumeSupportChild(snap.key, snap.val()));
+
+    // Known registered emails from RTDB (id_buy_and_sell_user)
+    const knownEmails = new Set();
+    let usersListLoaded = false;
+
+    function collectEmailFromUserNode(val) {
+      if (!val || typeof val !== "object") return;
+      const e = val.Email ?? val.email ?? "";
+      const clean = String(e).trim().toLowerCase();
+      if (clean && clean !== "null") {
+        knownEmails.add(clean);
+      }
+    }
+
+    const usersRef = ref(db, "id_buy_and_sell_user");
+    get(usersRef)
+      .then((snap) => {
+        if (snap.exists()) {
+          snap.forEach((child) => {
+            collectEmailFromUserNode(child.val());
+          });
+        }
+        usersListLoaded = true;
+      })
+      .catch(() => {
+        usersListLoaded = true;
+      });
+
+    onChildAdded(usersRef, (snap) => collectEmailFromUserNode(snap.val()));
+    onChildChanged(usersRef, (snap) => collectEmailFromUserNode(snap.val()));
 
     emailInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
@@ -813,10 +844,10 @@
       if (!targetEmail) {
         if (resetEmailInput) resetEmailInput.classList.add("has-error");
         if (resetEmailError) {
-          resetEmailError.textContent = "পাসওয়ার্ড রিসেট করতে ইমেইল লিখুন।";
+          resetEmailError.textContent = "ইমেইল লিখুন।";
           resetEmailError.classList.add("visible");
         }
-        showToast("পাসওয়ার্ড রিসেট করতে ইমেইল লিখুন।");
+        showToast("ইমেইল লিখুন।");
         return;
       }
 
@@ -830,10 +861,11 @@
         await sendPasswordResetEmail(NkTuri, targetEmail);
         setCustomLoading(false);
         resetModal.classList.remove("open");
+        if (resetEmailInput) resetEmailInput.value = "";
         if (emailInput && !emailInput.value.trim()) {
           emailInput.value = targetEmail;
         }
-        showToast("আপনার জিমেইল/ইমেইলে পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে।");
+        showToast("রিসেট ইমেইল পাঠানো হয়েছে");
       } catch (err) {
         setCustomLoading(false);
         const code = String(err?.code || "").toLowerCase();
@@ -935,12 +967,12 @@
       const inputPass = passInput.value;
 
       if (!inputEmail) {
-        setEmailError("লগইন ইমেইল লিখুন।");
+        setEmailError("ইমেইল লিখুন");
         return;
       }
 
       if (!inputPass) {
-        setPassError("লগইন পাসওয়ার্ড লিখুন।");
+        setPassError("পাসওয়ার্ড লিখুন");
         return;
       }
 
@@ -984,6 +1016,7 @@
           if (dbAccountType.toLowerCase() === "null") dbAccountType = "";
         }
 
+        // Device binding check
         if (dbDeviceId && Device_Id && dbDeviceId !== Device_Id) {
           setCustomLoading(false);
           try {
@@ -1027,16 +1060,22 @@
         setCustomLoading(false);
         const errCode = String(err?.code || "").toLowerCase();
         const errMsg = String(err?.message || "").toLowerCase();
+        const emailFoundInDb = usersListLoaded && knownEmails.size > 0 && knownEmails.has(inputEmail.toLowerCase());
 
-        if (errCode.includes("user-not-found") || errMsg.includes("user-not-found") || errMsg.includes("no user record")) {
-          setEmailError("এই ইমেইলে কোনো অ্যাকাউন্ট নেই।");
+        if (
+          errCode.includes("user-not-found") ||
+          errMsg.includes("user-not-found") ||
+          errMsg.includes("no user record") ||
+          (usersListLoaded && knownEmails.size > 0 && !emailFoundInDb && !errCode.includes("invalid-credential") && !errMsg.includes("invalid-credential"))
+        ) {
+          setEmailError("এই ইমেইলে কোনো অ্যাকাউন্ট নেই");
         } else if (
           errCode.includes("wrong-password") ||
           errCode.includes("invalid-credential") ||
           errMsg.includes("wrong-password") ||
           errMsg.includes("invalid-credential")
         ) {
-          setPassError("ইমেইল অথবা পাসওয়ার্ড ভুল হয়েছে।");
+          setPassError("পাসওয়ার্ড ভুল হয়েছে।");
         } else if (errCode.includes("invalid-email") || errMsg.includes("invalid-email")) {
           setEmailError("সঠিক ইমেইল ফরম্যাট দিন।");
         } else if (errCode.includes("network") || errMsg.includes("network")) {
