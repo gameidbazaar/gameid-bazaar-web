@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <title>GameID Bazaar</title>
   <style>
     * { box-sizing: border-box; }
@@ -13,47 +14,71 @@
       color: #ffffff;
       font-family: system-ui, -apple-system, Arial, sans-serif;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      padding: 20px;
+      text-align: center;
+      gap: 8px;
     }
     .gate-txt {
-      font-size: 13px;
-      color: #cbd5e1;
-      font-weight: 600;
+      font-size: 14px;
+      color: #f8fafc;
+      font-weight: 700;
+    }
+    .gate-sub {
+      font-size: 12px;
+      color: #94a3b8;
+      max-width: 360px;
+      word-break: break-word;
     }
   </style>
 </head>
 <body>
   <div id="gate-txt" class="gate-txt">Firebase Auth যাচাই করা হচ্ছে...</div>
+  <div id="gate-sub" class="gate-sub">NkTuri session চেক হচ্ছে</div>
 
   <script type="module">
     import { auth as NkTuri, onAuthStateChanged } from "./firebase-config.js";
 
     const gateTxt = document.getElementById("gate-txt");
-    let redirected = false;
+    const gateSub = document.getElementById("gate-sub");
+    let done = false;
 
-    function routeByAuth(user) {
-      if (redirected) return;
-      redirected = true;
-
-      if (user && user.uid) {
-        gateTxt.textContent = "কাজম্যাপ অ্যাক্টিভিটিতে যাওয়া হচ্ছে...";
-        window.location.replace("./kajmaf838.html");
-      } else {
-        gateTxt.textContent = "স্প্ল্যাশ অ্যাক্টিভিটিতে যাওয়া হচ্ছে...";
-        window.location.replace("./splash.html");
-      }
+    function go(path, label, detail) {
+      if (done) return;
+      done = true;
+      gateTxt.textContent = label;
+      gateSub.textContent = detail || "";
+      setTimeout(() => {
+        window.location.replace(path);
+      }, 250);
     }
 
-    onAuthStateChanged(NkTuri, (user) => {
-      routeByAuth(user);
-    });
+    try {
+      onAuthStateChanged(
+        NkTuri,
+        (user) => {
+          if (user && user.uid) {
+            go("./kajmaf838.html", "লগইন পাওয়া গেছে", `UID: ${user.uid}`);
+          } else {
+            go("./splash.html", "লগইন নেই — Splash পেজে যাওয়া হচ্ছে", "user = null");
+          }
+        },
+        (err) => {
+          go("./splash.html", "Auth ত্রুটি — Splash পেজে যাওয়া হচ্ছে", err?.message || "Auth error");
+        }
+      );
+    } catch (e) {
+      go("./splash.html", "Config ত্রুটি — Splash পেজে যাওয়া হচ্ছে", e?.message || "Import error");
+    }
 
+    // ৪ সেকেন্ডের মধ্যে Auth রেসপন্স না এলে নিরাপদভাবে Splash পেজে পাঠাবে
     setTimeout(() => {
-      if (!redirected) {
-        routeByAuth(NkTuri.currentUser);
+      if (!done) {
+        go("./splash.html", "সময় শেষ — Splash পেজে যাওয়া হচ্ছে", "No auth session");
       }
-    }, 3000);
+    }, 4000);
   </script>
 </body>
 </html>
