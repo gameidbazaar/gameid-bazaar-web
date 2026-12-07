@@ -222,7 +222,7 @@
     <div id="linear2">
       <div id="cardview1">
         <img id="imageview1" alt="GameID Bazaar Splash" />
-        <div id="fallback-brand" class="fallback-brand">
+        <div id="fallback-brand" class="fallback-brand hidden">
           <div class="fallback-badge">GB</div>
           <div style="font-size:18px;font-weight:800;">GameID Bazaar</div>
         </div>
@@ -253,6 +253,7 @@
     import { db, ref, onValue } from "./firebase-config.js";
 
     const LOGIN_IMG_CACHE_KEY = "splash_login_img_cache_last_log_im_url";
+    const DEFAULT_SPLASH_ASSET = "./assets/ic_dhe.png";
     const imageview1 = document.getElementById("imageview1");
     const fallbackBrand = document.getElementById("fallback-brand");
     const button1 = document.getElementById("button1");
@@ -261,24 +262,34 @@
     const netCancelBtn = document.getElementById("net-cancel-btn");
     const netRetryBtn = document.getElementById("net-retry-btn");
 
+    function showDefaultAsset() {
+      fallbackBrand.classList.add("hidden");
+      imageview1.onerror = () => {
+        imageview1.removeAttribute("src");
+        fallbackBrand.classList.remove("hidden");
+      };
+      imageview1.onload = () => {
+        fallbackBrand.classList.add("hidden");
+      };
+      imageview1.src = DEFAULT_SPLASH_ASSET;
+    }
+
     function applySplashImage(url) {
       const clean = String(url || "").trim();
       if (!clean) {
-        imageview1.removeAttribute("src");
-        fallbackBrand.classList.remove("hidden");
+        showDefaultAsset();
         return;
       }
       imageview1.onload = () => {
         fallbackBrand.classList.add("hidden");
       };
       imageview1.onerror = () => {
-        imageview1.removeAttribute("src");
-        fallbackBrand.classList.remove("hidden");
+        showDefaultAsset();
       };
       imageview1.src = clean;
     }
 
-    // ১. ক্যাশ করা URL থাকলে সাথে সাথে লোড
+    // ১. ক্যাশ করা URL থাকলে সাথে সাথে লোড, না থাকলে ./assets/ic_dhe.png
     const cachedImgUrl = (localStorage.getItem(LOGIN_IMG_CACHE_KEY) || "").trim();
     applySplashImage(cachedImgUrl);
 
