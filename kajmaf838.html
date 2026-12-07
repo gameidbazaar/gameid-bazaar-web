@@ -3,900 +3,1122 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kjmaf838 Activity Prototype</title>
-    <!-- Tailwind CSS for rapid styling matching Android XML parameters -->
+    <title>Kjmaf838 Activity</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Lottie Player Web SDK -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
-    <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
     <style>
         body {
-            background-color: #f1f5f9;
+            background-color: #E2E8F0;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             user-select: none;
+            margin: 0;
+            padding: 0;
         }
-
-        /* Phone Screen Frame Simulator */
-        .app-container {
+        .app-shell {
             max-width: 480px;
             margin: 0 auto;
-            background: #ffffff;
+            background: #FFFFFF;
             min-height: 100vh;
-            position: relative;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
             display: flex;
             flex-direction: column;
+            position: relative;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.15);
             overflow: hidden;
         }
-
-        /* Marquee text for notice */
-        .marquee {
-            white-space: nowrap;
-            overflow: hidden;
-            box-sizing: border-box;
-        }
-        .marquee text-inner {
-            display: inline-block;
-            padding-left: 100%;
-            animation: marquee 12s linear infinite;
-        }
-        @keyframes marquee {
-            0%   { transform: translate(0, 0); }
-            100% { transform: translate(-100%, 0); }
-        }
-
-        /* Smooth Hide/Show Transitions for Slider Body */
-        .slider-collapsible {
-            transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+        .slider-body {
+            transition: transform 0.22s ease, opacity 0.22s ease, max-height 0.25s ease;
             overflow: hidden;
         }
-        .slider-hidden {
+        .slider-body.collapsed {
             max-height: 0 !important;
-            opacity: 0 !important;
+            opacity: 0.15;
             transform: translateY(-30px);
-            margin: 0 !important;
-            padding: 0 !important;
+            pointer-events: none;
         }
-
-        /* BottomSheet Overlay Styles */
-        .bottom-sheet-overlay {
+        .strike-red {
+            position: relative;
+            display: inline-block;
+        }
+        .strike-red::after {
+            content: "";
+            position: absolute;
+            left: -2px;
+            right: -2px;
+            top: 50%;
+            height: 2px;
+            background: #DC2626;
+            transform: rotate(-10deg);
+        }
+        .marquee-text {
+            display: inline-block;
+            white-space: nowrap;
+            animation: marqueeScroll 14s linear infinite;
+        }
+        @keyframes marqueeScroll {
+            0% { transform: translateX(60%); }
+            100% { transform: translateX(-100%); }
+        }
+        .sheet-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.5);
-            display: flex;
-            justify-content: center;
+            background: rgba(15, 23, 42, 0.55);
+            display: none;
             align-items: flex-end;
+            justify-content: center;
             z-index: 100;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.25s ease;
         }
-        .bottom-sheet-overlay.active {
-            opacity: 1;
-            pointer-events: auto;
+        .sheet-backdrop.open {
+            display: flex;
         }
-        .bottom-sheet-content {
+        .sheet-panel {
             width: 100%;
             max-width: 480px;
-            background: #ffffff;
+            background: #FFFFFF;
             border-top-left-radius: 26px;
             border-top-right-radius: 26px;
-            transform: translateY(100%);
-            transition: transform 0.3s cubic-bezier(0, 0, 0.2, 1);
-            max-height: 85vh;
+            max-height: 88vh;
             overflow-y: auto;
+            animation: sheetUp 0.24s ease-out;
         }
-        .bottom-sheet-overlay.active .bottom-sheet-content {
-            transform: translateY(0);
+        @keyframes sheetUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
         }
-
-        /* Custom Scrollbar inside sheet */
-        .no-scrollbar::-webkit-scrollbar {
+        .like-glow-pulse {
+            box-shadow: 0 0 16px rgba(255, 42, 109, 0.65), 0 0 0 2px #FFA8C5;
+        }
+        .no-scroll::-webkit-scrollbar {
             display: none;
         }
-        .no-scrollbar {
+        .no-scroll {
             -ms-overflow-style: none;
             scrollbar-width: none;
-        }
-
-        /* Ripple Effect emulation for buttons */
-        .ripple {
-            position: relative;
-            overflow: hidden;
-        }
-        .ripple:after {
-            content: "";
-            display: block;
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            top: 0;
-            left: 0;
-            pointer-events: none;
-            background-image: radial-gradient(circle, #fff 10%, transparent 10.01%);
-            background-repeat: no-repeat;
-            background-position: 50%;
-            transform: scale(10, 10);
-            opacity: 0;
-            transition: transform .5s, opacity 1s;
-        }
-        .ripple:active:after {
-            transform: scale(0, 0);
-            opacity: .3;
-            transition: 0s;
-        }
-
-        /* Like Button Glow Animation */
-        @keyframes likeGlow {
-            0% { box-shadow: 0 0 0 0 rgba(255, 30, 86, 0.6); }
-            100% { box-shadow: 0 0 0 16px rgba(255, 30, 86, 0); }
-        }
-        .like-glow-active {
-            animation: likeGlow 0.4s ease-out;
         }
     </style>
 </head>
 <body>
 
-<div class="app-container">
+<div id="app" class="app-shell">
 
-    <!-- Top Toolbar (Linear1 & Linear126) -->
-    <header class="p-2 bg-white border-b border-slate-100 flex items-center justify-between z-10">
-        <div class="flex items-center space-x-2 w-full justify-between">
-            <!-- Search & Logo Container -->
-            <div class="flex items-center space-x-2 flex-1">
-                <!-- EditText & BL Image Container -->
-                <div class="flex flex-col flex-1">
-                    <div id="linear129" class="hidden p-0.5 items-center">
-                        <input id="edittext1" type="text" placeholder="অনুসন্ধান করুন" 
-                               class="w-full p-2 bg-white text-sm text-black border border-slate-300 rounded focus:outline-none" />
+    <!-- linear1 -> linear111 -> linear126 -->
+    <div id="linear1" class="w-full bg-white p-[2px]">
+        <div id="linear111" class="w-full flex items-center justify-end">
+            <div id="linear126" class="w-full flex items-center justify-end pr-[6px]">
+                <div id="linear128" class="flex-1 flex flex-col">
+                    <div id="linear129" class="hidden w-full p-[2px] items-center">
+                        <input id="edittext1" type="number" step="any" inputmode="decimal"
+                               placeholder="অনুসন্ধান করুন"
+                               class="w-full p-[8px] bg-white text-[14px] text-black placeholder-[#607D8B] border border-slate-200 rounded focus:outline-none" />
                     </div>
-                    <img id="imageview39" src="https://via.placeholder.com/180x50?text=Logo+ic_bl" alt="Banner/Logo" class="w-[180px] h-[50px] object-cover" />
+                    <img id="imageview39" src="https://via.placeholder.com/180x50/2563EB/FFFFFF?text=ic_bl"
+                         alt="ic_bl" class="w-[180px] h-[50px] object-cover" />
                 </div>
-                <!-- Search Icon (ImageView1) -->
-                <button id="search_btn_icon" class="p-1">
-                    <i class="fa-solid fa-magnifying-glass text-xl text-slate-700"></i>
+                <button id="imageview1" type="button" aria-label="Search"
+                        class="w-[30px] h-[30px] ml-[10px] mr-[10px] flex items-center justify-center text-slate-800">
+                    <i class="fa-solid fa-magnifying-glass text-lg"></i>
                 </button>
+                <div id="lottie1" class="w-[50px] h-[50px] flex items-center justify-center"></div>
             </div>
-            <!-- Lottie Animation View (lottie1) -->
-            <div id="lottie1" class="w-[50px] h-[50px]"></div>
         </div>
-    </header>
+    </div>
 
-    <!-- SwipeRefreshLayout Simulator Body -->
-    <main class="flex-1 overflow-y-auto no-scrollbar flex flex-col" id="swipeRefreshLayout">
-        <div id="linear3" class="flex flex-col flex-1">
-            
-            <!-- Hide Slider & Notice Toggle Button (hide_btn) -->
-            <div id="hide_btn" class="hidden flex items-center justify-end px-3 py-1 cursor-pointer bg-slate-50 hover:bg-slate-100 transition">
-                <span id="txtlk" class="text-sm text-black pr-1 font-medium">স্লাইডার এবং নোটিশ লুকান</span>
-                <i id="imglk" class="fa-solid fa-chevron-up text-slate-600 text-xs"></i>
+    <!-- swipeRefreshLayout -> linear3 -->
+    <div id="swipeRefreshLayout" class="flex-1 overflow-y-auto no-scroll flex flex-col bg-white">
+        <div id="linear3" class="flex-1 flex flex-col">
+
+            <!-- hide_btn -->
+            <div id="hide_btn" class="hidden w-full flex items-center justify-end px-3 py-1.5 cursor-pointer select-none">
+                <span id="txtlk" class="text-[14px] text-black pr-[4px]">স্লাইডার এবং নোটিশ লুকান</span>
+                <i id="imglk" class="fa-solid fa-chevron-up w-[20px] h-[30px] flex items-center justify-center text-slate-700 text-xs"></i>
             </div>
 
-            <!-- Slider & Notice Body (slider_body) -->
-            <div id="slider_body" class="slider-collapsible flex flex-col max-h-[1000px] opacity-100">
-                <!-- Linear131 Container -->
-                <div id="linear131" class="hidden flex flex-col">
-                    <!-- ViewPager Banner Slider -->
-                    <div id="ViewPager" class="h-[180px] mx-[5px] bg-slate-200 rounded-lg flex items-center justify-center text-slate-500 overflow-hidden relative">
-                        <img id="slider_img" src="https://via.placeholder.com/400x180?text=ViewPager+Slider+Image" class="w-full h-full object-cover" alt="Banner" />
+            <!-- slider_body -->
+            <div id="slider_body" class="slider-body w-full flex flex-col">
+                <div id="linear131" class="hidden w-full flex flex-col">
+                    <div id="ViewPager" class="w-auto h-[180px] mx-[5px] rounded-lg overflow-hidden bg-slate-100 relative">
+                        <img id="viewpager_img" src="https://via.placeholder.com/460x180/1E293B/FFFFFF?text=Slider+Banner"
+                             alt="Slider" class="w-full h-full object-cover cursor-pointer" />
                     </div>
-                    <!-- RecyclerView1 Dots / Thumbnails -->
-                    <div id="linear107" class="p-1 flex justify-center items-center">
-                        <div id="recyclerview1" class="flex space-x-2">
-                            <span class="w-2 h-2 rounded-full bg-blue-600"></span>
-                            <span class="w-2 h-2 rounded-full bg-slate-300"></span>
-                        </div>
+                    <div id="linear107" class="w-full p-[4px] flex items-center justify-center">
+                        <div id="recyclerview1" class="flex items-center space-x-2"></div>
                     </div>
                 </div>
 
-                <!-- Notice Bar (linear5) -->
-                <div id="linear5" class="hidden m-[10px] p-[8px] bg-[#FFF9C4] flex items-center rounded border border-yellow-200">
-                    <i class="fa-solid fa-bullhorn text-amber-600 text-sm"></i>
-                    <div class="overflow-hidden w-full ml-[5px]">
-                        <p id="textview37" class="text-xs text-black whitespace-nowrap truncate font-medium">
+                <!-- linear5 (Home Notice) -->
+                <div id="linear5" class="hidden w-auto m-[10px] p-[8px] bg-[#FFF9C4] rounded flex items-center overflow-hidden">
+                    <i class="fa-solid fa-bullhorn w-[20px] h-[20px] flex items-center justify-center text-amber-700 text-xs shrink-0"></i>
+                    <div class="flex-1 overflow-hidden ml-[5px]">
+                        <span id="textview37" class="marquee-text text-[12px] text-black">
                             আসসালামুয়ালাইকুম প্রিয় গ্রাহক...
-                        </p>
+                        </span>
                     </div>
                 </div>
             </div>
 
-            <!-- Main Post Container (linear130) -->
-            <div id="linear130" class="flex-1 flex flex-col">
-                <!-- RecyclerView Container for Items -->
-                <div id="recyclerview" class="flex-1 space-y-4 px-[5px] pb-4 hidden">
-                    <!-- Dynamic Post Items Rendered Here -->
-                </div>
+            <!-- linear130 (RecyclerView + Empty State linear43) -->
+            <div id="linear130" class="flex-1 w-full flex flex-col">
+                <div id="recyclerview" class="hidden w-auto mx-[5px] pb-4 flex flex-col space-y-2"></div>
 
-                <!-- Empty Post Placeholder (linear43) -->
-                <div id="linear43" class="flex-1 p-[20px] flex flex-col items-center justify-center text-center">
-                    <i class="fa-solid fa-triangle-exclamation text-6xl text-slate-400 mb-2"></i>
-                    <span id="textview1" class="text-xs text-black font-semibold">কোনো পোস্ট পাওয়া যায়নি</span>
+                <div id="linear43" class="flex-1 w-full p-[20px] flex flex-col items-center justify-center text-center">
+                    <i class="fa-solid fa-circle-exclamation w-[80px] h-[80px] flex items-center justify-center text-slate-400 text-4xl"></i>
+                    <span id="textview1" class="text-[12px] text-black mt-2">কোনো পোস্ট পাওয়া যায়নি</span>
                 </div>
             </div>
 
         </div>
-    </main>
+    </div>
 
-    <!-- Bottom Navigation Bar (Navigation_bg) -->
-    <nav id="Navigation_bg" class="h-[65px] bg-white border-t border-slate-200 flex items-center justify-between shadow-lg z-20">
-        <!-- Home Item -->
-        <div id="linear47" class="flex-1 flex flex-col items-center justify-center cursor-pointer">
-            <i class="fa-solid fa-house text-lg text-blue-600"></i>
-            <span id="textview2" class="text-[10px] text-black font-semibold mt-0.5">হোম</span>
+    <!-- Navigation_bg -->
+    <div id="Navigation_bg" class="w-full h-[65px] bg-white flex items-center shadow-[0_-4px_12px_rgba(0,0,0,0.08)] z-20">
+        <div id="linear47" class="flex-1 h-full flex flex-col items-center justify-center cursor-pointer">
+            <i id="imageview4" class="fa-solid fa-house w-[25px] h-[25px] flex items-center justify-center text-blue-600 text-base"></i>
+            <span id="textview2" class="text-[10px] text-black mt-0.5">হোম</span>
         </div>
-        <!-- Wallet Item -->
-        <div id="linear48" class="flex-1 flex flex-col items-center justify-center cursor-pointer">
-            <i class="fa-solid fa-wallet text-lg text-slate-600"></i>
-            <span id="textview3" class="text-[10px] text-black font-semibold mt-0.5">ওয়ালেট</span>
+        <div id="linear48" class="flex-1 h-full flex flex-col items-center justify-center cursor-pointer">
+            <i id="imageview5" class="fa-solid fa-wallet w-[25px] h-[25px] flex items-center justify-center text-slate-700 text-base"></i>
+            <span id="textview3" class="text-[10px] text-black mt-0.5">ওয়ালেট</span>
         </div>
-        <!-- Creator Center Icon (linear118) -->
-        <div id="linear118" class="hidden flex-1 flex items-center justify-center">
-            <div class="w-[50px] h-[50px] bg-blue-600 rounded-full flex items-center justify-center text-white shadow-md">
-                <i class="fa-solid fa-plus text-xl"></i>
+        <div id="linear118" class="hidden flex-1 h-full flex items-center justify-center cursor-pointer">
+            <div id="imageview43" class="w-[50px] h-[50px] rounded-full bg-indigo-600 text-white flex items-center justify-center shadow">
+                <i class="fa-solid fa-plus text-lg"></i>
             </div>
         </div>
-        <!-- Shop Item -->
-        <div id="linear49" class="flex-1 flex flex-col items-center justify-center cursor-pointer">
-            <i class="fa-solid fa-store text-lg text-slate-600"></i>
-            <span id="textview4" class="text-[10px] text-black font-semibold mt-0.5">শপ</span>
+        <div id="linear49" class="flex-1 h-full flex flex-col items-center justify-center cursor-pointer">
+            <i id="imageview6" class="fa-solid fa-store w-[25px] h-[25px] flex items-center justify-center text-slate-700 text-base"></i>
+            <span id="textview4" class="text-[10px] text-black mt-0.5">শপ</span>
         </div>
-        <!-- Account Item -->
-        <div id="linear51" class="flex-1 flex flex-col items-center justify-center cursor-pointer">
-            <i class="fa-solid fa-user text-lg text-slate-600"></i>
-            <span id="textview5" class="text-[10px] text-black font-semibold mt-0.5">একাউন্ট</span>
+        <div id="linear51" class="flex-1 h-full flex flex-col items-center justify-center cursor-pointer">
+            <i id="imageview7" class="fa-solid fa-user w-[25px] h-[25px] flex items-center justify-center text-slate-700 text-base"></i>
+            <span id="textview5" class="text-[10px] text-black mt-0.5">একাউন্ট</span>
         </div>
-    </nav>
+    </div>
 
 </div>
 
-<!-- BOTTOM SHEET DIALOG CONTAINERS -->
-
-<!-- 1. Suspended Account BottomSheet -->
-<div id="suspendSheet" class="bottom-sheet-overlay">
-    <div class="bottom-sheet-content p-5 text-center">
-        <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-3 text-red-600 text-2xl">
-            <i class="fa-solid fa-user-slash"></i>
+<!-- Suspend BottomSheet -->
+<div id="suspend_sheet" class="sheet-backdrop">
+    <div class="sheet-panel p-5 text-center">
+        <div class="w-14 h-14 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-3 text-2xl">
+            <i class="fa-solid fa-ban"></i>
         </div>
-        <h3 class="text-lg font-bold text-slate-800 mb-2">আপনার একাউন্ট স্থগিত করা হয়েছে</h3>
-        <p class="text-xs text-slate-600 mb-5">নিয়ম লঙ্ঘনের কারণে আপনার সার্ভিস একাউন্ট সাময়িকভাবে সাসপেন্ড করা হয়েছে।</p>
+        <h3 class="text-base font-bold text-slate-900 mb-1">আপনার অ্যাকাউন্ট সাসপেন্ড করা হয়েছে</h3>
+        <p class="text-xs text-slate-600 mb-4">বিস্তারিত জানতে আবেদন করুন অথবা বাতিল করুন।</p>
         <div class="flex space-x-3">
-            <button id="suspend_b1" class="flex-1 py-2.5 border-2 border-red-600 text-red-600 rounded-full font-bold text-sm">বাতিল করুন</button>
-            <button id="suspend_b2" class="flex-1 py-2.5 bg-indigo-700 text-white rounded-full font-bold text-sm shadow-md">আবেদন করুন</button>
+            <button id="suspend_b1" type="button" class="flex-1 h-11 rounded-[40px] border-2 border-red-600 bg-white text-red-600 font-bold text-xs">বাতিল করুন</button>
+            <button id="suspend_b2" type="button" class="flex-1 h-11 rounded-[40px] bg-[#304FFE] text-white font-bold text-xs">আবেদন করুন</button>
         </div>
     </div>
 </div>
 
-<!-- 2. Maintenance BottomSheet -->
-<div id="maintSheet" class="bottom-sheet-overlay">
-    <div class="bottom-sheet-content p-6 text-center bg-white">
-        <div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto mb-4"></div>
-        <h2 id="maint_title" class="text-xl font-bold text-slate-900 mb-2">রক্ষণাবেক্ষণ চলছে</h2>
-        <p id="maint_whatsnew" class="text-sm text-slate-600 leading-relaxed mb-4">অ্যাপের কাজ চলছে, শীঘ্রই ফিরে আসছি!</p>
+<!-- Maintenance BottomSheet (R.layout.maint) -->
+<div id="maint_sheet" class="sheet-backdrop">
+    <div class="sheet-panel p-5">
+        <div id="Bg1" class="p-4 bg-white rounded-[10px] text-center">
+            <h3 id="Tv1" class="text-lg font-bold text-slate-900 mb-2">মেইনটেন্যান্স চলছে</h3>
+            <p id="Tv3" class="text-sm text-slate-700">অ্যাপের রক্ষণাবেক্ষণ কাজ চলছে, অনুগ্রহ করে পরে চেষ্টা করুন।</p>
+        </div>
     </div>
 </div>
 
-<!-- 3. Network Error BottomSheet -->
-<div id="netErrorSheet" class="bottom-sheet-overlay">
-    <div class="bottom-sheet-content p-5 text-center">
-        <i class="fa-solid fa-wifi text-4xl text-red-500 mb-3"></i>
-        <h3 class="text-base font-bold text-slate-800 mb-4">ইন্টারনেট সংযোগ নেই!</h3>
+<!-- Network Error BottomSheet (R.layout.net_error) -->
+<div id="net_error_sheet" class="sheet-backdrop">
+    <div class="sheet-panel p-5 text-center">
+        <i id="net_i1" class="fa-solid fa-wifi-slash text-4xl text-red-600 mb-2"></i>
+        <h3 id="net_t1" class="text-base font-bold text-slate-900 mb-1">নেটওয়ার্ক সংযোগ নেই</h3>
+        <p id="net_t2" class="text-xs text-slate-600 mb-4">ইন্টারনেট সংযোগ চালু করে আবার চেষ্টা করুন।</p>
         <div class="flex space-x-3">
-            <button id="net_b1" class="flex-1 py-2 border-2 border-red-500 text-red-500 rounded-full font-bold text-sm">বাতিল করুন</button>
-            <button id="net_b2" class="flex-1 py-2 bg-red-600 text-white rounded-full font-bold text-sm">আবার চেষ্টা করুন</button>
+            <button id="net_b1" type="button" class="flex-1 h-11 rounded-[40px] border-2 border-red-600 bg-white text-red-600 font-bold text-xs">বাতিল করুন</button>
+            <button id="net_b2" type="button" class="flex-1 h-11 rounded-[40px] bg-red-600 text-white font-bold text-xs">আবার চেষ্টা করুন</button>
         </div>
     </div>
 </div>
 
-<!-- 4. Buy Confirmation BottomSheet (buy_note) -->
-<div id="buyNoteSheet" class="bottom-sheet-overlay">
-    <div class="bottom-sheet-content p-4">
-        <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto mb-3"></div>
-        <div id="d1" class="p-3 bg-slate-100 rounded-2xl border border-slate-300 mb-4 flex flex-col items-center">
-            <img id="buy_preview_img" src="https://via.placeholder.com/300x150" class="w-full h-36 object-cover rounded-xl mb-2" alt="Buy Item" />
-            <h4 class="text-sm font-bold text-slate-800 text-center">আপনি কি এই আইডিটি কিনতে নিশ্চিত?</h4>
+<!-- Buy Note BottomSheet (R.layout.buy_note) -->
+<div id="buy_note_sheet" class="sheet-backdrop">
+    <div class="sheet-panel p-4">
+        <div id="d1" class="p-3 bg-[#EEEEEE] border-2 border-[#9E9E9E] rounded-[50px] mb-4 flex flex-col items-center">
+            <img id="p1" src="assets/profile_user.png" alt="Banner" class="w-full h-36 object-cover rounded-3xl mb-2" />
+            <span class="text-xs font-bold text-slate-800">আপনি কি এই আইডিটি ক্রয় করতে নিশ্চিত?</span>
         </div>
         <div class="flex space-x-3">
-            <button id="buy_b1" class="flex-1 py-2.5 bg-white border border-slate-300 text-slate-700 rounded-full font-bold text-sm">এখন নয়</button>
-            <button id="buy_b2" class="flex-1 py-2.5 bg-emerald-700 text-white rounded-full font-bold text-sm shadow">হ্যাঁ</button>
+            <button id="buy_b1" type="button" class="flex-1 h-11 rounded-[40px] border-2 border-red-600 bg-white text-red-600 font-bold text-xs">এখন নয়</button>
+            <button id="buy_b2" type="button" class="flex-1 h-11 rounded-[40px] bg-[#1B5E20] text-white font-bold text-xs">হ্যাঁ</button>
         </div>
     </div>
 </div>
 
-<!-- 5. Profile BottomSheet Popup -->
-<div id="profilePopupSheet" class="bottom-sheet-overlay">
-    <div class="bottom-sheet-content p-5 flex flex-col items-center bg-gradient-to-b from-slate-50 to-white">
-        <div class="w-10 h-1 bg-slate-300 rounded-full mb-4"></div>
-        
-        <!-- Hero Card -->
-        <div class="w-full bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 p-5 rounded-3xl flex flex-col items-center shadow-xl text-white">
-            <div class="w-24 h-24 p-1 rounded-full bg-gradient-to-tr from-sky-400 via-purple-500 to-rose-500 mb-3 shadow-lg">
-                <img id="pop_avatar" src="assets/profile_user.png" class="w-full h-full rounded-full border-2 border-white object-cover" alt="Profile" />
+<!-- Profile Popup BottomSheet -->
+<div id="profile_sheet" class="sheet-backdrop">
+    <div class="sheet-panel p-5 flex flex-col items-center bg-gradient-to-b from-[#F8FAFC] to-white">
+        <div class="w-[42px] h-[4.5px] rounded-full bg-[#CBD5E1] mb-4"></div>
+        <div class="w-full p-5 rounded-[24px] bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#312E81] flex flex-col items-center text-white">
+            <div class="w-[92px] h-[92px] rounded-full p-[3px] bg-gradient-to-tr from-[#38BDF8] via-[#A855F7] to-[#F43F5E] flex items-center justify-center">
+                <img id="popupAvatar" src="assets/profile_user.png" alt="Avatar" class="w-full h-full rounded-full border-2 border-white object-cover bg-white" />
             </div>
-            <div class="flex items-center space-x-1 mb-1">
-                <span id="pop_name" class="text-xl font-bold">User Name</span>
-                <img id="pop_badge" src="" class="w-5 h-5 hidden" alt="Badge" />
+            <div class="flex items-center justify-center mt-3 mb-1">
+                <span id="popupNameTv" class="text-[19px] font-bold text-white">User</span>
+                <img id="popupBadgeIv" src="" alt="Badge" class="hidden w-[20px] h-[20px] ml-[6px] object-contain" />
             </div>
-            <span class="text-[10px] font-bold px-3 py-1 bg-white/20 rounded-full">CREATOR PROFILE</span>
+            <span class="text-[10.5px] font-bold text-[#E2E8F0] bg-white/20 px-3 py-1 rounded-full">CREATOR PROFILE</span>
         </div>
 
-        <!-- Stats Row -->
-        <div class="w-full flex space-x-3 mt-4">
-            <div class="flex-1 p-3 bg-sky-50 border border-sky-200 rounded-2xl flex flex-col items-center">
-                <span class="text-xs font-bold text-sky-700">ফলোয়ার্স</span>
-                <span id="pop_followers_cnt" class="text-xl font-bold text-slate-900 my-0.5">0</span>
-                <span id="pop_followers_exact" class="text-[10px] text-slate-500">মোট: 0</span>
+        <div class="w-full flex space-x-3.5 mt-3.5">
+            <div class="flex-1 p-4 rounded-[20px] bg-gradient-to-b from-[#F0F9FF] to-[#E0F2FE] border-[1.5px] border-[#BAE6FD] flex flex-col items-center">
+                <span class="text-[12.5px] font-bold text-[#0369A1]">ফলোয়ার্স</span>
+                <span id="folValTv" class="text-[22px] font-bold text-[#0F172A] mt-1.5 mb-0.5">0</span>
+                <span id="folExactTv" class="text-[10.5px] text-[#64748B]">মোট: 0</span>
             </div>
-            <div class="flex-1 p-3 bg-rose-50 border border-rose-200 rounded-2xl flex flex-col items-center">
-                <span class="text-xs font-bold text-rose-700">সর্বমোট লাইক</span>
-                <span id="pop_likes_cnt" class="text-xl font-bold text-slate-900 my-0.5">0</span>
-                <span id="pop_likes_exact" class="text-[10px] text-slate-500">মোট: 0</span>
+            <div class="flex-1 p-4 rounded-[20px] bg-gradient-to-b from-[#FFF1F2] to-[#FFE4E6] border-[1.5px] border-[#FECDD3] flex flex-col items-center">
+                <span class="text-[12.5px] font-bold text-[#BE123C]">সর্বমোট লাইক</span>
+                <span id="likeValTv" class="text-[22px] font-bold text-[#0F172A] mt-1.5 mb-0.5">0</span>
+                <span id="likeExactTv" class="text-[10.5px] text-[#64748B]">মোট: 0</span>
             </div>
         </div>
 
-        <button id="pop_follow_btn" class="w-full py-3 mt-4 bg-emerald-600 text-white rounded-2xl font-bold text-sm shadow-md">ফলো</button>
+        <button id="popupFollowBtn" type="button" class="w-full h-[48px] mt-4 rounded-[24px] bg-[#16A34A] text-white font-bold text-[14.5px]">ফলো</button>
     </div>
 </div>
 
-<!-- 6. Comments System BottomSheet -->
-<div id="commentsSheet" class="bottom-sheet-overlay">
-    <div class="bottom-sheet-content p-4 flex flex-col h-[80vh]">
-        <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto mb-2"></div>
-        
-        <!-- Header -->
-        <div class="flex items-center justify-between pb-3 border-b border-slate-200">
-            <div class="flex items-center space-x-2">
-                <span class="text-base font-bold text-slate-900">কমেন্টসমূহ</span>
-                <span id="cmt_sheet_count_badge" class="px-2 py-0.5 text-xs font-bold bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-full">0</span>
-            </div>
-            <button id="close_cmt_sheet" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+<!-- Comments BottomSheet -->
+<div id="comments_sheet" class="sheet-backdrop">
+    <div class="sheet-panel p-3.5 flex flex-col bg-gradient-to-b from-[#F8FAFC] to-white">
+        <div class="w-[40px] h-[4px] rounded-full bg-[#CBD5E1] mx-auto mb-2.5"></div>
+        <div class="flex items-center pb-2.5">
+            <span class="text-[16px] font-bold text-[#0F172A]">কমেন্টসমূহ</span>
+            <span id="sheetCountBadge" class="ml-2 px-2 py-0.5 rounded-full text-[11px] font-bold text-white bg-gradient-to-r from-[#7C3AED] to-[#4F46E5]">0</span>
+        </div>
+        <div class="w-full h-[1px] bg-[#E2E8F0]"></div>
+
+        <div id="commentsScrollList" class="h-[360px] my-2 overflow-y-auto no-scroll flex flex-col"></div>
+
+        <div id="modeBanner" class="hidden items-center justify-between px-2.5 py-1.5 mb-1.5 rounded-[12px] bg-[#EDE9FE]">
+            <span id="modeLabelTv" class="text-[12px] font-bold text-[#5B21B6] flex-1"></span>
+            <button id="cancelModeTv" type="button" class="text-[12px] font-bold text-[#DC2626] px-2 py-0.5">বাতিল ✕</button>
         </div>
 
-        <!-- Comments Scroll Area -->
-        <div id="comments_scroll_area" class="flex-1 overflow-y-auto no-scrollbar py-3 space-y-3">
-            <!-- Dynamic comments injected here -->
-        </div>
-
-        <!-- Reply/Edit Mode Indicator Banner -->
-        <div id="cmt_mode_banner" class="hidden flex items-center justify-between p-2 bg-purple-100 rounded-xl mb-2 text-xs">
-            <span id="cmt_mode_label" class="font-bold text-purple-800">রিপ্লাই দিচ্ছেন</span>
-            <button id="cmt_cancel_mode" class="font-bold text-red-600 hover:underline">বাতিল ✕</button>
-        </div>
-
-        <!-- Comment Input Box -->
-        <div class="flex items-center space-x-2 pt-2 border-t border-slate-200">
-            <input id="cmt_input" type="text" placeholder="একটি কমেন্ট লিখুন..." 
-                   class="flex-1 p-2.5 bg-slate-100 text-xs text-slate-800 border border-slate-300 rounded-2xl focus:outline-none focus:border-purple-500" />
-            <button id="cmt_send_btn" class="px-4 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-xs font-bold rounded-2xl shadow">পাঠান</button>
+        <div class="flex items-center space-x-2">
+            <input id="commentInput" type="text" placeholder="একটি কমেন্ট লিখুন..."
+                   class="flex-1 px-3 py-2.5 text-[13.5px] text-[#0F172A] placeholder-[#94A3B8] bg-[#F1F5F9] border border-[#CBD5E1] rounded-[16px] focus:outline-none" />
+            <button id="sendBtn" type="button" class="h-[44px] px-3.5 rounded-[16px] bg-gradient-to-r from-[#7C3AED] to-[#4F46E5] text-white text-[13px] font-bold">পাঠান</button>
         </div>
     </div>
 </div>
 
-<!-- JAVASCRIPT LOGIC IMPLEMENTATION -->
 <script>
-    /* ==========================================================================
-       DATA & STATE STORAGE SIMULATION (Firebase Database & Prefs Emulation)
-       ========================================================================== */
-    
-    // User Session
-    const currentUser = {
-        uid: "user_test_99",
-        firstName: "হৃদয়",
-        lastName: "",
-        profile: "assets/profile_user.png",
-        withdrawBalance: "1000",
-        totalIdBuy: "2",
-        isCreator: true,
-        isSuspended: false,
-        buyerLock: true,
-        chatLock: true,
-        deviceId: "SIMULATED_ANDROID_ID_12345"
-    };
+    const DEFAULT_AVATAR = "assets/profile_user.png";
 
-    // Firebase Verified Badges DB Mapping
-    const BadgeDB = {
-        blue: "https://cdn-icons-png.flaticon.com/512/7641/7641727.png",
-        red: "https://cdn-icons-png.flaticon.com/512/10629/10629607.png",
-        green: "https://cdn-icons-png.flaticon.com/512/5290/5290058.png"
-    };
-
-    // Global Collections
-    const userBadges = { "seller_uid_1": "blue" };
-    const userProfiles = { "seller_uid_1": "assets/profile_user.png" };
-    const userFirstNames = { "seller_uid_1": "সেলার" };
-    const userLastNames = { "seller_uid_1": "আসিফ" };
-
-    // App State Flags
-    let isSliderVisible = true;
-    let setBYL = "true";
-    let setCHT = "true";
-    let setON = "false";
-    let setKey = "";
-    let setBot = "";
-    let Mn = currentUser.withdrawBalance;
-    let Total = currentUser.totalIdBuy;
-
-    // Dummy Post Data (Nxuri_Publish List)
-    const _data = [
-        {
-            "Key": "post_key_001",
-            "Uid": "seller_uid_1",
-            "Nxuri_Status": "true",
-            "Nxuri_Banner": "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=600&auto=format&fit=crop&q=80",
-            "Nxuri_Id_Title": "Capcut দিয়ে স্লোমোশন ভিডিও এডিট শেখুন।",
-            "Nxuri_Gm_Catagory": "capcut",
-            "Nxuri_Gm_Name": "ভিডিও এডিটিং",
-            "Nxuri_Gm_Uid": "1234567890",
-            "Nxuri_Gm_Level": "10",
-            "Nxuri_Gm_region": "বাংলাদেশ",
-            "Nxuri_Gm_Price": "250",
-            "Nxuri_Discount": "20",
-            "Nxuri_Gm_Video": "https://www.youtube.com/watch?v=demo",
-            "Nxuri_Gm_support": "chat",
-            "Nxuri_User_Name": "সেলার আসিফ",
-            "Nxuri_Profile_User": "assets/profile_user.png",
-            "view": "1250",
-            "like": "450"
-        }
-    ];
-
-    // Dummy Comments Storage Map
-    const postComments = {
-        "post_key_001": [
+    // Firebase DB mirrors
+    const state = {
+        currentUser: { uid: "current_user_demo" },
+        Total: "0",
+        Mn: "5000",
+        setWbln: "5000",
+        pro: DEFAULT_AVATAR,
+        fn: "হৃদয়",
+        ln: "",
+        setBYL: "true",
+        setCHT: "true",
+        Device_Id: "WEB_DEVICE_838",
+        isSliderVisible: true,
+        isManuallyHidden: false,
+        wasSliderVisibleBeforeSearch: true,
+        bl: "https://cdn-icons-png.flaticon.com/512/7641/7641727.png",
+        rd: "https://cdn-icons-png.flaticon.com/512/10629/10629607.png",
+        gr: "https://cdn-icons-png.flaticon.com/512/5290/5290058.png",
+        help: "https://wa.me/8801700000000",
+        setON: "false",
+        setKey: "",
+        setBot: "",
+        day: "7",
+        pose: "1",
+        co: "1",
+        vb: {},
+        Pt: {},
+        Nkm: {},
+        Km: {},
+        sliderList: [
+            { "img url": "https://via.placeholder.com/460x180/1D4ED8/FFFFFF?text=Slider+1", "activity url": "" },
+            { "img url": "https://via.placeholder.com/460x180/0F172A/FFFFFF?text=Slider+2", "activity url": "" }
+        ],
+        sliderIndex: 0,
+        posts: [
             {
-                id: "cmt_101",
-                uid: "seller_uid_1",
-                userName: "সেলার আসিফ",
-                userAvatar: "assets/profile_user.png",
-                userBadge: "blue",
-                comment: "ভিডিওটি সুন্দরভাবে তৈরি করা হয়েছে!",
-                replyToName: "",
-                replyToId: "",
-                edited: false,
-                timestamp: Date.now() - 3600000
+                Key: "post_001",
+                Uid: "seller_01",
+                Nxuri_Status: "true",
+                Nxuri_Banner: "https://via.placeholder.com/460x200/0F172A/FFFFFF?text=CapCut+SlowMo+Banner",
+                Nxuri_Id_Title: "Capcut দিয়ে স্লোমোশন ভিডিও এডিট শেখুন।",
+                Nxuri_Gm_Catagory: "capcut",
+                Nxuri_Gm_Name: "ভিডিও এডিটিং",
+                Nxuri_Gm_Uid: "1234567890",
+                Nxuri_Gm_Level: "10",
+                Nxuri_Gm_region: "বাংলাদেশ",
+                Nxuri_Gm_Price: "250",
+                Nxuri_Discount: "20",
+                Nxuri_Gm_Video: "https://youtube.com",
+                Nxuri_Gm_support: "chat",
+                Nxuri_Gm_phone: "01700000000",
+                Nxuri_User_Name: "সেলার ইউজার",
+                Nxuri_Profile_User: DEFAULT_AVATAR,
+                view: "120",
+                like: "15"
             }
-        ]
+        ],
+        commentsByPost: {
+            post_001: [
+                {
+                    id: "c_1",
+                    uid: "seller_01",
+                    userName: "সেলার ইউজার",
+                    userAvatar: DEFAULT_AVATAR,
+                    userBadge: "blue",
+                    comment: "যেকোনো প্রশ্ন থাকলে কমেন্ট বা চ্যাটে জানান।",
+                    replyToName: "",
+                    replyToId: "",
+                    edited: false,
+                    timestamp: Date.now() - 60000
+                }
+            ]
+        },
+        likedPostKeys: new Set(),
+        viewedPostKeys: new Set(),
+        followingUids: new Set(),
+        friendsUids: new Set(),
+        userStats: {
+            seller_01: { followers: 1250, likes: 4800 }
+        }
     };
 
-    /* ==========================================================================
-       ONCREATE CODE IMPLEMENTATION
-       ========================================================================== */
-    document.addEventListener("DOMContentLoaded", () => {
-        // Init Lottie Animation (lottie1)
+    function formatCompactCount(val) {
+        const n = Math.max(0, Number(val) || 0);
+        if (n >= 1_000_000_000) {
+            return (n / 1_000_000_000).toFixed(1).replace(/\.0$/, "") + "B";
+        }
+        if (n >= 1_000_000) {
+            return (n / 1_000_000).toFixed(1).replace(/\.0$/, "") + "M";
+        }
+        if (n >= 1_000) {
+            return (n / 1_000).toFixed(1).replace(/\.0$/, "") + "K";
+        }
+        return String(n);
+    }
+
+    function resolveBadgeUrl(badgeCode) {
+        if (!badgeCode) return "";
+        const b = String(badgeCode).trim();
+        if (!b || ["false", "null"].includes(b.toLowerCase())) return "";
+        if (b.toLowerCase() === "red") return (state.rd || "").trim();
+        if (b.toLowerCase() === "green") return (state.gr || "").trim();
+        if (b.toLowerCase() === "blue") return (state.bl || "").trim();
+        if (b.startsWith("http://") || b.startsWith("https://")) return b;
+        return "";
+    }
+
+    function openSheet(id) {
+        document.getElementById(id).classList.add("open");
+    }
+
+    function closeSheet(id) {
+        document.getElementById(id).classList.remove("open");
+    }
+
+    function playFldSound() {
+        try {
+            const audio = new Audio("assets/fld.mp3");
+            audio.volume = 1.0;
+            audio.play().catch(() => {});
+        } catch (_) {}
+    }
+
+    // onCreate logic
+    function onCreate() {
         try {
             lottie.loadAnimation({
-                container: document.getElementById('lottie1'),
-                renderer: 'svg',
+                container: document.getElementById("lottie1"),
+                renderer: "svg",
                 loop: true,
                 autoplay: true,
-                path: 'https://assets2.lottiefiles.com/packages/lf20_live.json' // live.json mock
+                path: "assets/live.json"
             });
-        } catch (e) {
-            document.getElementById('lottie1').style.display = 'none';
+        } catch (_) {
+            document.getElementById("lottie1").style.display = "none";
         }
 
-        // Creator Button Visibility Check
-        if (currentUser.isCreator) {
-            document.getElementById('linear118').classList.remove('hidden');
-        }
+        // id_buy_and_sell_user mirror
+        const myUidCreate = state.currentUser.uid;
+        state.vb[myUidCreate] = state.vb[myUidCreate] || "";
+        state.Pt[myUidCreate] = state.pro;
+        state.Nkm[myUidCreate] = state.fn;
+        state.Km[myUidCreate] = state.ln;
+        document.getElementById("linear118").classList.add("hidden");
 
-        // Check Suspension State
-        if (currentUser.isSuspended) {
-            showBottomSheet('suspendSheet');
-        }
+        // Slider toggle init & click
+        const sliderBody = document.getElementById("slider_body");
+        const txtlk = document.getElementById("txtlk");
+        const imglk = document.getElementById("imglk");
+        const hideBtn = document.getElementById("hide_btn");
 
-        // Slider Collapse Button Toggle Listener
-        const hideBtn = document.getElementById('hide_btn');
-        const sliderBody = document.getElementById('slider_body');
-        const txtlk = document.getElementById('txtlk');
-        const imglk = document.getElementById('imglk');
+        sliderBody.classList.remove("collapsed");
+        txtlk.textContent = "স্লাইডার এবং নোটিশ লুকান";
+        imglk.className = "fa-solid fa-chevron-up w-[20px] h-[30px] flex items-center justify-center text-slate-700 text-xs";
 
-        hideBtn.addEventListener('click', () => {
-            isSliderVisible = !isSliderVisible;
-            if (isSliderVisible) {
-                sliderBody.classList.remove('slider-hidden');
-                txtlk.innerText = "স্লাইডার এবং নোটিশ লুকান";
-                imglk.className = "fa-solid fa-chevron-up text-slate-600 text-xs";
+        hideBtn.addEventListener("click", () => {
+            state.isSliderVisible = !state.isSliderVisible;
+            if (state.isSliderVisible) {
+                state.isManuallyHidden = false;
+                state.wasSliderVisibleBeforeSearch = true;
+                txtlk.textContent = "স্লাইডার এবং নোটিশ লুকান";
+                imglk.className = "fa-solid fa-chevron-up w-[20px] h-[30px] flex items-center justify-center text-slate-700 text-xs";
+                sliderBody.classList.remove("collapsed");
             } else {
-                sliderBody.classList.add('slider-hidden');
-                txtlk.innerText = "স্লাইডার এবং নোটিশ দেখুন";
-                imglk.className = "fa-solid fa-chevron-down text-slate-600 text-xs";
+                state.isManuallyHidden = true;
+                state.wasSliderVisibleBeforeSearch = false;
+                txtlk.textContent = "স্লাইডার এবং নোটিশ দেখুন";
+                imglk.className = "fa-solid fa-chevron-down w-[20px] h-[30px] flex items-center justify-center text-slate-700 text-xs";
+                sliderBody.classList.add("collapsed");
             }
         });
 
-        // Search Input Action Listener
-        const searchInput = document.getElementById('edittext1');
-        const searchIcon = document.getElementById('search_btn_icon');
-        searchIcon.addEventListener('click', () => {
-            const container = document.getElementById('linear129');
-            container.classList.toggle('hidden');
-            if(!container.classList.contains('hidden')) searchInput.focus();
+        // ViewPager auto slide
+        renderSlider();
+        setInterval(() => {
+            if (!state.sliderList.length) return;
+            state.sliderIndex = (state.sliderIndex + 1) % state.sliderList.length;
+            renderSlider();
+        }, 3500);
+
+        // Initial visibility states from onCreate
+        document.getElementById("linear131").classList.remove("hidden");
+        document.getElementById("linear5").classList.remove("hidden");
+        hideBtn.classList.remove("hidden");
+        document.getElementById("linear129").classList.add("hidden");
+        document.getElementById("imageview39").classList.remove("hidden");
+
+        // Search toggle & action
+        const searchIcon = document.getElementById("imageview1");
+        const searchBox = document.getElementById("linear129");
+        const edittext1 = document.getElementById("edittext1");
+
+        searchIcon.addEventListener("click", () => {
+            searchBox.classList.toggle("hidden");
+            if (!searchBox.classList.contains("hidden")) {
+                edittext1.focus();
+            }
         });
 
-        // Initial View Configuration
-        document.getElementById('linear131').classList.remove('hidden'); // Show ViewPager Slider
-        document.getElementById('linear5').classList.remove('hidden');   // Show Notice
-        document.getElementById('hide_btn').classList.remove('hidden');
+        edittext1.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                edittext1.blur();
+                renderRecyclerView(edittext1.value.trim());
+            }
+        });
 
-        // Render Posts
+        edittext1.addEventListener("input", () => {
+            renderRecyclerView(edittext1.value.trim());
+        });
+
+        // Bottom sheet buttons
+        document.getElementById("suspend_b1").onclick = () => closeSheet("suspend_sheet");
+        document.getElementById("suspend_b2").onclick = () => closeSheet("suspend_sheet");
+        document.getElementById("net_b1").onclick = () => closeSheet("net_error_sheet");
+        document.getElementById("net_b2").onclick = () => {
+            closeSheet("net_error_sheet");
+            renderRecyclerView();
+        };
+
         renderRecyclerView();
-    });
-
-    /* ==========================================================================
-       HELPER UTILITIES (Formatting & UI Dialogs)
-       ========================================================================== */
-
-    function formatCompactCount(n) {
-        n = Math.max(0, parseInt(n) || 0);
-        if (n >= 1000000000) return (n / 1000000000).toFixed(1).replace(/\.0$/, '') + "B";
-        if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, '') + "M";
-        if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + "K";
-        return n.toString();
     }
 
-    function showBottomSheet(id) {
-        document.getElementById(id).classList.add('active');
+    function renderSlider() {
+        const vpImg = document.getElementById("viewpager_img");
+        const dotsWrap = document.getElementById("recyclerview1");
+        const current = state.sliderList[state.sliderIndex];
+        if (!current) return;
+
+        vpImg.src = current["img url"];
+        vpImg.onclick = () => {
+            if (current["activity url"]) {
+                window.open(current["activity url"], "_blank");
+            }
+        };
+
+        dotsWrap.innerHTML = "";
+        state.sliderList.forEach((_, idx) => {
+            const dot = document.createElement("span");
+            dot.className = `w-2 h-2 rounded-full ${idx === state.sliderIndex ? "bg-blue-600" : "bg-slate-300"}`;
+            dotsWrap.appendChild(dot);
+        });
     }
-    function hideBottomSheet(id) {
-        document.getElementById(id).classList.remove('active');
-    }
 
-    /* ==========================================================================
-       RECYCLERVIEW ONBIND CUSTOM VIEW IMPLEMENTATION
-       ========================================================================== */
+    function renderRecyclerView(query = "") {
+        const rv = document.getElementById("recyclerview");
+        const emptyLinear43 = document.getElementById("linear43");
+        const myUid = state.currentUser.uid;
 
-    function renderRecyclerView() {
-        const container = document.getElementById('recyclerview');
-        const emptyView = document.getElementById('linear43');
-        container.innerHTML = "";
+        const filtered = state.posts.filter(p => {
+            if (!p || p.Uid === myUid || p.Nxuri_Status !== "true") return false;
+            if (!query) return true;
+            const hay = `${p.Nxuri_Id_Title} ${p.Nxuri_Gm_Catagory} ${p.Nxuri_Gm_Name} ${p.Nxuri_Gm_Uid} ${p.Nxuri_Gm_region}`.toLowerCase();
+            return hay.includes(query.toLowerCase());
+        });
 
-        if (_data.length === 0) {
-            container.classList.add('hidden');
-            emptyView.classList.remove('hidden');
+        rv.innerHTML = "";
+        if (!filtered.length) {
+            rv.classList.add("hidden");
+            emptyLinear43.classList.remove("hidden");
             return;
         }
 
-        container.classList.remove('hidden');
-        emptyView.classList.add('hidden');
+        rv.classList.remove("hidden");
+        emptyLinear43.classList.add("hidden");
 
-        _data.forEach((item, index) => {
-            // Check Seller Uid vs Current User Uid
-            if (currentUser.uid === item.Uid) return; // Hide own post
-            if (item.Nxuri_Status !== "true") return;
+        filtered.forEach((post) => {
+            const sellerUid = (post.Uid || "").trim();
+            const productKey = (post.Key || "").trim();
 
-            const rawPrice = parseFloat(item.Nxuri_Gm_Price) || 0;
-            const rawDiscount = parseFloat(item.Nxuri_Discount) || 0;
-            const finalAmount = Math.max(0, rawPrice - rawDiscount);
+            if (productKey && !state.viewedPostKeys.has(productKey)) {
+                state.viewedPostKeys.add(productKey);
+                post.view = String((Number(post.view) || 0) + 1);
+            }
 
-            const postCard = document.createElement('div');
-            postCard.className = "bg-white rounded-lg shadow border border-slate-200 overflow-hidden flex flex-col my-2";
+            const rawPrice = Number(post.Nxuri_Gm_Price) || 0;
+            let rawDiscount = Number(post.Nxuri_Discount) || 0;
+            if (rawDiscount < 0) rawDiscount = 0;
+            if (rawDiscount > rawPrice) rawDiscount = rawPrice;
+            const finalAmount = Math.max(0, Math.floor(rawPrice - rawDiscount));
 
-            postCard.innerHTML = `
-                <!-- Header (Profile, User Name, Follow Button) -->
-                <div class="p-3 flex items-center justify-between border-b border-slate-100">
-                    <div class="flex items-center space-x-2.5">
-                        <div id="btn_profile_popup_${index}" class="w-11 h-11 rounded-full border-2 border-rose-600 p-0.5 cursor-pointer">
-                            <img src="${item.Nxuri_Profile_User || 'assets/profile_user.png'}" class="w-full h-full rounded-full object-cover" />
+            const isLiked = state.likedPostKeys.has(productKey);
+            const likeCount = Number(post.like) || 0;
+            const viewCount = Number(post.view) || 0;
+            const commentsArr = state.commentsByPost[productKey] || [];
+            const lastComment = commentsArr.length ? commentsArr[commentsArr.length - 1] : null;
+
+            const isFollowing = state.followingUids.has(sellerUid);
+            const isFriend = state.friendsUids.has(sellerUid);
+            const isMutual = isFollowing && isFriend;
+
+            const mapFirst = (state.Nkm[sellerUid] || "").trim();
+            const mapLast = (state.Km[sellerUid] || "").trim();
+            const mapProf = (state.Pt[sellerUid] || "").trim();
+            const mapBadge = (state.vb[sellerUid] || "").trim();
+
+            const displayName = (mapFirst + " " + mapLast).trim() || (post.Nxuri_User_Name || "User Name");
+            const displayAvatar = mapProf || post.Nxuri_Profile_User || DEFAULT_AVATAR;
+            const badgeUrl = resolveBadgeUrl(mapBadge);
+
+            const card = document.createElement("div");
+            card.className = "w-full bg-[#E2E8F0] flex flex-col";
+
+            card.innerHTML = `
+                <div class="w-full mt-[4px] bg-white shadow-[0_4px_10px_rgba(0,0,0,0.08)] border-[5px] border-[#EEEEEE] flex flex-col">
+                    <!-- linear33 -> linear37 -->
+                    <div class="w-full px-[12px] pt-[12px] pb-[10px] flex items-center">
+                        <div class="w-[46px] h-[46px] rounded-full overflow-hidden bg-[#F8FAFC] shadow shrink-0 cursor-pointer" data-role="profile-open">
+                            <img src="${displayAvatar}" onerror="this.src='${DEFAULT_AVATAR}'" alt="profile"
+                                 class="w-full h-full object-cover rounded-full border-2 border-[#E11D48] bg-white" />
                         </div>
-                        <div class="flex items-center space-x-1.5">
-                            <span class="text-sm font-bold text-slate-900">${item.Nxuri_User_Name}</span>
-                            <img src="${BadgeDB.blue}" class="w-4 h-4 object-contain" />
-                            <button id="btn_follow_${index}" class="px-2.5 py-1 bg-sky-100 text-sky-700 text-xs font-bold rounded-full border border-sky-300 hover:bg-sky-200">
-                                + ফলো
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Banner Image -->
-                <div class="w-full h-48 bg-slate-900 relative">
-                    <img src="${item.Nxuri_Banner}" class="w-full h-full object-cover" alt="Banner" />
-                </div>
-
-                <!-- Action Button 1 (Video Watch) -->
-                <div class="p-3">
-                    <button id="btn_watch_${index}" class="w-full py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold text-sm rounded-lg shadow">
-                        ভিডিও দেখুন
-                    </button>
-                </div>
-
-                <!-- Post Title -->
-                <div class="px-3 py-1">
-                    <h3 class="text-sm font-bold text-slate-900 leading-snug">${item.Nxuri_Id_Title}</h3>
-                </div>
-
-                <!-- Category & Game Details -->
-                <div class="px-3 py-2 flex justify-between text-xs font-semibold text-slate-500 border-t border-b border-slate-100 my-1">
-                    <div>
-                        <span>গেম নাম:</span> <strong class="text-slate-900">${item.Nxuri_Gm_Catagory}</strong>
-                    </div>
-                    <div>
-                        <span>আইডি নাম:</span> <strong class="text-slate-900">${item.Nxuri_Gm_Name}</strong>
-                    </div>
-                </div>
-
-                <!-- Price & UID Details -->
-                <div class="px-3 py-2 flex justify-between items-center">
-                    <div>
-                        <span class="text-xs text-slate-500 font-bold">আইডি বিক্রয় মূল্য</span>
-                        <div class="flex items-center space-x-2">
-                            <span class="text-lg font-bold text-emerald-700">৳${finalAmount}</span>
-                            ${rawDiscount > 0 ? `<span class="text-xs text-slate-400 line-through">৳${rawPrice}</span>` : ''}
+                        <div class="flex-1 ml-[10px] flex items-center min-w-0">
+                            <span class="text-[15px] font-bold text-[#0F172A] truncate">${displayName}</span>
+                            ${badgeUrl ? `<img src="${badgeUrl}" alt="verify" class="w-[17px] h-[17px] ml-[5px] object-contain shrink-0" />` : ""}
+                            ${sellerUid && myUid && sellerUid !== myUid ? `
+                                <button type="button" data-role="follow-btn"
+                                        class="h-[28px] ml-[8px] px-[11px] text-[12px] font-bold rounded-[18px] border shrink-0 cursor-pointer ${
+                                            isMutual
+                                                ? "bg-[#ECFDF5] text-[#059669] border-[#6EE7B7]"
+                                                : isFollowing
+                                                    ? "bg-[#0284C7] text-white border-[#0284C7]"
+                                                    : "bg-[#E0F2FE] text-[#0369A1] border-[#7DD3FC]"
+                                        }">
+                                    ${isMutual ? "ফ্রেন্ডস" : isFollowing ? "ফলোয়িং" : "+ ফলো"}
+                                </button>
+                            ` : ""}
                         </div>
                     </div>
-                    <div class="text-right">
-                        <span class="text-xs text-slate-500 font-bold">আইডি কোড</span>
-                        <p id="btn_copy_uid_${index}" class="text-sm font-bold text-blue-600 cursor-pointer hover:underline">${item.Nxuri_Gm_Uid}</p>
-                    </div>
-                </div>
 
-                <!-- Region & Level -->
-                <div class="px-3 py-1 flex justify-between text-xs text-slate-600">
-                    <span>অঞ্চল: <b class="text-slate-900">${item.Nxuri_Gm_region}</b></span>
-                    <span>লেভেল: <b class="text-red-600">${item.Nxuri_Gm_Level}+</b></span>
-                </div>
-
-                <!-- Verified Badge Status -->
-                <div class="px-3 py-2 flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-600">পোস্ট স্ট্যাটাস</span>
-                    <span class="px-2.5 py-0.5 bg-blue-600 text-yellow-400 text-[11px] font-bold rounded-full flex items-center space-x-1">
-                        <span>যাচাইকৃত</span> <i class="fa-solid fa-circle-check text-xs"></i>
-                    </span>
-                </div>
-
-                <!-- Buy & Chat Action Buttons -->
-                <div class="p-3 flex space-x-2 border-t border-slate-100">
-                    <button id="btn_buy_${index}" class="flex-1 py-2.5 bg-blue-600 text-white font-bold text-xs rounded-lg shadow">
-                        কিনুন (${finalAmount} TK)
-                    </button>
-                    <button id="btn_chat_${index}" class="flex-1 py-2.5 bg-orange-600 text-white font-bold text-xs rounded-lg shadow">
-                        চ্যাট করুন
-                    </button>
-                </div>
-
-                <!-- Like Top Counter Bar -->
-                <div class="px-3 py-1 flex items-center justify-center border-t border-slate-100">
-                    <span id="tv_like_count_${index}" class="text-xs font-bold text-black">
-                        ${formatCompactCount(item.like)} লাইক পেয়েছে
-                    </span>
-                </div>
-
-                <!-- View, Comment, Like Interaction Row -->
-                <div class="p-2 flex space-x-2">
-                    <!-- Views Badge -->
-                    <div class="flex-1 bg-blue-50 border border-blue-200 py-2 flex justify-center items-center rounded-xl text-xs space-x-1">
-                        <span>👁️</span>
-                        <span class="font-bold text-blue-700">${formatCompactCount(item.view)} ভিউ</span>
+                    <!-- Banner -->
+                    <div class="w-full h-[198px] bg-[#0F172A] overflow-hidden">
+                        <img src="${post.Nxuri_Banner}" onerror="this.src='${DEFAULT_AVATAR}'" alt="banner"
+                             class="w-full h-full object-cover" />
                     </div>
 
-                    <!-- Comment Trigger Button -->
-                    <div id="btn_open_comments_${index}" class="flex-1 bg-purple-50 border border-purple-200 py-2 flex justify-center items-center rounded-xl text-xs space-x-1 cursor-pointer">
-                        <span>💬</span>
-                        <span class="font-bold text-purple-700">কমেন্ট</span>
-                        <span class="px-1.5 py-0.5 bg-purple-600 text-white text-[10px] font-bold rounded-full">
-                            ${(postComments[item.Key] || []).length}
-                        </span>
+                    <!-- button1 -->
+                    <div class="w-full px-[12px] pt-[10px] pb-[4px]">
+                        <button type="button" data-role="video-btn"
+                                class="w-full h-[44px] rounded-[20px] text-white text-[16px] font-bold bg-gradient-to-r from-[#8E2DE2] to-[#FD1D1D] active:opacity-90 cursor-pointer">
+                            ভিডিও দেখুন
+                        </button>
                     </div>
 
-                    <!-- Like Trigger Button -->
-                    <div id="btn_like_${index}" class="flex-1 bg-rose-50 border border-rose-200 py-2 flex justify-center items-center rounded-xl text-xs space-x-1 cursor-pointer ripple">
-                        <span>👍</span>
-                        <span id="tv_like_label_${index}" class="font-bold text-rose-700">লাইক</span>
+                    <!-- title -->
+                    <div class="w-full px-[12px] py-[8px]">
+                        <div class="w-full text-center text-[15px] font-bold text-[#0F172A] leading-[22px]">
+                            ${post.Nxuri_Id_Title}
+                        </div>
                     </div>
-                </div>
 
-                <!-- Last Comment Card Preview -->
-                <div id="last_comment_container_${index}" class="p-3 border-t border-slate-100 cursor-pointer">
-                    <div class="p-2 bg-gradient-to-r from-purple-50 via-slate-50 to-indigo-50 rounded-xl border border-purple-200 flex space-x-2 items-center">
-                        <div class="w-1 h-8 bg-purple-600 rounded-full"></div>
-                        <img id="last_cmt_avatar_${index}" src="assets/profile_user.png" class="w-7 h-7 rounded-full object-cover" />
-                        <div class="flex-1 overflow-hidden">
-                            <div class="flex items-center space-x-1">
-                                <span id="last_cmt_user_${index}" class="text-xs font-bold text-purple-900">শেষ কমেন্টকারী</span>
-                                <span class="text-[9px] px-1.5 bg-purple-200 text-purple-800 rounded font-bold">সর্বশেষ কমেন্ট</span>
+                    <div class="w-full h-[1px] mx-[12px] w-auto bg-[#E2E8F0]"></div>
+
+                    <!-- Game Name & ID Name -->
+                    <div class="w-full px-[12px] pt-[10px] pb-[6px] flex flex-col">
+                        <div class="w-full flex items-end justify-between text-[13px] font-bold text-[#64748B]">
+                            <span>গেম নাম</span>
+                            <span>আইডি নাম</span>
+                        </div>
+                        <div class="w-full flex items-center justify-between mt-[3px] text-[14px] font-bold text-[#0F172A]">
+                            <span>${post.Nxuri_Gm_Catagory}</span>
+                            <span>${post.Nxuri_Gm_Name}</span>
+                        </div>
+                    </div>
+
+                    <!-- Price, Discount & UID -->
+                    <div class="w-full px-[12px] py-[6px] flex items-center justify-between">
+                        <div class="flex flex-col">
+                            <span class="text-[13px] font-bold text-[#64748B]">আইডি বিক্রয় মূল্য</span>
+                            <div class="flex items-center pt-[3px]">
+                                <span class="text-[18px] font-bold text-[#15803D]">৳${finalAmount}</span>
+                                ${rawDiscount > 0 && String(post.Nxuri_Discount) !== "0"
+                                    ? `<span class="ml-[8px] strike-red text-[13px] text-[#94A3B8]">৳${Math.floor(rawPrice)}</span>`
+                                    : ""}
                             </div>
-                            <p id="last_cmt_text_${index}" class="text-xs text-slate-600 truncate">কোনো কমেন্ট পাওয়া যায় নি।</p>
                         </div>
+                        <div class="flex flex-col items-end">
+                            <span class="text-[13px] font-bold text-[#64748B]">আইডি কোড</span>
+                            <span data-role="copy-uid" class="pt-[3px] text-[14px] font-bold text-[#2563EB] cursor-pointer">${post.Nxuri_Gm_Uid}</span>
+                        </div>
+                    </div>
+
+                    <!-- Region & Level -->
+                    <div class="w-full px-[12px] pt-[6px] pb-[8px] flex items-center justify-between">
+                        <div class="flex flex-col">
+                            <span class="text-[13px] font-bold text-[#64748B]">অঞ্চল</span>
+                            <span class="pt-[2px] text-[14px] text-[#0F172A]">${post.Nxuri_Gm_region}</span>
+                        </div>
+                        <div class="flex flex-col items-end">
+                            <span class="text-[13px] font-bold text-[#64748B]">লেভেল</span>
+                            <span class="pt-[2px] text-[15px] font-bold text-[#DC2626]">${post.Nxuri_Gm_Level}+</span>
+                        </div>
+                    </div>
+
+                    <!-- Post Status -->
+                    <div class="w-full px-[12px] pt-[6px] pb-[8px] flex items-center justify-between">
+                        <span class="text-[14px] font-bold text-[#475569]">পোস্ট স্ট্যাটাস</span>
+                        <div class="flex items-center">
+                            <span class="px-[7px] py-[3px] rounded-full bg-[#2563EB] text-[#FACC15] text-[12px] font-bold flex items-center">
+                                <span>যাচাইকৃত</span>
+                                <i class="fa-solid fa-circle-check ml-[4px] text-xs"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- button3 & button5 -->
+                    <div class="w-full h-[58px] px-[12px] pt-[8px] pb-[6px] flex items-center">
+                        <button type="button" data-role="buy-btn"
+                                class="flex-1 h-[44px] rounded-[20px] bg-[#304FFE] text-white text-[14px] font-bold cursor-pointer">
+                            কিনুন (${finalAmount} টাকা)
+                        </button>
+                        <div class="w-[10px]"></div>
+                        <button type="button" data-role="support-btn"
+                                class="flex-1 h-[44px] rounded-[20px] text-white text-[14px] font-bold cursor-pointer ${
+                                    post.Nxuri_Gm_support === "phone" ? "bg-[#1B5E20]" : "bg-[#E65100]"
+                                }">
+                            ${post.Nxuri_Gm_support === "phone" ? "কল করুন" : "চ্যাট করুন"}
+                        </button>
+                    </div>
+
+                    <div class="w-full h-[1px] mx-[12px] mt-[4px] w-auto bg-[#E2E8F0]"></div>
+
+                    <!-- Like Top Counter Row -->
+                    <div class="w-full px-[10px] pt-[8px] pb-[2px] flex items-center">
+                        <div class="flex-1"></div>
+                        <div class="flex-1"></div>
+                        <div class="flex-1 flex items-center justify-center">
+                            <span class="text-[11.5px] font-normal text-[#000000] whitespace-nowrap">
+                                ${formatCompactCount(likeCount)} লাইক পেয়েছে
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- View, Comment, Like Row -->
+                    <div class="w-full px-[10px] pt-[6px] pb-[8px] flex items-center space-x-2">
+                        <div class="flex-1 h-[38px] px-[8px] rounded-[14px] bg-gradient-to-r from-[#EFF6FF] to-[#DBEAFE] border border-[#BFDBFE] flex items-center justify-center">
+                            <span class="text-[13px]">👁️</span>
+                            <span class="ml-[5px] text-[12px] font-bold text-[#1D4ED8] truncate">${formatCompactCount(viewCount)} ভিউ</span>
+                        </div>
+
+                        <div data-role="comment-open"
+                             class="flex-1 h-[38px] px-[8px] rounded-[14px] bg-gradient-to-r from-[#F5F3FF] to-[#EDE9FE] border border-[#C4B5FD] flex items-center justify-center cursor-pointer">
+                            <span class="text-[14px]">💬</span>
+                            <span class="ml-[5px] text-[12px] font-bold text-[#6D28D9]">কমেন্ট</span>
+                            <span class="ml-[6px] h-[20px] px-[7px] rounded-full bg-gradient-to-b from-[#7C3AED] to-[#4F46E5] text-white text-[11px] font-bold flex items-center justify-center">
+                                ${formatCompactCount(commentsArr.length)}
+                            </span>
+                        </div>
+
+                        <div class="flex-1 flex justify-end">
+                            <div data-role="like-btn"
+                                 class="w-full h-[38px] px-[10px] rounded-[16px] flex items-center justify-center cursor-pointer ${
+                                     isLiked
+                                         ? "bg-gradient-to-r from-[#FF1E56] via-[#E11D48] to-[#9F1239] border-[2.5px] border-[#FFA8C5] like-glow-pulse"
+                                         : "bg-gradient-to-r from-[#FFF1F2] to-[#FFE4E6] border-[1.5px] border-[#FDA4AF]"
+                                 }">
+                                <span class="text-[14px]">👍</span>
+                                <span class="ml-[6px] text-[12px] font-bold whitespace-nowrap ${isLiked ? "text-white" : "text-[#9F1239]"}">
+                                    ${isLiked ? "লাইকড ★" : "লাইক"}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Last Comment Card -->
+                    <div data-role="comment-open" class="w-full px-[12px] pt-[2px] pb-[12px] cursor-pointer">
+                        ${lastComment ? `
+                            <div class="p-[4px] rounded-[16px] bg-gradient-to-br from-[#FAF5FF] via-[#F8FAFC] to-[#EEF2FF] border border-[#D8B4FE] flex items-center">
+                                <div class="w-[4px] h-[38px] mr-[9px] rounded-full bg-gradient-to-b from-[#9333EA] via-[#EC4899] to-[#2563EB] shrink-0"></div>
+                                <img src="${lastComment.userAvatar || DEFAULT_AVATAR}" onerror="this.src='${DEFAULT_AVATAR}'"
+                                     class="w-[34px] h-[34px] rounded-full border border-[#8B5CF6] object-cover shrink-0 bg-white" />
+                                <div class="flex-1 ml-[9px] min-w-0">
+                                    <div class="flex items-center">
+                                        <span class="text-[12px] font-bold text-[#4C1D95] truncate">${lastComment.userName}</span>
+                                        ${sellerUid && sellerUid === lastComment.uid
+                                            ? `<span class="ml-[5px] px-[5.5px] py-[1.5px] rounded-full bg-[#D1FAE5] border border-[#6EE7B7] text-[#047857] text-[9.5px] font-bold">সেলার</span>`
+                                            : ""}
+                                        <span class="ml-[6px] px-[6px] py-[1px] rounded bg-[#EDE9FE] text-[#6D28D9] text-[10px] font-bold">সর্বশেষ কমেন্ট</span>
+                                    </div>
+                                    <div class="mt-[2px] text-[12px] line-clamp-2 ${sellerUid && sellerUid === lastComment.uid ? "text-[#065F46]" : "text-[#1E293B]"}">
+                                        ${lastComment.replyToName ? `@${lastComment.replyToName} — ${lastComment.comment}` : lastComment.comment}
+                                    </div>
+                                </div>
+                            </div>
+                        ` : `
+                            <div class="p-[4px] flex items-center">
+                                <span class="text-[12px] text-[#64748B]">কোনো কমেন্ট পাওয়া যায় নি।</span>
+                            </div>
+                        `}
                     </div>
                 </div>
             `;
 
-            container.appendChild(postCard);
+            // Bindings
+            card.querySelector('[data-role="copy-uid"]').onclick = () => {
+                navigator.clipboard?.writeText(post.Nxuri_Gm_Uid || "");
+                alert("আইডি কোড কপি হয়েছে");
+            };
 
-            // Bind Events for this Item
-            bindItemEvents(item, index, finalAmount);
-        });
-    }
+            card.querySelector('[data-role="video-btn"]').onclick = () => {
+                if (post.Nxuri_Gm_Video && post.Nxuri_Gm_Video.trim()) {
+                    window.open(post.Nxuri_Gm_Video.trim(), "_blank");
+                } else {
+                    alert("ভিডিও লিংক পাওয়া যায় নি");
+                }
+            };
 
-    /* ==========================================================================
-       ITEM EVENT BINDINGS (Firebase Transactions Emulation & Action Handlers)
-       ========================================================================== */
+            card.querySelectorAll('[data-role="comment-open"]').forEach(el => {
+                el.onclick = () => openCommentsSheet(productKey, sellerUid);
+            });
 
-    function bindItemEvents(item, index, finalAmount) {
-        // Copy UID Handler
-        document.getElementById(`btn_copy_uid_${index}`).addEventListener('click', () => {
-            navigator.clipboard.writeText(item.Nxuri_Gm_Uid);
-            alert("আইডি কোড কপি হয়েছে");
-        });
-
-        // Watch Video Handler
-        document.getElementById(`btn_watch_${index}`).addEventListener('click', () => {
-            if (item.Nxuri_Gm_Video) {
-                window.open(item.Nxuri_Gm_Video, '_blank');
-            } else {
-                alert("ভিডিও লিংক পাওয়া যায় নি");
+            const likeBtn = card.querySelector('[data-role="like-btn"]');
+            if (likeBtn) {
+                likeBtn.onclick = () => {
+                    const willLike = !state.likedPostKeys.has(productKey);
+                    if (willLike) {
+                        state.likedPostKeys.add(productKey);
+                        post.like = String((Number(post.like) || 0) + 1);
+                        playFldSound();
+                    } else {
+                        state.likedPostKeys.delete(productKey);
+                        post.like = String(Math.max(0, (Number(post.like) || 0) - 1));
+                    }
+                    renderRecyclerView(document.getElementById("edittext1").value.trim());
+                };
             }
-        });
 
-        // Buy Button Transaction Handler
-        document.getElementById(`btn_buy_${index}`).addEventListener('click', () => {
-            document.getElementById('buy_preview_img').src = item.Nxuri_Banner;
-            showBottomSheet('buyNoteSheet');
+            const followBtn = card.querySelector('[data-role="follow-btn"]');
+            if (followBtn) {
+                followBtn.onclick = () => {
+                    if (state.followingUids.has(sellerUid) && state.friendsUids.has(sellerUid)) return;
+                    if (state.followingUids.has(sellerUid)) {
+                        state.followingUids.delete(sellerUid);
+                        state.friendsUids.delete(sellerUid);
+                    } else {
+                        state.followingUids.add(sellerUid);
+                    }
+                    renderRecyclerView(document.getElementById("edittext1").value.trim());
+                };
+            }
 
-            document.getElementById('buy_b1').onclick = () => hideBottomSheet('buyNoteSheet');
-            document.getElementById('buy_b2').onclick = () => {
-                if (parseFloat(Mn) < finalAmount) {
-                    alert("আপনার অ্যাকাউন্টে পর্যাপ্ত পরিমাণ ব্যালেন্স নেই। আগে অ্যাডমানি করুন।");
+            card.querySelector('[data-role="profile-open"]').onclick = () => {
+                openProfileSheet(sellerUid, displayName, displayAvatar, badgeUrl);
+            };
+
+            card.querySelector('[data-role="buy-btn"]').onclick = () => {
+                if (state.setBYL !== "true") {
+                    alert("আপনি আইডি ক্রয় করতে পারবেন না");
                     return;
                 }
-                // Abort transaction simulator if already bought
-                Mn = (parseFloat(Mn) - finalAmount).toString();
-                Total = (parseInt(Total) + 1).toString();
-                hideBottomSheet('buyNoteSheet');
-                alert("প্যাকেজ সফলভাবে ক্রয় করা হয়েছে!");
+                document.getElementById("p1").src = post.Nxuri_Banner || DEFAULT_AVATAR;
+                openSheet("buy_note_sheet");
+
+                document.getElementById("buy_b1").onclick = () => closeSheet("buy_note_sheet");
+                document.getElementById("buy_b2").onclick = () => {
+                    const bal = Number(state.Mn) || 0;
+                    if (bal < finalAmount) {
+                        alert("আপনার অ্যাকাউন্টে পর্যাপ্ত পরিমাণ ব্যালেন্স নেই। আগে অ্যাডমানি করুন। তারপর আবার চেষ্টা করুন।");
+                        return;
+                    }
+                    state.Mn = String(Math.max(0, bal - finalAmount));
+                    state.setWbln = state.Mn;
+                    state.Total = String((Number(state.Total) || 0) + 1);
+                    state.posts = state.posts.filter(p => p.Key !== productKey);
+                    closeSheet("buy_note_sheet");
+                    renderRecyclerView(document.getElementById("edittext1").value.trim());
+                    alert("অর্ডার সম্পন্ন হয়েছে।");
+                };
             };
+
+            card.querySelector('[data-role="support-btn"]').onclick = () => {
+                if (state.setCHT !== "true") {
+                    alert("সিস্টেম ব্লক");
+                    return;
+                }
+                if (post.Nxuri_Gm_support === "phone") {
+                    const ph = (post.Nxuri_Gm_phone || "").trim();
+                    if (!ph) {
+                        alert("যোগাযোগ নাম্বার পাওয়া যায় নি");
+                    } else {
+                        window.location.href = "tel:" + ph;
+                    }
+                } else {
+                    alert(`হাই, ${displayName} আমি আপনার গেম আইডি সম্পর্কে জানতে চাচ্ছি।`);
+                }
+            };
+
+            rv.appendChild(card);
         });
-
-        // Profile BottomSheet Popup Trigger
-        document.getElementById(`btn_profile_popup_${index}`).addEventListener('click', () => {
-            document.getElementById('pop_name').innerText = item.Nxuri_User_Name;
-            document.getElementById('pop_avatar').src = item.Nxuri_Profile_User || 'assets/profile_user.png';
-            showBottomSheet('profilePopupSheet');
-        });
-
-        // Like Button Dynamic Glow & Count Handling
-        let isLiked = false;
-        const likeBtn = document.getElementById(`btn_like_${index}`);
-        const likeLabel = document.getElementById(`tv_like_label_${index}`);
-        const likeCountTv = document.getElementById(`tv_like_count_${index}`);
-
-        likeBtn.addEventListener('click', () => {
-            isLiked = !isLiked;
-            let currentLikes = parseInt(item.like) || 0;
-            currentLikes = isLiked ? currentLikes + 1 : Math.max(0, currentLikes - 1);
-            item.like = currentLikes.toString();
-
-            likeCountTv.innerText = `${formatCompactCount(currentLikes)} লাইক পেয়েছে`;
-
-            if (isLiked) {
-                likeBtn.className = "flex-1 bg-gradient-to-r from-rose-500 to-pink-600 text-white py-2 flex justify-center items-center rounded-xl text-xs space-x-1 cursor-pointer like-glow-active";
-                likeLabel.innerText = "লাইকড ★";
-                likeLabel.className = "font-bold text-white";
-            } else {
-                likeBtn.className = "flex-1 bg-rose-50 border border-rose-200 py-2 flex justify-center items-center rounded-xl text-xs space-x-1 cursor-pointer";
-                likeLabel.innerText = "লাইক";
-                likeLabel.className = "font-bold text-rose-700";
-            }
-        });
-
-        // Comments BottomSheet Opener
-        const openComments = () => setupCommentsSheet(item);
-        document.getElementById(`btn_open_comments_${index}`).addEventListener('click', openComments);
-        document.getElementById(`last_comment_container_${index}`).addEventListener('click', openComments);
     }
 
-    /* ==========================================================================
-       COMMENTS SYSTEM LOGIC (Threaded Replies, Edit, Delete, Firebase Push)
-       ========================================================================== */
+    function openProfileSheet(sellerUid, name, avatar, badgeUrl) {
+        const stats = state.userStats[sellerUid] || { followers: 0, likes: 0 };
+        document.getElementById("popupNameTv").textContent = name || "User";
+        const popAv = document.getElementById("popupAvatar");
+        popAv.src = avatar || DEFAULT_AVATAR;
+        popAv.onerror = () => { popAv.src = DEFAULT_AVATAR; };
 
-    function setupCommentsSheet(postItem) {
-        const sheet = document.getElementById('commentsSheet');
-        const scrollArea = document.getElementById('comments_scroll_area');
-        const countBadge = document.getElementById('cmt_sheet_count_badge');
-        const input = document.getElementById('cmt_input');
-        const sendBtn = document.getElementById('cmt_send_btn');
-        const modeBanner = document.getElementById('cmt_mode_banner');
-        const modeLabel = document.getElementById('cmt_mode_label');
-        const cancelMode = document.getElementById('cmt_cancel_mode');
-        const closeBtn = document.getElementById('close_cmt_sheet');
+        const popBadge = document.getElementById("popupBadgeIv");
+        if (badgeUrl) {
+            popBadge.src = badgeUrl;
+            popBadge.classList.remove("hidden");
+        } else {
+            popBadge.classList.add("hidden");
+        }
 
-        let activeReplyTo = null;
-        let activeEditId = null;
+        document.getElementById("folValTv").textContent = formatCompactCount(stats.followers);
+        document.getElementById("folExactTv").textContent = "মোট: " + stats.followers.toLocaleString("en-US");
+        document.getElementById("likeValTv").textContent = formatCompactCount(stats.likes);
+        document.getElementById("likeExactTv").textContent = "মোট: " + stats.likes.toLocaleString("en-US");
 
-        const renderComments = () => {
-            const list = postComments[postItem.Key] || [];
-            countBadge.innerText = formatCompactCount(list.length);
-            scrollArea.innerHTML = "";
+        const pBtn = document.getElementById("popupFollowBtn");
+        const isFollowing = state.followingUids.has(sellerUid);
+        const isFriend = state.friendsUids.has(sellerUid);
 
-            if (list.length === 0) {
-                scrollArea.innerHTML = `
-                    <div class="text-center py-10 text-slate-400">
-                        <p class="font-bold text-sm">কোনো কমেন্ট পাওয়া যায় নি।</p>
-                        <p class="text-xs">নিচে লিখে প্রথম কমেন্টটি করুন!</p>
+        if (!sellerUid || sellerUid === state.currentUser.uid) {
+            pBtn.classList.add("hidden");
+        } else {
+            pBtn.classList.remove("hidden");
+            if (isFollowing && isFriend) {
+                pBtn.textContent = "ফ্রেন্ডস";
+                pBtn.className = "w-full h-[48px] mt-4 rounded-[24px] bg-[#059669] text-white font-bold text-[14.5px]";
+            } else if (isFollowing) {
+                pBtn.textContent = "ফলোয়িং";
+                pBtn.className = "w-full h-[48px] mt-4 rounded-[24px] bg-[#0284C7] text-white font-bold text-[14.5px]";
+            } else {
+                pBtn.textContent = "ফলো";
+                pBtn.className = "w-full h-[48px] mt-4 rounded-[24px] bg-[#16A34A] text-white font-bold text-[14.5px]";
+            }
+
+            pBtn.onclick = () => {
+                if (state.followingUids.has(sellerUid) && state.friendsUids.has(sellerUid)) return;
+                if (state.followingUids.has(sellerUid)) {
+                    state.followingUids.delete(sellerUid);
+                    stats.followers = Math.max(0, stats.followers - 1);
+                } else {
+                    state.followingUids.add(sellerUid);
+                    stats.followers += 1;
+                }
+                renderRecyclerView(document.getElementById("edittext1").value.trim());
+                openProfileSheet(sellerUid, name, avatar, badgeUrl);
+            };
+        }
+
+        openSheet("profile_sheet");
+    }
+
+    function openCommentsSheet(productKey, sellerUid) {
+        const listEl = document.getElementById("commentsScrollList");
+        const badgeEl = document.getElementById("sheetCountBadge");
+        const inputEl = document.getElementById("commentInput");
+        const sendBtn = document.getElementById("sendBtn");
+        const modeBanner = document.getElementById("modeBanner");
+        const modeLabel = document.getElementById("modeLabelTv");
+        const cancelModeBtn = document.getElementById("cancelModeTv");
+
+        let replyToName = "";
+        let replyToId = "";
+        let editingId = "";
+
+        function resetMode() {
+            replyToName = "";
+            replyToId = "";
+            editingId = "";
+            modeBanner.classList.add("hidden");
+            modeBanner.classList.remove("flex");
+            inputEl.placeholder = "একটি কমেন্ট লিখুন...";
+            sendBtn.textContent = "পাঠান";
+        }
+
+        function drawComments() {
+            const list = state.commentsByPost[productKey] || [];
+            badgeEl.textContent = formatCompactCount(list.length);
+            listEl.innerHTML = "";
+
+            if (!list.length) {
+                listEl.innerHTML = `
+                    <div class="py-12 flex flex-col items-center justify-center text-center">
+                        <span class="text-[14px] font-bold text-[#64748B]">কোনো কমেন্ট পাওয়া যায় নি।</span>
+                        <span class="text-[12px] text-[#94A3B8] mt-1">নিচে লিখে প্রথম কমেন্টটি করুন!</span>
                     </div>
                 `;
                 return;
             }
 
-            list.forEach(cmt => {
-                const itemEl = document.createElement('div');
-                itemEl.className = `p-2.5 rounded-xl border mb-2 ${cmt.uid === postItem.Uid ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200'}`;
-                itemEl.innerHTML = `
-                    <div class="flex items-start space-x-2">
-                        <img src="${cmt.userAvatar || 'assets/profile_user.png'}" class="w-7 h-7 rounded-full object-cover mt-0.5" />
-                        <div class="flex-1">
-                            <div class="flex items-center space-x-1">
-                                <span class="text-xs font-bold text-slate-900">${cmt.userName}</span>
-                                ${cmt.uid === postItem.Uid ? '<span class="text-[9px] font-bold px-1.5 bg-emerald-200 text-emerald-800 rounded">সেলার</span>' : ''}
-                                ${cmt.edited ? '<span class="text-[9px] text-slate-400">• সম্পাদিত</span>' : ''}
-                            </div>
-                            ${cmt.replyToName ? `<p class="text-[10px] font-bold text-purple-600">↪ @${cmt.replyToName}-এর রিপ্লাই</p>` : ''}
-                            <p class="text-xs text-slate-700 mt-0.5">${cmt.comment}</p>
-                            <button id="reply_to_${cmt.id}" class="text-[11px] font-bold text-purple-700 mt-1 hover:underline">রিপ্লাই</button>
+            list.forEach(c => {
+                const isSeller = sellerUid && sellerUid === c.uid;
+                const isOwner = state.currentUser.uid === c.uid;
+                const row = document.createElement("div");
+                row.className = `mb-2 p-2.5 rounded-[14px] border flex items-start ${
+                    isSeller
+                        ? "bg-[#ECFDF5] border-[#6EE7B7]"
+                        : isOwner
+                            ? "bg-[#FAF5FF] border-[#D8B4FE]"
+                            : "bg-[#F8FAFC] border-[#E2E8F0]"
+                }`;
+
+                row.innerHTML = `
+                    <img src="${c.userAvatar || DEFAULT_AVATAR}" onerror="this.src='${DEFAULT_AVATAR}'"
+                         class="w-[34px] h-[34px] rounded-full border border-[#8B5CF6] object-cover shrink-0 bg-white" />
+                    <div class="flex-1 ml-2 min-w-0">
+                        <div class="flex items-center flex-wrap">
+                            <span class="text-[13px] font-bold text-[#0F172A]">${c.userName}</span>
+                            ${isSeller ? `<span class="ml-1.5 px-1.5 py-0.5 rounded-full bg-[#D1FAE5] border border-[#6EE7B7] text-[#047857] text-[10px] font-bold">সেলার</span>` : ""}
+                            ${c.edited ? `<span class="ml-1.5 text-[10.5px] text-[#64748B]">• সম্পাদিত</span>` : ""}
                         </div>
+                        ${c.replyToName ? `<div class="text-[10.5px] font-bold text-[#7C3AED] mt-0.5">↪ @${c.replyToName}-এর রিপ্লাই</div>` : ""}
+                        <div class="text-[13px] text-[#1E293B] mt-0.5">${c.comment}</div>
+                        <button type="button" data-reply class="text-[12px] font-bold text-[#6D28D9] mt-1 cursor-pointer">রিপ্লাই</button>
                     </div>
+                    ${isOwner ? `
+                        <div class="flex flex-col space-y-1 ml-1">
+                            <button type="button" data-edit class="text-[11px] font-bold text-blue-600 px-1.5 py-0.5">এডিট</button>
+                            <button type="button" data-del class="text-[11px] font-bold text-red-600 px-1.5 py-0.5">ডিলিট</button>
+                        </div>
+                    ` : ""}
                 `;
-                scrollArea.appendChild(itemEl);
 
-                // Reply Button Event
-                setTimeout(() => {
-                    const rBtn = document.getElementById(`reply_to_${cmt.id}`);
-                    if (rBtn) {
-                        rBtn.onclick = () => {
-                            activeReplyTo = cmt;
-                            activeEditId = null;
-                            modeBanner.classList.remove('hidden');
-                            modeLabel.innerText = `${cmt.userName}-কে রিপ্লাই দিচ্ছেন`;
-                            input.placeholder = `${cmt.userName}-এর রিপ্লাই লিখুন...`;
-                            sendBtn.innerText = "রিপ্লাই";
-                            input.focus();
-                        };
+                row.querySelector("[data-reply]")?.addEventListener("click", () => {
+                    editingId = "";
+                    replyToName = c.userName;
+                    replyToId = c.id;
+                    modeBanner.classList.remove("hidden");
+                    modeBanner.classList.add("flex");
+                    modeLabel.textContent = `${c.userName}-কে রিপ্লাই দিচ্ছেন`;
+                    inputEl.placeholder = `${c.userName}-এর রিপ্লাই লিখুন...`;
+                    sendBtn.textContent = "রিপ্লাই";
+                    inputEl.focus();
+                });
+
+                row.querySelector("[data-edit]")?.addEventListener("click", () => {
+                    replyToName = "";
+                    replyToId = "";
+                    editingId = c.id;
+                    modeBanner.classList.remove("hidden");
+                    modeBanner.classList.add("flex");
+                    modeLabel.textContent = "কমেন্ট এডিট করছেন";
+                    inputEl.placeholder = "নতুন কমেন্ট লিখুন...";
+                    sendBtn.textContent = "আপডেট";
+                    inputEl.value = c.comment;
+                    inputEl.focus();
+                });
+
+                row.querySelector("[data-del]")?.addEventListener("click", () => {
+                    state.commentsByPost[productKey] = (state.commentsByPost[productKey] || []).filter(item => item.id !== c.id);
+                    if (editingId === c.id) {
+                        inputEl.value = "";
+                        resetMode();
                     }
-                }, 0);
-            });
-        };
+                    drawComments();
+                    renderRecyclerView(document.getElementById("edittext1").value.trim());
+                });
 
-        cancelMode.onclick = () => {
-            activeReplyTo = null;
-            activeEditId = null;
-            modeBanner.classList.add('hidden');
-            input.placeholder = "একটি কমেন্ট লিখুন...";
-            sendBtn.innerText = "পাঠান";
-            input.value = "";
+                listEl.appendChild(row);
+            });
+        }
+
+        cancelModeBtn.onclick = () => {
+            inputEl.value = "";
+            resetMode();
         };
 
         sendBtn.onclick = () => {
-            const val = input.value.trim();
-            if (!val) return;
+            const val = (inputEl.value || "").trim();
+            if (!val) {
+                alert("কিছু লিখুন");
+                return;
+            }
+            if (!state.commentsByPost[productKey]) state.commentsByPost[productKey] = [];
 
-            if (!postComments[postItem.Key]) postComments[postItem.Key] = [];
+            if (editingId) {
+                const target = state.commentsByPost[productKey].find(item => item.id === editingId);
+                if (target) {
+                    target.comment = val;
+                    target.edited = true;
+                }
+            } else {
+                state.commentsByPost[productKey].push({
+                    id: "c_" + Date.now(),
+                    uid: state.currentUser.uid,
+                    userName: ((state.fn || "") + " " + (state.ln || "")).trim() || "ইউজার",
+                    userAvatar: state.pro || DEFAULT_AVATAR,
+                    userBadge: "",
+                    comment: val,
+                    replyToName,
+                    replyToId,
+                    edited: false,
+                    timestamp: Date.now()
+                });
+            }
 
-            postComments[postItem.Key].push({
-                id: "cmt_" + Date.now(),
-                uid: currentUser.uid,
-                userName: currentUser.firstName || "ইউজার",
-                userAvatar: currentUser.profile,
-                userBadge: "",
-                comment: val,
-                replyToName: activeReplyTo ? activeReplyTo.userName : "",
-                replyToId: activeReplyTo ? activeReplyTo.id : "",
-                edited: false,
-                timestamp: Date.now()
-            });
-
-            cancelMode.click();
-            renderComments();
-            renderRecyclerView(); // Refresh preview on main list
+            inputEl.value = "";
+            resetMode();
+            drawComments();
+            renderRecyclerView(document.getElementById("edittext1").value.trim());
+            listEl.scrollTop = listEl.scrollHeight;
         };
 
-        closeBtn.onclick = () => hideBottomSheet('commentsSheet');
-
-        renderComments();
-        showBottomSheet('commentsSheet');
+        resetMode();
+        drawComments();
+        openSheet("comments_sheet");
     }
-</script>
 
+    document.querySelectorAll(".sheet-backdrop").forEach(backdrop => {
+        backdrop.addEventListener("click", (e) => {
+            if (e.target === backdrop && backdrop.id !== "suspend_sheet" && backdrop.id !== "maint_sheet") {
+                backdrop.classList.remove("open");
+            }
+        });
+    });
+
+    onCreate();
+</script>
 </body>
 </html>
