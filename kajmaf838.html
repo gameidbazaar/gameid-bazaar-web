@@ -27,7 +27,7 @@
       box-shadow: 0 0 24px rgba(15, 23, 42, 0.08);
     }
 
-    /* #linear1 Top Bar */
+    /* Top Bar (#linear1) */
     #linear1 {
       width: 100%;
       padding: 4px 6px;
@@ -131,7 +131,7 @@
       padding: 0;
     }
 
-    /* #hide_btn */
+    /* Hide / Show Button (#hide_btn) */
     #hide_btn {
       width: 100%;
       padding: 6px 10px;
@@ -146,7 +146,7 @@
     #txtlk { font-size: 14px; font-weight: 500; color: #000000; line-height: 1.25; }
     #imglk { font-size: 14px; font-weight: 800; line-height: 1; color: #000000; }
 
-    /* #slider_body */
+    /* Slider & Notice Container (#slider_body) */
     #slider_body { width: 100%; background: #FFFFFF; }
     #slider_body.hidden { display: none; }
 
@@ -190,7 +190,7 @@
     }
     .slider-dot.active { width: 12px; height: 12px; background: #2563EB; }
 
-    /* #linear5 Notice */
+    /* Notice Marquee (#linear5) */
     #linear5 {
       margin: 6px 10px 10px;
       padding: 8px 14px;
@@ -227,7 +227,7 @@
       100% { transform: translateX(-200%); }
     }
 
-    /* Posts Feed (#recyclerview & #linear43) */
+    /* Posts List (#recyclerview & #linear43) */
     #recyclerview {
       background: #FFFFFF;
       display: flex;
@@ -285,6 +285,7 @@
       line-height: 1.25;
     }
 
+    /* Verified Badge Image Icon */
     .verify-badge-img {
       width: 18px;
       height: 18px;
@@ -348,9 +349,6 @@
       justify-content: center;
       line-height: 1;
       cursor: pointer;
-    }
-    .btn-video-grad:active {
-      background: linear-gradient(90deg, #6A1B9A 0%, #B71C1C 100%);
     }
 
     .post-title-txt {
@@ -450,7 +448,6 @@
       cursor: pointer;
     }
 
-    /* Like, View & Comment row */
     .like-count-top {
       padding: 6px 12px 2px;
       font-size: 12px;
@@ -530,7 +527,6 @@
       box-shadow: 0 0 14px rgba(255, 42, 109, 0.55);
     }
 
-    /* Last comment box */
     .last-cmt-wrap { padding: 4px 12px 6px; }
     .last-cmt-card {
       padding: 8px 10px;
@@ -593,7 +589,7 @@
       word-break: break-word;
     }
 
-    /* Bottom Navigation (#Navigation_bg) */
+    /* Bottom Navigation Bar (#Navigation_bg) */
     #Navigation_bg {
       position: fixed;
       left: 50%;
@@ -641,7 +637,6 @@
       box-shadow: 0 4px 12px rgba(147, 51, 234, 0.35);
     }
 
-    /* Bottom Sheet */
     .sheet-backdrop {
       position: fixed;
       inset: 0;
@@ -698,7 +693,7 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Bar (#linear1) -->
+    <!-- Top Header Bar -->
     <div id="linear1">
       <div id="linear128">
         <div id="linear129">
@@ -716,13 +711,13 @@
       </div>
     </div>
 
-    <!-- Hide / Show Slider & Notice (#hide_btn) -->
+    <!-- Hide/Show Slider & Notice Toggle -->
     <div id="hide_btn">
       <span id="txtlk">স্লাইডার এবং নোটিশ লুকান</span>
       <span id="imglk">⌃</span>
     </div>
 
-    <!-- Slider & Notice (#slider_body) -->
+    <!-- Slider & Notice Body -->
     <div id="slider_body">
       <div id="linear131">
         <div id="ViewPager" class="slider-viewport"></div>
@@ -737,16 +732,16 @@
       </div>
     </div>
 
-    <!-- Posts Feed (#recyclerview) -->
+    <!-- Posts Feed Area -->
     <div id="recyclerview"></div>
 
-    <!-- Empty State (#linear43) -->
+    <!-- Empty State Message -->
     <div id="linear43">
       <div style="font-size:42px;margin-bottom:8px;">⚠️</div>
       <div id="textview1" style="font-size:12px;color:#000000;">কোনো পোস্ট পাওয়া যায়নি</div>
     </div>
 
-    <!-- Bottom Navigation (#Navigation_bg) -->
+    <!-- Bottom Navigation -->
     <div id="Navigation_bg">
       <div id="linear47" class="nav-tab-item active" data-tab="home">
         <span>🏠</span>
@@ -770,7 +765,7 @@
     </div>
   </div>
 
-  <!-- Bottom Sheet Modal -->
+  <!-- Bottom Sheet Dialog Container -->
   <div id="sheetModal" class="sheet-backdrop" role="dialog" aria-modal="true">
     <div id="sheetPanel" class="sheet-panel"></div>
   </div>
@@ -778,7 +773,6 @@
   <div id="toastMsg" class="toast-msg"></div>
 
   <script type="module">
-    // চাইলে নিচে ./firebase-config.js ফাইল থাকলে অটো কানেক্ট হবে; না থাকলে লোকাল ডেমো/ক্যাশ মোডে কাজ করবে
     let auth = null;
     let db = null;
     let fbAuthMod = null;
@@ -790,9 +784,7 @@
       fbDbMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");
       auth = fbConfig.auth || fbAuthMod.getAuth();
       db = fbConfig.db || fbConfig.database || fbDbMod.getDatabase();
-    } catch (_) {
-      // Standalone mode without firebase-config.js
-    }
+    } catch (_) {}
 
     const DEFAULT_AVATAR = "https://placehold.co/120x120/fde68a/0f172a?text=USER";
     const DEFAULT_BANNER = "https://placehold.co/860x420/1e1b4b/f8fafc?text=GameID+Bazaar+Post";
@@ -825,16 +817,17 @@
     let ln = "ইসলাম";
     let pro = DEFAULT_AVATAR;
 
-    // Verified badge string links from Firebase ("green", "red", "blue")
-    let rd = "https://placehold.co/36x36/dc2626/ffffff?text=✓";
-    let gr = "https://placehold.co/36x36/16a34a/ffffff?text=✓";
-    let bl = "https://placehold.co/36x36/2563eb/ffffff?text=✓";
+    // --- Verified Badge Links from Firebase Verified_Badge_73 under 'V Badge' child key ---
+    let rd = "https://placehold.co/36x36/dc2626/ffffff?text=✓"; // Red badge link
+    let gr = "https://placehold.co/36x36/16a34a/ffffff?text=✓"; // Green badge link
+    let bl = "https://placehold.co/36x36/2563eb/ffffff?text=✓"; // Blue badge link
 
     const Nkm = {}; // First name map
     const Km = {};  // Last name map
-    const Pt = {};  // Profile map
-    const vb = {};  // Verified badge code map ("red" | "green" | "blue" | url)
+    const Pt = {};  // Profile image map
+    const vb = {};  // Verified Badge map (code: "red", "green", "blue" or direct URL)
 
+    // Sketchware logic: if (_childKey.equals("V Badge")) { bl = ...; rd = ...; gr = ...; }
     function resolveBadgeUrl(badgeCode) {
       if (!badgeCode) return "";
       const b = String(badgeCode).trim();
@@ -858,7 +851,7 @@
       return String(str || "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
+        .replace/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
 
@@ -869,25 +862,6 @@
       toastMsg.classList.add("show");
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => toastMsg.classList.remove("show"), 2600);
-    }
-
-    function playLikeSound() {
-      try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
-        const ctx = new Ctx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(660, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(990, ctx.currentTime + 0.12);
-        gain.gain.setValueAtTime(0.14, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.16);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.17);
-      } catch (_) {}
     }
 
     function openSheet(renderFn) {
@@ -907,10 +881,10 @@
       if (e.target === sheetModal && !isBuyingInProgress[0]) closeSheet();
     });
 
-    // Slider logic (#ViewPager, #linear107, #hide_btn)
+    // --- Slider Component (isabu_slider_img : home_screen_slider) ---
     let sliderData = [
       {
-        "img url": "https://placehold.co/900x360/0f172a/facc15?text=GameID+Bazaar+Community+%7C+Buy+Sell+Exchange+Connect",
+        "img url": "https://placehold.co/900x360/0f172a/facc15?text=GameID+Bazaar+Community+%7C+Buy+Sell+Exchange",
         "activity url": ""
       },
       {
@@ -972,7 +946,6 @@
       imglk.textContent = sliderVisible ? "⌃" : "⌄";
     });
 
-    // Search toggle (#imageview1, #linear129, #edittext1)
     let searchOpen = false;
     imageview1.addEventListener("click", () => {
       searchOpen = !searchOpen;
@@ -991,7 +964,7 @@
     edittext1.addEventListener("input", renderFeed);
     lottie1.addEventListener("click", () => showToast("চ্যাট ইনবক্স খোলা হয়েছে"));
 
-    // Posts data (_data)
+    // --- Post Data Node (Id: Nxuri_Publish) ---
     let _data = [
       {
         Key: "post_101",
@@ -1105,7 +1078,7 @@
       card.className = "post-card";
       card.id = "bg";
 
-      // Header
+      // Card Header
       const head = document.createElement("div");
       head.className = "post-head";
 
@@ -1124,11 +1097,13 @@
       nameEl.textContent = displaySellerName;
       authorRow.appendChild(nameEl);
 
+      // --- Show Verified Badge Image next to User Name ---
       if (badgeUrl) {
         const vImg = document.createElement("img");
         vImg.className = "verify-badge-img";
+        vImg.id = "verify";
         vImg.src = badgeUrl;
-        vImg.alt = "Verified";
+        vImg.alt = "Verified Badge";
         vImg.onerror = () => { vImg.style.display = "none"; };
         authorRow.appendChild(vImg);
       }
@@ -1173,7 +1148,7 @@
       head.appendChild(authorRow);
       card.appendChild(head);
 
-      // Banner
+      // Banner Image
       const bannerWrap = document.createElement("div");
       bannerWrap.className = "post-banner-wrap";
       const bannerImg = document.createElement("img");
@@ -1184,7 +1159,7 @@
       bannerWrap.appendChild(bannerImg);
       card.appendChild(bannerWrap);
 
-      // Video button (#button1)
+      // Video Button
       const vidBox = document.createElement("div");
       vidBox.className = "video-btn-box";
       const vidBtn = document.createElement("button");
@@ -1208,7 +1183,7 @@
       titleEl.textContent = post.Nxuri_Id_Title || "";
       card.appendChild(titleEl);
 
-      // Info fields
+      // Information Section
       const metaSec = document.createElement("div");
       metaSec.className = "meta-section";
 
@@ -1267,7 +1242,7 @@
       metaSec.appendChild(row3);
       card.appendChild(metaSec);
 
-      // Post status
+      // Status Badge
       const statusLine = document.createElement("div");
       statusLine.className = "status-line";
       const isOk = String(post.Nxuri_Status || "").trim() === "true";
@@ -1280,7 +1255,7 @@
       `;
       card.appendChild(statusLine);
 
-      // Buy (#button3) & Support (#button5)
+      // Buy & Support Action Buttons
       const actRow = document.createElement("div");
       actRow.className = "action-btns-row";
 
@@ -1307,13 +1282,13 @@
       actRow.appendChild(supBtn);
       card.appendChild(actRow);
 
-      // Like count text above row
+      // Like count text
       const likeTopEl = document.createElement("div");
       likeTopEl.className = "like-count-top";
       likeTopEl.textContent = `${formatCompactCount(likeCount)} লাইক পেয়েছে`;
       card.appendChild(likeTopEl);
 
-      // View, Comment, Like row
+      // Engagement Row (View, Comment, Like)
       const engRow = document.createElement("div");
       engRow.className = "engage-row";
 
@@ -1350,12 +1325,8 @@
         }
         hasLiked = !hasLiked;
         likeCount = hasLiked ? (likeCount + 1) : Math.max(0, likeCount - 1);
-        if (hasLiked) {
-          likedSet.add(productKey);
-          playLikeSound();
-        } else {
-          likedSet.delete(productKey);
-        }
+        if (hasLiked) likedSet.add(productKey);
+        else likedSet.delete(productKey);
         saveLocalStates();
         syncLikeAndView();
       });
@@ -1365,7 +1336,7 @@
       engRow.appendChild(likeBtn);
       card.appendChild(engRow);
 
-      // Last comment preview
+      // Last Comment Box
       const lastCmtWrap = document.createElement("div");
       lastCmtWrap.className = "last-cmt-wrap";
       const lastCmtCard = document.createElement("div");
@@ -1603,6 +1574,7 @@
       });
     }
 
+    // Buy Bottom Sheet (#by : Id_Buy_User_ibu Node Transaction)
     function openBuyBottomSheet(post, productKey, finalAmount) {
       const bannerSrc = post.Nxuri_Banner ? String(post.Nxuri_Banner).trim() : DEFAULT_BANNER;
       openSheet((panel) => {
@@ -1693,10 +1665,11 @@
       });
     });
 
-    // Optional live Firebase binding if firebase-config.js is present
+    // --- Firebase Live Listeners (Matching your exact Sketchware Components) ---
     if (db && fbDbMod) {
       const { ref, onValue } = fbDbMod;
 
+      // 1. isabu_slider_img: home_screen_slider
       onValue(ref(db, "isabu_slider_img"), (snap) => {
         if (!snap.exists()) return;
         const arr = [];
@@ -1710,12 +1683,14 @@
         }
       });
 
+      // 2. Sc: Home_Notice
       onValue(ref(db, "Sc/Hm Notice"), (snap) => {
         if (snap.exists() && snap.val() && snap.val().Notice != null) {
           textview37.textContent = String(snap.val().Notice).trim();
         }
       });
 
+      // 3. Badge: Verified_Badge_73 (Handles 'V Badge' child key logic)
       onValue(ref(db, "Badge/V Badge"), (snap) => {
         if (!snap.exists() || !snap.val()) return;
         const v = snap.val();
@@ -1725,6 +1700,7 @@
         renderFeed();
       });
 
+      // 4. ibasu customer app (User Profile data: Nkm, Km, Pt, vb)
       onValue(ref(db, "ibasu customer app"), (snap) => {
         if (!snap.exists()) return;
         snap.forEach((uSnap) => {
@@ -1740,6 +1716,7 @@
         renderFeed();
       });
 
+      // 5. Id: Nxuri_Publish (Post Data)
       onValue(ref(db, "Nxuri_Publish"), (snap) => {
         if (!snap.exists()) return;
         const list = [];
