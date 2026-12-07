@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GameID Bazaar — Splash</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: #FFFFFF;
+      font-family: system-ui, -apple-system, Arial, sans-serif;
+    }
+
+    /* Root LinearLayout (vertical, #FFFFFF) */
+    .splash-root {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      max-width: 540px;
+      margin: 0 auto;
+      background: #FFFFFF;
+    }
+
+    /* linear2 (weight=1, #0F0724) */
+    #linear2 {
+      flex: 1 1 auto;
+      width: 100%;
+      background: #0F0724;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      min-height: 260px;
+    }
+
+    /* cardview1 + imageview1 (scaleType="fitXY" / full cover) */
+    #cardview1 {
+      width: 100%;
+      height: 100%;
+      background: #0F0724;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #imageview1 {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      background: #0F0724;
+    }
+
+    .fallback-brand {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #24124d 0%, #0F0724 75%);
+      color: #ffffff;
+      padding: 20px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .fallback-brand.hidden {
+      display: none;
+    }
+
+    .fallback-badge {
+      width: 78px;
+      height: 78px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #F50057, #7c3aed);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      font-weight: 900;
+      margin-bottom: 10px;
+      box-shadow: 0 12px 28px rgba(245, 0, 87, 0.35);
+    }
+
+    /* linear3 (padding 18dp 18dp 22dp, #FFFFFF, elevation 6dp) */
+    #linear3 {
+      width: 100%;
+      padding: 18px 18px 22px 18px;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 -6px 18px rgba(15, 23, 42, 0.08);
+      z-index: 5;
+    }
+
+    /* textview1 */
+    #textview1 {
+      width: 100%;
+      margin: 0 6px 20px 6px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: #0F172A;
+      line-height: 1.55;
+    }
+
+    /* button1 (#F50057, ripple #C51162, radius 40px) */
+    #button1 {
+      width: calc(100% - 12px);
+      height: 52px;
+      margin: 0 6px;
+      border: 1px solid #EEEEEE;
+      border-radius: 40px;
+      background: #F50057;
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(245, 0, 87, 0.25);
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+    #button1:hover {
+      background: #C51162;
+    }
+    #button1:active {
+      transform: scale(0.98);
+      background: #C51162;
+    }
+
+    /* button2 (OutlinedButton, #FFFFFF bg, #F50057 border & text, radius 40px) */
+    #button2 {
+      width: calc(100% - 12px);
+      height: 52px;
+      margin: 12px 6px 6px 6px;
+      border: 2px solid #F50057;
+      border-radius: 40px;
+      background: #FFFFFF;
+      color: #F50057;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+    #button2:hover {
+      background: #fff1f6;
+    }
+    #button2:active {
+      transform: scale(0.98);
+      background: #EEEEEE;
+    }
+
+    /* Network Error BottomSheet (net_error) */
+    .net-sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+    .net-sheet-backdrop.open {
+      display: flex;
+    }
+    .net-sheet-card {
+      width: 100%;
+      max-width: 540px;
+      background: #FFFFFF;
+      border-radius: 24px 24px 0 0;
+      padding: 22px 18px 24px;
+      text-align: center;
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.25);
+    }
+    .net-sheet-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #0F172A;
+      margin-bottom: 6px;
+    }
+    .net-sheet-sub {
+      font-size: 13px;
+      color: #475569;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+    .net-sheet-btns {
+      display: flex;
+      gap: 10px;
+    }
+    .net-btn-cancel {
+      flex: 1;
+      height: 46px;
+      border-radius: 40px;
+      border: 2px solid #FF0000;
+      background: #FFFFFF;
+      color: #FF0000;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .net-btn-retry {
+      flex: 1;
+      height: 46px;
+      border-radius: 40px;
+      border: none;
+      background: #FF0000;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="splash-root">
+    <div id="linear2">
+      <div id="cardview1">
+        <img id="imageview1" alt="GameID Bazaar Splash" />
+        <div id="fallback-brand" class="fallback-brand">
+          <div class="fallback-badge">GB</div>
+          <div style="font-size:18px;font-weight:800;">GameID Bazaar</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="linear3">
+      <div id="textview1">GameID Bazaar অ্যাপসে প্রবেশ করার জন্য লগইন অথবা রেজিস্ট্রেশন করুন।</div>
+      <button id="button1" type="button">লগইন করুন</button>
+      <button id="button2" type="button">রেজিস্ট্রেশন করুন</button>
+    </div>
+  </div>
+
+  <!-- Network Error BottomSheet (net_error) -->
+  <div id="net-sheet" class="net-sheet-backdrop" role="dialog" aria-modal="true">
+    <div class="net-sheet-card">
+      <div style="font-size:32px;margin-bottom:6px;">📡</div>
+      <div class="net-sheet-title">ইন্টারনেট সংযোগ পাওয়া যায়নি</div>
+      <div class="net-sheet-sub">অ্যাপসের পূর্ণাঙ্গ সেবা পেতে ইন্টারনেট সংযোগ চালু করে আবার চেষ্টা করুন।</div>
+      <div class="net-sheet-btns">
+        <button id="net-cancel-btn" type="button" class="net-btn-cancel">বাতিল করুন</button>
+        <button id="net-retry-btn" type="button" class="net-btn-retry">আবার চেষ্টা করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { db, ref, onValue } from "./firebase-config.js";
+
+    const LOGIN_IMG_CACHE_KEY = "splash_login_img_cache_last_log_im_url";
+    const imageview1 = document.getElementById("imageview1");
+    const fallbackBrand = document.getElementById("fallback-brand");
+    const button1 = document.getElementById("button1");
+    const button2 = document.getElementById("button2");
+    const netSheet = document.getElementById("net-sheet");
+    const netCancelBtn = document.getElementById("net-cancel-btn");
+    const netRetryBtn = document.getElementById("net-retry-btn");
+
+    function applySplashImage(url) {
+      const clean = String(url || "").trim();
+      if (!clean) {
+        imageview1.removeAttribute("src");
+        fallbackBrand.classList.remove("hidden");
+        return;
+      }
+      imageview1.onload = () => {
+        fallbackBrand.classList.add("hidden");
+      };
+      imageview1.onerror = () => {
+        imageview1.removeAttribute("src");
+        fallbackBrand.classList.remove("hidden");
+      };
+      imageview1.src = clean;
+    }
+
+    // ১. ক্যাশ করা URL থাকলে সাথে সাথে লোড
+    const cachedImgUrl = (localStorage.getItem(LOGIN_IMG_CACHE_KEY) || "").trim();
+    applySplashImage(cachedImgUrl);
+
+    // ২. Firebase Database থেকে login_image -> log -> im লাইভ লোড
+    onValue(ref(db, "login_image/log"), (snapshot) => {
+      let url = "";
+      if (snapshot.exists() && snapshot.val() && snapshot.val().im != null) {
+        url = String(snapshot.val().im).trim();
+      }
+      if (!url) {
+        localStorage.removeItem(LOGIN_IMG_CACHE_KEY);
+        applySplashImage("");
+      } else {
+        if (url !== cachedImgUrl) {
+          localStorage.setItem(LOGIN_IMG_CACHE_KEY, url);
+        }
+        applySplashImage(url);
+      }
+    });
+
+    // Intent lo -> login.html, Intent sg -> signup.html
+    button1.addEventListener("click", () => {
+      window.location.href = "./login.html";
+    });
+
+    button2.addEventListener("click", () => {
+      window.location.href = "./signup.html";
+    });
+
+    // Network check (SketchwareUtil.isConnected + net_error BottomSheet)
+    function checkNetworkConnection() {
+      if (navigator.onLine) {
+        netSheet.classList.remove("open");
+      } else {
+        netSheet.classList.add("open");
+      }
+    }
+
+    netCancelBtn.addEventListener("click", () => {
+      netSheet.classList.remove("open");
+      window.history.back();
+    });
+
+    netRetryBtn.addEventListener("click", () => {
+      netSheet.classList.remove("open");
+      setTimeout(checkNetworkConnection, 250);
+    });
+
+    window.addEventListener("offline", checkNetworkConnection);
+    window.addEventListener("online", () => netSheet.classList.remove("open"));
+    checkNetworkConnection();
+  </script>
+</body>
+</html>
