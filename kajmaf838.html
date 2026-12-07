@@ -3,133 +3,1692 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>GameID Bazaar — Kajmaf838</title>
+  <title>kajmaf838 — Complete Kjmaf838Activity Preview &amp; Firebase Rules Audit</title>
   <style>
-    * { box-sizing: border-box; }
-    body {
+    :root {
+      --bg-page: #0b1120;
+      --bg-card: #111827;
+      --bg-muted: #e2e8f0;
+      --border: #1e293b;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
       margin: 0;
-      min-height: 100vh;
-      background: #0f172a;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Noto Sans Bengali", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-page);
       color: #f8fafc;
-      font-family: system-ui, -apple-system, Arial, sans-serif;
+      line-height: 1.55;
+      padding-bottom: 48px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #fff;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 22px auto 0;
+      padding: 0 16px;
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .summary-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .summary-box .label {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+
+    .summary-box .value {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #f8fafc;
+      word-break: break-word;
+    }
+
+    code {
+      background: #0f172a;
+      color: #38bdf8;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: minmax(340px, 430px) 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .preview-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .phone-frame {
+      background: #020617;
+      border: 6px solid #1e293b;
+      border-radius: 34px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      max-width: 430px;
+      margin: 0 auto;
+    }
+
+    .phone-screen {
+      background: var(--bg-muted);
+      color: var(--text-main);
+      min-height: 760px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-header {
+      background: #ffffff;
+      padding: 8px 10px 6px;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .header-left {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 4px 8px;
+      margin-bottom: 4px;
+    }
+
+    .search-box input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 13px;
+      color: #0f172a;
+      outline: none;
+      padding: 4px;
+    }
+
+    .banner-strip {
+      width: 180px;
+      height: 36px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #1d4ed8, #7c3aed);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      text-align: center;
     }
-    .box {
-      max-width: 420px;
-      width: 100%;
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 18px;
-      padding: 24px;
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-    .btn {
-      margin-top: 16px;
-      padding: 12px 20px;
-      border: none;
-      border-radius: 10px;
-      background: #ef4444;
-      color: #fff;
-      font-weight: 700;
+
+    .icon-btn-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       font-size: 14px;
       cursor: pointer;
     }
-    .btn:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-    }
-    .status-note {
-      margin-top: 10px;
+
+    .lottie-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      color: #be123c;
       font-size: 11px;
+      font-weight: 700;
+      padding: 6px 9px;
+      border-radius: 999px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #e11d48;
+      animation: pulseDot 1.2s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.55; }
+    }
+
+    .scroll-body {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: 14px;
+    }
+
+    .hide-bar {
+      background: #ffffff;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .hide-bar span {
+      font-size: 13px;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    .slider-body {
+      background: #ffffff;
+      padding-bottom: 6px;
+    }
+
+    .slider-body.hidden-panel {
+      display: none;
+    }
+
+    .viewpager-box {
+      margin: 6px 8px 0;
+      height: 156px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #0f172a, #1e3a8a, #581c87);
+      color: #fff;
+      display: flex;
+      align-items: flex-end;
+      padding: 14px;
+    }
+
+    .slide-overlay {
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .slide-caption-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .slide-caption-sub {
+      font-size: 11.5px;
+      color: #e2e8f0;
+      margin-top: 2px;
+    }
+
+    .slide-cta {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .dots-row {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 0 4px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      border: none;
+      cursor: pointer;
+    }
+
+    .dot.active {
+      width: 20px;
+      background: #2563eb;
+    }
+
+    /* Scrolling Home Notice */
+    .notice-bar {
+      margin: 6px 10px 4px;
+      padding: 8px 10px;
+      background: #fff9c4;
+      border: 1px solid #fde047;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    .marquee-viewport {
+      flex: 1;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .marquee-track {
+      display: inline-block;
+      padding-left: 100%;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #0f172a;
+      animation: scrollNotice 15s linear infinite;
+    }
+
+    .marquee-track:hover {
+      animation-play-state: paused;
+    }
+
+    @keyframes scrollNotice {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-200%); }
+    }
+
+    .post-card {
+      margin-top: 6px;
+      background: #ffffff;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    .post-top {
+      padding: 12px 12px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar-ring {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2px solid #e11d48;
+      background: #f1f5f9;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      text-align: center;
+      padding: 2px;
+    }
+
+    .seller-meta {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .seller-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .verify-tick {
+      background: #2563eb;
+      color: #facc15;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+
+    .follow-pill {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #7dd3fc;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .follow-pill.following {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #0284c7;
+    }
+
+    .follow-pill.friends {
+      background: #ecfdf5;
+      color: #059669;
+      border-color: #6ee7b7;
+    }
+
+    .post-banner {
+      height: 180px;
+      background: linear-gradient(135deg, #0f172a, #1e293b, #312e81);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .post-banner .tag {
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      margin-bottom: 8px;
+    }
+
+    .video-btn-wrap {
+      padding: 10px 12px 4px;
+    }
+
+    .btn-video {
+      width: 100%;
+      height: 42px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #8e2de2, #fd1d1d);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .post-title-box {
+      padding: 8px 12px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .divider-line {
+      height: 1px;
+      background: #e2e8f0;
+      margin: 0 12px;
+    }
+
+    .info-grid {
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .info-cell.right {
+      text-align: right;
+    }
+
+    .info-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+    }
+
+    .info-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 2px;
+    }
+
+    .price-now {
+      font-size: 18px;
+      font-weight: 700;
+      color: #15803d;
+    }
+
+    .price-old {
+      font-size: 13px;
       color: #94a3b8;
-      word-break: break-word;
+      text-decoration: line-through;
+      margin-left: 6px;
+    }
+
+    .uid-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: #2563eb;
+      cursor: pointer;
+    }
+
+    .level-val {
+      font-size: 15px;
+      font-weight: 700;
+      color: #dc2626;
+    }
+
+    .status-row {
+      padding: 6px 12px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .status-badge {
+      background: #2563eb;
+      color: #facc15;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .action-pair {
+      padding: 4px 12px 10px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-buy {
+      flex: 1;
+      height: 42px;
+      border: none;
+      border-radius: 12px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-chat {
+      flex: 1;
+      height: 42px;
+      border: none;
+      border-radius: 12px;
+      background: #e65100;
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .like-counter-top {
+      padding: 8px 12px 2px;
+      display: flex;
+      justify-content: flex-end;
+      font-size: 12px;
+      color: #000000;
+    }
+
+    .engagement-row {
+      padding: 6px 10px 8px;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1fr;
+      gap: 6px;
+    }
+
+    .eng-pill {
+      height: 38px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .view-pill {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1d4ed8;
+    }
+
+    .cmt-pill {
+      background: #f5f3ff;
+      border-color: #c4b5fd;
+      color: #6d28d9;
+    }
+
+    .cmt-num {
+      background: #7c3aed;
+      color: #fff;
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .like-pill {
+      background: #fff1f2;
+      border-color: #fda4af;
+      color: #9f1239;
+    }
+
+    .like-pill.liked {
+      background: linear-gradient(90deg, #ff1e56, #e11d48, #9f1239);
+      border-color: #ffa8c5;
+      color: #ffffff;
+    }
+
+    .last-cmt-box {
+      padding: 4px 12px 14px;
+    }
+
+    .last-cmt-card {
+      background: linear-gradient(135deg, #faf5ff, #f8fafc, #eef2ff);
+      border: 1px solid #d8b4fe;
+      border-radius: 14px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+    }
+
+    .accent-bar {
+      width: 4px;
+      height: 34px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #9333ea, #ec4899, #2563eb);
+      flex-shrink: 0;
+    }
+
+    .mini-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #ede9fe;
+      color: #4c1d95;
+      font-size: 9px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      text-align: center;
+    }
+
+    .last-cmt-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #4c1d95;
+    }
+
+    .last-cmt-tag {
+      background: #ede9fe;
+      color: #6d28d9;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .last-cmt-text {
+      font-size: 12px;
+      color: #1e293b;
+      margin-top: 2px;
+    }
+
+    .bottom-nav {
+      height: 64px;
+      background: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      padding: 0 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #0f172a;
+      cursor: pointer;
+      padding: 6px 2px;
+      border-radius: 10px;
+    }
+
+    .nav-item.active {
+      color: #2563eb;
+      background: #eff6ff;
+    }
+
+    .center-fab {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .inspector-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .inspector-card h2 {
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .ctrl-btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .input-inline {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .input-inline input {
+      flex: 1;
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+
+    .toast-banner {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(37, 99, 235, 0.16);
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      color: #bfdbfe;
+      font-size: 13px;
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #1e293b;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #0f172a;
+      color: #93c5fd;
+    }
+
+    .code-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .code-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .copy-btn {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    pre {
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 14px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #e2e8f0;
+      max-height: 460px;
     }
   </style>
 </head>
 <body>
-  <div class="box">
-    <h2 style="margin:0 0 8px;">Kajmaf838 Activity</h2>
-    <p id="user-info" style="margin:0;color:#cbd5e1;font-size:13px;">ইউজার যাচাই হচ্ছে...</p>
-    <button id="logout-btn" type="button" class="btn">Logout</button>
-    <div id="debug-note" class="status-note"></div>
-  </div>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">KJMAF838</span>
+      <div>
+        <h1>Kjmaf838Activity Complete Reference</h1>
+        <p>Design Preview, Home Notice Marquee &amp; Firebase Rules Check</p>
+      </div>
+    </div>
+    <nav class="nav-tabs" role="tablist">
+      <button class="tab-btn active" data-tab="preview">Live Preview</button>
+      <button class="tab-btn" data-tab="rules">Rules &amp; DB Audit</button>
+      <button class="tab-btn" data-tab="xml">Cleaned XML &amp; Notice</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="summary-strip">
+      <div class="summary-box">
+        <div class="label">Default Profile Drawable</div>
+        <div class="value"><code>profile_user</code> (<code>R.drawable.profile_user</code>)</div>
+      </div>
+      <div class="summary-box">
+        <div class="label">Home Notice Scrolling</div>
+        <div class="value">Marquee Enabled (<code>textview37</code>)</div>
+      </div>
+      <div class="summary-box">
+        <div class="label">Admin UID in Rules</div>
+        <div class="value"><code>SgLsqy8FuxMj9py6kaPRFCqzfRv1</code></div>
+      </div>
+      <div class="summary-box">
+        <div class="label">Indexed Nodes</div>
+        <div class="value"><code>Nxuri_Publish</code>, <code>chat_messege</code>, <code>messege</code>, <code>ibasu customer app</code>, <code>post_comments</code></div>
+      </div>
+    </section>
+
+    <!-- TAB 1: LIVE PREVIEW -->
+    <section id="tab-preview" class="tab-panel active">
+      <div class="preview-grid">
+        <div class="phone-frame">
+          <div class="phone-screen">
+            <div class="app-header">
+              <div class="header-left">
+                <div class="search-box">
+                  <input id="searchInput" type="text" placeholder="অনুসন্ধান করুন..." />
+                </div>
+                <div class="banner-strip">GAMEID BAZAAR • ic_bl</div>
+              </div>
+              <div class="header-actions">
+                <button class="icon-btn-circle" id="searchTriggerBtn" title="Search">🔍</button>
+                <div class="lottie-pill" title="Lottie: live.json">
+                  <span class="live-dot"></span>
+                  <span>LIVE</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="scroll-body">
+              <div class="hide-bar" id="toggleSliderBtn">
+                <span id="hideBtnLabel">স্লাইডার এবং নোটিশ লুকান</span>
+                <span id="hideBtnIcon">⌃</span>
+              </div>
+
+              <div class="slider-body" id="sliderBody">
+                <div class="viewpager-box" id="sliderBox">
+                  <div class="slide-overlay">
+                    <div>
+                      <div class="slide-caption-title" id="slideTitle">প্রিমিয়াম গেম আইডি অফার</div>
+                      <div class="slide-caption-sub" id="slideSub">isabu_slider_img : home_screen_slider</div>
+                    </div>
+                    <button class="slide-cta" id="slideActionBtn">ওপেন লিংক</button>
+                  </div>
+                </div>
+                <div class="dots-row" id="sliderDots"></div>
+
+                <div class="notice-bar" id="noticeBar">
+                  <span>📢</span>
+                  <div class="marquee-viewport">
+                    <div class="marquee-track" id="noticeMarqueeText">
+                      আসসালামুয়ালাইকুম প্রিয় গ্রাহক... নিরাপদে গেম আইডি ক্রয়-বিক্রয় করুন এবং যেকোনো সহায়তায় সাপোর্টে যোগাযোগ করুন।
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <article class="post-card">
+                <div class="post-top">
+                  <div class="avatar-ring" id="profileAvatarBtn">profile_user</div>
+                  <div class="seller-meta">
+                    <span class="seller-name">Nazeef Islam Jemi</span>
+                    <span class="verify-tick">✓ VERIFIED</span>
+                    <button class="follow-pill" id="followBtnEl">+ ফলো</button>
+                  </div>
+                </div>
+
+                <div class="post-banner">
+                  <span class="tag">Nxuri_Publish • Banner Preview</span>
+                  <div style="font-size:17px;font-weight:700;">Capcut দিয়ে স্লোমোশন ভিডিও এডিট শেখুন।</div>
+                </div>
+
+                <div class="video-btn-wrap">
+                  <button class="btn-video" id="videoBtnEl">ভিডিও দেখুন</button>
+                </div>
+
+                <div class="post-title-box">Capcut দিয়ে স্লোমোশন ভিডিও এডিট শেখুন।</div>
+                <div class="divider-line"></div>
+
+                <div class="info-grid">
+                  <div>
+                    <div class="info-label">গেম নাম</div>
+                    <div class="info-val">capcut</div>
+                  </div>
+                  <div class="info-cell right">
+                    <div class="info-label">আইডি নাম</div>
+                    <div class="info-val">ভিডিও এডিটিং</div>
+                  </div>
+                  <div>
+                    <div class="info-label">আইডি বিক্রয় মূল্য</div>
+                    <div style="margin-top:2px;">
+                      <span class="price-now">৳230</span>
+                      <span class="price-old">৳250</span>
+                    </div>
+                  </div>
+                  <div class="info-cell right">
+                    <div class="info-label">আইডি কোড</div>
+                    <div class="uid-val" id="uidCopyEl">1234567890</div>
+                  </div>
+                  <div>
+                    <div class="info-label">অঞ্চল</div>
+                    <div class="info-val">বাংলাদেশ</div>
+                  </div>
+                  <div class="info-cell right">
+                    <div class="info-label">লেভেল</div>
+                    <div class="level-val">10+</div>
+                  </div>
+                </div>
+
+                <div class="status-row">
+                  <span style="font-size:13px;font-weight:700;color:#475569;">পোস্ট স্ট্যাটাস</span>
+                  <span class="status-badge">যাচাইকৃত ★</span>
+                </div>
+
+                <div class="action-pair">
+                  <button class="btn-buy" id="buyBtnEl">কিনুন (230 টাকা)</button>
+                  <button class="btn-chat" id="chatBtnEl">চ্যাট করুন</button>
+                </div>
+
+                <div class="divider-line" style="margin-top:4px;"></div>
+
+                <div class="like-counter-top">
+                  <span id="likeCounterTopText">12 লাইক পেয়েছে</span>
+                </div>
+
+                <div class="engagement-row">
+                  <div class="eng-pill view-pill" id="viewPillEl">
+                    <span>👁️</span>
+                    <span id="viewCountText">245 ভিউ</span>
+                  </div>
+                  <div class="eng-pill cmt-pill" id="cmtPillEl">
+                    <span>💬</span>
+                    <span>কমেন্ট</span>
+                    <span class="cmt-num" id="cmtCountPill">2</span>
+                  </div>
+                  <div class="eng-pill like-pill" id="likePillEl">
+                    <span>👍</span>
+                    <span id="likeBtnLabel">লাইক</span>
+                  </div>
+                </div>
+
+                <div class="last-cmt-box">
+                  <div class="last-cmt-card" id="lastCmtCardEl">
+                    <div class="accent-bar"></div>
+                    <div class="mini-avatar">profile_user</div>
+                    <div style="flex:1;min-width:0;">
+                      <div class="last-cmt-meta">
+                        <span id="lastCmtUser">ইব্রাহিম</span>
+                        <span class="last-cmt-tag">সর্বশেষ কমেন্ট</span>
+                      </div>
+                      <div class="last-cmt-text" id="lastCmtText">আইডিটা কি এখনো এভেইলেবল আছে?</div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <div class="bottom-nav">
+              <div class="nav-item active" data-nav="হোম">
+                <span>🏠</span>
+                <span>হোম</span>
+              </div>
+              <div class="nav-item" data-nav="ওয়ালেট">
+                <span>👛</span>
+                <span>ওয়ালেট</span>
+              </div>
+              <div class="nav-item" data-nav="ক্রিয়েটর">
+                <div class="center-fab">+</div>
+              </div>
+              <div class="nav-item" data-nav="শপ">
+                <span>🛍️</span>
+                <span>শপ</span>
+              </div>
+              <div class="nav-item" data-nav="একাউন্ট">
+                <span>👤</span>
+                <span>একাউন্ট</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="inspector-card">
+            <h2>ইন্টারেক্টিভ টেস্ট প্যানেল</h2>
+            <div class="control-row">
+              <button class="ctrl-btn" id="testNoticeBtn">নোটিশ টেক্সট পরিবর্তন করুন</button>
+              <button class="ctrl-btn" id="testHideNoticeBtn">নোটিশ খালি/লুকান টেস্ট</button>
+              <button class="ctrl-btn" id="testNextSlideBtn">পরবর্তী স্লাইডার</button>
+              <button class="ctrl-btn" id="testAddCommentBtn">নতুন কমেন্ট যোগ করুন</button>
+            </div>
+            <div class="input-inline">
+              <input id="customNoticeInput" type="text" placeholder="নতুন Home Notice লিখুন (scrolling হবে)..." />
+              <button class="copy-btn" id="applyNoticeBtn">আপডেট</button>
+            </div>
+            <div class="toast-banner" id="actionToast">
+              প্রস্তুত: ফোনের যেকোনো উপাদান বা উপরের বাটন ক্লিক করে টেস্ট করুন।
+            </div>
+          </div>
+
+          <div class="inspector-card">
+            <h2>রুলস মিলিয়ে পাওয়া বিষয়সমূহ</h2>
+            <ul style="padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:13.5px;color:#cbd5e1;">
+              <li><strong>Default Profile Drawable Name:</strong> <code>profile_user</code> (XML ও Java উভয় জায়গায় ডিফল্ট ছবি হিসেবে রাখা আছে)।</li>
+              <li><strong>Home Notice Scrolling:</strong> <code>textview37</code>-এ <code>marquee</code> ও <code>setSelected(true)</code> চালু করা আছে।</li>
+              <li><strong>Rules Alignment:</strong> <code>Nxuri_Publish</code>, <code>post_comments</code>, <code>post_likes</code>, <code>post_views</code>, <code>Total_Post</code>, <code>id_count</code>, <code>ibasu customer app</code>, <code>Verified_Badge_73</code>, <code>chat_messege</code>, <code>messege</code>, <code>notification</code>, <code>maintenance</code>, এবং <code>support_id</code> আপনার রুলসের সাথে সামঞ্জস্যপূর্ণ।</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: RULES & DB AUDIT -->
+    <section id="tab-rules" class="tab-panel">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>DB / Component</th>
+              <th>Rules Status</th>
+              <th>নোট ও পরামর্শ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>ibasu customer app</code></td>
+              <td><code>.read: true</code>, owner/admin write</td>
+              <td>ইউজার প্রোফাইল, ব্যাজ ও ফলো কাউন্ট রিড হয়; <code>Withraw Balance</code> ও <code>Balance</code> আলাদাভাবে প্রোটেক্টেড।</td>
+            </tr>
+            <tr>
+              <td><code>Nxuri_Publish</code></td>
+              <td><code>auth != null</code>, index: <code>Uid</code>, <code>Nxuri_Status</code></td>
+              <td>পোস্ট লোড ও ক্রয়ের পর রিমুভ/আপডেটে অথেন্টিকেটেড ইউজার রাইট পায়।</td>
+            </tr>
+            <tr>
+              <td><code>post_comments</code>, <code>post_likes</code>, <code>post_views</code></td>
+              <td><code>auth != null</code></td>
+              <td>কমেন্ট/রিপ্লাই, লাইক ট্রানজেকশন ও ভিউ কাউন্ট রুলসের সাথে মিলে গেছে।</td>
+            </tr>
+            <tr>
+              <td><code>Total_Post</code> &amp; <code>id_count</code></td>
+              <td><code>auth != null</code></td>
+              <td>ক্রয়ের পর পোস্ট সংখ্যা কমানোর ট্রানজেকশন রুলসের সাথে সঙ্গতিপূর্ণ।</td>
+            </tr>
+            <tr>
+              <td><code>chat_messege</code> &amp; <code>messege</code></td>
+              <td><code>auth != null</code>, indexed</td>
+              <td>চ্যাট বাটন ক্লিকে ইনবক্স ও মেসেজ নোডে রাইট হয়।</td>
+            </tr>
+            <tr>
+              <td><code>by</code> (Order node in buy code)</td>
+              <td>JSON-এ আলাদা নোড নেই</td>
+              <td>আপনার জাভা কোডে <code>by</code> রেফারেন্স ব্যবহৃত হয়েছে—রিয়েলটাইম ডেটাবেসে <code>by</code> নোডেও <code>auth != null</code> রুলস চালু রাখুন।</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: CLEANED XML & NOTICE -->
+    <section id="tab-xml" class="tab-panel">
+      <div class="code-card">
+        <div class="code-header">
+          <span class="code-title">Kajmaf838Activity Design XML (Scrolling Home Notice Included)</span>
+          <button class="copy-btn" data-copy="xmlActivityCode">কপি XML</button>
+        </div>
+        <pre id="xmlActivityCode">&lt;LinearLayout
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:background="#FFFFFF"
+	android:orientation="vertical"&gt;
+	&lt;LinearLayout
+		android:id="@+id/linear1"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:padding="2dp"
+		android:background="#FFFFFF"
+		android:orientation="horizontal"&gt;
+		&lt;LinearLayout
+			android:id="@+id/linear111"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:gravity="right|center_vertical"
+			android:orientation="horizontal"&gt;
+			&lt;LinearLayout
+				android:id="@+id/linear126"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:paddingRight="6dp"
+				android:gravity="right|center_vertical"
+				android:orientation="horizontal"&gt;
+				&lt;LinearLayout
+					android:id="@+id/linear128"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:orientation="vertical"
+					android:layout_weight="1"&gt;
+					&lt;LinearLayout
+						android:id="@+id/linear129"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:padding="2dp"
+						android:gravity="center_vertical"
+						android:orientation="horizontal"&gt;
+						&lt;EditText
+							android:id="@+id/edittext1"
+							android:layout_width="match_parent"
+							android:layout_height="wrap_content"
+							android:padding="8dp"
+							android:background="#FFFFFF"
+							android:gravity="center_vertical"
+							android:textSize="14sp"
+							android:textColor="#000000"
+							android:hint="অনুসন্ধান করুন"
+							android:textColorHint="#607D8B"
+							android:inputType="numberSigned|numberDecimal"
+							android:imeOptions="actionNext" /&gt;
+					&lt;/LinearLayout&gt;
+					&lt;ImageView
+						android:id="@+id/imageview39"
+						android:layout_width="180dp"
+						android:layout_height="50dp"
+						android:src="@drawable/ic_bl"
+						android:scaleType="centerCrop" /&gt;
+				&lt;/LinearLayout&gt;
+				&lt;ImageView
+					android:id="@+id/imageview1"
+					android:layout_width="30dp"
+					android:layout_height="30dp"
+					android:layout_marginLeft="10dp"
+					android:layout_marginRight="10dp"
+					android:src="@drawable/ic_se"
+					android:scaleType="fitCenter" /&gt;
+				&lt;com.airbnb.lottie.LottieAnimationView
+					android:id="@+id/lottie1"
+					android:layout_width="50dp"
+					android:layout_height="50dp"
+					app:lottie_loop="true"
+					app:lottie_autoPlay="true"
+					android:layout_centerInParent="true" /&gt;
+			&lt;/LinearLayout&gt;
+		&lt;/LinearLayout&gt;
+	&lt;/LinearLayout&gt;
+	&lt;androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+		android:id="@+id/swipeRefreshLayout"
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_weight="1"&gt;
+		&lt;LinearLayout
+			android:id="@+id/linear3"
+			android:layout_width="match_parent"
+			android:layout_height="match_parent"
+			android:orientation="vertical"&gt;
+			&lt;LinearLayout
+				android:id="@+id/hide_btn"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:gravity="center_horizontal|center_vertical"
+				android:orientation="horizontal"
+				android:layout_gravity="right"&gt;
+				&lt;TextView
+					android:id="@+id/txtlk"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:paddingRight="4dp"
+					android:text="স্লাইডার এবং নোটিশ লুকান"
+					android:textSize="14sp"
+					android:textColor="#000000" /&gt;
+				&lt;ImageView
+					android:id="@+id/imglk"
+					android:layout_width="20dp"
+					android:layout_height="30dp"
+					android:src="@drawable/ic_kh"
+					android:scaleType="centerCrop" /&gt;
+			&lt;/LinearLayout&gt;
+			&lt;LinearLayout
+				android:id="@+id/slider_body"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="vertical"&gt;
+				&lt;LinearLayout
+					android:id="@+id/linear131"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:orientation="vertical"&gt;
+					&lt;androidx.viewpager.widget.ViewPager
+						android:id="@+id/ViewPager"
+						android:layout_width="match_parent"
+						android:layout_height="180dp"
+						android:layout_marginHorizontal="5dp" /&gt;
+					&lt;LinearLayout
+						android:id="@+id/linear107"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:padding="4dp"
+						android:gravity="center_horizontal|center_vertical"
+						android:orientation="horizontal"
+						android:clipChildren="false"
+						android:clipToPadding="false"&gt;
+						&lt;androidx.recyclerview.widget.RecyclerView
+							android:id="@+id/recyclerview1"
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:layout_gravity="center_horizontal|center_vertical"
+							android:clipChildren="false"
+							android:clipToPadding="false" /&gt;
+					&lt;/LinearLayout&gt;
+				&lt;/LinearLayout&gt;
+				&lt;LinearLayout
+					android:id="@+id/linear5"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_margin="10dp"
+					android:padding="8dp"
+					android:background="#FFF9C4"
+					android:gravity="center_vertical"&gt;
+					&lt;ImageView
+						android:id="@+id/imageview2"
+						android:layout_width="20dp"
+						android:layout_height="20dp"
+						android:src="@drawable/ic_no"
+						android:scaleType="fitCenter" /&gt;
+					&lt;TextView
+						android:id="@+id/textview37"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:layout_marginLeft="5dp"
+						android:text="আসসালামুয়ালাইকুম প্রিয় গ্রাহক..."
+						android:textSize="12sp"
+						android:textColor="#000000"
+						android:singleLine="true"
+						android:ellipsize="marquee"
+						android:marqueeRepeatLimit="marquee_forever"
+						android:scrollHorizontally="true"
+						android:focusable="true"
+						android:focusableInTouchMode="true" /&gt;
+				&lt;/LinearLayout&gt;
+			&lt;/LinearLayout&gt;
+			&lt;LinearLayout
+				android:id="@+id/linear130"
+				android:layout_width="match_parent"
+				android:layout_height="0dp"
+				android:orientation="vertical"
+				android:layout_weight="1"&gt;
+				&lt;androidx.recyclerview.widget.RecyclerView
+					android:id="@+id/recyclerview"
+					android:layout_width="match_parent"
+					android:layout_height="match_parent"
+					android:clipToPadding="false"
+					android:nestedScrollingEnabled="false"
+					android:layout_marginHorizontal="5dp" /&gt;
+				&lt;LinearLayout
+					android:id="@+id/linear43"
+					android:layout_width="match_parent"
+					android:layout_height="match_parent"
+					android:padding="20dp"
+					android:gravity="center_horizontal|center_vertical"
+					android:orientation="vertical"
+					android:visibility="gone"&gt;
+					&lt;ImageView
+						android:id="@+id/imageview3"
+						android:layout_width="80dp"
+						android:layout_height="80dp"
+						android:src="@drawable/ic_faild"
+						android:scaleType="center" /&gt;
+					&lt;TextView
+						android:id="@+id/textview1"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:text="কোনো পোস্ট পাওয়া যায়নি"
+						android:textSize="12sp"
+						android:textColor="#000000" /&gt;
+				&lt;/LinearLayout&gt;
+			&lt;/LinearLayout&gt;
+		&lt;/LinearLayout&gt;
+	&lt;/androidx.swiperefreshlayout.widget.SwipeRefreshLayout&gt;
+	&lt;LinearLayout
+		android:id="@+id/Navigation_bg"
+		android:layout_width="match_parent"
+		android:layout_height="65dp"
+		android:background="#FFFFFF"
+		android:orientation="horizontal"
+		android:elevation="10dp"&gt;
+		&lt;LinearLayout
+			android:id="@+id/linear47"
+			android:layout_width="0dp"
+			android:layout_height="match_parent"
+			android:gravity="center_horizontal|center_vertical"
+			android:orientation="vertical"
+			android:layout_weight="1"&gt;
+			&lt;ImageView
+				android:id="@+id/imageview4"
+				android:layout_width="25dp"
+				android:layout_height="25dp"
+				android:src="@drawable/ic_hom"
+				android:scaleType="fitCenter" /&gt;
+			&lt;TextView
+				android:id="@+id/textview2"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:text="হোম"
+				android:textSize="10sp"
+				android:textColor="#000000" /&gt;
+		&lt;/LinearLayout&gt;
+		&lt;LinearLayout
+			android:id="@+id/linear48"
+			android:layout_width="0dp"
+			android:layout_height="match_parent"
+			android:gravity="center_horizontal|center_vertical"
+			android:orientation="vertical"
+			android:layout_weight="1"&gt;
+			&lt;ImageView
+				android:id="@+id/imageview5"
+				android:layout_width="25dp"
+				android:layout_height="25dp"
+				android:src="@drawable/ic_bln"
+				android:scaleType="fitEnd" /&gt;
+			&lt;TextView
+				android:id="@+id/textview3"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:text="ওয়ালেট"
+				android:textSize="10sp"
+				android:textColor="#000000" /&gt;
+		&lt;/LinearLayout&gt;
+		&lt;LinearLayout
+			android:id="@+id/linear118"
+			android:layout_width="0dp"
+			android:layout_height="match_parent"
+			android:gravity="center_horizontal|center_vertical"
+			android:layout_weight="1"&gt;
+			&lt;ImageView
+				android:id="@+id/imageview43"
+				android:layout_width="50dp"
+				android:layout_height="50dp"
+				android:src="@drawable/ic_b"
+				android:scaleType="center" /&gt;
+		&lt;/LinearLayout&gt;
+		&lt;LinearLayout
+			android:id="@+id/linear49"
+			android:layout_width="0dp"
+			android:layout_height="match_parent"
+			android:gravity="center_horizontal|center_vertical"
+			android:orientation="vertical"
+			android:layout_weight="1"&gt;
+			&lt;ImageView
+				android:id="@+id/imageview6"
+				android:layout_width="25dp"
+				android:layout_height="25dp"
+				android:src="@drawable/ic_shp"
+				android:scaleType="fitCenter" /&gt;
+			&lt;TextView
+				android:id="@+id/textview4"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:text="শপ"
+				android:textSize="10sp"
+				android:textColor="#000000" /&gt;
+		&lt;/LinearLayout&gt;
+		&lt;LinearLayout
+			android:id="@+id/linear51"
+			android:layout_width="0dp"
+			android:layout_height="match_parent"
+			android:gravity="center_horizontal|center_vertical"
+			android:orientation="vertical"
+			android:layout_weight="1"&gt;
+			&lt;ImageView
+				android:id="@+id/imageview7"
+				android:layout_width="25dp"
+				android:layout_height="25dp"
+				android:src="@drawable/ic_acn"
+				android:scaleType="fitCenter" /&gt;
+			&lt;TextView
+				android:id="@+id/textview5"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:text="একাউন্ট"
+				android:textSize="10sp"
+				android:textColor="#000000" /&gt;
+		&lt;/LinearLayout&gt;
+	&lt;/LinearLayout&gt;
+&lt;/LinearLayout&gt;</pre>
+      </div>
+    </section>
+  </main>
 
   <script>
-    (function () {
-      const logoutBtn = document.getElementById("logout-btn");
-      const userInfo = document.getElementById("user-info");
-      const debugNote = document.getElementById("debug-note");
-
-      window.__forceLogoutToSplash = function (reason) {
-        try {
-          sessionStorage.clear();
-          Object.keys(localStorage).forEach((k) => {
-            if (k.includes("firebase") || k.includes("gameid_bazaar")) {
-              localStorage.removeItem(k);
-            }
-          });
-        } catch (_) {}
-
-        if (debugNote && reason) {
-          debugNote.textContent = reason;
-        }
-        window.location.href = "./splash.html?from=logout&t=" + Date.now();
-      };
-
-      logoutBtn.addEventListener("click", function () {
-        logoutBtn.disabled = true;
-        logoutBtn.textContent = "সাইন আউট হচ্ছে...";
-        userInfo.textContent = "অ্যাকাউন্ট থেকে লগআউট করা হচ্ছে...";
-
-        if (typeof window.__firebaseSignOut === "function") {
-          Promise.race([
-            window.__firebaseSignOut(),
-            new Promise((resolve) => setTimeout(resolve, 1500))
-          ])
-            .then(() => window.__forceLogoutToSplash("Signed out via Firebase"))
-            .catch((err) => window.__forceLogoutToSplash("SignOut fallback: " + (err?.message || "")));
-        } else {
-          window.__forceLogoutToSplash("Direct redirect to splash.html");
-        }
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
       });
-    })();
-  </script>
+    });
 
-  <script type="module">
-    import { auth as NkTuri, onAuthStateChanged, signOut } from "./firebase-config.js";
-
-    const userInfo = document.getElementById("user-info");
-    const debugNote = document.getElementById("debug-note");
-    let loggingOut = false;
-
-    window.__firebaseSignOut = async function () {
-      loggingOut = true;
-      await signOut(NkTuri);
-    };
-
-    try {
-      onAuthStateChanged(
-        NkTuri,
-        (user) => {
-          if (loggingOut) return;
-          if (!user || !user.uid) {
-            window.location.replace("./splash.html");
-            return;
-          }
-          userInfo.textContent = `লগইনকৃত অ্যাকাউন্ট: ${user.email || user.uid}`;
-          debugNote.textContent = "Firebase Auth connected";
-        },
-        (err) => {
-          debugNote.textContent = "Auth listener error: " + (err?.message || "");
-        }
-      );
-    } catch (e) {
-      debugNote.textContent = "Module error: " + (e?.message || "");
+    const toastEl = document.getElementById("actionToast");
+    function notify(msg) {
+      toastEl.textContent = msg;
     }
+
+    const slides = [
+      { title: "প্রিমিয়াম গেম আইডি অফার", sub: "isabu_slider_img • Slide 1", url: "https://example.com/1", bg: "linear-gradient(135deg, #0f172a, #1e3a8a, #581c87)" },
+      { title: "সেলার ভেরিফিকেশন ও ফাস্ট ডেলিভারি", sub: "isabu_slider_img • Slide 2", url: "https://example.com/2", bg: "linear-gradient(135deg, #1e1b4b, #9f1239, #be185d)" },
+      { title: "২৪/৭ সাপোর্ট ও চ্যাট সুবিধা", sub: "isabu_slider_img • Slide 3", url: "", bg: "linear-gradient(135deg, #064e3b, #0f766e, #1d4ed8)" }
+    ];
+
+    let activeSlide = 0;
+    const sliderBox = document.getElementById("sliderBox");
+    const slideTitle = document.getElementById("slideTitle");
+    const slideSub = document.getElementById("slideSub");
+    const slideActionBtn = document.getElementById("slideActionBtn");
+    const dotsContainer = document.getElementById("sliderDots");
+
+    function renderSlide(idx) {
+      activeSlide = (idx + slides.length) % slides.length;
+      const s = slides[activeSlide];
+      sliderBox.style.background = s.bg;
+      slideTitle.textContent = s.title;
+      slideSub.textContent = s.sub;
+      slideActionBtn.style.display = s.url ? "inline-block" : "none";
+      dotsContainer.querySelectorAll(".dot").forEach((d, i) => d.classList.toggle("active", i === activeSlide));
+    }
+
+    slides.forEach((_, i) => {
+      const dot = document.createElement("button");
+      dot.className = "dot" + (i === 0 ? " active" : "");
+      dot.addEventListener("click", () => {
+        renderSlide(i);
+        notify("স্লাইডার #" + (i + 1) + " দেখানো হচ্ছে।");
+      });
+      dotsContainer.appendChild(dot);
+    });
+
+    setInterval(() => renderSlide(activeSlide + 1), 3500);
+    slideActionBtn.addEventListener("click", () => notify("Activity URL ওপেন হচ্ছে: " + slides[activeSlide].url));
+    document.getElementById("testNextSlideBtn").addEventListener("click", () => {
+      renderSlide(activeSlide + 1);
+      notify("পরবর্তী স্লাইডারে যাওয়া হয়েছে।");
+    });
+
+    let isSliderOpen = true;
+    document.getElementById("toggleSliderBtn").addEventListener("click", () => {
+      isSliderOpen = !isSliderOpen;
+      document.getElementById("sliderBody").classList.toggle("hidden-panel", !isSliderOpen);
+      document.getElementById("hideBtnLabel").textContent = isSliderOpen ? "স্লাইডার এবং নোটিশ লুকান" : "স্লাইডার এবং নোটিশ দেখুন";
+      document.getElementById("hideBtnIcon").textContent = isSliderOpen ? "⌃" : "⌄";
+      notify(isSliderOpen ? "স্লাইডার ও নোটিশ দেখানো হয়েছে।" : "স্লাইডার ও নোটিশ লুকানো হয়েছে।");
+    });
+
+    const noticeBar = document.getElementById("noticeBar");
+    const noticeMarqueeText = document.getElementById("noticeMarqueeText");
+
+    document.getElementById("applyNoticeBtn").addEventListener("click", () => {
+      const val = document.getElementById("customNoticeInput").value.trim();
+      if (!val) return;
+      noticeBar.style.display = "flex";
+      noticeMarqueeText.textContent = val;
+      notify("Home Notice আপডেট ও স্ক্রলিং চালু হয়েছে।");
+    });
+
+    document.getElementById("testNoticeBtn").addEventListener("click", () => {
+      noticeBar.style.display = "flex";
+      noticeMarqueeText.textContent = "🔥 বিশেষ অফার: ভেরিফাইড সেলার থেকে গেম আইডি কিনলে দ্রুত ডেলিভারি ও ফুল সাপোর্ট পাচ্ছেন! 🔥";
+      notify("নতুন স্ক্রলিং নোটিশ সেট করা হয়েছে।");
+    });
+
+    document.getElementById("testHideNoticeBtn").addEventListener("click", () => {
+      const hidden = noticeBar.style.display === "none";
+      noticeBar.style.display = hidden ? "flex" : "none";
+      notify(hidden ? "Home Notice (linear5) দেখানো হয়েছে।" : "Notice খালি থাকায় linear5 লুকানো হয়েছে।");
+    });
+
+    let followState = 0;
+    const followBtnEl = document.getElementById("followBtnEl");
+    followBtnEl.addEventListener("click", () => {
+      followState = (followState + 1) % 3;
+      followBtnEl.classList.remove("following", "friends");
+      if (followState === 0) {
+        followBtnEl.textContent = "+ ফলো";
+        notify("ফলো স্ট্যাটাস: + ফলো");
+      } else if (followState === 1) {
+        followBtnEl.textContent = "ফলোয়িং";
+        followBtnEl.classList.add("following");
+        notify("ফলো স্ট্যাটাস: ফলোয়িং");
+      } else {
+        followBtnEl.textContent = "ফ্রেন্ডস";
+        followBtnEl.classList.add("friends");
+        notify("ফলো স্ট্যাটাস: ফ্রেন্ডস (Mutual Follow)");
+      }
+    });
+
+    let liked = false;
+    let likeCount = 12;
+    const likePillEl = document.getElementById("likePillEl");
+    likePillEl.addEventListener("click", () => {
+      liked = !liked;
+      likeCount = liked ? likeCount + 1 : Math.max(0, likeCount - 1);
+      likePillEl.classList.toggle("liked", liked);
+      document.getElementById("likeBtnLabel").textContent = liked ? "লাইকড ★" : "লাইক";
+      document.getElementById("likeCounterTopText").textContent = likeCount + " লাইক পেয়েছে";
+      notify(liked ? "লাইক দেওয়া হয়েছে (" + likeCount + " লাইক পেয়েছে)।" : "লাইক সরানো হয়েছে।");
+    });
+
+    let cmtCount = 2;
+    const comments = [
+      { user: "ইব্রাহিম", text: "আইডিটা কি এখনো এভেইলেবল আছে?" },
+      { user: "হৃদয়", text: "হ্যাঁ, সেলারের সাথে চ্যাট বা কিনুন বাটন দিয়ে অর্ডার করতে পারেন।" }
+    ];
+    let cmtIdx = 0;
+    document.getElementById("testAddCommentBtn").addEventListener("click", () => {
+      cmtCount += 1;
+      cmtIdx = (cmtIdx + 1) % comments.length;
+      document.getElementById("cmtCountPill").textContent = String(cmtCount);
+      document.getElementById("lastCmtUser").textContent = comments[cmtIdx].user;
+      document.getElementById("lastCmtText").textContent = comments[cmtIdx].text;
+      notify("নতুন কমেন্ট যোগ হয়েছে (মোট: " + cmtCount + ")।");
+    });
+
+    document.getElementById("profileAvatarBtn").addEventListener("click", () => notify("Default profile drawable: profile_user"));
+    document.getElementById("uidCopyEl").addEventListener("click", () => notify("আইডি কোড 1234567890 কপি হয়েছে।"));
+    document.getElementById("videoBtnEl").addEventListener("click", () => notify("ভিডিও লিংক (Nxuri_Gm_Video) ওপেন হচ্ছে..."));
+    document.getElementById("buyBtnEl").addEventListener("click", () => notify("buy_note বটম শিট ওপেন — মূল্য: 230 টাকা"));
+    document.getElementById("chatBtnEl").addEventListener("click", () => notify("ChatlistActivity ওপেন হচ্ছে..."));
+    document.getElementById("searchTriggerBtn").addEventListener("click", () => notify("_searchNow() কল হয়েছে।"));
+
+    document.querySelectorAll(".nav-item").forEach(item => {
+      item.addEventListener("click", () => {
+        document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+        item.classList.add("active");
+        notify("নেভিগেশন: " + item.dataset.nav);
+      });
+    });
+
+    document.querySelectorAll(".copy-btn[data-copy]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const el = document.getElementById(btn.dataset.copy);
+        if (!el) return;
+        navigator.clipboard?.writeText(el.textContent);
+        const prev = btn.textContent;
+        btn.textContent = "কপি হয়েছে ✓";
+        setTimeout(() => (btn.textContent = prev), 1500);
+      });
+    });
   </script>
 </body>
 </html>
