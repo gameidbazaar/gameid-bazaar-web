@@ -144,6 +144,16 @@
       font-weight: 700;
       text-align: center;
     }
+    .offline-bar {
+      display: none;
+      background: #fef2f2;
+      border-bottom: 1px solid #fca5a5;
+      color: #991b1b;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+    }
     .maintenance-bar {
       display: none;
       background: #fee2e2;
@@ -214,6 +224,11 @@
       background: #ffffff;
       padding: 8px 10px 10px;
       border-bottom: 1px solid #e2e8f0;
+      transition: transform 0.22s ease, opacity 0.22s ease;
+    }
+    .slider-wrap.anim-hide {
+      opacity: 0.15;
+      transform: translateY(-20px);
     }
     .slider-stage {
       margin-bottom: 8px;
@@ -810,13 +825,17 @@
       🚫 আপনার অ্যাকাউন্টটি সাময়িকভাবে সাসপেন্ড করা হয়েছে। বিস্তারিত জানতে সাপোর্টে যোগাযোগ করুন।
     </div>
 
+    <div id="offline-bar" class="offline-bar">
+      📡 ইন্টারনেট সংযোগ বিচ্ছিন্ন। সংযোগ ফিরে এলে ডেটা স্বয়ংক্রিয়ভাবে আপডেট হবে।
+    </div>
+
     <div id="maintenance-bar" class="maintenance-bar">
       ⚠️ বর্তমানে সার্ভিস রক্ষণাবেক্ষণের কাজ চলছে। অনুগ্রহ করে কিছুক্ষণ পর চেষ্টা করুন।
     </div>
 
     <!-- Top Search Header -->
     <div class="top-search-bar">
-      <input id="search-input" type="text" class="search-box" placeholder="অনুসন্ধান করুন" />
+      <input id="search-input" type="text" class="search-box" placeholder="অনুসন্ধান করুন" enterkeyhint="search" />
       <button id="refresh-btn" type="button" class="icon-btn">রিফ্রেশ</button>
       <button id="logout-btn" type="button" class="logout-chip">Logout</button>
     </div>
@@ -1006,6 +1025,7 @@
 
     let authMode = "login";
     let currentUser = null;
+    let isSliderVisible = true;
     let myProfile = {
       fullName: "ইউজার",
       avatar: "",
@@ -1076,6 +1096,7 @@
     const authScreen = document.getElementById("auth-screen");
     const homeShell = document.getElementById("home-shell");
     const suspendBanner = document.getElementById("suspend-banner");
+    const offlineBar = document.getElementById("offline-bar");
     const tabLogin = document.getElementById("tab-login");
     const tabRegister = document.getElementById("tab-register");
     const regExtra = document.getElementById("reg-extra");
@@ -1099,6 +1120,13 @@
     const noticeText = document.getElementById("notice-text");
     const postsFeed = document.getElementById("posts-feed");
     const emptyFeed = document.getElementById("empty-feed");
+
+    function updateNetworkStatus() {
+      offlineBar.style.display = navigator.onLine ? "none" : "block";
+    }
+    window.addEventListener("online", updateNetworkStatus);
+    window.addEventListener("offline", updateNetworkStatus);
+    updateNetworkStatus();
 
     function setScreenState(loggedIn) {
       const bootStyle = document.getElementById("boot-visibility");
@@ -1338,13 +1366,43 @@
       setScreenState(false);
     });
 
+    function applySliderVisibilityState(visible) {
+      isSliderVisible = visible;
+      if (visible) {
+        toggleSliderText.textContent = "স্লাইডার এবং নোটিশ লুকান";
+        sliderBody.classList.remove("hidden");
+        sliderBody.classList.add("anim-hide");
+        requestAnimationFrame(() => {
+          sliderBody.classList.remove("anim-hide");
+        });
+      } else {
+        toggleSliderText.textContent = "স্লাইডার এবং নোটিশ দেখুন";
+        sliderBody.classList.add("anim-hide");
+        setTimeout(() => {
+          if (!isSliderVisible) {
+            sliderBody.classList.add("hidden");
+            sliderBody.classList.remove("anim-hide");
+          }
+        }, 200);
+      }
+    }
+
     toggleSliderBtn.addEventListener("click", () => {
-      const isHidden = sliderBody.classList.toggle("hidden");
-      toggleSliderText.textContent = isHidden ? "স্লাইডার এবং নোটিশ দেখান" : "স্লাইডার এবং নোটিশ লুকান";
+      applySliderVisibilityState(!isSliderVisible);
     });
 
     searchInput.addEventListener("input", () => renderPosts());
-    refreshBtn.addEventListener("click", () => renderPosts());
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        renderPosts();
+        searchInput.blur();
+      }
+    });
+    refreshBtn.addEventListener("click", () => {
+      updateNetworkStatus();
+      renderPosts();
+    });
 
     // Bottom Nav Actions
     document.getElementById("bnav-home").addEventListener("click", () => {
