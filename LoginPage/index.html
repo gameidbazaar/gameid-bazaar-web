@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <title>GameID Bazaar — Login</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: #F8FAFC;
+      color: #0F172A;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    }
+
+    .login-shell {
+      min-height: 100vh;
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #linear2 {
+      width: 100%;
+      padding: 8px;
+      background: #FFFFFF;
+      border-bottom: 1px solid #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 10;
+    }
+
+    .back-btn {
+      width: 38px;
+      height: 38px;
+      margin-left: 10px;
+      border: 1px solid #E2E8F0;
+      border-radius: 11px;
+      background: #FFFFFF;
+      color: #0F172A;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: background-color 0.15s ease, transform 0.12s ease, border-color 0.15s ease;
+    }
+    .back-btn:hover {
+      background: #F1F5F9;
+      border-color: #CBD5E1;
+    }
+    .back-btn:active {
+      transform: scale(0.95);
+      background: #E2E8F0;
+    }
+
+    .top-brand-chip {
+      margin-right: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #F50057;
+      background: #FFF1F6;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    #vscroll1 {
+      flex: 1 1 auto;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #linear1 {
+      flex: 1 1 auto;
+      width: 100%;
+      padding: 20px 16px 28px 16px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FDF4F8 55%, #F8FAFC 100%);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .desktop-title-wrap {
+      display: none;
+    }
+
+    #textview1 {
+      margin: 4px 12px 24px 12px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: #D50000;
+      line-height: 1.55;
+      background: #FFF5F5;
+      border: 1px solid #FECACA;
+      padding: 11px 13px;
+      border-radius: 12px;
+    }
+
+    .field-group {
+      margin: 0 12px 14px 12px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .input-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      min-height: 52px;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 12px;
+      background: #FFFFFF;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-box:focus-within {
+      border-color: #1A73E8;
+      box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.14);
+    }
+
+    .input-box.has-error {
+      border-color: #D50000 !important;
+      box-shadow: 0 0 0 3px rgba(213, 0, 0, 0.12);
+    }
+
+    .input-box input {
+      width: 100%;
+      height: 50px;
+      padding: 12px 14px;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 15px;
+      color: #0F172A;
+    }
+
+    .input-box input::placeholder {
+      color: #64748B;
+    }
+
+    .toggle-pass-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 0 12px;
+      height: 100%;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .toggle-pass-btn:hover {
+      color: #0F172A;
+    }
+
+    .error-msg {
+      display: none;
+      margin-top: 5px;
+      padding-left: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #D50000;
+    }
+
+    .error-msg.visible {
+      display: block;
+    }
+
+    .forgot-row {
+      display: flex;
+      justify-content: flex-end;
+      margin: 2px 12px 0 12px;
+    }
+
+    #forgot_password {
+      padding: 5px;
+      border: none;
+      background: transparent;
+      font-size: 13px;
+      font-weight: 700;
+      color: #F50057;
+      cursor: pointer;
+    }
+    #forgot_password:hover {
+      text-decoration: underline;
+    }
+
+    #button1 {
+      width: calc(100% - 24px);
+      height: 52px;
+      margin: 24px 12px 0 12px;
+      border: none;
+      border-radius: 40px;
+      background: linear-gradient(135deg, #F50057 0%, #DB004B 100%);
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(245, 0, 87, 0.28);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    #button1:hover { background: linear-gradient(135deg, #E00050 0%, #B80040 100%); }
+    #button1:active { transform: scale(0.98); }
+    #button1:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    #linear3 {
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    #textview2 {
+      font-size: 14px;
+      color: #334155;
+      padding: 2px 4px;
+    }
+
+    #textview3 {
+      border: none;
+      background: transparent;
+      padding: 2px 4px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #304FFE;
+      cursor: pointer;
+    }
+    #textview3:hover { text-decoration: underline; }
+
+    .loading-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 20px;
+    }
+    .loading-backdrop.open { display: flex; }
+
+    .loading-card {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 22px 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.3);
+    }
+
+    .spinner {
+      width: 38px;
+      height: 38px;
+      border: 4px solid #fce7f3;
+      border-top-color: #F50057;
+      border-radius: 50%;
+      animation: spin360 0.8s linear infinite;
+    }
+
+    .loading-label {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0F172A;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 70;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 540px;
+      background: #FFFFFF;
+      border-radius: 24px 24px 0 0;
+      padding: 22px 18px 24px;
+      text-align: center;
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-card.center-dialog {
+      align-self: center;
+      max-width: 420px;
+      margin: 16px;
+      border-radius: 36px;
+      padding: 24px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #0F172A;
+      margin-bottom: 8px;
+    }
+
+    .modal-desc {
+      font-size: 13.5px;
+      color: #475569;
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+
+    .modal-input-wrap {
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .modal-input {
+      width: 100%;
+      height: 48px;
+      padding: 10px 14px;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 12px;
+      font-size: 14.5px;
+      color: #0F172A;
+      outline: none;
+    }
+    .modal-input:focus {
+      border-color: #1A73E8;
+      box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.14);
+    }
+    .modal-input.has-error {
+      border-color: #D50000;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-outline-red {
+      flex: 1;
+      height: 44px;
+      border-radius: 40px;
+      border: 2px solid #FF0000;
+      background: #FFFFFF;
+      color: #FF0000;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-solid-red {
+      flex: 1;
+      height: 44px;
+      border-radius: 40px;
+      border: none;
+      background: #FF0000;
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-solid-pink {
+      flex: 1;
+      height: 44px;
+      border-radius: 40px;
+      border: none;
+      background: #F50057;
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-solid-pink:hover {
+      background: #C51162;
+    }
+
+    .toast-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 90;
+      max-width: 90%;
+      text-align: center;
+    }
+    .toast-bar.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @keyframes spin360 {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (min-width: 768px) {
+      html, body {
+        background: radial-gradient(circle at 20% 20%, #24124d 0%, #090514 70%);
+      }
+
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 28px;
+      }
+
+      .login-shell {
+        max-width: 500px;
+        min-height: auto;
+        border-radius: 28px;
+        overflow: hidden;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+
+      #linear1 {
+        padding: 28px 32px 34px 32px;
+        background: linear-gradient(180deg, #FFFFFF 0%, #FAF5FF 100%);
+      }
+
+      .desktop-title-wrap {
+        display: block;
+        text-align: center;
+        margin-bottom: 12px;
+      }
+
+      .desktop-title-wrap h1 {
+        margin: 0;
+        font-size: 23px;
+        font-weight: 800;
+        color: #0F172A;
+      }
+
+      .desktop-title-wrap p {
+        margin: 4px 0 0;
+        font-size: 13px;
+        color: #64748B;
+      }
+
+      .modal-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+
+      .modal-card:not(.center-dialog) {
+        max-width: 420px;
+        border-radius: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-shell">
+    <div id="linear2">
+      <button id="back-btn" type="button" class="back-btn" aria-label="Back">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 12H5"></path>
+          <path d="M12 19l-7-7 7-7"></path>
+        </svg>
+      </button>
+      <span class="top-brand-chip">GameID Bazaar</span>
+    </div>
+
+    <div id="vscroll1">
+      <div id="linear1">
+        <div class="desktop-title-wrap">
+          <h1>GameID Bazaar Login</h1>
+          <p>আপনার অ্যাকাউন্টে সাইন ইন করুন</p>
+        </div>
+
+        <div id="textview1">
+          আপনার অ্যাকাউন্টটি লগইন করতে নিচের বক্সে ইমেইল এবং পাসওয়ার্ড দিন। অথবা আপনার যদি একাউন্ট না থাকে তাহলে রেজিস্ট্রেশন করুন।
+        </div>
+
+        <div class="field-group">
+          <div id="email-box" class="input-box">
+            <input
+              id="im"
+              type="email"
+              autocomplete="email"
+              placeholder="ইমেইল"
+              enterkeyhint="next"
+            />
+          </div>
+          <div id="email-error" class="error-msg"></div>
+        </div>
+
+        <div class="field-group">
+          <div id="pass-box" class="input-box">
+            <input
+              id="edittext2"
+              type="password"
+              autocomplete="current-password"
+              placeholder="পাসওয়ার্ড"
+              enterkeyhint="done"
+            />
+            <button id="toggle-pass" type="button" class="toggle-pass-btn">দেখুন</button>
+          </div>
+          <div id="pass-error" class="error-msg"></div>
+        </div>
+
+        <div class="forgot-row">
+          <button id="forgot_password" type="button">পাসওয়ার্ড ভুলে গেছেন?</button>
+        </div>
+
+        <button id="button1" type="button">লগইন করুন</button>
+
+        <div id="linear3">
+          <span id="textview2">কোনো একাউন্ট নেই?</span>
+          <button id="textview3" type="button">রেজিস্ট্রেশন করুন</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Password Reset Popup Modal -->
+  <div id="reset-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card center-dialog">
+      <div class="modal-title">পাসওয়ার্ড রিসেট করুন</div>
+      <div class="modal-desc">
+        আপনার অ্যাকাউন্টের ইমেইল ঠিকানা লিখুন। আমরা আপনার ইমেইলে পাসওয়ার্ড রিসেট লিংক পাঠিয়ে দেব।
+      </div>
+      <div class="modal-input-wrap">
+        <input
+          id="reset-email-input"
+          type="email"
+          class="modal-input"
+          placeholder="ইমেইল"
+          autocomplete="email"
+        />
+        <div id="reset-email-error" class="error-msg"></div>
+      </div>
+      <div class="modal-actions">
+        <button id="reset-cancel-btn" type="button" class="btn-outline-red">বাতিল</button>
+        <button id="reset-send-btn" type="button" class="btn-solid-pink">রিসেট লিংক পাঠান</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Loading Overlay (_Custom_Loading) -->
+  <div id="loading-overlay" class="loading-backdrop" aria-hidden="true">
+    <div class="loading-card">
+      <div class="spinner"></div>
+      <div id="loading-text" class="loading-label">অপেক্ষা করুন...</div>
+    </div>
+  </div>
+
+  <!-- Network Error Sheet (net_error) -->
+  <div id="net-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div style="font-size:32px;margin-bottom:6px;">📡</div>
+      <div class="modal-title">ইন্টারনেট সংযোগ পাওয়া যায়নি</div>
+      <div class="modal-desc">অ্যাপসের পূর্ণাঙ্গ সেবা পেতে ইন্টারনেট সংযোগ চালু করে আবার চেষ্টা করুন।</div>
+      <div class="modal-actions">
+        <button id="net-cancel" type="button" class="btn-outline-red">বাতিল করুন</button>
+        <button id="net-retry" type="button" class="btn-solid-red">আবার চেষ্টা করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dialog (d): Device Mismatch & Reset Error Support Dialog -->
+  <div id="support-dialog" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card center-dialog">
+      <div id="dialog-title" class="modal-title">ডিভাইস যাচাই প্রয়োজন</div>
+      <div id="dialog-desc" class="modal-desc">
+        এই অ্যাকাউন্টটি ইতিমধ্যে অন্য একটি ডিভাইসে লগইন করা আছে। অন্য ডিভাইস থেকে লগআউট করতে বা ডিভাইস পরিবর্তন করতে চাইলে অনুগ্রহ করে সাপোর্টে যোগাযোগ করুন।
+      </div>
+      <div class="modal-actions">
+        <button id="dialog-call-btn" type="button" class="btn-outline-red">কল করুন</button>
+        <button id="dialog-chat-btn" type="button" class="btn-solid-red">চ্যাট করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-bar" class="toast-bar"></div>
+
+  <!-- Core UI & Navigation Listeners -->
+  <script>
+    (function () {
+      const backBtn = document.getElementById("back-btn");
+      const passInput = document.getElementById("edittext2");
+      const togglePassBtn = document.getElementById("toggle-pass");
+      const registerBtn = document.getElementById("textview3");
+      const forgotBtn = document.getElementById("forgot_password");
+      const resetModal = document.getElementById("reset-modal");
+      const resetEmailInput = document.getElementById("reset-email-input");
+      const resetEmailError = document.getElementById("reset-email-error");
+      const resetCancelBtn = document.getElementById("reset-cancel-btn");
+      const emailInput = document.getElementById("im");
+
+      function goRoute(routePath) {
+        window.location.href = new URL(routePath, window.location.href).href;
+      }
+
+      if (backBtn) {
+        backBtn.addEventListener("click", function () {
+          if (window.history.length > 1) {
+            window.history.back();
+          } else {
+            window.location.replace(new URL("../SplashPage", window.location.href).href);
+          }
+        });
+      }
+
+      if (togglePassBtn && passInput) {
+        togglePassBtn.addEventListener("click", function () {
+          const isPass = passInput.type === "password";
+          passInput.type = isPass ? "text" : "password";
+          togglePassBtn.textContent = isPass ? "লুকান" : "দেখুন";
+        });
+      }
+
+      if (registerBtn) {
+        registerBtn.addEventListener("click", function () {
+          goRoute("../RegisterPage");
+        });
+      }
+
+      function openResetPopup() {
+        if (!resetModal) return;
+        if (resetEmailError) {
+          resetEmailError.textContent = "";
+          resetEmailError.classList.remove("visible");
+        }
+        if (resetEmailInput) {
+          resetEmailInput.classList.remove("has-error");
+          const currentLoginEmail = emailInput ? emailInput.value.trim() : "";
+          if (currentLoginEmail) {
+            resetEmailInput.value = currentLoginEmail;
+          }
+        }
+        resetModal.classList.add("open");
+        setTimeout(function () {
+          if (resetEmailInput) resetEmailInput.focus();
+        }, 60);
+      }
+
+      function closeResetPopup() {
+        if (resetModal) resetModal.classList.remove("open");
+      }
+
+      if (forgotBtn) {
+        forgotBtn.addEventListener("click", openResetPopup);
+      }
+      if (resetCancelBtn) {
+        resetCancelBtn.addEventListener("click", closeResetPopup);
+      }
+      if (resetModal) {
+        resetModal.addEventListener("click", function (e) {
+          if (e.target === resetModal) closeResetPopup();
+        });
+      }
+    })();
+  </script>
+
+  <!-- Firebase Auth (NkTuri) & Realtime Database Logic -->
+  <script type="module">
+    async function loadFirebaseConfig() {
+      try {
+        return await import("../firebase-config.js");
+      } catch (_) {
+        return await import("./firebase-config.js");
+      }
+    }
+
+    const fbConfig = await loadFirebaseConfig();
+    import { signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { ref, onChildAdded, onChildChanged, get, update, push } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const NkTuri = fbConfig.auth || fbConfig.NkTuri;
+    const db = fbConfig.db || fbConfig.database;
+    const USER_DB_PATH = "ibasu customer app";
+
+    const emailInput = document.getElementById("im");
+    const passInput = document.getElementById("edittext2");
+    const emailBox = document.getElementById("email-box");
+    const passBox = document.getElementById("pass-box");
+    const emailError = document.getElementById("email-error");
+    const passError = document.getElementById("pass-error");
+    const loginBtn = document.getElementById("button1");
+
+    const resetModal = document.getElementById("reset-modal");
+    const resetEmailInput = document.getElementById("reset-email-input");
+    const resetEmailError = document.getElementById("reset-email-error");
+    const resetSendBtn = document.getElementById("reset-send-btn");
+
+    const loadingOverlay = document.getElementById("loading-overlay");
+    const loadingText = document.getElementById("loading-text");
+    const netModal = document.getElementById("net-modal");
+    const netCancel = document.getElementById("net-cancel");
+    const netRetry = document.getElementById("net-retry");
+
+    const supportDialog = document.getElementById("support-dialog");
+    const dialogTitle = document.getElementById("dialog-title");
+    const dialogDesc = document.getElementById("dialog-desc");
+    const dialogCallBtn = document.getElementById("dialog-call-btn");
+    const dialogChatBtn = document.getElementById("dialog-chat-btn");
+    const toastBar = document.getElementById("toast-bar");
+
+    let toastTimer = null;
+    function showToast(msg) {
+      if (!msg) return;
+      toastBar.textContent = msg;
+      toastBar.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastBar.classList.remove("show");
+      }, 3200);
+    }
+
+    function setCustomLoading(show, label = "অপেক্ষা করুন...") {
+      loadingText.textContent = label;
+      loadingOverlay.classList.toggle("open", Boolean(show));
+      loginBtn.disabled = Boolean(show);
+      if (resetSendBtn) resetSendBtn.disabled = Boolean(show);
+    }
+
+    function clearFieldErrors() {
+      emailBox.classList.remove("has-error");
+      passBox.classList.remove("has-error");
+      emailError.textContent = "";
+      passError.textContent = "";
+      emailError.classList.remove("visible");
+      passError.classList.remove("visible");
+    }
+
+    function setEmailError(msg) {
+      emailBox.classList.add("has-error");
+      emailError.textContent = msg;
+      emailError.classList.add("visible");
+      showToast(msg);
+    }
+
+    function setPassError(msg) {
+      passBox.classList.add("has-error");
+      passError.textContent = msg;
+      passError.classList.add("visible");
+      showToast(msg);
+    }
+
+    function normalizeDeviceValue(rawVal) {
+      if (rawVal == null) return "";
+      const cleaned = String(rawVal)
+        .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "")
+        .trim();
+      const lower = cleaned.toLowerCase();
+      if (!cleaned || lower === "null" || lower === "none" || lower === "empty") {
+        return "";
+      }
+      return cleaned.slice(0, 128);
+    }
+
+    function getOrCreateDeviceId() {
+      const primaryKey = "gameid_bazaar_web_device_id";
+      const homeKey = "kjmaf_device_id_v1";
+      let existing = "";
+      try {
+        existing = normalizeDeviceValue(localStorage.getItem(primaryKey))
+          || normalizeDeviceValue(localStorage.getItem(homeKey));
+      } catch (_) {}
+      if (existing) {
+        try {
+          localStorage.setItem(primaryKey, existing);
+          localStorage.setItem(homeKey, existing);
+        } catch (_) {}
+        return existing;
+      }
+
+      const generated =
+        "WEB_" +
+        (crypto?.randomUUID
+          ? crypto.randomUUID().replace(/-/g, "")
+          : Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 12));
+      try {
+        localStorage.setItem(primaryKey, generated);
+        localStorage.setItem(homeKey, generated);
+      } catch (_) {}
+      return generated;
+    }
+
+    const Device_Id = getOrCreateDeviceId();
+
+    let help = "";
+    let call = "";
+
+    function consumeSupportChild(key, val) {
+      if (key === "help" && val && typeof val === "object") {
+        if (val.WhatsApp != null) help = String(val.WhatsApp).trim();
+        if (val.Support != null) call = String(val.Support).trim();
+      }
+    }
+
+    const gmails = [];
+    const dv = [];
+    const type = [];
+    const fng = [];
+    let usersLoaded = false;
+
+    function consumeUserChild(val) {
+      if (!val || typeof val !== "object") return;
+
+      const rawEmailObj = val.Email ?? val.email;
+      let emailStr = rawEmailObj == null ? "" : String(rawEmailObj).trim();
+      if (emailStr.toLowerCase() === "null") emailStr = "";
+
+      const devStr = normalizeDeviceValue(val["Device ID"] ?? val["Device_Id"] ?? val.deviceId);
+
+      const rawTypeObj = val["Account Type"];
+      let typeStr = rawTypeObj == null ? "" : String(rawTypeObj).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "").trim();
+      if (typeStr.toLowerCase() === "null") typeStr = "";
+      if (typeStr.length > 40) typeStr = typeStr.slice(0, 40);
+
+      const rawPinObj = val.PIN ?? val.Pin ?? val.pin;
+      let pinStr = rawPinObj == null ? "" : String(rawPinObj).trim();
+      if (pinStr.toLowerCase() === "null") pinStr = "";
+
+      if (emailStr && !gmails.includes(emailStr)) gmails.push(emailStr);
+      if (devStr && !dv.includes(devStr)) dv.push(devStr);
+      if (typeStr && !type.includes(typeStr)) type.push(typeStr);
+      if (pinStr && !fng.includes(pinStr)) fng.push(pinStr);
+    }
+
+    if (db) {
+      try {
+        const supportRef = ref(db, "support_id");
+        onChildAdded(supportRef, (snap) => consumeSupportChild(snap.key, snap.val()), () => {});
+        onChildChanged(supportRef, (snap) => consumeSupportChild(snap.key, snap.val()), () => {});
+      } catch (_) {}
+
+      const usersRef = ref(db, USER_DB_PATH);
+      get(usersRef)
+        .then((snap) => {
+          if (snap.exists()) {
+            snap.forEach((child) => consumeUserChild(child.val()));
+          }
+          usersLoaded = true;
+        })
+        .catch(() => {
+          usersLoaded = true;
+        });
+
+      try {
+        onChildAdded(usersRef, (snap) => consumeUserChild(snap.val()), () => {});
+        onChildChanged(usersRef, (snap) => consumeUserChild(snap.val()), () => {});
+      } catch (_) {}
+    } else {
+      usersLoaded = true;
+    }
+
+    function openSupportDialog(title, message, chatLabel = "চ্যাট করুন") {
+      dialogTitle.textContent = title;
+      dialogDesc.textContent = message;
+      dialogChatBtn.textContent = chatLabel;
+      supportDialog.classList.add("open");
+    }
+
+    dialogCallBtn.addEventListener("click", () => {
+      supportDialog.classList.remove("open");
+      if (!call || !call.trim()) {
+        showToast("কোনো হটলাইন নাম্বার পাওয়া যায়নি।");
+      } else {
+        const num = call.trim();
+        const href = num.startsWith("tel:") ? num : "tel:" + num;
+        window.location.href = href;
+      }
+    });
+
+    function normalizeChatActionViewTarget(rawHelp) {
+      const val = String(rawHelp || "").trim();
+      if (!val) return "";
+      if (/^(https?:\/\/|intent:\/\/|whatsapp:\/\/)/i.test(val)) {
+        return val;
+      }
+      const digitsOnly = val.replace(/[^0-9]/g, "");
+      if (digitsOnly.length >= 6) {
+        return "https://wa.me/" + digitsOnly;
+      }
+      return "https://" + val;
+    }
+
+    dialogChatBtn.addEventListener("click", () => {
+      supportDialog.classList.remove("open");
+      if (!help || !help.trim()) {
+        showToast("কোনো চ্যাট আইডি পাওয়া যায়নি।");
+      } else {
+        const chatUrl = normalizeChatActionViewTarget(help);
+        window.location.href = chatUrl;
+      }
+    });
+
+    supportDialog.addEventListener("click", (e) => {
+      if (e.target === supportDialog) {
+        supportDialog.classList.remove("open");
+      }
+    });
+
+    emailInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        passInput.focus();
+      }
+    });
+
+    passInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        loginBtn.click();
+      }
+    });
+
+    async function triggerPasswordReset() {
+      const targetEmail = resetEmailInput ? resetEmailInput.value.trim() : "";
+      if (resetEmailError) {
+        resetEmailError.textContent = "";
+        resetEmailError.classList.remove("visible");
+      }
+      if (resetEmailInput) resetEmailInput.classList.remove("has-error");
+
+      if (!targetEmail) {
+        if (resetEmailInput) resetEmailInput.classList.add("has-error");
+        if (resetEmailError) {
+          resetEmailError.textContent = "ইমেইল লিখুন।";
+          resetEmailError.classList.add("visible");
+        }
+        showToast("ইমেইল লিখুন।");
+        return;
+      }
+
+      if (!navigator.onLine) {
+        netModal.classList.add("open");
+        return;
+      }
+
+      setCustomLoading(true, "রিসেট ইমেইল পাঠানো হচ্ছে...");
+      try {
+        await sendPasswordResetEmail(NkTuri, targetEmail);
+        setCustomLoading(false);
+        resetModal.classList.remove("open");
+        if (resetEmailInput) resetEmailInput.value = "";
+        if (emailInput && !emailInput.value.trim()) {
+          emailInput.value = targetEmail;
+        }
+        showToast("রিসেট ইমেইল পাঠানো হয়েছে।");
+      } catch (_) {
+        setCustomLoading(false);
+        resetModal.classList.remove("open");
+        openSupportDialog(
+          "সমস্যা হয়েছে",
+          "একটি সমস্যা হয়েছে। অনুগ্রহ করে কিছুক্ষণ পরে আবার চেষ্টা করুন। অথবা সাপোর্টে যোগাযোগ করুন।",
+          "মেসেজ করুন"
+        );
+      }
+    }
+
+    if (resetSendBtn) {
+      resetSendBtn.addEventListener("click", triggerPasswordReset);
+    }
+    if (resetEmailInput) {
+      resetEmailInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          triggerPasswordReset();
+        }
+      });
+    }
+
+    function checkNetworkModal() {
+      if (!navigator.onLine) {
+        netModal.classList.add("open");
+      } else {
+        netModal.classList.remove("open");
+      }
+    }
+
+    netCancel.addEventListener("click", () => {
+      netModal.classList.remove("open");
+      window.location.replace(new URL("../SplashPage", window.location.href).href);
+    });
+
+    netRetry.addEventListener("click", () => {
+      netModal.classList.remove("open");
+      setTimeout(checkNetworkModal, 200);
+    });
+
+    window.addEventListener("offline", checkNetworkModal);
+    window.addEventListener("online", () => netModal.classList.remove("open"));
+    checkNetworkModal();
+
+    function formatNowDateTime() {
+      const now = new Date();
+      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const dd = String(now.getDate()).padStart(2, "0");
+      const mmm = months[now.getMonth()];
+      const yyyy = now.getFullYear();
+      let hours = now.getHours();
+      const minutes = String(now.getMinutes()).padStart(2, "0");
+      const ampm = hours >= 12 ? "PM" : "AM";
+      hours = hours % 12 || 12;
+      const hh = String(hours).padStart(2, "0");
+      return `${dd}-${mmm}-${yyyy} ${hh}:${minutes} ${ampm}`;
+    }
+
+    loginBtn.addEventListener("click", async () => {
+      clearFieldErrors();
+
+      const rawEmail = emailInput ? emailInput.value.toString() : "";
+      const rawPass = passInput ? passInput.value.toString() : "";
+
+      if (rawEmail === "") {
+        setEmailError("লগইন ইমেইল লিখুন।");
+        return;
+      }
+      if (rawPass === "") {
+        setPassError("লগইন পাসওয়ার্ড লিখুন।");
+        return;
+      }
+      if (rawPass.length <= 5) {
+        setPassError("সর্বনিম্ন ৬ সংখ্যার পাসওয়ার্ড হতে হবে।");
+        return;
+      }
+
+      const inputEmail = rawEmail.trim();
+      const inputPass = rawPass;
+
+      if (!inputEmail) {
+        setEmailError("ইমেইল দিন।");
+        return;
+      }
+      if (!inputPass) {
+        setPassError("পাসওয়ার্ড দিন।");
+        return;
+      }
+
+      if (!navigator.onLine) {
+        netModal.classList.add("open");
+        return;
+      }
+
+      setCustomLoading(true, "লগইন যাচাই করা হচ্ছে...");
+
+      let currentUser = null;
+      try {
+        if (!NkTuri || !db) {
+          setCustomLoading(false);
+          showToast("Firebase কনফিগারেশন পাওয়া যায়নি, firebase-config.js চেক করুন।");
+          return;
+        }
+
+        const cred = await signInWithEmailAndPassword(NkTuri, inputEmail, inputPass);
+        currentUser = cred.user;
+        if (!currentUser || !currentUser.uid) {
+          setCustomLoading(false);
+          showToast("সেশন পাওয়া যায়নি, আবার চেষ্টা করুন।");
+          return;
+        }
+      } catch (err) {
+        setCustomLoading(false);
+        const errorCode = String(err?.code || "").toLowerCase();
+        const rawError = String(err?.message || "").toLowerCase();
+
+        const emailExistsInList = gmails.some(
+          (item) => item && String(item).trim().toLowerCase() === inputEmail.toLowerCase()
+        );
+
+        if (
+          errorCode.includes("user-not-found") ||
+          rawError.includes("user-not-found") ||
+          rawError.includes("no user corresponding") ||
+          rawError.includes("no user record") ||
+          (usersLoaded && gmails.length > 0 && !emailExistsInList && !errorCode.includes("invalid-credential") && !rawError.includes("invalid-credential"))
+        ) {
+          setEmailError("এই ইমেইলে কোনো অ্যাকাউন্ট নেই।");
+        } else if (
+          errorCode.includes("wrong-password") ||
+          errorCode.includes("invalid-credential") ||
+          rawError.includes("wrong-password") ||
+          rawError.includes("invalid_login_credentials") ||
+          rawError.includes("invalid-credential") ||
+          rawError.includes("password") ||
+          rawError.includes("credential")
+        ) {
+          setPassError("পাসওয়ার্ড ভুল হয়েছে।");
+        } else if (
+          errorCode.includes("invalid-email") ||
+          rawError.includes("invalid-email") ||
+          rawError.includes("format") ||
+          rawError.includes("malformed")
+        ) {
+          showToast("সঠিক ইমেইল ফরম্যাট দিন।");
+        } else if (
+          errorCode.includes("network") ||
+          rawError.includes("network") ||
+          rawError.includes("connect")
+        ) {
+          showToast("ইন্টারনেট সংযোগ চেক করুন!");
+        } else {
+          showToast("লগইন করা যায়নি: " + (err?.code || err?.message || "আবার চেষ্টা করুন।"));
+        }
+        return;
+      }
+
+      const currentUid = currentUser.uid.trim();
+      const safeDeviceId = Device_Id;
+      const safeModel = ((navigator.platform || "") + " " + ((navigator.userAgent || "").split(")")[0].split("(")[1] || "Web")).trim().slice(0, 80);
+      const safeVersion = (navigator.userAgent || "").slice(0, 80);
+
+      let dbDeviceId = "";
+      let dbPin = "";
+      let dbAccountType = "";
+
+      try {
+        const userSnap = await get(ref(db, `${USER_DB_PATH}/${currentUid}`));
+        if (userSnap.exists()) {
+          const uVal = userSnap.val() || {};
+          dbDeviceId = normalizeDeviceValue(uVal["Device ID"] ?? uVal["Device_Id"] ?? uVal.deviceId);
+
+          const pinObj = uVal["PIN"] ?? uVal["Pin"] ?? uVal["pin"];
+          if (pinObj != null) dbPin = String(pinObj).trim();
+          if (dbPin.toLowerCase() === "null") dbPin = "";
+
+          const typeObj = uVal["Account Type"];
+          if (typeObj != null) dbAccountType = String(typeObj).trim();
+          if (dbAccountType.toLowerCase() === "null") dbAccountType = "";
+        }
+      } catch (dbErr) {
+        setCustomLoading(false);
+        showToast("ibasu customer app পারমিশন এরর: " + (dbErr?.message || "Permission denied"));
+        return;
+      }
+
+      if (dbDeviceId && safeDeviceId && dbDeviceId !== safeDeviceId) {
+        setCustomLoading(false);
+        try {
+          await signOut(NkTuri);
+        } catch (_) {}
+        openSupportDialog(
+          "ডিভাইস যাচাই প্রয়োজন",
+          "এই অ্যাকাউন্টটি ইতিমধ্যে অন্য একটি ডিভাইসে লগইন করা আছে। অন্য ডিভাইস থেকে লগআউট করতে বা ডিভাইস পরিবর্তন করতে চাইলে অনুগ্রহ করে সাপোর্টে যোগাযোগ করুন।",
+          "চ্যাট করুন"
+        );
+        return;
+      }
+
+      const shouldUpdateDeviceId = !dbDeviceId && Boolean(safeDeviceId);
+
+      try {
+        const ma = {
+          "Device Model": safeModel,
+          "Device Version": safeVersion
+        };
+
+        if (shouldUpdateDeviceId) {
+          ma["Device ID"] = safeDeviceId;
+        }
+
+        if (dbAccountType) {
+          ma["Account Type"] = dbAccountType;
+        }
+
+        await update(ref(db, `${USER_DB_PATH}/${currentUid}`), ma);
+
+        try {
+          const activeDeviceId = shouldUpdateDeviceId ? safeDeviceId : (dbDeviceId || safeDeviceId);
+          localStorage.setItem("gameid_bazaar_web_device_id", activeDeviceId);
+          localStorage.setItem("kjmaf_device_id_v1", activeDeviceId);
+          localStorage.setItem("gameid_bazaar_last_uid", currentUid);
+          localStorage.setItem("active_auth_uid_v1", currentUid);
+          localStorage.removeItem("user_logged_out_v1");
+        } catch (_) {}
+      } catch (updErr) {
+        setCustomLoading(false);
+        showToast("ডিভাইস আপডেট পারমিশন এরর: " + (updErr?.message || "Permission denied"));
+        return;
+      }
+
+      const hasPinLock =
+        Boolean(dbPin) &&
+        dbPin.toLowerCase() !== "false" &&
+        dbPin.toLowerCase() !== "null" &&
+        /^[0-9]{4,8}$/.test(dbPin);
+
+      try {
+        const historyRef = push(ref(db, "user_history"));
+        const generatedKey = historyRef.key;
+        if (generatedKey) {
+          const lo = {
+            Hold: "Login",
+            Number: shouldUpdateDeviceId ? "New Device Bind Login" : "Device Login",
+            TrxId: safeModel,
+            Amount: formatNowDateTime(),
+            Key: generatedKey,
+            Uid: currentUid,
+            Status: "Login Successful",
+            date: ""
+          };
+          await update(ref(db, `user_history/${generatedKey}`), lo);
+        }
+      } catch (_) {}
+
+      setCustomLoading(false);
+      showToast("লগইন সফল হয়েছে!");
+      if (hasPinLock) {
+        window.location.replace(new URL("../PinPage", window.location.href).href);
+      } else {
+        window.location.replace(new URL("../HomePage", window.location.href).href);
+      }
+    });
+  </script>
+</body>
+</html>
