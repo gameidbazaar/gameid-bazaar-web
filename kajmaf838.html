@@ -1701,11 +1701,11 @@
       if (typeof _childValue === "object") {
         if (_childValue.WhatsApp !== undefined && _childValue.WhatsApp !== null) {
           const w = String(_childValue.WhatsApp).trim();
-          if (w && w.toLowerCase() !== "null") return w;
+          if (w && w.toLowerCase() !== "null" && w.toLowerCase() !== "undefined") return w;
         }
         if (_childValue.whatsapp !== undefined && _childValue.whatsapp !== null) {
           const w = String(_childValue.whatsapp).trim();
-          if (w && w.toLowerCase() !== "null") return w;
+          if (w && w.toLowerCase() !== "null" && w.toLowerCase() !== "undefined") return w;
         }
         for (const v of Object.values(_childValue)) {
           const found = extractWhatsAppFromChildValue(v);
@@ -1728,7 +1728,7 @@
 
     function normalizeWhatsAppTarget(rawValue) {
       let raw = String(rawValue || "").trim();
-      if (!raw) return "";
+      if (!raw || raw.toLowerCase() === "null" || raw.toLowerCase() === "undefined") return "";
       const cleanedPhone = raw.replace(/[\s()-]/g, "");
       if (/^\+?\d{7,15}$/.test(cleanedPhone)) {
         const cleanNum = cleanedPhone.replace(/[^\d]/g, "");
@@ -1741,8 +1741,8 @@
     }
 
     async function openWhatsappSupport() {
-      let target = normalizeWhatsAppTarget(help);
-      if (!target) {
+      let rawLink = String(help || "").trim();
+      if (!rawLink) {
         try {
           const snap = await get(ref(db, "support_id"));
           if (snap.exists()) {
@@ -1752,13 +1752,14 @@
             } else {
               handleSupportIdOnChildAdded("help", val);
             }
-            target = normalizeWhatsAppTarget(help);
+            rawLink = String(help || "").trim();
           }
         } catch (_) {}
       }
 
+      const target = normalizeWhatsAppTarget(rawLink);
       if (!target) {
-        showToast("WhatsApp সাপোর্ট লিংক পাওয়া যায় নি। অনুগ্রহ করে পরে চেষ্টা করুন।", "warning");
+        showToast("কোনো লিংক পাওয়া যায়নি", "error");
         return;
       }
       window.open(target, "_blank", "noopener");
@@ -1791,6 +1792,24 @@
       const mm = String(d.getMinutes()).padStart(2, "0");
       const ss = String(d.getSeconds()).padStart(2, "0");
       return `${dd}-${mmm}-${yyyy}  ${hh}:${mm}:${ss} ${ampm}`;
+    }
+
+    function computeExpireFromDayString(dayStr, baseDate = new Date()) {
+      const daysNum = Math.max(0, Math.floor(Number(String(dayStr || "0").trim()) || 0));
+      if (daysNum <= 0) {
+        return {
+          days: 0,
+          expireTimestamp: 0,
+          expireDateText: ""
+        };
+      }
+      const expMs = baseDate.getTime() + daysNum * 24 * 60 * 60 * 1000;
+      const expDate = new Date(expMs);
+      return {
+        days: daysNum,
+        expireTimestamp: expMs,
+        expireDateText: formatPostTime(expDate)
+      };
     }
 
     function applyTotalPostChildData(childKey, childVal) {
@@ -1969,7 +1988,7 @@
       }
     }, true);
 
-    // সাসপেন্ড অবস্থায় হোয়াটসঅ্যাপ সাপোর্ট বাটনে ক্লিক করলে সরাসরি হোয়াটসঅ্যাপে নিয়ে যাবে
+    // সাসপেন্ড অবস্থায় হোয়াটসঅ্যাপ সাপোর্ট বাটনে ক্লিক করলে সরাসরি হোয়াটসঅ্যাপে নিয়ে যাবে; লিংক না থাকলে টোস্ট দেবে
     document.getElementById("suspend-support-btn").addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -2348,7 +2367,9 @@
         refreshPostLimitUi();
 
         const key = push(ref(db, "Nxuri_Publish")).key || String(Date.now());
-        const postTimeFormatted = formatPostTime(new Date());
+        const nowDate = new Date();
+        const postTimeFormatted = formatPostTime(nowDate);
+        const expMeta = computeExpireFromDayString(day, nowDate);
         const activeConnect = chk1.checked ? "phone" : (chk2.checked ? "chat" : connect);
 
         await update(ref(db, `Nxuri_Publish/${key}`), {
@@ -2377,6 +2398,9 @@
           view: "0",
           "creator level": "0",
           warning: "false",
+          day: String(day || "0"),
+          expireDate: expMeta.expireDateText,
+          expireTimestamp: expMeta.expireTimestamp,
           "Post Time": postTimeFormatted
         });
 
@@ -2989,7 +3013,6 @@
       onValue(ref(db, `post_likes/${postKey}/${uid}`), (snap) => {
         const serverLiked = snap.exists() && snap.val() === true;
         const localLiked = isPostLikedLocally(postKey, uid);
-        // যদি লোকাল স্টোরেজে ইউজার লাইক/আনলাইক করে থাকে এবং সার্ভার এখনো না পেল, তবে লোকালকে অগ্রাধিকার দাও; সার্ভার পাওয়া গেলে লোকালও সিঙ্ক করো
         const effectiveLiked = snap.exists() ? serverLiked : localLiked;
         likedCache[postKey] = { likedByMe: effectiveLiked, synced: true };
         setLocalPostLikedState(postKey, effectiveLiked, uid);
@@ -3211,7 +3234,7 @@
         }
       });
 
-      // --- Instant LocalStorage Like/Unlike Toggle + Firebase Count Sync ---
+      // --- Instant LocalStorage Like/Unlike Toggle + Minus Fix ---
       card.querySelector(".like-pill")?.addEventListener("click", async () => {
         if (!requireLoginOrPrompt("লাইক দিতে")) return;
         const actUid = getActiveOwnerUid();
@@ -3222,22 +3245,33 @@
         const prevCount = Math.max(0, Number(p.like || 0) || 0);
         const nextOptimisticCount = willLike ? prevCount + 1 : Math.max(0, prevCount - 1);
 
-        // লোকাল স্টোরেজে সাথে সাথে সেভ/আনলাইক সেভ এবং UI আপডেট
         setLocalPostLikedState(p.key, willLike, actUid);
         p.like = String(nextOptimisticCount);
+        const rawIdx = postsRaw.findIndex((item) => item && item.key === p.key);
+        if (rawIdx !== -1) postsRaw[rawIdx].like = String(nextOptimisticCount);
         renderPosts();
 
         try {
           await set(ref(db, `post_likes/${p.key}/${actUid}`), willLike ? true : null);
+
+          let finalServerCount = nextOptimisticCount;
           const txRes = await runTransaction(ref(db, `Nxuri_Publish/${p.key}/like`), (cur) => {
             const cNum = Math.max(0, Number(cur || 0) || 0);
-            return String(willLike ? cNum + 1 : Math.max(0, cNum - 1));
+            if (willLike) return String(cNum + 1);
+            return String(Math.max(0, cNum - 1));
           });
-          if (txRes && txRes.committed && txRes.snapshot) {
-            const finalServerCount = Math.max(0, Number(txRes.snapshot.val() || 0) || 0);
-            p.like = String(finalServerCount);
-            renderPosts();
+
+          if (txRes && txRes.committed && txRes.snapshot && txRes.snapshot.val() !== null) {
+            finalServerCount = Math.max(0, Number(txRes.snapshot.val()) || 0);
+          } else {
+            await set(ref(db, `Nxuri_Publish/${p.key}/like`), String(nextOptimisticCount));
+            finalServerCount = nextOptimisticCount;
           }
+
+          p.like = String(finalServerCount);
+          if (rawIdx !== -1) postsRaw[rawIdx].like = String(finalServerCount);
+          renderPosts();
+
           if (sellerUid) {
             await runTransaction(ref(db, `ibasu customer app/${sellerUid}/Likes`), (cur) => {
               const sNum = Math.max(0, Number(cur || 0) || 0);
@@ -3245,8 +3279,10 @@
             }).catch(() => {});
           }
         } catch (_) {
-          setLocalPostLikedState(p.key, wasLiked, actUid);
-          p.like = String(prevCount);
+          const fallbackCount = willLike ? prevCount + 1 : Math.max(0, prevCount - 1);
+          await update(ref(db, `Nxuri_Publish/${p.key}`), { like: String(fallbackCount) }).catch(() => {});
+          p.like = String(fallbackCount);
+          if (rawIdx !== -1) postsRaw[rawIdx].like = String(fallbackCount);
           renderPosts();
         }
       });
@@ -3642,6 +3678,10 @@
       const orderKey = push(ref(db, "Id_Buy_User_ibu")).key;
       const newBal = Math.max(0, myProfile.balance - amount);
       const newTotal = myProfile.totalBuy + 1;
+      const purchaseNow = new Date();
+      const postDayRaw = String(post.day || day || "0").trim();
+      const expMeta = computeExpireFromDayString(postDayRaw, purchaseNow);
+
       if (orderKey) {
         await set(ref(db, `Id_Buy_User_ibu/${orderKey}`), {
           "id Banner": String(post.Nxuri_Banner || ""),
@@ -3657,7 +3697,10 @@
           "Status": "Pending",
           "id Buyer": actUid,
           "Uid": String(post.Uid || ""),
-          "Date": new Date().toLocaleString()
+          "day": String(expMeta.days),
+          "expireDate": expMeta.expireDateText,
+          "expireTimestamp": expMeta.expireTimestamp,
+          "Date": formatPostTime(purchaseNow)
         }).catch(() => {});
       }
       await update(ref(db, `ibasu customer app/${actUid}`), {
@@ -3669,7 +3712,7 @@
 
       await _JakariyaNotification(
         setBot, setKey, "নতুন আইডি অর্ডার হয়েছে",
-        `${myProfile.fullName} "${post.Nxuri_Id_Title || "আইডি"}" প্যাকেজ অর্ডার করেছেন। দাম ${amount} টাকা (সেলার: ${sellerName})।`
+        `${myProfile.fullName} "${post.Nxuri_Id_Title || "আইডি"}" প্যাকেজ অর্ডার করেছেন। দাম ${amount} টাকা (সেলার: ${sellerName})। মেয়াদ: ${expMeta.days} দিন`
       );
 
       buyModal.classList.remove("open");
