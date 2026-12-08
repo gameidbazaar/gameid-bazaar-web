@@ -1276,44 +1276,6 @@
     </div>
   </div>
 
-  <!-- BACK BUTTON -> CLOSE / EXIT WINDOW & PREVIOUS TAB LOGIC -->
-  <script>
-    (function setupBackCloseHandler() {
-      try {
-        history.replaceState({ kajmafHomeRoot: true }, "", window.location.href);
-        history.pushState({ kajmafHomeTrap: true }, "", window.location.href);
-      } catch (_) {}
-
-      function closeOrLeaveCurrentWindow() {
-        try {
-          window.open("", "_self");
-          window.close();
-        } catch (_) {}
-
-        setTimeout(() => {
-          try {
-            if (!window.closed) {
-              if (window.history && window.history.length > 1) {
-                window.history.go(-(window.history.length - 1));
-              }
-              setTimeout(() => {
-                if (!window.closed) {
-                  window.location.replace("about:blank");
-                }
-              }, 140);
-            }
-          } catch (_) {
-            try { window.location.replace("about:blank"); } catch (__) {}
-          }
-        }, 60);
-      }
-
-      window.addEventListener("popstate", () => {
-        closeOrLeaveCurrentWindow();
-      });
-    })();
-  </script>
-
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -1321,7 +1283,8 @@
       onAuthStateChanged,
       signOut,
       setPersistence,
-      browserLocalPersistence
+      browserLocalPersistence,
+      browserSessionPersistence
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getDatabase,
@@ -1374,7 +1337,11 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getDatabase(app);
-    setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+    // Local persistence চেষ্টা করে, ব্যর্থ হলে Session persistence ব্যবহার করে
+    setPersistence(auth, browserLocalPersistence).catch(() => {
+      setPersistence(auth, browserSessionPersistence).catch(() => {});
+    });
 
     const DEFAULT_USER_AVATAR = "profile_user.png";
     const CREATOR_CACHE_KEY = "creator_status_v1";
@@ -1686,6 +1653,7 @@
     const guestLoginBar = document.getElementById("guest-login-bar");
     const guestLoginBtn = document.getElementById("guest-login-btn");
 
+    // লগইন সেশন চেক: auth.currentUser অথবা LAST_UID_KEY (যদি explicitly logged out না হয়ে থাকে)
     function hasActiveLoginSession() {
       if (currentUser && currentUser.uid) return true;
       if (auth.currentUser && auth.currentUser.uid) return true;
@@ -1707,7 +1675,7 @@
 
     function goSplashPage() {
       const splashUrl = new URL("splash.html", window.location.href).href;
-      window.location.replace(splashUrl);
+      window.location.href = splashUrl;
     }
 
     function requireLoginOrPrompt(actionName = "এই কাজটি") {
@@ -2025,11 +1993,11 @@
       btn.disabled = true;
       btn.textContent = "লগ আউট হচ্ছে...";
       const uidToClear = getActiveOwnerUid();
+      setLoggedOutFlag(true);
+      setLastKnownUid("");
       try {
         await signOut(auth);
       } catch (_) {}
-      setLastKnownUid("");
-      setLoggedOutFlag(true);
       if (uidToClear) {
         saveSuspendedCache(uidToClear, false);
         saveCreatorCache(uidToClear, false);
@@ -2145,7 +2113,6 @@
       return String(Math.floor(n));
     }
 
-    // লগইন করা ইউজারের UID পাওয়া (অটো-লগআউট ছাড়া স্থায়ীভাবে কাজ করবে)
     function getActiveOwnerUid() {
       if (currentUser && currentUser.uid) return String(currentUser.uid).trim();
       if (auth.currentUser && auth.currentUser.uid) return String(auth.currentUser.uid).trim();
@@ -2436,7 +2403,7 @@
 
       const postFeeAmount = Math.max(0, Math.floor(feeVal));
       const postLimitPrefsUp = getPostLimitPrefs();
-      const currentAuthUid = auth.currentUser ? auth.currentUser.uid : getActiveOwnerUid();
+      const currentAuthUid = getActiveOwnerUid();
       const userRef = ref(db, `ibasu customer app/${currentAuthUid}`);
 
       try {
@@ -2602,9 +2569,8 @@
     }
 
     onAuthStateChanged(auth, async (user) => {
-      currentUser = user;
       if (user && user.uid) {
-        // ইউজার সফলভাবে লগইন করলে লগআউট ফ্ল্যাগ ক্লিয়ার করে সেশন সেভ রাখা হচ্ছে
+        currentUser = user;
         setLoggedOutFlag(false);
         setLastKnownUid(user.uid);
         hydrateLocalLikesForUid(user.uid);
@@ -2630,10 +2596,18 @@
         });
       } else {
         currentUser = null;
+        // যদি ইউজার নিজের ইচ্ছায় লগআউট করে থাকে, তবেই ক্লিয়ার হবে
         if (isLoggedOutFlag()) {
           setLastKnownUid("");
           setCreatorNavState(false);
           applySuspensionEnforcement(false);
+        } else {
+          // WebView বা ব্রাউজার স্টোরেজে auth.currentUser সাময়িকভাবে null এলে সেশন ধরে রাখা হবে
+          const fallbackUid = getLastKnownUid();
+          if (fallbackUid) {
+            attachUserProfileRealtimeListener(fallbackUid);
+            await loadMyProfile(fallbackUid);
+          }
         }
         syncGuestLoginUi();
       }
@@ -2739,9 +2713,7 @@
         setBYL = buyerAllowed ? "true" : "false";
         setCHT = chatAllowed ? "true" : "false";
 
-        // লোকাল Device ID সংরক্ষণ (লগইন করার পর অটো লগআউট না করার জন্য)
-        const currentLocalDeviceId = resolveDeviceId();
-        Device_Id = currentLocalDeviceId;
+        Device_Id = resolveDeviceId();
 
         pt0Value = idPostStr;
         mnValue = balStr;
