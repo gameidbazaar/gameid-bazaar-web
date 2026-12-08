@@ -267,6 +267,7 @@
       padding: 10px;
     }
     .wallet-vp-box {
+      position: relative;
       width: 100%;
       height: 180px;
       border-radius: 12px;
@@ -278,19 +279,19 @@
     .wallet-track {
       display: flex;
       width: 100%;
-      height: 100%;
-      transition: transform 0.28s ease;
+      height: 180px;
+      transition: transform 0.22s ease;
       will-change: transform;
     }
     .wallet-slide-item {
       flex: 0 0 100%;
       width: 100%;
-      height: 100%;
+      height: 180px;
       position: relative;
     }
     .wallet-slide-item img {
       width: 100%;
-      height: 100%;
+      height: 180px;
       object-fit: cover;
       display: block;
       cursor: pointer;
@@ -303,7 +304,7 @@
       margin-top: 8px;
     }
 
-    /* DYNAMIC 4-COL / 5-COL BOTTOM NAVIGATION */
+    /* 4-COL BOTTOM NAVIGATION ON WALLET (NO + BUTTON) */
     .bottom-nav {
       position: fixed;
       left: 0;
@@ -315,9 +316,9 @@
       height: 62px;
       background: #ffffff;
       border-top: 1px solid #e2e8f0;
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       align-items: stretch;
-      justify-content: space-between;
       z-index: 30;
       box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.06);
     }
@@ -328,7 +329,7 @@
       }
     }
     .nav-item {
-      flex: 1 1 0;
+      width: 100%;
       min-width: 0;
       border: none;
       background: transparent;
@@ -345,28 +346,6 @@
     .nav-item.active {
       color: #2563eb;
       font-weight: 800;
-    }
-    .nav-plus-slot {
-      flex: 0 0 58px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .nav-center-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 999px;
-      background: #2563eb;
-      color: #ffffff;
-      font-size: 22px;
-      font-weight: 800;
-      line-height: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: none;
-      cursor: pointer;
-      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.28);
     }
   </style>
 </head>
@@ -439,7 +418,7 @@
       </div>
     </div>
 
-    <!-- Bottom Navigation -->
+    <!-- 4-Item Bottom Navigation (হোম, ওয়ালেট, শপ, একাউন্ট) -->
     <div id="bottom-nav" class="bottom-nav">
       <button id="bnav-home" type="button" class="nav-item">
         <span>🏠</span>
@@ -449,9 +428,6 @@
         <span>💰</span>
         <span>ওয়ালেট</span>
       </button>
-      <div id="bnav-plus-slot" class="nav-plus-slot hidden">
-        <button id="bnav-plus" type="button" class="nav-center-btn" title="আইডি আপলোড">+</button>
-      </div>
       <button id="bnav-shop" type="button" class="nav-item">
         <span>🛍️</span>
         <span>শপ</span>
@@ -535,15 +511,6 @@
       window.location.href = new URL(fileName, window.location.href).href;
     }
 
-    const plusSlotEl = document.getElementById("bnav-plus-slot");
-    function setCreatorNavState(isCreator) {
-      if (isCreator) {
-        plusSlotEl.classList.remove("hidden");
-      } else {
-        plusSlotEl.classList.add("hidden");
-      }
-    }
-
     const floatingToastEl = document.getElementById("floating-toast");
     let floatingToastTimer = null;
 
@@ -565,7 +532,7 @@
     let setWDL = "true";
     let currentWithdrawLockUntil = 0;
 
-    const WALLET_CACHE_KEY = "wallet_instant_cache_v1";
+    const WALLET_CACHE_KEY = "wallet_instant_cache_v2";
     const LAST_UID_KEY = "active_auth_uid_v1";
 
     function getLastKnownUid() {
@@ -645,7 +612,6 @@
       }
     }
 
-    setCreatorNavState(Boolean(cachedW.isCreator));
     if (cachedW.isCreator) {
       document.getElementById("pending_bal_box")?.classList.remove("hidden");
       document.getElementById("linear117")?.classList.remove("hidden");
@@ -683,7 +649,7 @@
       }
 
       const diff = Math.abs(toVal - fromVal);
-      const duration = Math.min(600, Math.max(180, diff * 1.5));
+      const duration = Math.min(450, Math.max(150, diff * 1.2));
       const startTime = performance.now();
 
       const step = (now) => {
@@ -798,9 +764,6 @@
     document.getElementById("bnav-wallet").addEventListener("click", () => {
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
-    document.getElementById("bnav-plus").addEventListener("click", () => {
-      goPage("kajmaf838.html");
-    });
     document.getElementById("bnav-shop").addEventListener("click", () => {
       goPage("shop.html");
     });
@@ -825,7 +788,6 @@
         isCreator
       });
 
-      setCreatorNavState(isCreator);
       animateValue(currentPendingShown, targetPending, true);
       animateValue(currentWithdrawShown, targetWithdraw, false);
 
@@ -975,12 +937,11 @@
       if (!activeSlides.length || !trackEl || !indEl) return;
 
       walletSlideIndex = ((idx % activeSlides.length) + activeSlides.length) % activeSlides.length;
-      trackEl.style.transition = "transform 0.28s ease";
+      trackEl.style.transition = "transform 0.22s ease";
       trackEl.style.transform = `translateX(-${walletSlideIndex * 100}%)`;
       Array.from(indEl.children).forEach((d, i) => d.classList.toggle("active", i === walletSlideIndex));
     }
 
-    // Touch swipe + dot sync for Wallet Slider
     (function bindWalletSliderSwipe() {
       const vpBox = document.getElementById("ViewPager");
       const trackEl = document.getElementById("wallet_slider_track");
@@ -1031,7 +992,7 @@
         if (activeSlides.length > 1 && !walletSlideTimer) {
           walletSlideTimer = setInterval(() => {
             if (getActiveWalletSlides().length > 1) syncWalletSliderVisuals(walletSlideIndex + 1);
-          }, 3500);
+          }, 3000);
         }
       }, { passive: true });
 
@@ -1070,6 +1031,8 @@
         const img = document.createElement("img");
         img.src = slide.imgUrl;
         img.alt = "Wallet Slider";
+        img.loading = "eager";
+        img.decoding = "async";
         img.onclick = () => {
           if (slide.actUrl) window.open(slide.actUrl, "_blank", "noopener");
         };
@@ -1089,7 +1052,7 @@
               clearInterval(walletSlideTimer);
               walletSlideTimer = setInterval(() => {
                 if (getActiveWalletSlides().length > 1) syncWalletSliderVisuals(walletSlideIndex + 1);
-              }, 3500);
+              }, 3000);
             }
           });
           indEl.appendChild(b);
@@ -1102,7 +1065,7 @@
       if (activeSlides.length > 1) {
         walletSlideTimer = setInterval(() => {
           if (getActiveWalletSlides().length > 1) syncWalletSliderVisuals(walletSlideIndex + 1);
-        }, 3500);
+        }, 3000);
       }
     }
 
@@ -1125,7 +1088,6 @@
         }
       } else {
         setLastKnownUid("");
-        setCreatorNavState(false);
         applyPendingMeterVisuals();
         applyWithdrawMeterVisuals();
       }
