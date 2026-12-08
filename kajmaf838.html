@@ -738,12 +738,12 @@
       border-radius: 14px;
       padding: 12px;
     }
-    .btn-suspend-support {
+    .btn-suspend-complaint {
       width: 100%;
       height: 46px;
       border-radius: 12px;
       border: none;
-      background: #16a34a;
+      background: #2563eb;
       color: #ffffff;
       font-size: 14px;
       font-weight: 800;
@@ -1098,11 +1098,11 @@
       <div class="suspend-lock-desc">
         নিরাপত্তা বা নিয়মভঙ্গজনিত কারণে আপনার অ্যাকাউন্টটি সাসপেন্ড করা হয়েছে। এই অবস্থায় আপনি ওয়ালেট, শপ, কেনাকাটা, চ্যাট বা পোস্টের কোনো কার্যক্রম করতে পারবেন না।
         <br /><br />
-        অ্যাকাউন্ট আনব্যান বা আপিলের জন্য নিচের <strong>হোয়াটসঅ্যাপ সাপোর্টে</strong> যোগাযোগ করুন অথবা <strong>লগ আউট</strong> করুন।
+        অ্যাকাউন্ট আনব্যান বা আপিলের জন্য নিচের <strong>অভিযোগ করুন</strong> বাটনে ক্লিক করুন অথবা <strong>লগ আউট</strong> করুন।
       </div>
-      <button id="suspend-support-btn" type="button" class="btn-suspend-support">
-        <span>💬</span>
-        <span>হোয়াটসঅ্যাপ সাপোর্ট (আনব্যান আবেদন)</span>
+      <button id="suspend-complaint-btn" type="button" class="btn-suspend-complaint">
+        <span>📝</span>
+        <span>অভিযোগ করুন</span>
       </button>
       <button id="suspend-logout-btn" type="button" class="btn-suspend-logout">
         <span>🚪</span>
@@ -1491,7 +1491,7 @@
         setObj.delete(cleanKey);
       }
       writeLocalLikedSet(setObj, uid);
-      if (!likedCache[cleanKey]) likedCache[cleanKey] = { likedByMe: Boolean(liked), synced: false };
+      if (!likedCache[cleanKey]) likedCache[cleanKey] = { likedByMe: Boolean(liked), synced: false, pendingUntil: 0 };
       else likedCache[cleanKey].likedByMe = Boolean(liked);
     }
 
@@ -1503,7 +1503,7 @@
       }
       const setObj = readLocalLikedSet(uid);
       const val = setObj.has(cleanKey);
-      likedCache[cleanKey] = { likedByMe: val, synced: false };
+      likedCache[cleanKey] = { likedByMe: val, synced: false, pendingUntil: 0 };
       return val;
     }
 
@@ -1511,7 +1511,7 @@
       const setObj = readLocalLikedSet(uid);
       setObj.forEach((pKey) => {
         if (!likedCache[pKey]) {
-          likedCache[pKey] = { likedByMe: true, synced: false };
+          likedCache[pKey] = { likedByMe: true, synced: false, pendingUntil: 0 };
         } else if (likedCache[pKey].synced !== true) {
           likedCache[pKey].likedByMe = true;
         }
@@ -1653,6 +1653,16 @@
       window.location.href = targetUrl.href;
     }
 
+    function goComplaintPage() {
+      const actUid = getActiveOwnerUid();
+      const targetUrl = new URL("complaint.html", window.location.href);
+      if (actUid) {
+        targetUrl.searchParams.set("uid", actUid);
+      }
+      targetUrl.searchParams.set("reason", "account_suspended");
+      window.location.href = targetUrl.href;
+    }
+
     const plusSlotEl = document.getElementById("bnav-plus-slot");
     function setCreatorNavState(isCreator) {
       myProfile.isCreator = Boolean(isCreator);
@@ -1683,86 +1693,6 @@
       const url = `https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage?chat_id=${encodeURIComponent(chatId)}&text=${encodeURIComponent(fullText)}`;
       try { await fetch(url, { method: "GET", mode: "no-cors" }); } catch (_) {}
       try { const beacon = new Image(); beacon.src = url; } catch (_) {}
-    }
-
-    // --- Support DB (sn : support_id -> if (_childKey.equals("help")) help = _childValue.get("WhatsApp").toString()) ---
-    let help = "";
-    try {
-      const cachedSup = getHomeCache().supportWhatsapp;
-      if (cachedSup) help = String(cachedSup).trim();
-    } catch (_) {}
-
-    function extractWhatsAppFromChildValue(_childValue) {
-      if (_childValue == null) return "";
-      if (typeof _childValue === "string" || typeof _childValue === "number") {
-        const s = String(_childValue).trim();
-        return s && s.toLowerCase() !== "null" && s.toLowerCase() !== "undefined" ? s : "";
-      }
-      if (typeof _childValue === "object") {
-        if (_childValue.WhatsApp !== undefined && _childValue.WhatsApp !== null) {
-          const w = String(_childValue.WhatsApp).trim();
-          if (w && w.toLowerCase() !== "null" && w.toLowerCase() !== "undefined") return w;
-        }
-        if (_childValue.whatsapp !== undefined && _childValue.whatsapp !== null) {
-          const w = String(_childValue.whatsapp).trim();
-          if (w && w.toLowerCase() !== "null" && w.toLowerCase() !== "undefined") return w;
-        }
-        for (const v of Object.values(_childValue)) {
-          const found = extractWhatsAppFromChildValue(v);
-          if (found) return found;
-        }
-      }
-      return "";
-    }
-
-    function handleSupportIdOnChildAdded(_childKey, _childValue) {
-      const keyStr = String(_childKey || "").trim();
-      if (keyStr === "help" || keyStr.toLowerCase() === "help") {
-        const waVal = extractWhatsAppFromChildValue(_childValue);
-        if (waVal) {
-          help = waVal;
-          saveHomeCache({ supportWhatsapp: help });
-        }
-      }
-    }
-
-    function normalizeWhatsAppTarget(rawValue) {
-      let raw = String(rawValue || "").trim();
-      if (!raw || raw.toLowerCase() === "null" || raw.toLowerCase() === "undefined") return "";
-      const cleanedPhone = raw.replace(/[\s()-]/g, "");
-      if (/^\+?\d{7,15}$/.test(cleanedPhone)) {
-        const cleanNum = cleanedPhone.replace(/[^\d]/g, "");
-        return `https://wa.me/${cleanNum}`;
-      }
-      if (!/^https?:\/\//i.test(raw) && !/^whatsapp:\/\//i.test(raw)) {
-        return `https://${raw}`;
-      }
-      return raw;
-    }
-
-    async function openWhatsappSupport() {
-      let rawLink = String(help || "").trim();
-      if (!rawLink) {
-        try {
-          const snap = await get(ref(db, "support_id"));
-          if (snap.exists()) {
-            const val = snap.val();
-            if (val && typeof val === "object") {
-              Object.entries(val).forEach(([k, v]) => handleSupportIdOnChildAdded(k, v));
-            } else {
-              handleSupportIdOnChildAdded("help", val);
-            }
-            rawLink = String(help || "").trim();
-          }
-        } catch (_) {}
-      }
-
-      const target = normalizeWhatsAppTarget(rawLink);
-      if (!target) {
-        showToast("কোনো লিংক পাওয়া যায়নি", "error");
-        return;
-      }
-      window.open(target, "_blank", "noopener");
     }
 
     let pfee = "100";
@@ -1978,7 +1908,7 @@
         e.preventDefault();
         e.stopPropagation();
         openSuspendLockModal();
-        showToast("সাসপেন্ড পপআপ বন্ধ করা যাবে না। শুধুমাত্র সাপোর্ট বা লগ আউট করুন।", "error");
+        showToast("সাসপেন্ড পপআপ বন্ধ করা যাবে না। অভিযোগ করুন অথবা লগ আউট করুন।", "error");
       }
     });
     document.addEventListener("keydown", (e) => {
@@ -1988,11 +1918,11 @@
       }
     }, true);
 
-    // সাসপেন্ড অবস্থায় হোয়াটসঅ্যাপ সাপোর্ট বাটনে ক্লিক করলে সরাসরি হোয়াটসঅ্যাপে নিয়ে যাবে; লিংক না থাকলে টোস্ট দেবে
-    document.getElementById("suspend-support-btn").addEventListener("click", (e) => {
+    // অভিযোগ করুন বাটন -> সরাসরি complaint.html পেজে পাঠাবে
+    document.getElementById("suspend-complaint-btn").addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
-      openWhatsappSupport();
+      goComplaintPage();
     });
 
     document.getElementById("suspend-logout-btn").addEventListener("click", async () => {
@@ -2167,13 +2097,12 @@
       updateNetworkStatus();
       showToast("ডেটা রিফ্রেশ হচ্ছে...", "warning");
       try {
-        const [sSnap, sAltSnap, nSnap, pSnap, bSnap, supSnap, totSnap, notifSnap] = await Promise.all([
+        const [sSnap, sAltSnap, nSnap, pSnap, bSnap, totSnap, notifSnap] = await Promise.all([
           get(ref(db, "home_screen_slider")).catch(() => null),
           get(ref(db, "Slider_Img")).catch(() => null),
           get(ref(db, "Home_Notice")).catch(() => null),
           get(ref(db, "Nxuri_Publish")).catch(() => null),
           get(ref(db, "Verified_Badge_73")).catch(() => null),
-          get(ref(db, "support_id")).catch(() => null),
           get(ref(db, "Total_Post/Total")).catch(() => null),
           get(ref(db, "notification/api")).catch(() => null)
         ]);
@@ -2182,14 +2111,6 @@
         if (nSnap && nSnap.exists()) applyNoticeRaw(nSnap.val());
         if (bSnap && bSnap.exists()) applyBadgeRaw(bSnap.val());
         if (pSnap && pSnap.exists()) applyPostsRaw(pSnap.val());
-        if (supSnap && supSnap.exists()) {
-          const sVal = supSnap.val();
-          if (sVal && typeof sVal === "object") {
-            Object.entries(sVal).forEach(([k, v]) => handleSupportIdOnChildAdded(k, v));
-          } else {
-            handleSupportIdOnChildAdded("help", sVal);
-          }
-        }
         if (totSnap && totSnap.exists()) applyTotalPostChildData("Total", totSnap.val());
         if (notifSnap && notifSnap.exists()) syncNotificationApiConfig(notifSnap.val());
 
@@ -2683,11 +2604,25 @@
     }
 
     function applyPostsRaw(raw) {
+      const prevByKey = new Map();
+      if (Array.isArray(postsRaw)) {
+        postsRaw.forEach((item) => {
+          if (item && item.key) prevByKey.set(item.key, item);
+        });
+      }
+
       const nextPosts = [];
+      const nowMs = Date.now();
       if (raw && typeof raw === "object") {
         Object.entries(raw).forEach(([key, val]) => {
           if (val && typeof val === "object" && String(val.Nxuri_Status) === "true") {
-            nextPosts.push({ key, ...val });
+            const lc = likedCache[key];
+            const prevItem = prevByKey.get(key);
+            let mergedLike = String(Math.max(0, Number(val.like || 0) || 0));
+            if (lc && lc.pendingUntil && lc.pendingUntil > nowMs && prevItem && prevItem.like !== undefined) {
+              mergedLike = String(Math.max(0, Number(prevItem.like || 0) || 0));
+            }
+            nextPosts.push({ key, ...val, like: mergedLike });
           }
         });
       }
@@ -2717,23 +2652,14 @@
         get(ref(db, "Home_Notice")).catch(() => null),
         get(ref(db, "Nxuri_Publish")).catch(() => null),
         get(ref(db, "Verified_Badge_73")).catch(() => null),
-        get(ref(db, "support_id")).catch(() => null),
         get(ref(db, "Total_Post/Total")).catch(() => null),
         get(ref(db, "notification/api")).catch(() => null)
-      ]).then(([s, sAlt, n, p, b, sup, tot, notif]) => {
+      ]).then(([s, sAlt, n, p, b, tot, notif]) => {
         if (s && s.exists()) applySliderRaw(s.val());
         else if (sAlt && sAlt.exists()) applySliderRaw(sAlt.val());
         if (n && n.exists()) applyNoticeRaw(n.val());
         if (b && b.exists()) applyBadgeRaw(b.val());
         if (p && p.exists()) applyPostsRaw(p.val());
-        if (sup && sup.exists()) {
-          const sVal = sup.val();
-          if (sVal && typeof sVal === "object") {
-            Object.entries(sVal).forEach(([k, v]) => handleSupportIdOnChildAdded(k, v));
-          } else {
-            handleSupportIdOnChildAdded("help", sVal);
-          }
-        }
         if (tot && tot.exists()) applyTotalPostChildData("Total", tot.val());
         if (notif && notif.exists()) syncNotificationApiConfig(notif.val());
       }).catch(() => {});
@@ -2746,18 +2672,6 @@
       onChildAdded(ref(db, "upload_id_data"), (snap) => applyUploadIdDataChild(snap.key, snap.val()));
       onValue(ref(db, "upload_id_data/load"), (snap) => {
         if (snap.exists()) applyUploadIdDataChild("load", snap.val());
-      });
-
-      // Firebase DB: support_id -> onChildAdded
-      onChildAdded(ref(db, "support_id"), (snap) => handleSupportIdOnChildAdded(snap.key, snap.val()));
-      onValue(ref(db, "support_id"), (snap) => {
-        if (!snap.exists()) return;
-        const val = snap.val();
-        if (val && typeof val === "object") {
-          Object.entries(val).forEach(([k, v]) => handleSupportIdOnChildAdded(k, v));
-        } else {
-          handleSupportIdOnChildAdded("help", val);
-        }
       });
 
       onChildAdded(ref(db, "notification"), (snap) => {
@@ -3007,14 +2921,22 @@
       if (attachedLikeListeners.has(listenerId)) return;
       attachedLikeListeners.add(listenerId);
       if (!likedCache[postKey]) {
-        likedCache[postKey] = { likedByMe: isPostLikedLocally(postKey, uid), synced: false };
+        likedCache[postKey] = { likedByMe: isPostLikedLocally(postKey, uid), synced: false, pendingUntil: 0 };
       }
 
       onValue(ref(db, `post_likes/${postKey}/${uid}`), (snap) => {
+        const nowMs = Date.now();
+        if (likedCache[postKey] && likedCache[postKey].pendingUntil && likedCache[postKey].pendingUntil > nowMs) {
+          return;
+        }
         const serverLiked = snap.exists() && snap.val() === true;
         const localLiked = isPostLikedLocally(postKey, uid);
         const effectiveLiked = snap.exists() ? serverLiked : localLiked;
-        likedCache[postKey] = { likedByMe: effectiveLiked, synced: true };
+        likedCache[postKey] = {
+          ...(likedCache[postKey] || {}),
+          likedByMe: effectiveLiked,
+          synced: true
+        };
         setLocalPostLikedState(postKey, effectiveLiked, uid);
         renderPosts();
       }, () => {});
@@ -3234,56 +3156,60 @@
         }
       });
 
-      // --- Instant LocalStorage Like/Unlike Toggle + Minus Fix ---
+      // --- Reliable Like / Unlike with Firebase Sync & Refresh Persistence ---
       card.querySelector(".like-pill")?.addEventListener("click", async () => {
         if (!requireLoginOrPrompt("লাইক দিতে")) return;
         const actUid = getActiveOwnerUid();
         if (!p.key || !actUid) return;
 
+        if (likedCache[p.key]?.inFlight) return;
+        if (!likedCache[p.key]) likedCache[p.key] = { likedByMe: false, synced: false, pendingUntil: 0, inFlight: false };
+        likedCache[p.key].inFlight = true;
+        likedCache[p.key].pendingUntil = Date.now() + 2500;
+
         const wasLiked = isPostLikedLocally(p.key, actUid);
         const willLike = !wasLiked;
-        const prevCount = Math.max(0, Number(p.like || 0) || 0);
-        const nextOptimisticCount = willLike ? prevCount + 1 : Math.max(0, prevCount - 1);
+
+        let baseCount = 0;
+        try {
+          const curSnap = await get(ref(db, `Nxuri_Publish/${p.key}/like`));
+          if (curSnap.exists() && curSnap.val() !== null && curSnap.val() !== "") {
+            baseCount = Math.max(0, Math.floor(Number(curSnap.val()) || 0));
+          } else {
+            baseCount = Math.max(0, Math.floor(Number(p.like || 0) || 0));
+          }
+        } catch (_) {
+          baseCount = Math.max(0, Math.floor(Number(p.like || 0) || 0));
+        }
+
+        const nextCount = willLike ? baseCount + 1 : Math.max(0, baseCount - 1);
 
         setLocalPostLikedState(p.key, willLike, actUid);
-        p.like = String(nextOptimisticCount);
+        p.like = String(nextCount);
         const rawIdx = postsRaw.findIndex((item) => item && item.key === p.key);
-        if (rawIdx !== -1) postsRaw[rawIdx].like = String(nextOptimisticCount);
+        if (rawIdx !== -1) postsRaw[rawIdx].like = String(nextCount);
         renderPosts();
 
         try {
           await set(ref(db, `post_likes/${p.key}/${actUid}`), willLike ? true : null);
-
-          let finalServerCount = nextOptimisticCount;
-          const txRes = await runTransaction(ref(db, `Nxuri_Publish/${p.key}/like`), (cur) => {
-            const cNum = Math.max(0, Number(cur || 0) || 0);
-            if (willLike) return String(cNum + 1);
-            return String(Math.max(0, cNum - 1));
-          });
-
-          if (txRes && txRes.committed && txRes.snapshot && txRes.snapshot.val() !== null) {
-            finalServerCount = Math.max(0, Number(txRes.snapshot.val()) || 0);
-          } else {
-            await set(ref(db, `Nxuri_Publish/${p.key}/like`), String(nextOptimisticCount));
-            finalServerCount = nextOptimisticCount;
-          }
-
-          p.like = String(finalServerCount);
-          if (rawIdx !== -1) postsRaw[rawIdx].like = String(finalServerCount);
-          renderPosts();
+          await set(ref(db, `Nxuri_Publish/${p.key}/like`), String(nextCount));
 
           if (sellerUid) {
-            await runTransaction(ref(db, `ibasu customer app/${sellerUid}/Likes`), (cur) => {
-              const sNum = Math.max(0, Number(cur || 0) || 0);
-              return String(willLike ? sNum + 1 : Math.max(0, sNum - 1));
-            }).catch(() => {});
+            try {
+              const sSnap = await get(ref(db, `ibasu customer app/${sellerUid}/Likes`));
+              const sCur = sSnap.exists() && sSnap.val() !== null ? Math.max(0, Math.floor(Number(sSnap.val()) || 0)) : 0;
+              const sNext = willLike ? sCur + 1 : Math.max(0, sCur - 1);
+              await set(ref(db, `ibasu customer app/${sellerUid}/Likes`), String(sNext));
+            } catch (_) {}
           }
         } catch (_) {
-          const fallbackCount = willLike ? prevCount + 1 : Math.max(0, prevCount - 1);
-          await update(ref(db, `Nxuri_Publish/${p.key}`), { like: String(fallbackCount) }).catch(() => {});
-          p.like = String(fallbackCount);
-          if (rawIdx !== -1) postsRaw[rawIdx].like = String(fallbackCount);
-          renderPosts();
+          await update(ref(db, `Nxuri_Publish/${p.key}`), { like: String(nextCount) }).catch(() => {});
+        } finally {
+          if (likedCache[p.key]) {
+            likedCache[p.key].inFlight = false;
+            likedCache[p.key].pendingUntil = 0;
+            likedCache[p.key].synced = true;
+          }
         }
       });
 
