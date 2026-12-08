@@ -286,7 +286,7 @@
       margin-top: 8px;
     }
 
-    /* BOTTOM NAVIGATION */
+    /* DYNAMIC 4-COL / 5-COL BOTTOM NAVIGATION */
     .bottom-nav {
       position: fixed;
       left: 0;
@@ -298,8 +298,9 @@
       height: 62px;
       background: #ffffff;
       border-top: 1px solid #e2e8f0;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
       z-index: 30;
       box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.06);
     }
@@ -310,6 +311,8 @@
       }
     }
     .nav-item {
+      flex: 1 1 0;
+      min-width: 0;
       border: none;
       background: transparent;
       display: flex;
@@ -317,7 +320,7 @@
       align-items: center;
       justify-content: center;
       gap: 2px;
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 600;
       color: #475569;
       cursor: pointer;
@@ -325,6 +328,28 @@
     .nav-item.active {
       color: #2563eb;
       font-weight: 800;
+    }
+    .nav-plus-slot {
+      flex: 0 0 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-center-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.28);
     }
   </style>
 </head>
@@ -397,8 +422,8 @@
       </div>
     </div>
 
-    <!-- Bottom Navigation -->
-    <div class="bottom-nav">
+    <!-- Bottom Navigation (4 cols when Creator=false, 5 cols with + when Creator=true) -->
+    <div id="bottom-nav" class="bottom-nav">
       <button id="bnav-home" type="button" class="nav-item">
         <span>🏠</span>
         <span>হোম</span>
@@ -407,8 +432,8 @@
         <span>💰</span>
         <span>ওয়ালেট</span>
       </button>
-      <div style="display:flex;align-items:center;justify-content:center;">
-        <span style="font-size:10px;color:#94a3b8;">Bazaar</span>
+      <div id="bnav-plus-slot" class="nav-plus-slot hidden">
+        <button id="bnav-plus" type="button" class="nav-center-btn" title="আইডি আপলোড">+</button>
       </div>
       <button id="bnav-shop" type="button" class="nav-item">
         <span>🛍️</span>
@@ -454,6 +479,19 @@
     const db = getDatabase(app);
     setPersistence(auth, browserLocalPersistence).catch(() => {});
 
+    function goPage(fileName) {
+      window.location.href = new URL(fileName, window.location.href).href;
+    }
+
+    const plusSlotEl = document.getElementById("bnav-plus-slot");
+    function setCreatorNavState(isCreator) {
+      if (isCreator) {
+        plusSlotEl.classList.remove("hidden");
+      } else {
+        plusSlotEl.classList.add("hidden");
+      }
+    }
+
     const floatingToastEl = document.getElementById("floating-toast");
     let floatingToastTimer = null;
 
@@ -475,15 +513,27 @@
     let setWDL = "true";
     let currentWithdrawLockUntil = 0;
 
-    let currentPendingShown = 0;
-    let currentWithdrawShown = 0;
+    const WALLET_CACHE_KEY = "wallet_instant_cache_v1";
+    function getWalletCache() {
+      try { return JSON.parse(localStorage.getItem(WALLET_CACHE_KEY) || "{}"); } catch (_) { return {}; }
+    }
+    function saveWalletCache(partial) {
+      try {
+        const cur = getWalletCache();
+        localStorage.setItem(WALLET_CACHE_KEY, JSON.stringify({ ...cur, ...partial }));
+      } catch (_) {}
+    }
+
+    const cachedW = getWalletCache();
+    let currentPendingShown = Math.max(0, Math.floor(Number(cachedW.pending || 0) || 0));
+    let currentWithdrawShown = Math.max(0, Math.floor(Number(cachedW.balance || 0) || 0));
     let isFirstPendingLoad = true;
     let isFirstWithdrawLoad = true;
     let pendingAnimRaf = null;
     let withdrawAnimRaf = null;
     let lockCountdownInterval = null;
 
-    let walletSlides = [];
+    let walletSlides = Array.isArray(cachedW.slides) ? cachedW.slides : [];
     let walletSlideIndex = 0;
     let walletSlideTimer = null;
     let walletListenersStarted = false;
@@ -530,6 +580,19 @@
       }
     }
 
+    setCreatorNavState(Boolean(cachedW.isCreator));
+    if (cachedW.isCreator) {
+      document.getElementById("pending_bal_box")?.classList.remove("hidden");
+      document.getElementById("linear117")?.classList.remove("hidden");
+    }
+    if (typeof cachedW.notice === "string" && cachedW.notice.trim()) {
+      document.getElementById("textview40").textContent = cachedW.notice.trim();
+      document.getElementById("linear109")?.classList.remove("hidden");
+    }
+    applyPendingMeterVisuals();
+    applyWithdrawMeterVisuals();
+    if (walletSlides.length) renderWalletSlider();
+
     function animateValue(fromVal, toVal, isPending) {
       if (isPending && pendingAnimRaf) cancelAnimationFrame(pendingAnimRaf);
       if (!isPending && withdrawAnimRaf) cancelAnimationFrame(withdrawAnimRaf);
@@ -555,7 +618,7 @@
       }
 
       const diff = Math.abs(toVal - fromVal);
-      const duration = Math.min(1800, Math.max(450, diff * 4));
+      const duration = Math.min(900, Math.max(250, diff * 2));
       const startTime = performance.now();
 
       const step = (now) => {
@@ -662,19 +725,22 @@
     });
 
     document.getElementById("wallet-back-home-btn").addEventListener("click", () => {
-      window.location.href = "kjmaf.html";
+      goPage("kjmaf.html");
     });
     document.getElementById("bnav-home").addEventListener("click", () => {
-      window.location.href = "kjmaf.html";
+      goPage("kjmaf.html");
     });
     document.getElementById("bnav-wallet").addEventListener("click", () => {
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
+    document.getElementById("bnav-plus").addEventListener("click", () => {
+      goPage("kjmaf.html");
+    });
     document.getElementById("bnav-shop").addEventListener("click", () => {
-      window.location.href = "kjmaf.html";
+      goPage("shop.html");
     });
     document.getElementById("bnav-account").addEventListener("click", () => {
-      window.location.href = "kjmaf.html";
+      goPage("menu.html");
     });
 
     function applyWalletUserData(uid, d) {
@@ -688,6 +754,13 @@
       const targetPending = Math.max(0, Math.floor(Number(pendStr) || 0));
       const targetWithdraw = Math.max(0, Math.floor(Number(balStr) || 0));
 
+      saveWalletCache({
+        pending: targetPending,
+        balance: targetWithdraw,
+        isCreator
+      });
+
+      setCreatorNavState(isCreator);
       animateValue(currentPendingShown, targetPending, true);
       animateValue(currentWithdrawShown, targetWithdraw, false);
 
@@ -737,7 +810,59 @@
       }
     }
 
+    function applyWalletNotice(val) {
+      if (!val || typeof val !== "object") return;
+      const hm = val["Hm Notice"] || val.Hm_Notice || val;
+      if (hm && typeof hm === "object") {
+        const admNotice = String(hm["Adm Notice"] ?? "").trim();
+        const wNoticeEl = document.getElementById("textview40");
+        const wNoticeBox = document.getElementById("linear109");
+        saveWalletCache({ notice: admNotice });
+        if (admNotice === "") {
+          if (wNoticeBox) wNoticeBox.classList.add("hidden");
+        } else {
+          if (wNoticeEl) wNoticeEl.textContent = admNotice;
+          if (wNoticeBox) wNoticeBox.classList.remove("hidden");
+        }
+      }
+    }
+
+    function applyWalletSlidesRaw(raw) {
+      const nextSlides = [];
+      if (raw && typeof raw === "object") {
+        const entries = Array.isArray(raw) ? raw : Object.values(raw);
+        entries.forEach((item) => {
+          if (item && typeof item === "object") {
+            const imgUrl = String(item["img url"] || item.img_url || item.image || item.img || "").trim();
+            const actUrl = String(item["activity url"] || item.activity_url || item.url || item.link || "").trim();
+            if (imgUrl) nextSlides.push({ imgUrl, actUrl });
+          }
+        });
+      }
+      walletSlides = nextSlides;
+      saveWalletCache({ slides: nextSlides });
+      renderWalletSlider();
+    }
+
     function startWalletListeners() {
+      if (walletListenersStarted) return;
+      walletListenersStarted = true;
+
+      get(ref(db, "service_active/Service")).then((s) => {
+        if (s.exists() && typeof s.val() === "object") {
+          if (s.val().AddMoney != null) setadm = String(s.val().AddMoney).trim();
+          if (s.val().Withraw != null) setWth = String(s.val().Withraw).trim();
+        }
+      }).catch(() => {});
+
+      get(ref(db, "Home_Notice")).then((s) => {
+        if (s.exists()) applyWalletNotice(s.val());
+      }).catch(() => {});
+
+      get(ref(db, "Slider_Img")).then((s) => {
+        if (s.exists()) applyWalletSlidesRaw(s.val());
+      }).catch(() => {});
+
       onChildAdded(ref(db, "service_active"), (snap) => {
         if (snap.key && snap.key.trim() === "Service" && snap.val() && typeof snap.val() === "object") {
           if (snap.val().AddMoney != null) setadm = String(snap.val().AddMoney).trim();
@@ -752,33 +877,14 @@
       });
 
       onChildAdded(ref(db, "Home_Notice"), (snap) => {
-        if (snap.key === "Hm Notice" && snap.val() && typeof snap.val() === "object") {
-          const admNotice = String(snap.val()["Adm Notice"] ?? "").trim();
-          const wNoticeEl = document.getElementById("textview40");
-          const wNoticeBox = document.getElementById("linear109");
-          if (admNotice === "") {
-            if (wNoticeBox) wNoticeBox.classList.add("hidden");
-          } else {
-            if (wNoticeEl) wNoticeEl.textContent = admNotice;
-            if (wNoticeBox) wNoticeBox.classList.remove("hidden");
-          }
-        }
+        if (snap.key === "Hm Notice") applyWalletNotice({ "Hm Notice": snap.val() });
+      });
+      onValue(ref(db, "Home_Notice"), (snap) => {
+        if (snap.exists()) applyWalletNotice(snap.val());
       });
 
       onValue(ref(db, "Slider_Img"), (snap) => {
-        const raw = snap.val();
-        walletSlides = [];
-        if (raw && typeof raw === "object") {
-          const entries = Array.isArray(raw) ? raw : Object.values(raw);
-          entries.forEach((item) => {
-            if (item && typeof item === "object") {
-              const imgUrl = String(item["img url"] || item.img_url || item.image || item.img || "").trim();
-              const actUrl = String(item["activity url"] || item.activity_url || item.url || item.link || "").trim();
-              if (imgUrl) walletSlides.push({ imgUrl, actUrl });
-            }
-          });
-        }
-        renderWalletSlider();
+        applyWalletSlidesRaw(snap.val());
       });
     }
 
@@ -798,12 +904,12 @@
         return;
       }
       box.classList.remove("hidden");
-      walletSlideIndex = walletSlideIndex % walletSlides.length;
+      walletSlideIndex = ((walletSlideIndex % walletSlides.length) + walletSlides.length) % walletSlides.length;
 
       const showAt = (idx) => {
         walletSlideIndex = ((idx % walletSlides.length) + walletSlides.length) % walletSlides.length;
         const slide = walletSlides[walletSlideIndex];
-        imgEl.src = slide.imgUrl;
+        imgEl.setAttribute("src", slide.imgUrl);
         imgEl.onclick = () => {
           if (slide.actUrl) window.open(slide.actUrl, "_blank", "noopener");
         };
@@ -815,7 +921,13 @@
           const b = document.createElement("button");
           b.type = "button";
           b.className = "dot" + (idx === walletSlideIndex ? " active" : "");
-          b.addEventListener("click", () => showAt(idx));
+          b.addEventListener("click", () => {
+            showAt(idx);
+            if (walletSlideTimer) {
+              clearInterval(walletSlideTimer);
+              walletSlideTimer = setInterval(() => showAt(walletSlideIndex + 1), 3500);
+            }
+          });
           indEl.appendChild(b);
         });
       }
@@ -826,20 +938,24 @@
       }
     }
 
+    startWalletListeners();
+
+    let attachedUidListener = null;
     onAuthStateChanged(auth, async (user) => {
-      if (!walletListenersStarted) {
-        startWalletListeners();
-        walletListenersStarted = true;
-      }
       if (user) {
         try {
           const snap = await get(ref(db, `ibasu customer app/${user.uid}`));
           if (snap.exists()) applyWalletUserData(user.uid, snap.val());
         } catch (_) {}
-        onValue(ref(db, `ibasu customer app/${user.uid}`), (snap) => {
-          if (snap.exists()) applyWalletUserData(user.uid, snap.val());
-        });
+
+        if (attachedUidListener !== user.uid) {
+          attachedUidListener = user.uid;
+          onValue(ref(db, `ibasu customer app/${user.uid}`), (snap) => {
+            if (snap.exists()) applyWalletUserData(user.uid, snap.val());
+          });
+        }
       } else {
+        setCreatorNavState(false);
         applyPendingMeterVisuals();
         applyWithdrawMeterVisuals();
       }
