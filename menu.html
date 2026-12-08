@@ -374,6 +374,13 @@
       setPersistence(auth, browserSessionPersistence).catch(() => {});
     });
 
+    window.addEventListener("error", (ev) => {
+      console.warn("Menu runtime guarded:", ev && ev.message ? ev.message : ev);
+    });
+    window.addEventListener("unhandledrejection", (ev) => {
+      console.warn("Menu promise guarded:", ev && ev.reason ? ev.reason : ev);
+    });
+
     const ASSET_BASE = "assets/";
     const DEFAULT_USER_AVATAR = `${ASSET_BASE}profile_user.png`;
     const LAST_UID_KEY = "gameid_bazaar_last_uid";
@@ -403,7 +410,9 @@
 
     function resolveAsset(raw, fallback = DEFAULT_USER_AVATAR) {
       const s = String(raw || "").trim();
-      if (!s) return fallback;
+      if (!s || s.toLowerCase() === "null" || s.toLowerCase() === "undefined" || s.toLowerCase() === "false") {
+        return fallback;
+      }
       if (/^(https?:\/\/|data:|blob:)/i.test(s)) return s;
       if (s.startsWith("assets/")) return s;
       return `${ASSET_BASE}${s.replace(/^\/+/, "")}`;
@@ -418,9 +427,17 @@
       return resolveAsset(code, "");
     }
 
+    function isLoggedOutSession() {
+      try {
+        return localStorage.getItem(LOGGED_OUT_FLAG_KEY) === "1";
+      } catch (_) {
+        return false;
+      }
+    }
+
     function getStoredUid() {
       try {
-        if (localStorage.getItem(LOGGED_OUT_FLAG_KEY) === "1") return "";
+        if (isLoggedOutSession()) return "";
         return String(localStorage.getItem(LAST_UID_KEY) || localStorage.getItem(LEGACY_UID_KEY) || "").trim();
       } catch (_) {
         return "";
@@ -441,6 +458,7 @@
       const last = String(dataObj["Last Name"] ?? dataObj.last ?? "").trim();
       const fullName = `${first} ${last}`.trim();
       if (fullName) nameEl.textContent = fullName;
+      else if (!uid) nameEl.textContent = "Guest User";
 
       const prof = String(dataObj["Profile"] ?? dataObj.profile ?? "").trim();
       if (prof && prof.toLowerCase() !== "null") {
@@ -460,17 +478,32 @@
 
       if (dataObj["Balance"] != null) {
         mainBalEl.textContent = `৳${String(dataObj["Balance"]).trim()}`;
+      } else if (!uid) {
+        mainBalEl.textContent = "৳0";
       }
+
       if (dataObj["Withraw Balance"] != null) {
         wdBalEl.textContent = `৳${String(dataObj["Withraw Balance"]).trim()}`;
+      } else if (!uid) {
+        wdBalEl.textContent = "৳0";
       }
+    }
+
+    function clearUserListener() {
+      if (typeof userUnsub === "function") {
+        userUnsub();
+        userUnsub = null;
+      }
+      activeUid = "";
     }
 
     function bindUserListener(uid) {
       const cleanUid = String(uid || "").trim();
-      if (!cleanUid || activeUid === cleanUid) return;
+      if (!cleanUid || isLoggedOutSession()) return;
+      if (activeUid === cleanUid && typeof userUnsub === "function") return;
+
+      clearUserListener();
       activeUid = cleanUid;
-      if (typeof userUnsub === "function") userUnsub();
 
       try {
         const bRaw = localStorage.getItem(BADGE_META_CACHE_KEY);
@@ -518,6 +551,9 @@
         bl = String(vBadge.blue || "").trim();
         rd = String(vBadge.red || "").trim();
         gr = String(vBadge.green || "").trim();
+        try {
+          localStorage.setItem(BADGE_META_CACHE_KEY, JSON.stringify({ blue: bl, red: rd, green: gr }));
+        } catch (_) {}
         if (activeUid) {
           try {
             const uRaw = localStorage.getItem(USER_META_CACHE_KEY);
@@ -528,28 +564,39 @@
       }
     });
 
-    const goPage = (page) => {
-      window.location.href = new URL(page, window.location.href).href;
+    const goPage = (routeName) => {
+      window.location.href = new URL(routeName, window.location.href).href;
     };
 
-    document.getElementById("menu-back-btn").addEventListener("click", () => goPage("kajmaf838.html"));
-    document.getElementById("menu-go-home").addEventListener("click", () => goPage("kajmaf838.html"));
-    document.getElementById("menu-go-shop").addEventListener("click", () => goPage("shop.html"));
-    document.getElementById("menu-go-wallet").addEventListener("click", () => goPage("wallet.html"));
+    document.getElementById("menu-back-btn").addEventListener("click", () => goPage("./HomePage"));
+    document.getElementById("menu-go-home").addEventListener("click", () => goPage("./HomePage"));
+    document.getElementById("menu-go-shop").addEventListener("click", () => goPage("./ShopPage"));
+    document.getElementById("menu-go-wallet").addEventListener("click", () => goPage("./WalletPage"));
 
-    document.getElementById("bnav_home").addEventListener("click", () => goPage("kajmaf838.html"));
-    document.getElementById("bnav_wallet").addEventListener("click", () => goPage("wallet.html"));
-    document.getElementById("bnav_shop").addEventListener("click", () => goPage("shop.html"));
+    document.getElementById("bnav_home").addEventListener("click", () => goPage("./HomePage"));
+    document.getElementById("bnav_wallet").addEventListener("click", () => goPage("./WalletPage"));
+    document.getElementById("bnav_shop").addEventListener("click", () => goPage("./ShopPage"));
     document.getElementById("bnav_account").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 
     document.getElementById("menu-copy-uid").addEventListener("click", () => {
-      if (!activeUid) {
+      const targetUid = activeUid || getStoredUid();
+      if (!targetUid) {
         showToast("কোনো UID পাওয়া যায়নি", "warning");
         return;
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(activeUid).catch(() => {});
+        navigator.clipboard.writeText(targetUid).catch(() => {});
       }
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = targetUid;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch (_) {}
       showToast("UID কপি হয়েছে!", "success");
     });
 
@@ -559,15 +606,18 @@
         localStorage.removeItem(LAST_UID_KEY);
         localStorage.removeItem(LEGACY_UID_KEY);
       } catch (_) {}
+      clearUserListener();
+      renderProfileData("", {});
       try {
         await signOut(auth);
       } catch (_) {}
       showToast("লগআউট সম্পন্ন হয়েছে", "success");
-      setTimeout(() => goPage("kajmaf838.html"), 400);
+      setTimeout(() => goPage("./HomePage"), 400);
     });
 
     const bootUid = getStoredUid();
     if (bootUid) bindUserListener(bootUid);
+    else renderProfileData("", {});
 
     onAuthStateChanged(auth, (user) => {
       if (user && user.uid) {
@@ -578,6 +628,9 @@
           localStorage.setItem(LEGACY_UID_KEY, uid);
         } catch (_) {}
         bindUserListener(uid);
+      } else if (isLoggedOutSession()) {
+        clearUserListener();
+        renderProfileData("", {});
       }
     });
   </script>
