@@ -1383,7 +1383,106 @@
     const POST_LIMIT_PREFS_KEY = "id_upload_prefs_v1";
     const HOME_CACHE_KEY = "kjmaf_home_cache_v2";
     const LAST_UID_KEY = "active_auth_uid_v1";
+    const DEVICE_ID_KEY = "kjmaf_device_id_v1";
     const LOCAL_LIKES_PREFIX = "kjmaf_liked_posts_v1_";
+
+    // --- Core Java / Android Parity Variables & Maps ---
+    const isBuyingInProgress = [false];
+    let Total = "0";
+    let Mn = "0";
+    let setWbln = "0";
+    let pro = "";
+    let fn = "";
+    let ln = "";
+    let setBYL = "true";
+    let setCHT = "true";
+    let help = "";
+    let day = "0";
+    let pose = "0";
+    let co = "0";
+    let pfee = "100";
+    let stet = "";
+    let dis = "";
+    let isUploadCheckBusy = false;
+    let isPostUploadBusy = false;
+    let connect = "";
+    let pt0Value = "0";
+    let mnValue = "0";
+    let nkValue = "";
+    let pikValue = "";
+    let numValue = "";
+    let Device_Id = "";
+    let isManuallyHidden = false;
+    let wasSliderVisibleBeforeSearch = true;
+    let postion = 0;
+    let number = 0;
+    const listmap = [];
+    let currentTime = 0;
+    let LiveTime = "";
+    let ky = "";
+    const m = {};
+    const ur = {};
+    const map = {};
+    const textview1 = { text: "", setText(v) { this.text = String(v ?? ""); }, getText() { return this.text; } };
+    const calendar = {
+      _date: new Date(),
+      add(field, amount) {
+        if (field === "DAY_OF_MONTH") {
+          this._date = new Date(this._date.getTime() + (Number(amount) || 0) * 24 * 60 * 60 * 1000);
+        }
+      },
+      get(field) {
+        if (field === "YEAR") return this._date.getFullYear();
+        if (field === "MONTH") return this._date.getMonth();
+        if (field === "DAY_OF_MONTH") return this._date.getDate();
+        if (field === "HOUR_OF_DAY") return this._date.getHours();
+        if (field === "MINUTE") return this._date.getMinutes();
+        if (field === "SECOND") return this._date.getSeconds();
+        return 0;
+      },
+      getTime() { return this._date; }
+    };
+    const c = { getTime() { return new Date(); } };
+    const cl = { getTime() { return new Date(); } };
+
+    const vb = {};
+    const Pt = {};
+    const Nkm = {};
+    const Km = {};
+    const followingSellerUids = new Set();
+
+    function resolveDeviceId() {
+      if (Device_Id && String(Device_Id).trim() !== "") return String(Device_Id).trim();
+      try {
+        let savedDev = localStorage.getItem(DEVICE_ID_KEY);
+        if (!savedDev || !savedDev.trim()) {
+          savedDev = "web_" + (navigator.userAgent || "dev").replace(/\W+/g, "").slice(0, 12) + "_" + Math.random().toString(36).slice(2, 8);
+          localStorage.setItem(DEVICE_ID_KEY, savedDev);
+        }
+        Device_Id = savedDev.trim();
+        return Device_Id;
+      } catch (_) {
+        Device_Id = "web_default_device";
+        return Device_Id;
+      }
+    }
+    resolveDeviceId();
+
+    function refreshLiveClockVars() {
+      const nowObj = new Date();
+      c._now = nowObj;
+      cl._now = nowObj;
+      calendar._date = new Date(nowObj.getTime());
+      const yyyy = String(nowObj.getFullYear());
+      const MM = String(nowObj.getMonth() + 1).padStart(2, "0");
+      const dd = String(nowObj.getDate()).padStart(2, "0");
+      const HH = String(nowObj.getHours()).padStart(2, "0");
+      const mm = String(nowObj.getMinutes()).padStart(2, "0");
+      const ss = String(nowObj.getSeconds()).padStart(2, "0");
+      LiveTime = `${yyyy}${MM}${dd}${HH}${mm}${ss}`;
+      currentTime = Number(LiveTime) || 0;
+    }
+    refreshLiveClockVars();
 
     function resolveAvatar(url) {
       const u = String(url || "").trim();
@@ -1695,21 +1794,6 @@
       try { const beacon = new Image(); beacon.src = url; } catch (_) {}
     }
 
-    let pfee = "100";
-    let pose = "0";
-    let day = "0";
-    let co = "0";
-    let stet = "";
-    let dis = "";
-    let isUploadCheckBusy = false;
-    let isPostUploadBusy = false;
-    let connect = "";
-    let pt0Value = "0";
-    let mnValue = "0";
-    let nkValue = "";
-    let pikValue = "";
-    let numValue = "";
-
     function formatPostTime(d) {
       const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
       const dd = String(d.getDate()).padStart(2, "0");
@@ -1724,24 +1808,38 @@
       return `${dd}-${mmm}-${yyyy}  ${hh}:${mm}:${ss} ${ampm}`;
     }
 
+    function formatCompactDateTime14(d) {
+      const yyyy = String(d.getFullYear()).padStart(4, "0");
+      const MM = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      const HH = String(d.getHours()).padStart(2, "0");
+      const mm = String(d.getMinutes()).padStart(2, "0");
+      const ss = String(d.getSeconds()).padStart(2, "0");
+      return `${yyyy}${MM}${dd}${HH}${mm}${ss}`;
+    }
+
     function computeExpireFromDayString(dayStr, baseDate = new Date()) {
       const daysNum = Math.max(0, Math.floor(Number(String(dayStr || "0").trim()) || 0));
-      if (daysNum <= 0) {
-        return {
-          days: 0,
-          expireTimestamp: 0,
-          expireDateText: ""
-        };
-      }
       const expMs = baseDate.getTime() + daysNum * 24 * 60 * 60 * 1000;
       const expDate = new Date(expMs);
       return {
         days: daysNum,
         expireTimestamp: expMs,
-        expireDateText: formatPostTime(expDate)
+        expireDateText: formatPostTime(expDate),
+        expiryCompact14: formatCompactDateTime14(expDate)
       };
     }
 
+    // sn : support_id onChildAdded parity
+    function applySupportIdChild(childKey, childVal) {
+      if (childKey === "help" && childVal && typeof childVal === "object") {
+        if (childVal.WhatsApp !== undefined && childVal.WhatsApp !== null) {
+          help = String(childVal.WhatsApp).trim();
+        }
+      }
+    }
+
+    // all_id : Total_Post onChildAdded parity
     function applyTotalPostChildData(childKey, childVal) {
       if (childKey !== "Total" || !childVal || typeof childVal !== "object") return;
       if (childVal.id !== undefined && childVal.id !== null) pose = String(childVal.id).trim();
@@ -1768,6 +1866,7 @@
       if (childVal.Discount !== undefined && childVal.Discount !== null) dis = String(childVal.Discount).trim();
     }
 
+    // cn : id_count onChildAdded parity
     function applyIdCountChild(childKey, childVal, uid) {
       if (!uid || childKey !== uid || !childVal || typeof childVal !== "object") return;
       if (childVal.id !== undefined && childVal.id !== null) co = String(childVal.id).trim();
@@ -1842,6 +1941,9 @@
     let activeUserProfileUnsub = null;
     let activeUserProfileUid = "";
     let badgeAssets = { blue: "", red: "", green: "" };
+    let bl = "";
+    let rd = "";
+    let gr = "";
 
     const usersCache = {};
     const commentsCache = {};
@@ -1970,7 +2072,10 @@
         });
       }
       if (Array.isArray(cached.following)) {
-        cached.following.forEach((uId) => followingCache.add(uId));
+        cached.following.forEach((uId) => {
+          followingCache.add(uId);
+          followingSellerUids.add(uId);
+        });
       }
       if (cached.comments && typeof cached.comments === "object") {
         Object.entries(cached.comments).forEach(([pKey, list]) => {
@@ -1979,9 +2084,14 @@
       }
       if (cached.badges && typeof cached.badges === "object") {
         badgeAssets = { ...badgeAssets, ...cached.badges };
+        bl = badgeAssets.blue || "";
+        rd = badgeAssets.red || "";
+        gr = badgeAssets.green || "";
       }
       if (Array.isArray(cached.slides) && cached.slides.length) {
         sliderSlides = cached.slides;
+        listmap.length = 0;
+        sliderSlides.forEach((s) => listmap.push(s));
         renderSlider();
       }
       if (typeof cached.notice === "string" && cached.notice.trim()) {
@@ -2060,13 +2170,17 @@
     }
 
     function applySliderVisibilityState(visible) {
-      isSliderVisible = visible;
-      if (visible) {
+      isSliderVisible = Boolean(visible);
+      if (isSliderVisible) {
+        isManuallyHidden = false;
+        wasSliderVisibleBeforeSearch = true;
         toggleSliderText.textContent = "স্লাইডার এবং নোটিশ লুকান";
         sliderBody.classList.remove("hidden");
         sliderBody.classList.add("anim-hide");
         requestAnimationFrame(() => { sliderBody.classList.remove("anim-hide"); });
       } else {
+        isManuallyHidden = true;
+        wasSliderVisibleBeforeSearch = false;
         toggleSliderText.textContent = "স্লাইডার এবং নোটিশ দেখুন";
         sliderBody.classList.add("anim-hide");
         setTimeout(() => {
@@ -2093,35 +2207,126 @@
       goPage("chatlist.html");
     });
 
+    // _loadPublishData() parity: loads Following_Users first, then Nxuri_Publish and prioritizes followed sellers
+    async function _loadPublishData(rawPublishOverride = null) {
+      const actUid = getActiveOwnerUid();
+      followingSellerUids.clear();
+      followingCache.forEach((u) => followingSellerUids.add(u));
+
+      if (actUid) {
+        try {
+          const fSnap = await get(ref(db, `ibasu customer app/${actUid}/Following_Users`));
+          if (fSnap && fSnap.exists()) {
+            fSnap.forEach((ds) => {
+              if (ds.key && String(ds.key).trim()) {
+                const fUid = String(ds.key).trim();
+                followingSellerUids.add(fUid);
+                followingCache.add(fUid);
+              }
+            });
+          }
+        } catch (_) {}
+      }
+
+      let rawData = rawPublishOverride;
+      if (!rawData) {
+        try {
+          const pSnap = await get(ref(db, "Nxuri_Publish"));
+          if (pSnap && pSnap.exists()) rawData = pSnap.val();
+        } catch (_) {}
+      }
+      if (!rawData || typeof rawData !== "object") {
+        postsRaw = [];
+        renderPosts();
+        return;
+      }
+
+      const prevByKey = new Map();
+      if (Array.isArray(postsRaw)) {
+        postsRaw.forEach((item) => {
+          if (item && item.key) prevByKey.set(item.key, item);
+        });
+      }
+
+      const followedPosts = [];
+      const otherPosts = [];
+      const nowMs = Date.now();
+
+      const entries = Object.entries(rawData);
+      for (let i = entries.length - 1; i >= 0; i--) {
+        const [key, val] = entries[i];
+        if (!val || typeof val !== "object") continue;
+        if (String(val.Nxuri_Status) !== "true") continue;
+
+        const postOwnerUid = String(val.Uid || "").trim();
+        if (actUid && postOwnerUid && actUid === postOwnerUid) continue;
+
+        const resolvedKey = String(val.Key || val.ky || key || "").trim();
+        const lc = likedCache[resolvedKey];
+        const prevItem = prevByKey.get(resolvedKey);
+        let mergedLike = String(Math.max(0, Number(val.like || 0) || 0));
+        if (lc && lc.pendingUntil && lc.pendingUntil > nowMs && prevItem && prevItem.like !== undefined) {
+          mergedLike = String(Math.max(0, Number(prevItem.like || 0) || 0));
+        }
+
+        const itemObj = {
+          key: resolvedKey,
+          ...val,
+          Key: resolvedKey,
+          like: mergedLike
+        };
+
+        if (actUid && postOwnerUid && followingSellerUids.has(postOwnerUid)) {
+          followedPosts.push(itemObj);
+        } else {
+          otherPosts.push(itemObj);
+        }
+      }
+
+      const orderedPosts = [...followedPosts, ...otherPosts];
+      postsRaw = orderedPosts;
+      saveHomeCache({ posts: orderedPosts.slice(0, 20), following: Array.from(followingCache) });
+
+      if (actUid) hydrateLocalLikesForUid(actUid);
+      postsRaw.forEach((p) => {
+        if (!p || !p.key) return;
+        if (isOwnPost(p)) return;
+        if (p.Uid) fetchSellerInfo(String(p.Uid));
+        listenPostComments(p.key);
+        if (actUid) attachPostLikeListener(p.key, actUid);
+      });
+      renderPosts();
+    }
+
     refreshBtn.addEventListener("click", async () => {
       updateNetworkStatus();
+      refreshLiveClockVars();
       showToast("ডেটা রিফ্রেশ হচ্ছে...", "warning");
       try {
-        const [sSnap, sAltSnap, nSnap, pSnap, bSnap, totSnap, notifSnap] = await Promise.all([
+        const [sSnap, sAltSnap, nSnap, pSnap, bSnap, totSnap, notifSnap, supSnap] = await Promise.all([
           get(ref(db, "home_screen_slider")).catch(() => null),
           get(ref(db, "Slider_Img")).catch(() => null),
           get(ref(db, "Home_Notice")).catch(() => null),
           get(ref(db, "Nxuri_Publish")).catch(() => null),
           get(ref(db, "Verified_Badge_73")).catch(() => null),
           get(ref(db, "Total_Post/Total")).catch(() => null),
-          get(ref(db, "notification/api")).catch(() => null)
+          get(ref(db, "notification/api")).catch(() => null),
+          get(ref(db, "support_id/help")).catch(() => null)
         ]);
         if (sSnap && sSnap.exists()) applySliderRaw(sSnap.val());
         else if (sAltSnap && sAltSnap.exists()) applySliderRaw(sAltSnap.val());
         if (nSnap && nSnap.exists()) applyNoticeRaw(nSnap.val());
         if (bSnap && bSnap.exists()) applyBadgeRaw(bSnap.val());
-        if (pSnap && pSnap.exists()) applyPostsRaw(pSnap.val());
         if (totSnap && totSnap.exists()) applyTotalPostChildData("Total", totSnap.val());
         if (notifSnap && notifSnap.exists()) syncNotificationApiConfig(notifSnap.val());
+        if (supSnap && supSnap.exists()) applySupportIdChild("help", supSnap.val());
 
         const actUid = getActiveOwnerUid();
         if (actUid) {
           hydrateLocalLikesForUid(actUid);
           await loadMyProfile(actUid);
-          postsRaw.forEach((p) => {
-            if (p && p.key) attachPostLikeListener(p.key, actUid);
-          });
         }
+        await _loadPublishData(pSnap && pSnap.exists() ? pSnap.val() : null);
       } catch (_) {}
       renderPosts();
     });
@@ -2281,6 +2486,8 @@
         myProfile.postLimit = updatedLimStr;
         if (updatedData["Withraw Balance"] !== undefined) {
           mnValue = String(updatedData["Withraw Balance"]).trim();
+          Mn = mnValue;
+          setWbln = Mn;
           myProfile.balance = Number(mnValue) || 0;
         }
 
@@ -2467,21 +2674,32 @@
       attachedFollowListeners.add(uid);
       onValue(ref(db, `ibasu customer app/${uid}/Following_Users`), (snap) => {
         followingCache.clear();
+        followingSellerUids.clear();
         if (snap.exists()) {
-          Object.keys(snap.val() || {}).forEach((k) => followingCache.add(k));
+          Object.keys(snap.val() || {}).forEach((k) => {
+            followingCache.add(k);
+            followingSellerUids.add(k);
+          });
         }
         persistEngagementCache();
         renderPosts();
       });
     }
 
+    // id_buy_and_sell_user : ibasu customer app child & value parity (including Device ID check)
     function applyUserData(uid, d) {
       if (!d || typeof d !== "object") return;
-      const fn = String(d["First Name"] || d["Frist Name"] || "").trim();
-      const ln = String(d["Last Name"] || "").trim();
-      const fullName = `${fn} ${ln}`.trim() || "User";
+      const fnVal = String(d["First Name"] || d["Frist Name"] || "").trim();
+      const lnVal = String(d["Last Name"] || "").trim();
+      const fullName = `${fnVal} ${lnVal}`.trim() || "User";
       const avatar = resolveAvatar(d["Profile"]);
       const badge = String(d["Verified Badge"] || "").trim();
+
+      const mappedUid = d["Uid"] != null && String(d["Uid"]).trim() !== "" ? String(d["Uid"]).trim() : uid;
+      vb[mappedUid] = badge;
+      Pt[mappedUid] = String(d["Profile"] || "").trim();
+      Nkm[mappedUid] = fnVal;
+      Km[mappedUid] = lnVal;
 
       const prev = usersCache[uid] || {};
       usersCache[uid] = {
@@ -2513,6 +2731,31 @@
         const balStr = wBalRaw != null ? String(wBalRaw).trim() : "0";
         const phoneStr = d["Number"] != null ? String(d["Number"]).trim() : "";
 
+        const totalBuyStr = d["Total ID Buy"] != null ? String(d["Total ID Buy"]).trim() : "0";
+        Total = totalBuyStr;
+        Mn = balStr;
+        setWbln = Mn;
+        pro = String(d["Profile"] || "").trim() === "null" ? "" : String(d["Profile"] || "").trim();
+        fn = fnVal === "null" ? "" : fnVal;
+        ln = lnVal === "null" ? "" : lnVal;
+
+        const buyerAllowed = parseBool(d["Buyer Lock"]);
+        const chatAllowed = parseBool(d["Chat Lock"]);
+        setBYL = buyerAllowed ? "true" : "false";
+        setCHT = chatAllowed ? "true" : "false";
+
+        // Device ID mismatch check parity
+        const dbDeviceId = d["Device ID"] != null ? String(d["Device ID"]).trim() : "";
+        const currentLocalDeviceId = resolveDeviceId();
+        if (dbDeviceId && currentLocalDeviceId && dbDeviceId !== currentLocalDeviceId) {
+          try { localStorage.setItem("lock_fingerprint_v1", "false"); } catch (_) {}
+          setLastKnownUid("");
+          setLoggedOutFlag(true);
+          signOut(auth).catch(() => {});
+          goSplashPage();
+          return;
+        }
+
         pt0Value = idPostStr;
         mnValue = balStr;
         nkValue = fullName;
@@ -2525,13 +2768,13 @@
           badge,
           balance: Math.max(0, Math.floor(Number(balStr) || 0)),
           pendingBalance: Math.max(0, Math.floor(Number(d["Balance"] || 0) || 0)),
-          totalBuy: Number(d["Total ID Buy"] || 0) || 0,
+          totalBuy: Number(totalBuyStr || 0) || 0,
           postLimit: limStr || "0",
           idPost: idPostStr || "0",
           isCreator,
           isSuspended,
-          buyerLock: parseBool(d["Buyer Lock"]) ? "true" : "false",
-          chatLock: parseBool(d["Chat Lock"]) ? "true" : "false"
+          buyerLock: setBYL,
+          chatLock: setCHT
         };
 
         savePostLimitPrefs({ ...getPostLimitPrefs(), post_limit_loaded: true, current_post_limit: myProfile.postLimit });
@@ -2551,7 +2794,11 @@
         const fSnap = await get(ref(db, `ibasu customer app/${uid}/Following_Users`)).catch(() => null);
         if (fSnap && fSnap.exists()) {
           followingCache.clear();
-          Object.keys(fSnap.val() || {}).forEach((k) => followingCache.add(k));
+          followingSellerUids.clear();
+          Object.keys(fSnap.val() || {}).forEach((k) => {
+            followingCache.add(k);
+            followingSellerUids.add(k);
+          });
           persistEngagementCache();
         }
         const uplSnap = await get(ref(db, "upload_id_data/load")).catch(() => null);
@@ -2560,6 +2807,8 @@
         if (totSnap && totSnap.exists()) applyTotalPostChildData("Total", totSnap.val());
         const cntSnap = await get(ref(db, `id_count/${uid}`)).catch(() => null);
         if (cntSnap && cntSnap.exists()) applyIdCountChild(uid, cntSnap.val(), uid);
+        const supSnap = await get(ref(db, "support_id/help")).catch(() => null);
+        if (supSnap && supSnap.exists()) applySupportIdChild("help", supSnap.val());
       } catch (e) {}
     }
 
@@ -2587,6 +2836,8 @@
     function applySliderRaw(raw) {
       const nextSlides = extractSlidesList(raw);
       sliderSlides = nextSlides;
+      listmap.length = 0;
+      nextSlides.forEach((s) => listmap.push(s));
       saveHomeCache({ slides: nextSlides });
       renderSlider(sliderIndex);
     }
@@ -2599,6 +2850,9 @@
           red: String(vBadge.red || badgeAssets.red || "").trim(),
           green: String(vBadge.green || badgeAssets.green || "").trim()
         };
+        bl = badgeAssets.blue;
+        rd = badgeAssets.red;
+        gr = badgeAssets.green;
         saveHomeCache({ badges: badgeAssets });
       }
     }
@@ -2611,33 +2865,45 @@
         });
       }
 
-      const nextPosts = [];
+      const followedPosts = [];
+      const otherPosts = [];
       const nowMs = Date.now();
+      const actUid = getActiveOwnerUid();
+
       if (raw && typeof raw === "object") {
         Object.entries(raw).forEach(([key, val]) => {
           if (val && typeof val === "object" && String(val.Nxuri_Status) === "true") {
-            const lc = likedCache[key];
-            const prevItem = prevByKey.get(key);
+            const postOwnerUid = String(val.Uid || "").trim();
+            if (actUid && postOwnerUid && actUid === postOwnerUid) return;
+
+            const resolvedKey = String(val.Key || val.ky || key || "").trim();
+            const lc = likedCache[resolvedKey];
+            const prevItem = prevByKey.get(resolvedKey);
             let mergedLike = String(Math.max(0, Number(val.like || 0) || 0));
             if (lc && lc.pendingUntil && lc.pendingUntil > nowMs && prevItem && prevItem.like !== undefined) {
               mergedLike = String(Math.max(0, Number(prevItem.like || 0) || 0));
             }
-            nextPosts.push({ key, ...val, like: mergedLike });
+            const itemObj = { key: resolvedKey, ...val, Key: resolvedKey, like: mergedLike };
+            if (actUid && postOwnerUid && (followingSellerUids.has(postOwnerUid) || followingCache.has(postOwnerUid))) {
+              followedPosts.unshift(itemObj);
+            } else {
+              otherPosts.unshift(itemObj);
+            }
           }
         });
       }
-      nextPosts.reverse();
+
+      const nextPosts = [...followedPosts, ...otherPosts];
       postsRaw = nextPosts;
       saveHomeCache({ posts: nextPosts.slice(0, 20) });
 
-      const activeUid = getActiveOwnerUid();
-      if (activeUid) hydrateLocalLikesForUid(activeUid);
+      if (actUid) hydrateLocalLikesForUid(actUid);
       postsRaw.forEach((p) => {
         if (!p || !p.key) return;
         if (isOwnPost(p)) return;
         if (p.Uid) fetchSellerInfo(String(p.Uid));
         listenPostComments(p.key);
-        if (activeUid) attachPostLikeListener(p.key, activeUid);
+        if (actUid) attachPostLikeListener(p.key, actUid);
       });
       renderPosts();
     }
@@ -2653,16 +2919,23 @@
         get(ref(db, "Nxuri_Publish")).catch(() => null),
         get(ref(db, "Verified_Badge_73")).catch(() => null),
         get(ref(db, "Total_Post/Total")).catch(() => null),
-        get(ref(db, "notification/api")).catch(() => null)
-      ]).then(([s, sAlt, n, p, b, tot, notif]) => {
+        get(ref(db, "notification/api")).catch(() => null),
+        get(ref(db, "support_id/help")).catch(() => null)
+      ]).then(([s, sAlt, n, p, b, tot, notif, sup]) => {
         if (s && s.exists()) applySliderRaw(s.val());
         else if (sAlt && sAlt.exists()) applySliderRaw(sAlt.val());
         if (n && n.exists()) applyNoticeRaw(n.val());
         if (b && b.exists()) applyBadgeRaw(b.val());
-        if (p && p.exists()) applyPostsRaw(p.val());
         if (tot && tot.exists()) applyTotalPostChildData("Total", tot.val());
         if (notif && notif.exists()) syncNotificationApiConfig(notif.val());
+        if (sup && sup.exists()) applySupportIdChild("help", sup.val());
+        if (p && p.exists()) applyPostsRaw(p.val());
       }).catch(() => {});
+
+      onChildAdded(ref(db, "support_id"), (snap) => applySupportIdChild(snap.key, snap.val()));
+      onValue(ref(db, "support_id/help"), (snap) => {
+        if (snap.exists()) applySupportIdChild("help", snap.val());
+      });
 
       onChildAdded(ref(db, "Total_Post"), (snap) => applyTotalPostChildData(snap.key, snap.val()));
       onValue(ref(db, "Total_Post/Total"), (snap) => {
@@ -2695,6 +2968,15 @@
         }
         const active = v === true || String(v).toLowerCase() === "true" || String(v).toLowerCase() === "on";
         maintenanceBar.style.display = active ? "block" : "none";
+      });
+
+      onChildAdded(ref(db, "ibasu customer app"), (snap) => {
+        const uKey = snap.key;
+        const uVal = snap.val();
+        if (uKey && uVal && typeof uVal === "object") {
+          applyUserData(uKey, uVal);
+          renderPosts();
+        }
       });
 
       onValue(ref(db, "ibasu customer app"), (snap) => {
@@ -2744,6 +3026,8 @@
     function syncHomeSliderVisuals(idx) {
       if (!sliderSlides.length) return;
       sliderIndex = ((idx % sliderSlides.length) + sliderSlides.length) % sliderSlides.length;
+      number = sliderIndex;
+      postion = sliderIndex;
       homeSliderTrack.style.transition = "transform 0.24s ease";
       homeSliderTrack.style.transform = `translateX(-${sliderIndex * 100}%)`;
       Array.from(sliderDots.children).forEach((dot, dIdx) => {
@@ -2814,6 +3098,8 @@
       }
       sliderStage.classList.remove("hidden");
       sliderIndex = ((targetIdx % sliderSlides.length) + sliderSlides.length) % sliderSlides.length;
+      number = sliderIndex;
+      postion = sliderIndex;
 
       homeSliderTrack.innerHTML = "";
       sliderSlides.forEach((slide) => {
@@ -2867,9 +3153,9 @@
       if (!b || b.toLowerCase() === "false") return "";
       const lower = b.toLowerCase();
       let imgUrl = "";
-      if (lower.includes("blue") && badgeAssets.blue) imgUrl = badgeAssets.blue;
-      else if (lower.includes("red") && badgeAssets.red) imgUrl = badgeAssets.red;
-      else if (lower.includes("green") && badgeAssets.green) imgUrl = badgeAssets.green;
+      if (lower.includes("blue") && (badgeAssets.blue || bl)) imgUrl = badgeAssets.blue || bl;
+      else if (lower.includes("red") && (badgeAssets.red || rd)) imgUrl = badgeAssets.red || rd;
+      else if (lower.includes("green") && (badgeAssets.green || gr)) imgUrl = badgeAssets.green || gr;
       else if (b.startsWith("http")) imgUrl = b;
       if (imgUrl) {
         return `<img class="badge-only-img" src="${esc(imgUrl)}" onerror="this.outerHTML='<span class=\\'badge-only-mark\\'>✓</span>'" alt="" />`;
@@ -2945,9 +3231,12 @@
     function buildPostCardInnerHtml(p) {
       const sellerUid = String(p.Uid || "").trim();
       const cachedSeller = usersCache[sellerUid];
-      const sellerName = (cachedSeller && cachedSeller.name) || p.Nxuri_User_Name || "User";
-      const sellerAvatar = resolveAvatar((cachedSeller && cachedSeller.avatar) || p.Nxuri_Profile_User);
-      const sellerBadge = (cachedSeller && cachedSeller.badge) || "true";
+      const mapCombinedName = ((Nkm[sellerUid] || "") + " " + (Km[sellerUid] || "")).trim();
+      const sellerName = (mapCombinedName && mapCombinedName.toLowerCase() !== "null")
+        ? mapCombinedName
+        : ((cachedSeller && cachedSeller.name) || p.Nxuri_User_Name || "User");
+      const sellerAvatar = resolveAvatar(Pt[sellerUid] || (cachedSeller && cachedSeller.avatar) || p.Nxuri_Profile_User);
+      const sellerBadge = vb[sellerUid] || (cachedSeller && cachedSeller.badge) || "true";
 
       const rawPrice = Number(p.Nxuri_Gm_Price || 0) || 0;
       const rawDisc = Math.max(0, Math.min(rawPrice, Number(p.Nxuri_Discount || 0) || 0));
@@ -2958,7 +3247,7 @@
       const lastCmt = cmtItems.length ? cmtItems[cmtItems.length - 1] : null;
       const activeUid = getActiveOwnerUid();
       const likedByMe = isPostLikedLocally(p.key, activeUid);
-      const isFollowing = followingCache.has(sellerUid);
+      const isFollowing = followingCache.has(sellerUid) || followingSellerUids.has(sellerUid);
       const isFriends = friendsCache.has(sellerUid) && isFollowing;
       const supportType = String(p.Nxuri_Gm_support || "chat");
       const showFollowBtn = Boolean(sellerUid && (!activeUid || sellerUid !== activeUid));
@@ -3081,6 +3370,7 @@
           const willFollow = !followingCache.has(sellerUid);
           if (willFollow) {
             followingCache.add(sellerUid);
+            followingSellerUids.add(sellerUid);
             persistEngagementCache();
             renderPosts();
             await update(ref(db, `ibasu customer app/${actUid}/Following_Users/${sellerUid}`), {
@@ -3088,13 +3378,16 @@
             }).catch(() => {});
             await set(ref(db, `user_follows/${actUid}/following/${sellerUid}`), true).catch(() => {});
             await set(ref(db, `user_follows/${sellerUid}/followers/${actUid}`), true).catch(() => {});
+            await set(ref(db, `ibasu customer app/${sellerUid}/Followers_Users/${actUid}`), true).catch(() => {});
           } else {
             followingCache.delete(sellerUid);
+            followingSellerUids.delete(sellerUid);
             persistEngagementCache();
             renderPosts();
             await remove(ref(db, `ibasu customer app/${actUid}/Following_Users/${sellerUid}`)).catch(() => {});
             await remove(ref(db, `user_follows/${actUid}/following/${sellerUid}`)).catch(() => {});
             await remove(ref(db, `user_follows/${sellerUid}/followers/${actUid}`)).catch(() => {});
+            await remove(ref(db, `ibasu customer app/${sellerUid}/Followers_Users/${actUid}`)).catch(() => {});
           }
         });
       }
@@ -3122,7 +3415,7 @@
       card.querySelector(".btn-support")?.addEventListener("click", async () => {
         if (!requireLoginOrPrompt("চ্যাট বা কল করতে")) return;
         const actUid = getActiveOwnerUid();
-        if (myProfile.chatLock !== "true") return showToast("সিস্টেম ব্লক", "error");
+        if (myProfile.chatLock !== "true" || setCHT !== "true") return showToast("সিস্টেম ব্লক", "error");
         if (supportType === "phone") {
           const ph = String(p.Nxuri_Gm_phone || "").trim();
           if (ph) window.location.href = `tel:${ph}`;
@@ -3260,7 +3553,7 @@
           const rawPrice = Number(p.Nxuri_Gm_Price || 0) || 0;
           const rawDisc = Math.max(0, Math.min(rawPrice, Number(p.Nxuri_Discount || 0) || 0));
           const finalAmount = Math.max(0, Math.floor(rawPrice - rawDisc));
-          const isFollowing = followingCache.has(sellerUid);
+          const isFollowing = followingCache.has(sellerUid) || followingSellerUids.has(sellerUid);
           const isFriends = friendsCache.has(sellerUid) && isFollowing;
           const supportType = String(p.Nxuri_Gm_support || "chat");
 
@@ -3543,7 +3836,7 @@
         pFollowBtn.classList.add("hidden");
       } else {
         pFollowBtn.classList.remove("hidden");
-        pFollowBtn.textContent = followingCache.has(uid) ? "ফলোয়িং" : "ফলো";
+        pFollowBtn.textContent = (followingCache.has(uid) || followingSellerUids.has(uid)) ? "ফলোয়িং" : "ফলো";
       }
       profileModal.classList.add("open");
     }
@@ -3552,13 +3845,15 @@
       if (!requireLoginOrPrompt("ফলো করতে")) return;
       const actUid = getActiveOwnerUid();
       if (!sheetTargetUid) return;
-      const willFollow = !followingCache.has(sheetTargetUid);
+      const willFollow = !(followingCache.has(sheetTargetUid) || followingSellerUids.has(sheetTargetUid));
       if (willFollow) {
         followingCache.add(sheetTargetUid);
+        followingSellerUids.add(sheetTargetUid);
         await set(ref(db, `user_follows/${actUid}/following/${sheetTargetUid}`), true).catch(() => {});
         await set(ref(db, `user_follows/${sheetTargetUid}/followers/${actUid}`), true).catch(() => {});
       } else {
         followingCache.delete(sheetTargetUid);
+        followingSellerUids.delete(sheetTargetUid);
         await remove(ref(db, `user_follows/${actUid}/following/${sheetTargetUid}`)).catch(() => {});
         await remove(ref(db, `user_follows/${sheetTargetUid}/followers/${actUid}`)).catch(() => {});
       }
@@ -3580,8 +3875,11 @@
       buyImg.style.display = "block";
       buyModal.classList.add("open");
     }
-    document.getElementById("buy-cancel-btn").addEventListener("click", () => buyModal.classList.remove("open"));
+    document.getElementById("buy-cancel-btn").addEventListener("click", () => {
+      if (!isBuyingInProgress[0]) buyModal.classList.remove("open");
+    });
     document.getElementById("buy-confirm-btn").addEventListener("click", async () => {
+      if (isBuyingInProgress[0]) return;
       if (!requireLoginOrPrompt("আইডি কিনতে")) {
         buyModal.classList.remove("open");
         return;
@@ -3592,57 +3890,82 @@
         buyStatusMsg.textContent = "নিজের পোস্ট কেনা যাবে না।";
         return;
       }
-      if (myProfile.buyerLock !== "true") {
+      if (myProfile.buyerLock !== "true" || setBYL !== "true") {
         buyStatusMsg.textContent = "আপনি আইডি ক্রয় করতে পারবেন না।";
         return;
       }
       const { post, amount, sellerName } = pendingBuyPost;
-      if (myProfile.balance < amount) {
-        buyStatusMsg.textContent = "পর্যাপ্ত ব্যালেন্স নেই। আগে অ্যাডমানি করুন।";
+      if (myProfile.balance < amount || amount < 0 || myProfile.balance < 0) {
+        buyStatusMsg.textContent = "আপনার অ্যাকাউন্টে পর্যাপ্ত পরিমাণ ব্যালেন্স নেই। আগে অ্যাডমানি করুন। তারপর আবার চেষ্টা করুন।";
         return;
       }
-      const orderKey = push(ref(db, "Id_Buy_User_ibu")).key;
-      const newBal = Math.max(0, myProfile.balance - amount);
-      const newTotal = myProfile.totalBuy + 1;
-      const purchaseNow = new Date();
-      const postDayRaw = String(post.day || day || "0").trim();
-      const expMeta = computeExpireFromDayString(postDayRaw, purchaseNow);
 
-      if (orderKey) {
-        await set(ref(db, `Id_Buy_User_ibu/${orderKey}`), {
-          "id Banner": String(post.Nxuri_Banner || ""),
-          "id Title": String(post.Nxuri_Id_Title || ""),
-          "id Category": String(post.Nxuri_Gm_Catagory || ""),
-          "id Name": String(post.Nxuri_Gm_Name || ""),
-          "id Price": String(amount),
-          "id Uid": String(post.Nxuri_Gm_Uid || ""),
-          "id Level": `${post.Nxuri_Gm_Level || "0"}+`,
-          "id Region": String(post.Nxuri_Gm_region || ""),
-          "uky": post.key,
-          "ky": orderKey,
-          "Status": "Pending",
-          "id Buyer": actUid,
-          "Uid": String(post.Uid || ""),
-          "day": String(expMeta.days),
-          "expireDate": expMeta.expireDateText,
-          "expireTimestamp": expMeta.expireTimestamp,
-          "Date": formatPostTime(purchaseNow)
-        }).catch(() => {});
+      isBuyingInProgress[0] = true;
+      const confirmBtnEl = document.getElementById("buy-confirm-btn");
+      const cancelBtnEl = document.getElementById("buy-cancel-btn");
+      confirmBtnEl.disabled = true;
+      cancelBtnEl.disabled = true;
+
+      try {
+        refreshLiveClockVars();
+        const orderKey = push(ref(db, "Id_Buy_User_ibu")).key;
+        ky = orderKey || "";
+        const newBal = Math.max(0, myProfile.balance - amount);
+        const newTotal = myProfile.totalBuy + 1;
+        const purchaseNow = new Date();
+        const postDayRaw = String(post.day || day || "0").trim();
+        const expMeta = computeExpireFromDayString(postDayRaw, purchaseNow);
+        textview1.setText(expMeta.expiryCompact14);
+
+        m["id Banner"] = String(post.Nxuri_Banner || "");
+        m["id Title"] = String(post.Nxuri_Id_Title || "");
+        m["id Category"] = String(post.Nxuri_Gm_Catagory || "");
+        m["id Name"] = String(post.Nxuri_Gm_Name || "");
+        m["id Price"] = String(amount);
+        m["id Uid"] = String(post.Nxuri_Gm_Uid || "");
+        m["id Level"] = `${post.Nxuri_Gm_Level || "0"}+`;
+        m["id Region"] = String(post.Nxuri_Gm_region || "");
+        m["id Video"] = String(post.Nxuri_Gm_Video || "");
+        m["uky"] = post.key;
+        m["ky"] = orderKey || "";
+        m["Status"] = "Pending";
+        m["expiry"] = textview1.getText();
+        m["buy cancel"] = "active";
+        m["id Buyer"] = actUid;
+        m["Uid"] = String(post.Uid || "");
+        m["day"] = String(expMeta.days);
+        m["expireDate"] = expMeta.expireDateText;
+        m["expireTimestamp"] = expMeta.expireTimestamp;
+        m["Date"] = formatPostTime(purchaseNow);
+
+        if (orderKey) {
+          await set(ref(db, `Id_Buy_User_ibu/${orderKey}`), { ...m }).catch(() => {});
+        }
+
+        ur["Withraw Balance"] = String(newBal);
+        ur["Total ID Buy"] = String(newTotal);
+        await update(ref(db, `ibasu customer app/${actUid}`), { ...ur }).catch(() => {});
+
+        myProfile.balance = newBal;
+        myProfile.totalBuy = newTotal;
+        Mn = String(newBal);
+        setWbln = Mn;
+        Total = String(newTotal);
+
+        if ("true" === String(setON).trim().toLowerCase()) {
+          await _JakariyaNotification(
+            setBot, setKey, `${sellerName} প্যাকেজ কিনেছেন।`,
+            `${post.Nxuri_Id_Title || "আইডি"} প্যাকেজ মূল্য ${amount} টাকা (মেয়াদ: ${expMeta.days} দিন)`
+          );
+        }
+
+        buyModal.classList.remove("open");
+        showToast(`${sellerName} গেম আইডি কেনা হয়েছে!`, "success");
+      } finally {
+        isBuyingInProgress[0] = false;
+        confirmBtnEl.disabled = false;
+        cancelBtnEl.disabled = false;
       }
-      await update(ref(db, `ibasu customer app/${actUid}`), {
-        "Withraw Balance": String(newBal),
-        "Total ID Buy": String(newTotal)
-      }).catch(() => {});
-      myProfile.balance = newBal;
-      myProfile.totalBuy = newTotal;
-
-      await _JakariyaNotification(
-        setBot, setKey, "নতুন আইডি অর্ডার হয়েছে",
-        `${myProfile.fullName} "${post.Nxuri_Id_Title || "আইডি"}" প্যাকেজ অর্ডার করেছেন। দাম ${amount} টাকা (সেলার: ${sellerName})। মেয়াদ: ${expMeta.days} দিন`
-      );
-
-      buyModal.classList.remove("open");
-      showToast(`${sellerName} গেম আইডি কেনা হয়েছে!`, "success");
     });
 
     function esc(s) {
