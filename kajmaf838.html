@@ -1481,7 +1481,6 @@
       );
       const currentLocalDeviceId = getCurrentLocalDeviceId();
 
-      // ডাটাবেজে কোনো Device ID সেট করা থাকলে এবং বর্তমান ডিভাইসের সাথে না মিললেই লগআউট হবে
       if (dbDeviceId && currentLocalDeviceId && dbDeviceId !== currentLocalDeviceId) {
         if (isDeviceMismatchLogoutInProgress) return true;
         isDeviceMismatchLogoutInProgress = true;
@@ -1497,7 +1496,6 @@
         return true;
       }
 
-      // ডাটাবেজে Device ID ফাঁকা থাকলে বর্তমান ডিভাইস আইডি সেভ করে সিঙ্ক রাখা হবে
       if (!dbDeviceId && currentLocalDeviceId) {
         try {
           await update(ref(db, `ibasu customer app/${cleanKey}`), { "Device ID": currentLocalDeviceId });
@@ -1995,6 +1993,7 @@
     const likedCache = {};
     const followingCache = new Set();
     const friendsCache = new Set();
+    const checkedMutualPeers = new Set();
     const attachedLikeListeners = new Set();
     const attachedFollowListeners = new Set();
 
@@ -2023,6 +2022,67 @@
     const noticeText = document.getElementById("notice-text");
     const postsFeed = document.getElementById("posts-feed");
     const emptyFeed = document.getElementById("empty-feed");
+
+    function hasTruthyFlag(snap) {
+      if (!snap || !snap.exists()) return false;
+      const val = snap.val();
+      if (val === null || val === undefined || val === false) return false;
+      if (typeof val === "string") {
+        const s = val.trim().toLowerCase();
+        return s !== "" && s !== "false" && s !== "null" && s !== "0";
+      }
+      return true;
+    }
+
+    function syncMutualFriendState(peerUid, theyFollowMe, myUidOverride = "") {
+      const targetUid = String(peerUid || "").trim();
+      const actUid = String(myUidOverride || getActiveOwnerUid() || "").trim();
+      if (!targetUid) return;
+
+      const iFollowThem = followingCache.has(targetUid) || followingSellerUids.has(targetUid);
+      if (theyFollowMe) {
+        if (iFollowThem) {
+          friendsCache.add(targetUid);
+        }
+      } else {
+        friendsCache.delete(targetUid);
+      }
+
+      if (actUid && iFollowThem && theyFollowMe) {
+        set(ref(db, `ibasu customer app/${actUid}/Friends_Users/${targetUid}`), true).catch(() => {});
+      }
+    }
+
+    function checkMutualFriendsStatus(peerUid, myUidOverride = "") {
+      const targetUid = String(peerUid || "").trim();
+      const actUid = String(myUidOverride || getActiveOwnerUid() || "").trim();
+      if (!targetUid || !actUid || targetUid === actUid) return;
+
+      const checkKey = `${actUid}_${targetUid}`;
+      if (checkedMutualPeers.has(checkKey)) {
+        const iFollow = followingCache.has(targetUid) || followingSellerUids.has(targetUid);
+        if (iFollow && friendsCache.has(targetUid)) {
+          renderPosts();
+        }
+        return;
+      }
+      checkedMutualPeers.add(checkKey);
+
+      const edgeRef = ref(db, `user_follows/${targetUid}/following/${actUid}`);
+      const mapRef = ref(db, `ibasu customer app/${targetUid}/Following_Users/${actUid}`);
+      const revFollowersRef = ref(db, `ibasu customer app/${actUid}/Followers_Users/${targetUid}`);
+
+      Promise.all([
+        get(edgeRef).catch(() => null),
+        get(mapRef).catch(() => null),
+        get(revFollowersRef).catch(() => null)
+      ]).then(([eSnap, mSnap, fSnap]) => {
+        const mutual = hasTruthyFlag(eSnap) || hasTruthyFlag(mSnap) || hasTruthyFlag(fSnap);
+        syncMutualFriendState(targetUid, mutual, actUid);
+        persistEngagementCache();
+        renderPosts();
+      }).catch(() => {});
+    }
 
     function openSuspendLockModal() {
       myProfile.isSuspended = true;
@@ -2120,6 +2180,11 @@
           followingSellerUids.add(uId);
         });
       }
+      if (Array.isArray(cached.friends)) {
+        cached.friends.forEach((uId) => {
+          friendsCache.add(uId);
+        });
+      }
       if (cached.comments && typeof cached.comments === "object") {
         Object.entries(cached.comments).forEach(([pKey, list]) => {
           if (Array.isArray(list)) commentsCache[pKey] = { listening: false, items: list };
@@ -2171,7 +2236,8 @@
       saveHomeCache({
         users: slimUsers,
         comments: slimComments,
-        following: Array.from(followingCache)
+        following: Array.from(followingCache),
+        friends: Array.from(friendsCache)
       });
     }
 
@@ -2327,13 +2393,20 @@
 
       const orderedPosts = [...followedPosts, ...otherPosts];
       postsRaw = orderedPosts;
-      saveHomeCache({ posts: orderedPosts.slice(0, 20), following: Array.from(followingCache) });
+      saveHomeCache({
+        posts: orderedPosts.slice(0, 20),
+        following: Array.from(followingCache),
+        friends: Array.from(friendsCache)
+      });
 
       if (actUid) hydrateLocalLikesForUid(actUid);
       postsRaw.forEach((p) => {
         if (!p || !p.key) return;
         if (isOwnPost(p)) return;
-        if (p.Uid) fetchSellerInfo(String(p.Uid));
+        if (p.Uid) {
+          fetchSellerInfo(String(p.Uid));
+          if (actUid) checkMutualFriendsStatus(String(p.Uid), actUid);
+        }
         listenPostComments(p.key);
         if (actUid) attachPostLikeListener(p.key, actUid);
       });
@@ -2365,6 +2438,7 @@
 
         const actUid = getActiveOwnerUid();
         if (actUid) {
+          checkedMutualPeers.clear();
           hydrateLocalLikesForUid(actUid);
           await loadMyProfile(actUid);
         }
@@ -2647,6 +2721,7 @@
       attachUserFollowListener(initialOwnerUid);
       postsRaw.forEach((p) => {
         if (p && p.key) attachPostLikeListener(p.key, initialOwnerUid);
+        if (p && p.Uid) checkMutualFriendsStatus(String(p.Uid), initialOwnerUid);
       });
     }
 
@@ -2675,6 +2750,7 @@
         attachUserFollowListener(user.uid);
         postsRaw.forEach((p) => {
           if (p.key) attachPostLikeListener(p.key, user.uid);
+          if (p.Uid) checkMutualFriendsStatus(String(p.Uid), user.uid);
         });
       } else {
         currentUser = null;
@@ -2730,12 +2806,33 @@
         followingSellerUids.clear();
         if (snap.exists()) {
           Object.keys(snap.val() || {}).forEach((k) => {
-            followingCache.add(k);
-            followingSellerUids.add(k);
+            const peerKey = String(k || "").trim();
+            if (!peerKey) return;
+            followingCache.add(peerKey);
+            followingSellerUids.add(peerKey);
+            checkMutualFriendsStatus(peerKey, uid);
           });
         }
+        Array.from(friendsCache).forEach((fPeer) => {
+          if (!followingCache.has(fPeer)) {
+            friendsCache.delete(fPeer);
+          }
+        });
         persistEngagementCache();
         renderPosts();
+      });
+
+      onValue(ref(db, `ibasu customer app/${uid}/Friends_Users`), (snap) => {
+        if (snap.exists()) {
+          Object.keys(snap.val() || {}).forEach((k) => {
+            const peerKey = String(k || "").trim();
+            if (peerKey && (followingCache.has(peerKey) || followingSellerUids.has(peerKey))) {
+              friendsCache.add(peerKey);
+            }
+          });
+          persistEngagementCache();
+          renderPosts();
+        }
       });
     }
 
@@ -2843,8 +2940,11 @@
           followingCache.clear();
           followingSellerUids.clear();
           Object.keys(fSnap.val() || {}).forEach((k) => {
-            followingCache.add(k);
-            followingSellerUids.add(k);
+            const peerKey = String(k || "").trim();
+            if (!peerKey) return;
+            followingCache.add(peerKey);
+            followingSellerUids.add(peerKey);
+            checkMutualFriendsStatus(peerKey, uid);
           });
           persistEngagementCache();
         }
@@ -2948,7 +3048,10 @@
       postsRaw.forEach((p) => {
         if (!p || !p.key) return;
         if (isOwnPost(p)) return;
-        if (p.Uid) fetchSellerInfo(String(p.Uid));
+        if (p.Uid) {
+          fetchSellerInfo(String(p.Uid));
+          if (actUid) checkMutualFriendsStatus(String(p.Uid), actUid);
+        }
         listenPostComments(p.key);
         if (actUid) attachPostLikeListener(p.key, actUid);
       });
@@ -3449,7 +3552,7 @@
         followBtnEl.addEventListener("click", async () => {
           if (!requireLoginOrPrompt("ফলো করতে")) return;
           const actUid = getActiveOwnerUid();
-          if (!actUid || isFriends) return;
+          if (!actUid || isFriends || friendsCache.has(sellerUid)) return;
           const willFollow = !followingCache.has(sellerUid);
           const delta = willFollow ? 1 : -1;
 
@@ -3464,12 +3567,16 @@
             await set(ref(db, `user_follows/${actUid}/following/${sellerUid}`), true).catch(() => {});
             await set(ref(db, `user_follows/${sellerUid}/followers/${actUid}`), true).catch(() => {});
             await set(ref(db, `ibasu customer app/${sellerUid}/Followers_Users/${actUid}`), true).catch(() => {});
+            checkedMutualPeers.delete(`${actUid}_${sellerUid}`);
+            checkMutualFriendsStatus(sellerUid, actUid);
           } else {
             followingCache.delete(sellerUid);
             followingSellerUids.delete(sellerUid);
+            friendsCache.delete(sellerUid);
             persistEngagementCache();
             renderPosts();
             await remove(ref(db, `ibasu customer app/${actUid}/Following_Users/${sellerUid}`)).catch(() => {});
+            await remove(ref(db, `ibasu customer app/${actUid}/Friends_Users/${sellerUid}`)).catch(() => {});
             await remove(ref(db, `user_follows/${actUid}/following/${sellerUid}`)).catch(() => {});
             await remove(ref(db, `user_follows/${sellerUid}/followers/${actUid}`)).catch(() => {});
             await remove(ref(db, `ibasu customer app/${sellerUid}/Followers_Users/${actUid}`)).catch(() => {});
@@ -3950,8 +4057,13 @@
       if (!actUid || actUid === uid) {
         pFollowBtn.classList.add("hidden");
       } else {
+        checkMutualFriendsStatus(uid, actUid);
+        const iFollow = followingCache.has(uid) || followingSellerUids.has(uid);
+        const isMutual = iFollow && friendsCache.has(uid);
         pFollowBtn.classList.remove("hidden");
-        pFollowBtn.textContent = (followingCache.has(uid) || followingSellerUids.has(uid)) ? "ফলোয়িং" : "ফলো";
+        pFollowBtn.disabled = isMutual;
+        pFollowBtn.style.background = isMutual ? "#059669" : (iFollow ? "#0284c7" : "#16a34a");
+        pFollowBtn.textContent = isMutual ? "ফ্রেন্ডস" : (iFollow ? "ফলোয়িং" : "ফলো");
       }
       profileModal.classList.add("open");
 
@@ -3983,23 +4095,33 @@
       if (!requireLoginOrPrompt("ফলো করতে")) return;
       const actUid = getActiveOwnerUid();
       if (!actUid || !sheetTargetUid) return;
-      const willFollow = !(followingCache.has(sheetTargetUid) || followingSellerUids.has(sheetTargetUid));
+      const iFollowNow = followingCache.has(sheetTargetUid) || followingSellerUids.has(sheetTargetUid);
+      if (iFollowNow && friendsCache.has(sheetTargetUid)) return;
+
+      const willFollow = !iFollowNow;
       const delta = willFollow ? 1 : -1;
       if (willFollow) {
         followingCache.add(sheetTargetUid);
         followingSellerUids.add(sheetTargetUid);
         await set(ref(db, `user_follows/${actUid}/following/${sheetTargetUid}`), true).catch(() => {});
         await set(ref(db, `user_follows/${sheetTargetUid}/followers/${actUid}`), true).catch(() => {});
+        checkedMutualPeers.delete(`${actUid}_${sheetTargetUid}`);
+        checkMutualFriendsStatus(sheetTargetUid, actUid);
       } else {
         followingCache.delete(sheetTargetUid);
         followingSellerUids.delete(sheetTargetUid);
+        friendsCache.delete(sheetTargetUid);
         await remove(ref(db, `user_follows/${actUid}/following/${sheetTargetUid}`)).catch(() => {});
         await remove(ref(db, `user_follows/${sheetTargetUid}/followers/${actUid}`)).catch(() => {});
       }
       await adjustStringCountTransaction(ref(db, `ibasu customer app/${actUid}/Following`), delta);
       await adjustStringCountTransaction(ref(db, `ibasu customer app/${sheetTargetUid}/Followers`), delta);
       persistEngagementCache();
-      document.getElementById("p-follow-btn").textContent = willFollow ? "ফলোয়িং" : "ফলো";
+      const pFollowBtn = document.getElementById("p-follow-btn");
+      const isMutual = willFollow && friendsCache.has(sheetTargetUid);
+      pFollowBtn.disabled = isMutual;
+      pFollowBtn.style.background = isMutual ? "#059669" : (willFollow ? "#0284c7" : "#16a34a");
+      pFollowBtn.textContent = isMutual ? "ফ্রেন্ডস" : (willFollow ? "ফলোয়িং" : "ফলো");
       renderPosts();
     });
 
