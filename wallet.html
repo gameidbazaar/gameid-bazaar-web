@@ -422,7 +422,7 @@
       </div>
     </div>
 
-    <!-- Bottom Navigation (4 cols when Creator=false, 5 cols with + when Creator=true) -->
+    <!-- Bottom Navigation -->
     <div id="bottom-nav" class="bottom-nav">
       <button id="bnav-home" type="button" class="nav-item">
         <span>🏠</span>
@@ -514,6 +514,18 @@
     let currentWithdrawLockUntil = 0;
 
     const WALLET_CACHE_KEY = "wallet_instant_cache_v1";
+    const LAST_UID_KEY = "active_auth_uid_v1";
+
+    function getLastKnownUid() {
+      try { return String(localStorage.getItem(LAST_UID_KEY) || "").trim(); } catch (_) { return ""; }
+    }
+    function setLastKnownUid(uid) {
+      try {
+        if (uid) localStorage.setItem(LAST_UID_KEY, String(uid).trim());
+        else localStorage.removeItem(LAST_UID_KEY);
+      } catch (_) {}
+    }
+
     function getWalletCache() {
       try { return JSON.parse(localStorage.getItem(WALLET_CACHE_KEY) || "{}"); } catch (_) { return {}; }
     }
@@ -618,7 +630,7 @@
       }
 
       const diff = Math.abs(toVal - fromVal);
-      const duration = Math.min(900, Math.max(250, diff * 2));
+      const duration = Math.min(600, Math.max(180, diff * 1.5));
       const startTime = performance.now();
 
       const step = (now) => {
@@ -724,17 +736,18 @@
       }
     });
 
+    // Direct navigation to kjmaf838.html
     document.getElementById("wallet-back-home-btn").addEventListener("click", () => {
-      goPage("kjmaf.html");
+      goPage("kjmaf838.html");
     });
     document.getElementById("bnav-home").addEventListener("click", () => {
-      goPage("kjmaf.html");
+      goPage("kjmaf838.html");
     });
     document.getElementById("bnav-wallet").addEventListener("click", () => {
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
     document.getElementById("bnav-plus").addEventListener("click", () => {
-      goPage("kjmaf.html");
+      goPage("kjmaf838.html");
     });
     document.getElementById("bnav-shop").addEventListener("click", () => {
       goPage("shop.html");
@@ -848,20 +861,27 @@
       if (walletListenersStarted) return;
       walletListenersStarted = true;
 
-      get(ref(db, "service_active/Service")).then((s) => {
-        if (s.exists() && typeof s.val() === "object") {
-          if (s.val().AddMoney != null) setadm = String(s.val().AddMoney).trim();
-          if (s.val().Withraw != null) setWth = String(s.val().Withraw).trim();
+      // Fast parallel fetch of wallet nodes
+      Promise.all([
+        get(ref(db, "service_active/Service")),
+        get(ref(db, "Home_Notice")),
+        get(ref(db, "Slider_Img"))
+      ]).then(([srvSnap, nSnap, sSnap]) => {
+        if (srvSnap.exists() && typeof srvSnap.val() === "object") {
+          if (srvSnap.val().AddMoney != null) setadm = String(srvSnap.val().AddMoney).trim();
+          if (srvSnap.val().Withraw != null) setWth = String(srvSnap.val().Withraw).trim();
         }
+        if (nSnap.exists()) applyWalletNotice(nSnap.val());
+        if (sSnap.exists()) applyWalletSlidesRaw(sSnap.val());
       }).catch(() => {});
 
-      get(ref(db, "Home_Notice")).then((s) => {
-        if (s.exists()) applyWalletNotice(s.val());
-      }).catch(() => {});
-
-      get(ref(db, "Slider_Img")).then((s) => {
-        if (s.exists()) applyWalletSlidesRaw(s.val());
-      }).catch(() => {});
+      // Immediate fetch using last known UID before auth callback settles
+      const preUid = getLastKnownUid();
+      if (preUid) {
+        get(ref(db, `ibasu customer app/${preUid}`)).then((uSnap) => {
+          if (uSnap.exists()) applyWalletUserData(preUid, uSnap.val());
+        }).catch(() => {});
+      }
 
       onChildAdded(ref(db, "service_active"), (snap) => {
         if (snap.key && snap.key.trim() === "Service" && snap.val() && typeof snap.val() === "object") {
@@ -943,6 +963,7 @@
     let attachedUidListener = null;
     onAuthStateChanged(auth, async (user) => {
       if (user) {
+        setLastKnownUid(user.uid);
         try {
           const snap = await get(ref(db, `ibasu customer app/${user.uid}`));
           if (snap.exists()) applyWalletUserData(user.uid, snap.val());
@@ -955,6 +976,7 @@
           });
         }
       } else {
+        setLastKnownUid("");
         setCreatorNavState(false);
         applyPendingMeterVisuals();
         applyWithdrawMeterVisuals();
