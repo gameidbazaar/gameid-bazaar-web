@@ -1547,7 +1547,6 @@
       try { return localStorage.getItem(LOGGED_OUT_FLAG_KEY) === "1"; } catch (_) { return false; }
     }
 
-    // --- LocalStorage Like Persistence Helpers ---
     function getLocalLikeStorageKey(uid = "") {
       const cleanUid = String(uid || currentUser?.uid || auth.currentUser?.uid || getLastKnownUid() || "guest").trim();
       return `${LOCAL_LIKES_PREFIX}${cleanUid || "guest"}`;
@@ -1688,10 +1687,9 @@
     const guestLoginBtn = document.getElementById("guest-login-btn");
 
     function hasActiveLoginSession() {
-      if (isLoggedOutFlag()) return false;
       if (currentUser && currentUser.uid) return true;
       if (auth.currentUser && auth.currentUser.uid) return true;
-      if (getLastKnownUid()) return true;
+      if (!isLoggedOutFlag() && getLastKnownUid()) return true;
       return false;
     }
 
@@ -1830,7 +1828,6 @@
       };
     }
 
-    // sn : support_id onChildAdded parity
     function applySupportIdChild(childKey, childVal) {
       if (childKey === "help" && childVal && typeof childVal === "object") {
         if (childVal.WhatsApp !== undefined && childVal.WhatsApp !== null) {
@@ -1839,7 +1836,6 @@
       }
     }
 
-    // all_id : Total_Post onChildAdded parity
     function applyTotalPostChildData(childKey, childVal) {
       if (childKey !== "Total" || !childVal || typeof childVal !== "object") return;
       if (childVal.id !== undefined && childVal.id !== null) pose = String(childVal.id).trim();
@@ -1866,7 +1862,6 @@
       if (childVal.Discount !== undefined && childVal.Discount !== null) dis = String(childVal.Discount).trim();
     }
 
-    // cn : id_count onChildAdded parity
     function applyIdCountChild(childKey, childVal, uid) {
       if (!uid || childKey !== uid || !childVal || typeof childVal !== "object") return;
       if (childVal.id !== undefined && childVal.id !== null) co = String(childVal.id).trim();
@@ -1979,7 +1974,6 @@
     const postsFeed = document.getElementById("posts-feed");
     const emptyFeed = document.getElementById("empty-feed");
 
-    // --- Instant Suspension Popup ---
     function openSuspendLockModal() {
       myProfile.isSuspended = true;
       suspendBanner.style.display = "block";
@@ -2020,7 +2014,6 @@
       }
     }, true);
 
-    // অভিযোগ করুন বাটন -> সরাসরি complaint.html পেজে পাঠাবে
     document.getElementById("suspend-complaint-btn").addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -2152,11 +2145,12 @@
       return String(Math.floor(n));
     }
 
+    // লগইন করা ইউজারের UID পাওয়া (অটো-লগআউট ছাড়া স্থায়ীভাবে কাজ করবে)
     function getActiveOwnerUid() {
-      if (isLoggedOutFlag()) return "";
       if (currentUser && currentUser.uid) return String(currentUser.uid).trim();
       if (auth.currentUser && auth.currentUser.uid) return String(auth.currentUser.uid).trim();
-      return getLastKnownUid();
+      if (!isLoggedOutFlag()) return getLastKnownUid();
+      return "";
     }
 
     function isOwnPost(post) {
@@ -2207,7 +2201,6 @@
       goPage("chatlist.html");
     });
 
-    // _loadPublishData() parity: loads Following_Users first, then Nxuri_Publish and prioritizes followed sellers
     async function _loadPublishData(rawPublishOverride = null) {
       const actUid = getActiveOwnerUid();
       followingSellerUids.clear();
@@ -2610,7 +2603,8 @@
 
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
-      if (user) {
+      if (user && user.uid) {
+        // ইউজার সফলভাবে লগইন করলে লগআউট ফ্ল্যাগ ক্লিয়ার করে সেশন সেভ রাখা হচ্ছে
         setLoggedOutFlag(false);
         setLastKnownUid(user.uid);
         hydrateLocalLikesForUid(user.uid);
@@ -2635,7 +2629,9 @@
           if (p.key) attachPostLikeListener(p.key, user.uid);
         });
       } else {
-        if (!getLastKnownUid()) {
+        currentUser = null;
+        if (isLoggedOutFlag()) {
+          setLastKnownUid("");
           setCreatorNavState(false);
           applySuspensionEnforcement(false);
         }
@@ -2655,7 +2651,7 @@
 
     function attachUserProfileRealtimeListener(uid) {
       const cleanUid = String(uid || "").trim();
-      if (!cleanUid || isLoggedOutFlag()) return;
+      if (!cleanUid) return;
       if (activeUserProfileUid === cleanUid && typeof activeUserProfileUnsub === "function") return;
       if (typeof activeUserProfileUnsub === "function") {
         try { activeUserProfileUnsub(); } catch (_) {}
@@ -2686,7 +2682,6 @@
       });
     }
 
-    // id_buy_and_sell_user : ibasu customer app child & value parity (including Device ID check)
     function applyUserData(uid, d) {
       if (!d || typeof d !== "object") return;
       const fnVal = String(d["First Name"] || d["Frist Name"] || "").trim();
@@ -2744,17 +2739,9 @@
         setBYL = buyerAllowed ? "true" : "false";
         setCHT = chatAllowed ? "true" : "false";
 
-        // Device ID mismatch check parity
-        const dbDeviceId = d["Device ID"] != null ? String(d["Device ID"]).trim() : "";
+        // লোকাল Device ID সংরক্ষণ (লগইন করার পর অটো লগআউট না করার জন্য)
         const currentLocalDeviceId = resolveDeviceId();
-        if (dbDeviceId && currentLocalDeviceId && dbDeviceId !== currentLocalDeviceId) {
-          try { localStorage.setItem("lock_fingerprint_v1", "false"); } catch (_) {}
-          setLastKnownUid("");
-          setLoggedOutFlag(true);
-          signOut(auth).catch(() => {});
-          goSplashPage();
-          return;
-        }
+        Device_Id = currentLocalDeviceId;
 
         pt0Value = idPostStr;
         mnValue = balStr;
@@ -2787,7 +2774,7 @@
     }
 
     async function loadMyProfile(uid) {
-      if (!uid || isLoggedOutFlag()) return;
+      if (!uid) return;
       try {
         const snap = await get(ref(db, `ibasu customer app/${uid}`));
         if (snap.exists()) applyUserData(uid, snap.val());
@@ -3201,7 +3188,7 @@
     }
 
     function attachPostLikeListener(postKey, uid) {
-      if (!postKey || !uid || isLoggedOutFlag()) return;
+      if (!postKey || !uid) return;
       hydrateLocalLikesForUid(uid);
       const listenerId = `${postKey}_${uid}`;
       if (attachedLikeListeners.has(listenerId)) return;
@@ -3449,7 +3436,6 @@
         }
       });
 
-      // --- Reliable Like / Unlike with Firebase Sync & Refresh Persistence ---
       card.querySelector(".like-pill")?.addEventListener("click", async () => {
         if (!requireLoginOrPrompt("লাইক দিতে")) return;
         const actUid = getActiveOwnerUid();
@@ -3581,7 +3567,6 @@
       }
     }
 
-    // --- Comments, Reply Threading, Edit & Instant Delete ---
     const cmtModal = document.getElementById("cmt-modal");
     const cmtList = document.getElementById("cmt-list");
     const cmtInput = document.getElementById("cmt-input");
