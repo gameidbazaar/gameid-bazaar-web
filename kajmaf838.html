@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GameID Bazaar — Kjmaf838 Home</title>
+  <title>GameID Bazaar — Kajmaf838 Home</title>
   <style>
     * {
       box-sizing: border-box;
@@ -180,6 +180,8 @@
       overflow: hidden;
       height: 175px;
       background: #0f172a;
+      touch-action: pan-y;
+      user-select: none;
     }
     @media (min-width: 768px) {
       .slider-card {
@@ -192,6 +194,7 @@
       object-fit: cover;
       display: block;
       cursor: pointer;
+      -webkit-user-drag: none;
     }
     .slider-dots {
       display: flex;
@@ -207,6 +210,7 @@
       border: none;
       padding: 0;
       cursor: pointer;
+      transition: width 0.2s ease, background-color 0.2s ease;
     }
     .dot.active {
       width: 18px;
@@ -806,7 +810,7 @@
   <!-- FLOATING TOAST -->
   <div id="floating-toast" class="floating-toast" role="alert" aria-live="polite"></div>
 
-  <!-- KJMAF838 HOME SHELL -->
+  <!-- KAJMAF838 HOME SHELL -->
   <div id="home-shell" class="app-shell">
     <div id="suspend-banner" class="suspend-banner">
       🚫 আপনার অ্যাকাউন্টটি সাময়িকভাবে সাসপেন্ড করা হয়েছে। বিস্তারিত জানতে সাপোর্টে যোগাযোগ করুন।
@@ -837,7 +841,7 @@
       <!-- Slider + Notice -->
       <div id="slider-body" class="slider-wrap">
         <div id="slider-stage" class="slider-stage hidden">
-          <div class="slider-card">
+          <div id="home_slider_card" class="slider-card">
             <img id="slider-img" src="" alt="Slider Banner" />
           </div>
           <div id="slider-dots" class="slider-dots"></div>
@@ -1001,7 +1005,7 @@
   <div id="profile-modal" class="modal-bg">
     <div class="sheet-panel">
       <div class="profile-hero">
-        <img id="p-avatar" src="" alt="" style="width:76px;height:76px;border-radius:999px;object-fit:cover;border:3px solid #fff;background:#1e293b;" />
+        <img id="p-avatar" src="profile_user.png" alt="" style="width:76px;height:76px;border-radius:999px;object-fit:cover;border:3px solid #fff;background:#1e293b;" />
         <h3 id="p-name" style="margin:10px 0 4px;font-size:18px;">User</h3>
         <span style="background:rgba(255,255,255,0.18);padding:3px 10px;border-radius:999px;font-size:10.5px;font-weight:700;">CREATOR PROFILE</span>
       </div>
@@ -1034,7 +1038,7 @@
         </ul>
       </div>
 
-      <img id="buy-banner-img" src="" alt="" style="width:100%;height:155px;object-fit:cover;border-radius:14px;margin-bottom:10px;background:#0f172a;" />
+      <img id="buy-banner-img" src="profile_user.png" alt="" style="width:100%;height:155px;object-fit:cover;border-radius:14px;margin-bottom:10px;background:#0f172a;" />
       <p id="buy-summary-text" style="font-size:13.5px;font-weight:700;color:#0f172a;margin:0 0 12px;line-height:1.5;"></p>
 
       <div style="display:flex;gap:10px;">
@@ -1082,6 +1086,16 @@
     const auth = getAuth(app);
     const db = getDatabase(app);
     setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+    const DEFAULT_USER_AVATAR = "profile_user.png";
+
+    function resolveAvatar(url) {
+      const u = String(url || "").trim();
+      if (!u || u.toLowerCase() === "null" || u.toLowerCase() === "undefined" || u.toLowerCase() === "false") {
+        return DEFAULT_USER_AVATAR;
+      }
+      return u;
+    }
 
     function goPage(fileName) {
       window.location.href = new URL(fileName, window.location.href).href;
@@ -1292,7 +1306,7 @@
     let isSliderVisible = true;
     let myProfile = {
       fullName: "ইউজার",
-      avatar: "",
+      avatar: DEFAULT_USER_AVATAR,
       badge: "",
       balance: 0,
       pendingBalance: 0,
@@ -1334,6 +1348,7 @@
     const toggleSliderText = document.getElementById("toggle-slider-text");
     const sliderBody = document.getElementById("slider-body");
     const sliderStage = document.getElementById("slider-stage");
+    const homeSliderCard = document.getElementById("home_slider_card");
     const sliderImg = document.getElementById("slider-img");
     const sliderDots = document.getElementById("slider-dots");
     const noticeStrip = document.getElementById("notice-strip");
@@ -1423,17 +1438,21 @@
         searchInput.blur();
       }
     });
+
+    // Smooth non-destructive refresh: updates data in-place without wiping UI
     refreshBtn.addEventListener("click", async () => {
       updateNetworkStatus();
       showToast("ডেটা রিফ্রেশ হচ্ছে...", "warning");
       try {
-        const [sSnap, nSnap, pSnap] = await Promise.all([
+        const [sSnap, nSnap, pSnap, bSnap] = await Promise.all([
           get(ref(db, "home_screen_slider")),
           get(ref(db, "Home_Notice")),
-          get(ref(db, "Nxuri_Publish"))
+          get(ref(db, "Nxuri_Publish")),
+          get(ref(db, "Verified_Badge_73"))
         ]);
         if (sSnap.exists()) applySliderRaw(sSnap.val());
         if (nSnap.exists()) applyNoticeRaw(nSnap.val());
+        if (bSnap.exists()) applyBadgeRaw(bSnap.val());
         if (pSnap.exists()) applyPostsRaw(pSnap.val());
       } catch (_) {}
       renderPosts();
@@ -1605,7 +1624,7 @@
         const activeConnect = chk1.checked ? "phone" : (chk2.checked ? "chat" : connect);
 
         await update(ref(db, `Nxuri_Publish/${key}`), {
-          Nxuri_Profile_User: pikValue || myProfile.avatar || "",
+          Nxuri_Profile_User: resolveAvatar(pikValue || myProfile.avatar),
           Nxuri_Banner: thumnailVal,
           Nxuri_Gm_Video: linkVal,
           Nxuri_User_Name: nkValue || myProfile.fullName || "",
@@ -1723,16 +1742,17 @@
       const fn = String(d["First Name"] || d["Frist Name"] || "").trim();
       const ln = String(d["Last Name"] || "").trim();
       const fullName = `${fn} ${ln}`.trim() || "User";
-      const avatar = String(d["Profile"] || "").trim();
+      const avatar = resolveAvatar(d["Profile"]);
       const badge = String(d["Verified Badge"] || "").trim();
 
+      const prev = usersCache[uid] || {};
       usersCache[uid] = {
-        ...(usersCache[uid] || {}),
-        name: fullName,
-        avatar,
-        badge,
-        followers: Number(d["Followers"] || 0) || 0,
-        likes: Number(d["Likes"] || 0) || 0
+        ...prev,
+        name: fullName || prev.name || "User",
+        avatar: avatar || prev.avatar || DEFAULT_USER_AVATAR,
+        badge: badge || prev.badge || "",
+        followers: d["Followers"] !== undefined ? (Number(d["Followers"]) || 0) : (prev.followers || 0),
+        likes: d["Likes"] !== undefined ? (Number(d["Likes"]) || 0) : (prev.likes || 0)
       };
 
       const ownerUid = getActiveOwnerUid();
@@ -1828,6 +1848,17 @@
       renderSlider();
     }
 
+    function applyBadgeRaw(raw) {
+      const vBadge = raw && typeof raw === "object" ? (raw["V Badge"] || raw.V_Badge || raw) : null;
+      if (vBadge && typeof vBadge === "object") {
+        badgeAssets = {
+          blue: String(vBadge.blue || badgeAssets.blue || "").trim(),
+          red: String(vBadge.red || badgeAssets.red || "").trim(),
+          green: String(vBadge.green || badgeAssets.green || "").trim()
+        };
+      }
+    }
+
     function applyPostsRaw(raw) {
       const nextPosts = [];
       if (raw && typeof raw === "object") {
@@ -1853,9 +1884,17 @@
       if (listenersStarted) return;
       listenersStarted = true;
 
-      get(ref(db, "home_screen_slider")).then((s) => { if (s.exists()) applySliderRaw(s.val()); }).catch(() => {});
-      get(ref(db, "Home_Notice")).then((s) => { if (s.exists()) applyNoticeRaw(s.val()); }).catch(() => {});
-      get(ref(db, "Nxuri_Publish")).then((s) => { if (s.exists()) applyPostsRaw(s.val()); }).catch(() => {});
+      Promise.all([
+        get(ref(db, "home_screen_slider")),
+        get(ref(db, "Home_Notice")),
+        get(ref(db, "Nxuri_Publish")),
+        get(ref(db, "Verified_Badge_73"))
+      ]).then(([s, n, p, b]) => {
+        if (s.exists()) applySliderRaw(s.val());
+        if (n.exists()) applyNoticeRaw(n.val());
+        if (b.exists()) { applyBadgeRaw(b.val()); }
+        if (p.exists()) applyPostsRaw(p.val());
+      }).catch(() => {});
 
       onChildAdded(ref(db, "Total_Post"), (snap) => applyTotalPostChildData(snap.key, snap.val()));
       onValue(ref(db, "Total_Post/Total"), (snap) => {
@@ -1878,13 +1917,8 @@
 
       onValue(ref(db, "Verified_Badge_73"), (snap) => {
         const raw = snap.val();
-        const vBadge = raw && typeof raw === "object" ? (raw["V Badge"] || raw.V_Badge || raw) : null;
-        if (vBadge && typeof vBadge === "object") {
-          badgeAssets = {
-            blue: String(vBadge.blue || "").trim(),
-            red: String(vBadge.red || "").trim(),
-            green: String(vBadge.green || "").trim()
-          };
+        if (raw && typeof raw === "object") {
+          applyBadgeRaw(raw);
           renderPosts();
         }
       });
@@ -1916,51 +1950,97 @@
       sliderStage.classList.add("hidden");
     }
 
-    function renderSlider() {
+    // Touch swipe + dot sync for Home Slider
+    (function bindHomeSliderSwipe() {
+      let startX = 0;
+      let startY = 0;
+      let isSwiping = false;
+      let didSwipe = false;
+
+      homeSliderCard.addEventListener("touchstart", (e) => {
+        if (!e.touches || !e.touches.length) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        isSwiping = true;
+        didSwipe = false;
+        if (sliderTimer) { clearInterval(sliderTimer); sliderTimer = null; }
+      }, { passive: true });
+
+      homeSliderCard.addEventListener("touchmove", (e) => {
+        if (!isSwiping || !e.touches || !e.touches.length) return;
+        const dx = e.touches[0].clientX - startX;
+        const dy = e.touches[0].clientY - startY;
+        if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy)) {
+          didSwipe = true;
+        }
+      }, { passive: true });
+
+      homeSliderCard.addEventListener("touchend", (e) => {
+        if (!isSwiping) return;
+        isSwiping = false;
+        const endX = e.changedTouches && e.changedTouches.length ? e.changedTouches[0].clientX : startX;
+        const deltaX = endX - startX;
+        if (Math.abs(deltaX) > 36 && sliderSlides.length > 1) {
+          didSwipe = true;
+          if (deltaX < 0) renderSlider(sliderIndex + 1);
+          else renderSlider(sliderIndex - 1);
+          setTimeout(() => { didSwipe = false; }, 120);
+        }
+        if (sliderSlides.length > 1 && !sliderTimer) {
+          sliderTimer = setInterval(() => {
+            if (sliderSlides.length > 1) renderSlider(sliderIndex + 1);
+          }, 3500);
+        }
+      }, { passive: true });
+
+      sliderImg.addEventListener("click", (e) => {
+        if (didSwipe) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      });
+    })();
+
+    function renderSlider(targetIdx = sliderIndex) {
       if (sliderTimer) { clearInterval(sliderTimer); sliderTimer = null; }
-      sliderDots.innerHTML = "";
       if (!Array.isArray(sliderSlides) || sliderSlides.length === 0) {
         hideSliderStage();
         return;
       }
       sliderStage.classList.remove("hidden");
-      sliderIndex = ((sliderIndex % sliderSlides.length) + sliderSlides.length) % sliderSlides.length;
-      sliderImg.onerror = null;
+      sliderIndex = ((targetIdx % sliderSlides.length) + sliderSlides.length) % sliderSlides.length;
 
-      const showAt = (idx) => {
-        if (!sliderSlides.length) return hideSliderStage();
-        sliderIndex = ((idx % sliderSlides.length) + sliderSlides.length) % sliderSlides.length;
-        const slide = sliderSlides[sliderIndex];
-        sliderImg.setAttribute("src", slide.imgUrl);
-        sliderImg.onclick = () => {
-          if (slide.actUrl) window.open(slide.actUrl, "_blank", "noopener");
-        };
-        Array.from(sliderDots.children).forEach((dot, dIdx) => {
-          dot.classList.toggle("active", dIdx === sliderIndex);
-        });
-      };
-
-      if (sliderSlides.length > 1) {
-        sliderSlides.forEach((_, idx) => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "dot" + (idx === sliderIndex ? " active" : "");
-          b.addEventListener("click", () => {
-            showAt(idx);
-            if (sliderTimer) {
-              clearInterval(sliderTimer);
-              sliderTimer = setInterval(() => showAt(sliderIndex + 1), 3500);
-            }
+      if (sliderDots.children.length !== sliderSlides.length) {
+        sliderDots.innerHTML = "";
+        if (sliderSlides.length > 1) {
+          sliderSlides.forEach((_, idx) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "dot" + (idx === sliderIndex ? " active" : "");
+            b.addEventListener("click", () => {
+              renderSlider(idx);
+              if (sliderTimer) {
+                clearInterval(sliderTimer);
+                sliderTimer = setInterval(() => renderSlider(sliderIndex + 1), 3500);
+              }
+            });
+            sliderDots.appendChild(b);
           });
-          sliderDots.appendChild(b);
-        });
+        }
       }
 
-      showAt(sliderIndex);
+      const slide = sliderSlides[sliderIndex];
+      sliderImg.setAttribute("src", slide.imgUrl);
+      sliderImg.onclick = () => {
+        if (slide.actUrl) window.open(slide.actUrl, "_blank", "noopener");
+      };
+      Array.from(sliderDots.children).forEach((dot, dIdx) => {
+        dot.classList.toggle("active", dIdx === sliderIndex);
+      });
 
       if (sliderSlides.length > 1) {
         sliderTimer = setInterval(() => {
-          if (sliderSlides.length > 1) showAt(sliderIndex + 1);
+          if (sliderSlides.length > 1) renderSlider(sliderIndex + 1);
         }, 3500);
       }
     }
@@ -1974,13 +2054,13 @@
       else if (lower.includes("red") && badgeAssets.red) imgUrl = badgeAssets.red;
       else if (lower.includes("green") && badgeAssets.green) imgUrl = badgeAssets.green;
       else if (b.startsWith("http")) imgUrl = b;
-      if (imgUrl) return `<img class="badge-only-img" src="${esc(imgUrl)}" alt="" />`;
+      if (imgUrl) return `<img class="badge-only-img" src="${esc(imgUrl)}" onerror="this.style.display='none'" alt="" />`;
       return `<span class="badge-only-mark">✓</span>`;
     }
 
     function fetchSellerInfo(sellerUid) {
       if (!sellerUid || usersCache[sellerUid]) return;
-      usersCache[sellerUid] = { name: "User", avatar: "", badge: "", followers: 0, likes: 0 };
+      usersCache[sellerUid] = { name: "User", avatar: DEFAULT_USER_AVATAR, badge: "", followers: 0, likes: 0 };
       get(ref(db, `ibasu customer app/${sellerUid}`)).then((snap) => {
         if (!snap.exists()) return;
         applyUserData(sellerUid, snap.val());
@@ -1990,7 +2070,7 @@
 
     function listenPostComments(postKey) {
       if (!postKey || commentsCache[postKey]?.listening) return;
-      commentsCache[postKey] = { listening: true, items: [] };
+      commentsCache[postKey] = { listening: true, items: commentsCache[postKey]?.items || [] };
       onValue(ref(db, `Nxuri_Publish/${postKey}/comments`), (snap) => {
         const list = [];
         if (snap.exists()) {
@@ -2007,7 +2087,7 @@
 
     function listenPostLikes(postKey) {
       if (!postKey || likedCache[postKey]?.listening) return;
-      likedCache[postKey] = { listening: true, likedByMe: false };
+      likedCache[postKey] = { listening: true, likedByMe: Boolean(likedCache[postKey]?.likedByMe) };
       if (!currentUser) return;
       onValue(ref(db, `post_likes/${postKey}/${currentUser.uid}`), (snap) => {
         likedCache[postKey].likedByMe = snap.exists() && snap.val() === true;
@@ -2015,215 +2095,257 @@
       });
     }
 
+    function buildPostCardInnerHtml(p) {
+      const sellerUid = String(p.Uid || "").trim();
+      const cachedSeller = usersCache[sellerUid];
+      const sellerName = (cachedSeller && cachedSeller.name) || p.Nxuri_User_Name || "User";
+      const sellerAvatar = resolveAvatar((cachedSeller && cachedSeller.avatar) || p.Nxuri_Profile_User);
+      const sellerBadge = (cachedSeller && cachedSeller.badge) || "";
+
+      const rawPrice = Number(p.Nxuri_Gm_Price || 0) || 0;
+      const rawDisc = Math.max(0, Math.min(rawPrice, Number(p.Nxuri_Discount || 0) || 0));
+      const finalAmount = Math.max(0, Math.floor(rawPrice - rawDisc));
+      const viewCount = Number(p.view || 0) || 0;
+      const likeCount = Number(p.like || 0) || 0;
+      const cmtItems = commentsCache[p.key]?.items || [];
+      const lastCmt = cmtItems.length ? cmtItems[cmtItems.length - 1] : null;
+      const likedByMe = Boolean(likedCache[p.key]?.likedByMe);
+      const isFollowing = followingCache.has(sellerUid);
+      const isFriends = friendsCache.has(sellerUid) && isFollowing;
+      const supportType = String(p.Nxuri_Gm_support || "chat");
+
+      return `
+        <div class="post-header">
+          <img class="avatar-circle" src="${esc(sellerAvatar)}" onerror="this.onerror=null;this.src='${DEFAULT_USER_AVATAR}'" alt="" />
+          <div class="seller-meta">
+            <span class="seller-name">${esc(sellerName)}</span>
+            ${getBadgeHtml(sellerBadge)}
+            ${sellerUid && currentUser && sellerUid !== currentUser.uid ? `
+              <button type="button" class="follow-btn ${isFriends ? "friends" : isFollowing ? "following" : ""}">
+                ${isFriends ? "ফ্রেন্ডস" : isFollowing ? "ফলোয়িং" : "+ ফলো"}
+              </button>
+            ` : ""}
+          </div>
+        </div>
+
+        ${p.Nxuri_Banner ? `<img class="post-banner" src="${esc(String(p.Nxuri_Banner))}" alt="" />` : ""}
+
+        <div class="video-btn-wrap">
+          <button type="button" class="btn-video">ভিডিও দেখুন</button>
+        </div>
+
+        <div class="post-title-box">${esc(String(p.Nxuri_Id_Title || "আইডি পোস্ট"))}</div>
+
+        <div class="info-grid-row">
+          <div>
+            <div class="info-label">গেম নাম</div>
+            <div class="info-val-dark">${esc(String(p.Nxuri_Gm_Catagory || ""))}</div>
+          </div>
+          <div class="info-col-right">
+            <div class="info-label">আইডি নাম</div>
+            <div class="info-val-dark">${esc(String(p.Nxuri_Gm_Name || ""))}</div>
+          </div>
+        </div>
+
+        <div class="info-grid-row">
+          <div>
+            <div class="info-label">আইডি বিক্রয় মূল্য</div>
+            <div style="margin-top:2px;">
+              <span class="price-now">৳${finalAmount}</span>
+              ${rawDisc > 0 ? `<span class="price-old">৳${Math.floor(rawPrice)}</span>` : ""}
+            </div>
+          </div>
+          <div class="info-col-right">
+            <div class="info-label">আইডি কোড</div>
+            <div class="code-val">${esc(String(p.Nxuri_Gm_Uid || ""))}</div>
+          </div>
+        </div>
+
+        <div class="info-grid-row">
+          <div>
+            <div class="info-label">অঞ্চল</div>
+            <div class="info-val-dark">${esc(String(p.Nxuri_Gm_region || ""))}</div>
+          </div>
+          <div class="info-col-right">
+            <div class="info-label">লেভেল</div>
+            <div class="level-val">${esc(String(p.Nxuri_Gm_Level || "0"))}+</div>
+          </div>
+        </div>
+
+        <div class="status-row">
+          <span class="info-label" style="font-size:13px;color:#475569;">পোস্ট স্ট্যাটাস</span>
+          <span class="status-badge-ok">যাচাইকৃত ★</span>
+        </div>
+
+        <div class="action-btns-row">
+          <button type="button" class="btn-buy">কিনুন (${finalAmount} টাকা)</button>
+          <button type="button" class="btn-support ${supportType === "phone" ? "phone" : ""}">
+            ${supportType === "phone" ? "কল করুন" : "চ্যাট করুন"}
+          </button>
+        </div>
+
+        <div class="like-counter-top">${formatCompact(likeCount)} লাইক পেয়েছে</div>
+
+        <div class="engage-row">
+          <div class="engage-pill view-pill">
+            <span>👁️</span>
+            <span>${formatCompact(viewCount)} ভিউ</span>
+          </div>
+          <div class="engage-pill comment-pill">
+            <span>💬</span>
+            <span>কমেন্ট</span>
+            <span class="count-bubble">${formatCompact(cmtItems.length)}</span>
+          </div>
+          <div class="engage-pill like-pill ${likedByMe ? "liked" : ""}">
+            <span>👍</span>
+            <span>${likedByMe ? "লাইকড ★" : "লাইক"}</span>
+          </div>
+        </div>
+
+        <div class="last-comment-box ${lastCmt ? "has-cmt" : ""}">
+          ${lastCmt
+            ? `<strong>${esc(String(lastCmt.userName || "ইউজার"))}:</strong> ${esc(String(lastCmt.comment || ""))}`
+            : "কোনো কমেন্ট পাওয়া যায় নি।"}
+        </div>
+      `;
+    }
+
+    function bindPostCardEvents(card, p, finalAmount, sellerName, sellerUid, isFriends, supportType) {
+      card.querySelector(".avatar-circle").addEventListener("click", () => {
+        if (sellerUid) openSellerProfile(sellerUid, sellerName);
+      });
+
+      const followBtnEl = card.querySelector(".follow-btn");
+      if (followBtnEl && sellerUid) {
+        followBtnEl.addEventListener("click", async () => {
+          if (!currentUser || isFriends) return;
+          const willFollow = !followingCache.has(sellerUid);
+          if (willFollow) {
+            followingCache.add(sellerUid);
+            await update(ref(db, `ibasu customer app/${currentUser.uid}/Following_Users/${sellerUid}`), {
+              Uid: sellerUid, following: true, time: Date.now()
+            });
+            await set(ref(db, `user_follows/${currentUser.uid}/following/${sellerUid}`), true);
+            await set(ref(db, `user_follows/${sellerUid}/followers/${currentUser.uid}`), true);
+          } else {
+            followingCache.delete(sellerUid);
+            await remove(ref(db, `ibasu customer app/${currentUser.uid}/Following_Users/${sellerUid}`));
+            await remove(ref(db, `user_follows/${currentUser.uid}/following/${sellerUid}`));
+            await remove(ref(db, `user_follows/${sellerUid}/followers/${currentUser.uid}`));
+          }
+          renderPosts();
+        });
+      }
+
+      card.querySelector(".btn-video").addEventListener("click", () => {
+        const vidUrl = String(p.Nxuri_Gm_Video || "").trim();
+        if (vidUrl) window.open(vidUrl, "_blank", "noopener");
+        else showToast("ভিডিও লিংক পাওয়া যায় নি", "error");
+      });
+
+      card.querySelector(".code-val").addEventListener("click", async () => {
+        const codeTxt = String(p.Nxuri_Gm_Uid || "");
+        try { await navigator.clipboard.writeText(codeTxt); } catch (e) {}
+        showToast("আইডি কোড কপি হয়েছে", "success");
+      });
+
+      card.querySelector(".btn-buy").addEventListener("click", () => {
+        if (isOwnPost(p)) return showToast("আপনি নিজের পোস্ট কিনতে পারবেন না।", "error");
+        if (myProfile.isSuspended) return showToast("আপনার অ্যাকাউন্টটি সাসপেন্ড করা হয়েছে।", "error");
+        openBuyModal(p, finalAmount, sellerName);
+      });
+
+      card.querySelector(".btn-support").addEventListener("click", async () => {
+        if (!currentUser) return showToast("আগে লগইন করুন", "error");
+        if (myProfile.isSuspended) return showToast("আপনার অ্যাকাউন্টটি সাসপেন্ড করা হয়েছে।", "error");
+        if (myProfile.chatLock !== "true") return showToast("সিস্টেম ব্লক", "error");
+        if (supportType === "phone") {
+          const ph = String(p.Nxuri_Gm_phone || "").trim();
+          if (ph) window.location.href = `tel:${ph}`;
+          else showToast("যোগাযোগ নাম্বার পাওয়া যায় নি", "error");
+        } else {
+          const pair = `${currentUser.uid}_${sellerUid}`;
+          const msgKey = push(ref(db, "messege")).key;
+          await update(ref(db, `messege/${msgKey}`), {
+            id: currentUser.uid, user: sellerUid, chatPair: pair,
+            sms: `হাই, ${sellerName} আমি আপনার গেম আইডি সম্পর্কে জানতে চাচ্ছি।`,
+            time: new Date().toLocaleTimeString(), timestamp: serverTimestamp(),
+            seen: "false", read: "false"
+          });
+          showToast("চ্যাট মেসেজ পাঠানো হয়েছে!", "success");
+        }
+      });
+
+      card.querySelector(".like-pill").addEventListener("click", async () => {
+        if (!currentUser || !p.key) return showToast("আগে লগইন করুন", "error");
+        const willLike = !likedCache[p.key]?.likedByMe;
+        const delta = willLike ? 1 : -1;
+        await set(ref(db, `post_likes/${p.key}/${currentUser.uid}`), willLike ? true : null);
+        await runTransaction(ref(db, `Nxuri_Publish/${p.key}/like`), (cur) => String(Math.max(0, Number(cur || 0) + delta)));
+        if (sellerUid) {
+          await runTransaction(ref(db, `ibasu customer app/${sellerUid}/Likes`), (cur) => String(Math.max(0, Number(cur || 0) + delta)));
+        }
+      });
+
+      const openCmt = () => openCommentSheet(p.key, String(p.Nxuri_Id_Title || "কমেন্টসমূহ"));
+      card.querySelector(".comment-pill").addEventListener("click", openCmt);
+      card.querySelector(".last-comment-box").addEventListener("click", openCmt);
+    }
+
     function renderPosts() {
       const q = searchInput.value.trim().toLowerCase();
       const filtered = postsRaw.filter((p) => {
-        // Strictly hide posts created by the logged-in user
         if (isOwnPost(p)) return false;
         if (!q) return true;
         return JSON.stringify(p).toLowerCase().includes(q);
       });
 
-      postsFeed.innerHTML = "";
       if (!filtered.length) {
+        postsFeed.innerHTML = "";
         emptyFeed.classList.remove("hidden");
         return;
       }
       emptyFeed.classList.add("hidden");
 
-      filtered.forEach((p) => {
+      const existingMap = new Map();
+      Array.from(postsFeed.children).forEach((el) => {
+        if (el.dataset && el.dataset.postKey) existingMap.set(el.dataset.postKey, el);
+      });
+
+      const activeKeys = new Set(filtered.map((p) => p.key));
+      existingMap.forEach((el, k) => {
+        if (!activeKeys.has(k)) el.remove();
+      });
+
+      filtered.forEach((p, idx) => {
         const sellerUid = String(p.Uid || "").trim();
-        const seller = usersCache[sellerUid] || { name: p.Nxuri_User_Name || "User", avatar: p.Nxuri_Profile_User || "", badge: "" };
+        const cachedSeller = usersCache[sellerUid];
+        const sellerName = (cachedSeller && cachedSeller.name) || p.Nxuri_User_Name || "User";
         const rawPrice = Number(p.Nxuri_Gm_Price || 0) || 0;
         const rawDisc = Math.max(0, Math.min(rawPrice, Number(p.Nxuri_Discount || 0) || 0));
         const finalAmount = Math.max(0, Math.floor(rawPrice - rawDisc));
-        const viewCount = Number(p.view || 0) || 0;
-        const likeCount = Number(p.like || 0) || 0;
-        const cmtItems = commentsCache[p.key]?.items || [];
-        const lastCmt = cmtItems.length ? cmtItems[cmtItems.length - 1] : null;
-        const likedByMe = Boolean(likedCache[p.key]?.likedByMe);
         const isFollowing = followingCache.has(sellerUid);
         const isFriends = friendsCache.has(sellerUid) && isFollowing;
         const supportType = String(p.Nxuri_Gm_support || "chat");
 
-        const card = document.createElement("div");
-        card.className = "post-card";
-        card.innerHTML = `
-          <div class="post-header">
-            <img class="avatar-circle" src="${esc(seller.avatar)}" onerror="this.style.background='#cbd5e1'" alt="" />
-            <div class="seller-meta">
-              <span class="seller-name">${esc(seller.name)}</span>
-              ${getBadgeHtml(seller.badge)}
-              ${sellerUid && currentUser && sellerUid !== currentUser.uid ? `
-                <button type="button" class="follow-btn ${isFriends ? "friends" : isFollowing ? "following" : ""}">
-                  ${isFriends ? "ফ্রেন্ডস" : isFollowing ? "ফলোয়িং" : "+ ফলো"}
-                </button>
-              ` : ""}
-            </div>
-          </div>
-
-          ${p.Nxuri_Banner ? `<img class="post-banner" src="${esc(String(p.Nxuri_Banner))}" alt="" />` : ""}
-
-          <div class="video-btn-wrap">
-            <button type="button" class="btn-video">ভিডিও দেখুন</button>
-          </div>
-
-          <div class="post-title-box">${esc(String(p.Nxuri_Id_Title || "আইডি পোস্ট"))}</div>
-
-          <div class="info-grid-row">
-            <div>
-              <div class="info-label">গেম নাম</div>
-              <div class="info-val-dark">${esc(String(p.Nxuri_Gm_Catagory || ""))}</div>
-            </div>
-            <div class="info-col-right">
-              <div class="info-label">আইডি নাম</div>
-              <div class="info-val-dark">${esc(String(p.Nxuri_Gm_Name || ""))}</div>
-            </div>
-          </div>
-
-          <div class="info-grid-row">
-            <div>
-              <div class="info-label">আইডি বিক্রয় মূল্য</div>
-              <div style="margin-top:2px;">
-                <span class="price-now">৳${finalAmount}</span>
-                ${rawDisc > 0 ? `<span class="price-old">৳${Math.floor(rawPrice)}</span>` : ""}
-              </div>
-            </div>
-            <div class="info-col-right">
-              <div class="info-label">আইডি কোড</div>
-              <div class="code-val">${esc(String(p.Nxuri_Gm_Uid || ""))}</div>
-            </div>
-          </div>
-
-          <div class="info-grid-row">
-            <div>
-              <div class="info-label">অঞ্চল</div>
-              <div class="info-val-dark">${esc(String(p.Nxuri_Gm_region || ""))}</div>
-            </div>
-            <div class="info-col-right">
-              <div class="info-label">লেভেল</div>
-              <div class="level-val">${esc(String(p.Nxuri_Gm_Level || "0"))}+</div>
-            </div>
-          </div>
-
-          <div class="status-row">
-            <span class="info-label" style="font-size:13px;color:#475569;">পোস্ট স্ট্যাটাস</span>
-            <span class="status-badge-ok">যাচাইকৃত ★</span>
-          </div>
-
-          <div class="action-btns-row">
-            <button type="button" class="btn-buy">কিনুন (${finalAmount} টাকা)</button>
-            <button type="button" class="btn-support ${supportType === "phone" ? "phone" : ""}">
-              ${supportType === "phone" ? "কল করুন" : "চ্যাট করুন"}
-            </button>
-          </div>
-
-          <div class="like-counter-top">${formatCompact(likeCount)} লাইক পেয়েছে</div>
-
-          <div class="engage-row">
-            <div class="engage-pill view-pill">
-              <span>👁️</span>
-              <span>${formatCompact(viewCount)} ভিউ</span>
-            </div>
-            <div class="engage-pill comment-pill">
-              <span>💬</span>
-              <span>কমেন্ট</span>
-              <span class="count-bubble">${formatCompact(cmtItems.length)}</span>
-            </div>
-            <div class="engage-pill like-pill ${likedByMe ? "liked" : ""}">
-              <span>👍</span>
-              <span>${likedByMe ? "লাইকড ★" : "লাইক"}</span>
-            </div>
-          </div>
-
-          <div class="last-comment-box ${lastCmt ? "has-cmt" : ""}">
-            ${lastCmt
-              ? `<strong>${esc(String(lastCmt.userName || "ইউজার"))}:</strong> ${esc(String(lastCmt.comment || ""))}`
-              : "কোনো কমেন্ট পাওয়া যায় নি।"}
-          </div>
-        `;
-
-        card.querySelector(".avatar-circle").addEventListener("click", () => {
-          if (sellerUid) openSellerProfile(sellerUid, seller.name);
-        });
-
-        const followBtnEl = card.querySelector(".follow-btn");
-        if (followBtnEl && sellerUid) {
-          followBtnEl.addEventListener("click", async () => {
-            if (!currentUser || isFriends) return;
-            const willFollow = !followingCache.has(sellerUid);
-            if (willFollow) {
-              followingCache.add(sellerUid);
-              await update(ref(db, `ibasu customer app/${currentUser.uid}/Following_Users/${sellerUid}`), {
-                Uid: sellerUid, following: true, time: Date.now()
-              });
-              await set(ref(db, `user_follows/${currentUser.uid}/following/${sellerUid}`), true);
-              await set(ref(db, `user_follows/${sellerUid}/followers/${currentUser.uid}`), true);
-            } else {
-              followingCache.delete(sellerUid);
-              await remove(ref(db, `ibasu customer app/${currentUser.uid}/Following_Users/${sellerUid}`));
-              await remove(ref(db, `user_follows/${currentUser.uid}/following/${sellerUid}`));
-              await remove(ref(db, `user_follows/${sellerUid}/followers/${currentUser.uid}`));
-            }
-            renderPosts();
-          });
+        const nextHtml = buildPostCardInnerHtml(p);
+        let card = existingMap.get(p.key);
+        if (!card) {
+          card = document.createElement("div");
+          card.className = "post-card";
+          card.dataset.postKey = p.key;
+          card.innerHTML = nextHtml;
+          bindPostCardEvents(card, p, finalAmount, sellerName, sellerUid, isFriends, supportType);
+        } else if (card.dataset.renderedSig !== nextHtml) {
+          card.innerHTML = nextHtml;
+          bindPostCardEvents(card, p, finalAmount, sellerName, sellerUid, isFriends, supportType);
         }
+        card.dataset.renderedSig = nextHtml;
 
-        card.querySelector(".btn-video").addEventListener("click", () => {
-          const vidUrl = String(p.Nxuri_Gm_Video || "").trim();
-          if (vidUrl) window.open(vidUrl, "_blank", "noopener");
-          else showToast("ভিডিও লিংক পাওয়া যায় নি", "error");
-        });
-
-        card.querySelector(".code-val").addEventListener("click", async () => {
-          const codeTxt = String(p.Nxuri_Gm_Uid || "");
-          try { await navigator.clipboard.writeText(codeTxt); } catch (e) {}
-          showToast("আইডি কোড কপি হয়েছে", "success");
-        });
-
-        card.querySelector(".btn-buy").addEventListener("click", () => {
-          if (isOwnPost(p)) return showToast("আপনি নিজের পোস্ট কিনতে পারবেন না।", "error");
-          if (myProfile.isSuspended) return showToast("আপনার অ্যাকাউন্টটি সাসপেন্ড করা হয়েছে।", "error");
-          openBuyModal(p, finalAmount, seller.name);
-        });
-
-        card.querySelector(".btn-support").addEventListener("click", async () => {
-          if (!currentUser) return showToast("আগে লগইন করুন", "error");
-          if (myProfile.isSuspended) return showToast("আপনার অ্যাকাউন্টটি সাসপেন্ড করা হয়েছে।", "error");
-          if (myProfile.chatLock !== "true") return showToast("সিস্টেম ব্লক", "error");
-          if (supportType === "phone") {
-            const ph = String(p.Nxuri_Gm_phone || "").trim();
-            if (ph) window.location.href = `tel:${ph}`;
-            else showToast("যোগাযোগ নাম্বার পাওয়া যায় নি", "error");
-          } else {
-            const pair = `${currentUser.uid}_${sellerUid}`;
-            const msgKey = push(ref(db, "messege")).key;
-            await update(ref(db, `messege/${msgKey}`), {
-              id: currentUser.uid, user: sellerUid, chatPair: pair,
-              sms: `হাই, ${seller.name} আমি আপনার গেম আইডি সম্পর্কে জানতে চাচ্ছি।`,
-              time: new Date().toLocaleTimeString(), timestamp: serverTimestamp(),
-              seen: "false", read: "false"
-            });
-            showToast("চ্যাট মেসেজ পাঠানো হয়েছে!", "success");
-          }
-        });
-
-        card.querySelector(".like-pill").addEventListener("click", async () => {
-          if (!currentUser || !p.key) return showToast("আগে লগইন করুন", "error");
-          const willLike = !likedCache[p.key]?.likedByMe;
-          const delta = willLike ? 1 : -1;
-          await set(ref(db, `post_likes/${p.key}/${currentUser.uid}`), willLike ? true : null);
-          await runTransaction(ref(db, `Nxuri_Publish/${p.key}/like`), (cur) => String(Math.max(0, Number(cur || 0) + delta)));
-          if (sellerUid) {
-            await runTransaction(ref(db, `ibasu customer app/${sellerUid}/Likes`), (cur) => String(Math.max(0, Number(cur || 0) + delta)));
-          }
-        });
-
-        const openCmt = () => openCommentSheet(p.key, String(p.Nxuri_Id_Title || "কমেন্টসমূহ"));
-        card.querySelector(".comment-pill").addEventListener("click", openCmt);
-        card.querySelector(".last-comment-box").addEventListener("click", openCmt);
-
-        postsFeed.appendChild(card);
+        const currentAtIdx = postsFeed.children[idx];
+        if (currentAtIdx !== card) {
+          postsFeed.insertBefore(card, currentAtIdx || null);
+        }
       });
     }
 
@@ -2301,7 +2423,7 @@
         const newKey = push(cRef).key;
         await set(ref(db, `Nxuri_Publish/${activeCommentPostKey}/comments/${newKey}`), {
           id: newKey, uid: currentUser.uid, userName: myProfile.fullName,
-          userAvatar: myProfile.avatar, userBadge: myProfile.badge,
+          userAvatar: resolveAvatar(myProfile.avatar), userBadge: myProfile.badge,
           comment: txt, replyToName, replyToId, edited: false, timestamp: serverTimestamp()
         });
       }
@@ -2312,9 +2434,11 @@
     let sheetTargetUid = "";
     function openSellerProfile(uid, fallbackName) {
       sheetTargetUid = uid;
-      const info = usersCache[uid] || { name: fallbackName, avatar: "", followers: 0, likes: 0 };
+      const info = usersCache[uid] || { name: fallbackName, avatar: DEFAULT_USER_AVATAR, followers: 0, likes: 0 };
       document.getElementById("p-name").textContent = info.name || fallbackName;
-      document.getElementById("p-avatar").src = info.avatar || "";
+      const pAv = document.getElementById("p-avatar");
+      pAv.onerror = () => { pAv.onerror = null; pAv.src = DEFAULT_USER_AVATAR; };
+      pAv.src = resolveAvatar(info.avatar);
       document.getElementById("p-followers").textContent = formatCompact(info.followers);
       document.getElementById("p-likes").textContent = formatCompact(info.likes);
       const pFollowBtn = document.getElementById("p-follow-btn");
@@ -2348,10 +2472,11 @@
     function openBuyModal(post, amount, sellerName) {
       pendingBuyPost = { post, amount, sellerName };
       buyStatusMsg.textContent = "";
-      const imgSrc = String(post.Nxuri_Banner || post.Nxuri_Profile_User || "").trim();
+      const imgSrc = String(post.Nxuri_Banner || "").trim() || resolveAvatar(post.Nxuri_Profile_User);
       const buyImg = document.getElementById("buy-banner-img");
+      buyImg.onerror = () => { buyImg.onerror = null; buyImg.src = DEFAULT_USER_AVATAR; };
       buyImg.src = imgSrc;
-      buyImg.style.display = imgSrc ? "block" : "none";
+      buyImg.style.display = "block";
       document.getElementById("buy-summary-text").textContent =
         `${post.Nxuri_Id_Title || "আইডি"} — মূল্য ৳${amount} (সেলার: ${sellerName})`;
       buyModal.classList.add("open");
