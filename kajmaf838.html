@@ -87,6 +87,38 @@
       }
     }
 
+    /* GUEST / NOT LOGGED IN TOP BAR */
+    .guest-login-bar {
+      display: none;
+      background: linear-gradient(90deg, #1d4ed8, #2563eb);
+      color: #ffffff;
+      padding: 10px 12px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid #1e40af;
+    }
+    .guest-login-bar.show {
+      display: flex;
+    }
+    .guest-login-text {
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    .guest-login-btn {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: none;
+      background: #facc15;
+      color: #0f172a;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
     .suspend-banner {
       display: none;
       background: #7f1d1d;
@@ -947,6 +979,16 @@
 
   <!-- KAJMAF838 HOME SHELL -->
   <div id="home-shell" class="app-shell">
+    <!-- লগইন না থাকলে / লগ আউট করা থাকলে উপরের লগইন/রেজিস্ট্রেশন ব্যানার -->
+    <div id="guest-login-bar" class="guest-login-bar">
+      <div class="guest-login-text">
+        আপনার অ্যাকাউন্ট লগইন করা নেই! কিনতে, চ্যাট করতে বা ওয়ালেট ব্যবহার করতে লগইন/রেজিস্ট্রেশন করুন।
+      </div>
+      <button id="guest-login-btn" type="button" class="guest-login-btn">
+        লগইন / রেজিস্টার
+      </button>
+    </div>
+
     <div id="suspend-banner" class="suspend-banner">
       🚫 আপনার অ্যাকাউন্টটি সাসপেন্ড করা হয়েছে। সব কার্যক্রম সাময়িকভাবে বন্ধ রাখা হয়েছে।
     </div>
@@ -1247,6 +1289,12 @@
     setPersistence(auth, browserLocalPersistence).catch(() => {});
 
     const DEFAULT_USER_AVATAR = "profile_user.png";
+    const CREATOR_CACHE_KEY = "creator_status_v1";
+    const SUSPENDED_CACHE_KEY = "account_suspended_v1";
+    const LOGGED_OUT_FLAG_KEY = "user_logged_out_v1";
+    const POST_LIMIT_PREFS_KEY = "id_upload_prefs_v1";
+    const HOME_CACHE_KEY = "kjmaf_home_cache_v2";
+    const LAST_UID_KEY = "active_auth_uid_v1";
 
     function resolveAvatar(url) {
       const u = String(url || "").trim();
@@ -1291,30 +1339,74 @@
       return nextSlides;
     }
 
-    function goPage(fileName, queryObj = null) {
-      if (myProfile.isSuspended) {
-        openSuspendLockModal();
-        showToast("আপনার অ্যাকাউন্ট সাসপেন্ডেড! কোনো পেজে যাওয়া যাবে না।", "error");
-        return;
-      }
-      const targetUrl = new URL(fileName, window.location.href);
-      if (queryObj && typeof queryObj === "object") {
-        Object.entries(queryObj).forEach(([k, v]) => {
-          if (v !== undefined && v !== null && String(v) !== "") {
-            targetUrl.searchParams.set(k, String(v));
-          }
-        });
-      }
-      window.location.href = targetUrl.href;
+    function getLastKnownUid() {
+      try { return String(localStorage.getItem(LAST_UID_KEY) || "").trim(); } catch (_) { return ""; }
+    }
+    function setLastKnownUid(uid) {
+      try {
+        if (uid) localStorage.setItem(LAST_UID_KEY, String(uid).trim());
+        else localStorage.removeItem(LAST_UID_KEY);
+      } catch (_) {}
     }
 
-    const plusSlotEl = document.getElementById("bnav-plus-slot");
-    function setCreatorNavState(isCreator) {
-      if (isCreator) {
-        plusSlotEl.classList.remove("hidden");
-      } else {
-        plusSlotEl.classList.add("hidden");
-      }
+    function setLoggedOutFlag(val) {
+      try {
+        if (val) localStorage.setItem(LOGGED_OUT_FLAG_KEY, "1");
+        else localStorage.removeItem(LOGGED_OUT_FLAG_KEY);
+      } catch (_) {}
+    }
+    function isLoggedOutFlag() {
+      try { return localStorage.getItem(LOGGED_OUT_FLAG_KEY) === "1"; } catch (_) { return false; }
+    }
+
+    function saveCreatorCache(uid, isCreator) {
+      try {
+        const cur = JSON.parse(localStorage.getItem(CREATOR_CACHE_KEY) || "{}");
+        if (uid) {
+          cur[uid] = Boolean(isCreator);
+          localStorage.setItem(CREATOR_CACHE_KEY, JSON.stringify(cur));
+        }
+      } catch (_) {}
+    }
+    function getCachedCreator(uid) {
+      if (!uid) return false;
+      try {
+        const cur = JSON.parse(localStorage.getItem(CREATOR_CACHE_KEY) || "{}");
+        return Boolean(cur[uid]);
+      } catch (_) { return false; }
+    }
+
+    function saveSuspendedCache(uid, isSuspended) {
+      try {
+        const cur = JSON.parse(localStorage.getItem(SUSPENDED_CACHE_KEY) || "{}");
+        if (uid) {
+          cur[uid] = Boolean(isSuspended);
+          localStorage.setItem(SUSPENDED_CACHE_KEY, JSON.stringify(cur));
+        }
+      } catch (_) {}
+    }
+    function getCachedSuspended(uid) {
+      if (!uid) return false;
+      try {
+        const cur = JSON.parse(localStorage.getItem(SUSPENDED_CACHE_KEY) || "{}");
+        return Boolean(cur[uid]);
+      } catch (_) { return false; }
+    }
+
+    function getPostLimitPrefs() {
+      try { return JSON.parse(localStorage.getItem(POST_LIMIT_PREFS_KEY) || "{}"); } catch (_) { return {}; }
+    }
+    function savePostLimitPrefs(obj) {
+      try { localStorage.setItem(POST_LIMIT_PREFS_KEY, JSON.stringify(obj)); } catch (_) {}
+    }
+    function getHomeCache() {
+      try { return JSON.parse(localStorage.getItem(HOME_CACHE_KEY) || "{}"); } catch (_) { return {}; }
+    }
+    function saveHomeCache(partial) {
+      try {
+        const cur = getHomeCache();
+        localStorage.setItem(HOME_CACHE_KEY, JSON.stringify({ ...cur, ...partial }));
+      } catch (_) {}
     }
 
     const floatingToastEl = document.getElementById("floating-toast");
@@ -1332,7 +1424,102 @@
       }, 2800);
     }
 
-    // Firebase DB: notification (api2)
+    let currentUser = null;
+    let isSliderVisible = true;
+    let myProfile = {
+      fullName: "ইউজার",
+      avatar: DEFAULT_USER_AVATAR,
+      badge: "",
+      balance: 0,
+      pendingBalance: 0,
+      totalBuy: 0,
+      postLimit: "0",
+      idPost: "0",
+      isCreator: false,
+      isSuspended: false,
+      buyerLock: "true",
+      chatLock: "true"
+    };
+
+    const guestLoginBar = document.getElementById("guest-login-bar");
+    const guestLoginBtn = document.getElementById("guest-login-btn");
+
+    function hasActiveLoginSession() {
+      if (isLoggedOutFlag()) return false;
+      if (currentUser && currentUser.uid) return true;
+      if (auth.currentUser && auth.currentUser.uid) return true;
+      if (getLastKnownUid()) return true;
+      return false;
+    }
+
+    function syncGuestLoginUi() {
+      if (myProfile.isSuspended) {
+        guestLoginBar.classList.remove("show");
+        return;
+      }
+      if (!hasActiveLoginSession()) {
+        guestLoginBar.classList.add("show");
+      } else {
+        guestLoginBar.classList.remove("show");
+      }
+    }
+
+    function goSplashPage() {
+      const splashUrl = new URL("splash.html", window.location.href).href;
+      window.location.replace(splashUrl);
+    }
+
+    function requireLoginOrPrompt(actionName = "এই কাজটি") {
+      if (myProfile.isSuspended) {
+        openSuspendLockModal();
+        showToast("আপনার অ্যাকাউন্টটি সাসপেন্ড করা হয়েছে।", "error");
+        return false;
+      }
+      if (!hasActiveLoginSession()) {
+        syncGuestLoginUi();
+        showToast(`আগে অ্যাকাউন্ট লগইন করুন (${actionName} করতে লগইন/রেজিস্ট্রেশন প্রয়োজন)।`, "error");
+        return false;
+      }
+      return true;
+    }
+
+    guestLoginBtn.addEventListener("click", () => {
+      goSplashPage();
+    });
+
+    function goPage(fileName, queryObj = null) {
+      if (myProfile.isSuspended) {
+        openSuspendLockModal();
+        showToast("আপনার অ্যাকাউন্ট সাসপেন্ডেড! কোনো পেজে যাওয়া যাবে না।", "error");
+        return;
+      }
+      if (!hasActiveLoginSession()) {
+        syncGuestLoginUi();
+        showToast("আগে অ্যাকাউন্ট লগইন করুন", "error");
+        return;
+      }
+      const targetUrl = new URL(fileName, window.location.href);
+      if (queryObj && typeof queryObj === "object") {
+        Object.entries(queryObj).forEach(([k, v]) => {
+          if (v !== undefined && v !== null && String(v) !== "") {
+            targetUrl.searchParams.set(k, String(v));
+          }
+        });
+      }
+      window.location.href = targetUrl.href;
+    }
+
+    const plusSlotEl = document.getElementById("bnav-plus-slot");
+    function setCreatorNavState(isCreator) {
+      myProfile.isCreator = Boolean(isCreator);
+      if (myProfile.isCreator && hasActiveLoginSession() && !myProfile.isSuspended) {
+        plusSlotEl.classList.remove("hidden");
+      } else {
+        plusSlotEl.classList.add("hidden");
+      }
+    }
+
+    // Firebase DB: notification (api)
     let setON = "true";
     let setKey = "6059977122";
     let setBot = "8775193165:AAHBvqYtEmxCrI2PvkheHGp6ldVmExlPBqk";
@@ -1355,13 +1542,44 @@
       try { const beacon = new Image(); beacon.src = url; } catch (_) {}
     }
 
-    // Firebase DB: support_id (sn -> help -> WhatsApp)
+    // Firebase DB: support_id -> help (WhatsApp লিংক স্ট্রিং/অবজেক্ট হ্যান্ডলার)
     let helpWhatsappLink = "";
+
+    function extractHelpValue(raw) {
+      if (!raw) return "";
+      if (typeof raw === "string") {
+        const s = raw.trim();
+        return s && s.toLowerCase() !== "null" ? s : "";
+      }
+      if (typeof raw === "object") {
+        const candidates = [
+          raw.WhatsApp, raw.whatsapp, raw.Help, raw.help,
+          raw.link, raw.Link, raw.url, raw.URL, raw.number, raw.Number
+        ];
+        for (const c of candidates) {
+          if (c != null) {
+            const s = String(c).trim();
+            if (s && s.toLowerCase() !== "null") return s;
+          }
+        }
+        for (const v of Object.values(raw)) {
+          const found = extractHelpValue(v);
+          if (found) return found;
+        }
+      }
+      return "";
+    }
+
     function applySupportIdChild(childKey, childVal) {
-      if (childKey !== "help" || !childVal || typeof childVal !== "object") return;
-      const wa = childVal.WhatsApp != null ? String(childVal.WhatsApp).trim() : "";
-      if (wa && wa.toLowerCase() !== "null") {
-        helpWhatsappLink = wa;
+      const k = String(childKey || "").trim();
+      if (k === "help" || k === "Help") {
+        const extracted = extractHelpValue(childVal);
+        if (extracted) helpWhatsappLink = extracted;
+      } else if (!helpWhatsappLink && childVal && typeof childVal === "object") {
+        if (childVal.help != null) {
+          const extracted = extractHelpValue(childVal.help);
+          if (extracted) helpWhatsappLink = extracted;
+        }
       }
     }
 
@@ -1395,36 +1613,6 @@
     let pikValue = "";
     let numValue = "";
 
-    const POST_LIMIT_PREFS_KEY = "id_upload_prefs_v1";
-    const HOME_CACHE_KEY = "kjmaf_home_cache_v2";
-    const LAST_UID_KEY = "active_auth_uid_v1";
-
-    function getLastKnownUid() {
-      try { return String(localStorage.getItem(LAST_UID_KEY) || "").trim(); } catch (_) { return ""; }
-    }
-    function setLastKnownUid(uid) {
-      try {
-        if (uid) localStorage.setItem(LAST_UID_KEY, String(uid).trim());
-        else localStorage.removeItem(LAST_UID_KEY);
-      } catch (_) {}
-    }
-
-    function getPostLimitPrefs() {
-      try { return JSON.parse(localStorage.getItem(POST_LIMIT_PREFS_KEY) || "{}"); } catch (_) { return {}; }
-    }
-    function savePostLimitPrefs(obj) {
-      try { localStorage.setItem(POST_LIMIT_PREFS_KEY, JSON.stringify(obj)); } catch (_) {}
-    }
-    function getHomeCache() {
-      try { return JSON.parse(localStorage.getItem(HOME_CACHE_KEY) || "{}"); } catch (_) { return {}; }
-    }
-    function saveHomeCache(partial) {
-      try {
-        const cur = getHomeCache();
-        localStorage.setItem(HOME_CACHE_KEY, JSON.stringify({ ...cur, ...partial }));
-      } catch (_) {}
-    }
-
     function formatPostTime(d) {
       const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
       const dd = String(d.getDate()).padStart(2, "0");
@@ -1439,7 +1627,6 @@
       return `${dd}-${mmm}-${yyyy}  ${hh}:${mm}:${ss} ${ampm}`;
     }
 
-    // Firebase DB: Total_Post (all_id -> Total)
     function applyTotalPostChildData(childKey, childVal) {
       if (childKey !== "Total" || !childVal || typeof childVal !== "object") return;
       if (childVal.id !== undefined && childVal.id !== null) pose = String(childVal.id).trim();
@@ -1466,7 +1653,6 @@
       if (childVal.Discount !== undefined && childVal.Discount !== null) dis = String(childVal.Discount).trim();
     }
 
-    // Firebase DB: id_count (cn -> uid)
     function applyIdCountChild(childKey, childVal, uid) {
       if (!uid || childKey !== uid || !childVal || typeof childVal !== "object") return;
       if (childVal.id !== undefined && childVal.id !== null) co = String(childVal.id).trim();
@@ -1532,24 +1718,6 @@
       }
     }
 
-    let currentUser = null;
-    let isSliderVisible = true;
-    let myProfile = {
-      fullName: "ইউজার",
-      avatar: DEFAULT_USER_AVATAR,
-      badge: "",
-      balance: 0,
-      pendingBalance: 0,
-      totalBuy: 0,
-      postLimit: "0",
-      idPost: "0",
-      isCreator: false,
-      isSuspended: false,
-      buyerLock: "true",
-      chatLock: "true"
-    };
-
-    let badgeAssets = { blue: "", red: "", green: "" };
     let postsRaw = [];
     let sliderSlides = [];
     let sliderIndex = 0;
@@ -1592,9 +1760,11 @@
 
     // সাসপেন্ড লক পপআপ ওপেন/সিঙ্ক ফাংশন (রিমুভ বা স্কিপ করা যাবে না)
     function openSuspendLockModal() {
-      if (!myProfile.isSuspended) return;
+      myProfile.isSuspended = true;
       suspendBanner.style.display = "block";
+      guestLoginBar.classList.remove("show");
       suspendLockModal.classList.add("open");
+      setCreatorNavState(false);
       document.getElementById("upload-modal")?.classList.remove("open");
       document.getElementById("rules-modal")?.classList.remove("open");
       document.getElementById("cmt-modal")?.classList.remove("open");
@@ -1609,6 +1779,7 @@
       } else {
         suspendBanner.style.display = "none";
         suspendLockModal.classList.remove("open");
+        syncGuestLoginUi();
       }
     }
 
@@ -1636,22 +1807,38 @@
       const btn = document.getElementById("suspend-logout-btn");
       btn.disabled = true;
       btn.textContent = "লগ আউট হচ্ছে...";
+      const uidToClear = getActiveOwnerUid();
       try {
         await signOut(auth);
       } catch (_) {}
       setLastKnownUid("");
+      setLoggedOutFlag(true);
+      if (uidToClear) {
+        saveSuspendedCache(uidToClear, false);
+        saveCreatorCache(uidToClear, false);
+      }
       try { localStorage.removeItem(POST_LIMIT_PREFS_KEY); } catch (_) {}
       myProfile.isSuspended = false;
       myProfile.isCreator = false;
       setCreatorNavState(false);
       suspendBanner.style.display = "none";
       suspendLockModal.classList.remove("open");
-      btn.disabled = false;
-      btn.innerHTML = "<span>🚪</span><span>লগ আউট</span>";
-      showToast("সফলভাবে লগ আউট করা হয়েছে।", "success");
+      goSplashPage();
     });
 
+    // তৎক্ষণাৎ ক্যাশ থেকে স্টেট, সাসপেন্ড এবং ক্রিয়েটর স্ট্যাটাস লোড করা
     (function hydrateFromCache() {
+      const lastUid = getLastKnownUid();
+      if (!isLoggedOutFlag() && lastUid) {
+        if (getCachedSuspended(lastUid)) {
+          applySuspensionEnforcement(true);
+        }
+        if (getCachedCreator(lastUid)) {
+          setCreatorNavState(true);
+        }
+      }
+      syncGuestLoginUi();
+
       const cached = getHomeCache();
       if (cached.users && typeof cached.users === "object") {
         Object.entries(cached.users).forEach(([uId, uObj]) => {
@@ -1730,6 +1917,7 @@
     }
 
     function getActiveOwnerUid() {
+      if (isLoggedOutFlag()) return "";
       if (currentUser && currentUser.uid) return String(currentUser.uid).trim();
       if (auth.currentUser && auth.currentUser.uid) return String(auth.currentUser.uid).trim();
       return getLastKnownUid();
@@ -1775,11 +1963,7 @@
     });
 
     topChatBtn.addEventListener("click", () => {
-      if (myProfile.isSuspended) {
-        openSuspendLockModal();
-        showToast("সাসপেন্ড থাকা অবস্থায় চ্যাট খোলা যাবে না।", "error");
-        return;
-      }
+      if (!requireLoginOrPrompt("চ্যাট করতে")) return;
       goPage("chatlist.html");
     });
 
@@ -1792,7 +1976,7 @@
           get(ref(db, "Home_Notice")),
           get(ref(db, "Nxuri_Publish")),
           get(ref(db, "Verified_Badge_73")),
-          get(ref(db, "support_id/help")),
+          get(ref(db, "support_id")),
           get(ref(db, "Total_Post/Total")),
           get(ref(db, "notification/api"))
         ]);
@@ -1800,7 +1984,12 @@
         if (nSnap.exists()) applyNoticeRaw(nSnap.val());
         if (bSnap.exists()) applyBadgeRaw(bSnap.val());
         if (pSnap.exists()) applyPostsRaw(pSnap.val());
-        if (supSnap.exists()) applySupportIdChild("help", supSnap.val());
+        if (supSnap.exists()) {
+          const sVal = supSnap.val();
+          if (sVal && typeof sVal === "object") {
+            Object.entries(sVal).forEach(([k, v]) => applySupportIdChild(k, v));
+          }
+        }
         if (totSnap.exists()) applyTotalPostChildData("Total", totSnap.val());
         if (notifSnap.exists()) syncNotificationApiConfig(notifSnap.val());
 
@@ -1862,11 +2051,7 @@
     });
 
     function openUploadModal() {
-      if (myProfile.isSuspended) {
-        openSuspendLockModal();
-        return showToast("আপনার অ্যাকাউন্টটি সাসপেন্ড করা হয়েছে।", "error");
-      }
-      if (!currentUser) return showToast("আগে লগইন করুন।", "error");
+      if (!requireLoginOrPrompt("পোস্ট করতে")) return;
       if (!myProfile.isCreator) return showToast("শুধুমাত্র ক্রিয়েটর অ্যাকাউন্ট থেকে পোস্ট করা যাবে।", "error");
       refreshPostLimitUi();
       uploadModal.classList.add("open");
@@ -1876,10 +2061,7 @@
     document.getElementById("up-close-btn").addEventListener("click", () => uploadModal.classList.remove("open"));
 
     upSubmitBtn.addEventListener("click", async () => {
-      if (myProfile.isSuspended) {
-        openSuspendLockModal();
-        return showToast("আপনার অ্যাকাউন্টটি সাসপেন্ড করা হয়েছে।", "error");
-      }
+      if (!requireLoginOrPrompt("পোস্ট করতে")) return;
       if (isUploadCheckBusy || isPostUploadBusy) return;
 
       const thumnailVal = document.getElementById("thumnail").value.trim();
@@ -1931,7 +2113,7 @@
 
       const postFeeAmount = Math.max(0, Math.floor(feeVal));
       const postLimitPrefsUp = getPostLimitPrefs();
-      const currentAuthUid = auth.currentUser ? auth.currentUser.uid : "";
+      const currentAuthUid = auth.currentUser ? auth.currentUser.uid : getActiveOwnerUid();
       const userRef = ref(db, `ibasu customer app/${currentAuthUid}`);
 
       try {
@@ -2056,7 +2238,7 @@
       }
     });
 
-    // Bottom Navigation Actions (সাসপেন্ড থাকলে কোনো পেজে যাওয়া যাবে না)
+    // Bottom Navigation Actions (সাসপেন্ড বা লগইন না থাকলে ব্লক)
     document.getElementById("bnav-home").addEventListener("click", () => {
       if (myProfile.isSuspended) {
         openSuspendLockModal();
@@ -2065,13 +2247,16 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
     document.getElementById("bnav-wallet").addEventListener("click", () => {
+      if (!requireLoginOrPrompt("ওয়ালেট দেখতে")) return;
       goPage("wallet.html");
     });
     document.getElementById("bnav-plus").addEventListener("click", () => openUploadModal());
     document.getElementById("bnav-shop").addEventListener("click", () => {
+      if (!requireLoginOrPrompt("শপ দেখতে")) return;
       goPage("shop.html");
     });
     document.getElementById("bnav-account").addEventListener("click", () => {
+      if (!requireLoginOrPrompt("একাউন্ট দেখতে")) return;
       goPage("menu.html");
     });
 
@@ -2080,7 +2265,17 @@
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
       if (user) {
+        setLoggedOutFlag(false);
         setLastKnownUid(user.uid);
+        syncGuestLoginUi();
+
+        if (getCachedSuspended(user.uid)) {
+          applySuspensionEnforcement(true);
+        }
+        if (getCachedCreator(user.uid)) {
+          setCreatorNavState(true);
+        }
+
         const prefs = getPostLimitPrefs();
         if (prefs.post_limit_loaded && prefs.current_post_limit) {
           myProfile.postLimit = String(prefs.current_post_limit);
@@ -2092,16 +2287,19 @@
           if (p.key) attachPostLikeListener(p.key, user.uid);
         });
       } else {
-        setLastKnownUid("");
-        myProfile.isCreator = false;
-        applySuspensionEnforcement(false);
-        setCreatorNavState(false);
+        if (!getLastKnownUid()) {
+          setCreatorNavState(false);
+          applySuspensionEnforcement(false);
+        }
+        syncGuestLoginUi();
       }
-      if (user && !idCountUidListenerStarted) {
+
+      const activeUid = getActiveOwnerUid();
+      if (activeUid && !idCountUidListenerStarted) {
         idCountUidListenerStarted = true;
-        onChildAdded(ref(db, "id_count"), (snap) => applyIdCountChild(snap.key, snap.val(), user.uid));
-        onValue(ref(db, `id_count/${user.uid}`), (snap) => {
-          if (snap.exists()) applyIdCountChild(user.uid, snap.val(), user.uid);
+        onChildAdded(ref(db, "id_count"), (snap) => applyIdCountChild(snap.key, snap.val(), activeUid));
+        onValue(ref(db, `id_count/${activeUid}`), (snap) => {
+          if (snap.exists()) applyIdCountChild(activeUid, snap.val(), activeUid);
         });
       }
       renderPosts();
@@ -2140,8 +2338,18 @@
 
       const ownerUid = getActiveOwnerUid();
       if (ownerUid && uid === ownerUid) {
-        const isCreator = parseBool(d["Creator"]);
-        const isSuspended = parseBool(d["Suspension"]);
+        // Creator ফ্ল্যাগ স্পষ্টভাবে true বা false হিসেবে সেট করা
+        const hasCreatorKey = Object.prototype.hasOwnProperty.call(d, "Creator") || Object.prototype.hasOwnProperty.call(d, "creator");
+        const rawCreatorVal = Object.prototype.hasOwnProperty.call(d, "Creator") ? d["Creator"] : d["creator"];
+        const isCreator = hasCreatorKey ? parseBool(rawCreatorVal) : getCachedCreator(uid);
+        saveCreatorCache(uid, isCreator);
+
+        // Suspension ফ্ল্যাগ স্পষ্টভাবে চেক করা
+        const hasSuspKey = Object.prototype.hasOwnProperty.call(d, "Suspension") || Object.prototype.hasOwnProperty.call(d, "suspension");
+        const rawSuspVal = Object.prototype.hasOwnProperty.call(d, "Suspension") ? d["Suspension"] : d["suspension"];
+        const isSuspended = hasSuspKey ? parseBool(rawSuspVal) : getCachedSuspended(uid);
+        saveSuspendedCache(uid, isSuspended);
+
         const limStr = d["post limit"] != null ? String(d["post limit"]).trim() : "0";
         const idPostStr = d["ID Post"] != null ? String(d["ID Post"]).trim() : "0";
 
@@ -2173,14 +2381,15 @@
 
         savePostLimitPrefs({ ...getPostLimitPrefs(), post_limit_loaded: true, current_post_limit: myProfile.postLimit });
         refreshPostLimitUi();
-        setCreatorNavState(isCreator);
         applySuspensionEnforcement(isSuspended);
+        setCreatorNavState(isCreator);
       }
 
       persistEngagementCache();
     }
 
     async function loadMyProfile(uid) {
+      if (!uid || isLoggedOutFlag()) return;
       try {
         const snap = await get(ref(db, `ibasu customer app/${uid}`));
         if (snap.exists()) applyUserData(uid, snap.val());
@@ -2271,7 +2480,7 @@
         get(ref(db, "Home_Notice")),
         get(ref(db, "Nxuri_Publish")),
         get(ref(db, "Verified_Badge_73")),
-        get(ref(db, "support_id/help")),
+        get(ref(db, "support_id")),
         get(ref(db, "Total_Post/Total")),
         get(ref(db, "notification/api"))
       ]).then(([s, n, p, b, sup, tot, notif]) => {
@@ -2279,30 +2488,32 @@
         if (n.exists()) applyNoticeRaw(n.val());
         if (b.exists()) applyBadgeRaw(b.val());
         if (p.exists()) applyPostsRaw(p.val());
-        if (sup.exists()) applySupportIdChild("help", sup.val());
+        if (sup.exists()) {
+          const sVal = sup.val();
+          if (sVal && typeof sVal === "object") {
+            Object.entries(sVal).forEach(([k, v]) => applySupportIdChild(k, v));
+          }
+        }
         if (tot.exists()) applyTotalPostChildData("Total", tot.val());
         if (notif.exists()) syncNotificationApiConfig(notif.val());
       }).catch(() => {});
 
-      // Total_Post
       onChildAdded(ref(db, "Total_Post"), (snap) => applyTotalPostChildData(snap.key, snap.val()));
       onValue(ref(db, "Total_Post/Total"), (snap) => {
         if (snap.exists()) applyTotalPostChildData("Total", snap.val());
       });
 
-      // upload_id_data
       onChildAdded(ref(db, "upload_id_data"), (snap) => applyUploadIdDataChild(snap.key, snap.val()));
       onValue(ref(db, "upload_id_data/load"), (snap) => {
         if (snap.exists()) applyUploadIdDataChild("load", snap.val());
       });
 
-      // support_id -> help -> WhatsApp
+      // support_id -> help (onChildAdded এবং onValue উভয়ই রাখা হয়েছে)
       onChildAdded(ref(db, "support_id"), (snap) => applySupportIdChild(snap.key, snap.val()));
       onValue(ref(db, "support_id/help"), (snap) => {
         if (snap.exists()) applySupportIdChild("help", snap.val());
       });
 
-      // notification -> api
       onChildAdded(ref(db, "notification"), (snap) => {
         if (snap.key === "api") syncNotificationApiConfig(snap.val());
       });
@@ -2310,7 +2521,6 @@
         if (snap.exists()) syncNotificationApiConfig(snap.val());
       });
 
-      // maintenance -> men
       onChildAdded(ref(db, "maintenance"), (snap) => {
         if (snap.key === "men" && snap.val() && typeof snap.val() === "object") {
           const isMaint = parseBool(snap.val().active);
@@ -2539,7 +2749,7 @@
     }
 
     function attachPostLikeListener(postKey, uid) {
-      if (!postKey || !uid) return;
+      if (!postKey || !uid || isLoggedOutFlag()) return;
       const listenerId = `${postKey}_${uid}`;
       if (attachedLikeListeners.has(listenerId)) return;
       attachedLikeListeners.add(listenerId);
@@ -2674,22 +2884,15 @@
 
     function bindPostCardEvents(card, p, finalAmount, sellerName, sellerUid, isFriends, supportType) {
       card.querySelector(".avatar-circle").addEventListener("click", () => {
-        if (myProfile.isSuspended) {
-          openSuspendLockModal();
-          return showToast("আপনার অ্যাকাউন্ট সাসপেন্ডেড!", "error");
-        }
+        if (!requireLoginOrPrompt("প্রোফাইল দেখতে")) return;
         if (sellerUid) openSellerProfile(sellerUid, sellerName);
       });
 
       const followBtnEl = card.querySelector(".follow-btn");
       if (followBtnEl && sellerUid) {
         followBtnEl.addEventListener("click", async () => {
-          if (myProfile.isSuspended) {
-            openSuspendLockModal();
-            return showToast("আপনার অ্যাকাউন্ট সাসপেন্ডেড!", "error");
-          }
+          if (!requireLoginOrPrompt("ফলো করতে")) return;
           const actUid = getActiveOwnerUid();
-          if (!actUid) return showToast("আগে লগইন করুন", "error");
           if (isFriends) return;
           const willFollow = !followingCache.has(sellerUid);
           if (willFollow) {
@@ -2713,48 +2916,34 @@
       }
 
       card.querySelector(".btn-video").addEventListener("click", () => {
-        if (myProfile.isSuspended) {
-          openSuspendLockModal();
-          return showToast("আপনার অ্যাকাউন্ট সাসপেন্ডেড!", "error");
-        }
+        if (!requireLoginOrPrompt("ভিডিও দেখতে")) return;
         const vidUrl = String(p.Nxuri_Gm_Video || "").trim();
         if (vidUrl) window.open(vidUrl, "_blank", "noopener");
         else showToast("ভিডিও লিংক পাওয়া যায় নি", "error");
       });
 
       card.querySelector(".code-val").addEventListener("click", async () => {
-        if (myProfile.isSuspended) {
-          openSuspendLockModal();
-          return showToast("আপনার অ্যাকাউন্ট সাসপেন্ডেড!", "error");
-        }
+        if (!requireLoginOrPrompt("আইডি কোড কপি করতে")) return;
         const codeTxt = String(p.Nxuri_Gm_Uid || "");
         try { await navigator.clipboard.writeText(codeTxt); } catch (e) {}
         showToast("আইডি কোড কপি হয়েছে", "success");
       });
 
       card.querySelector(".btn-buy").addEventListener("click", () => {
-        if (myProfile.isSuspended) {
-          openSuspendLockModal();
-          return showToast("আপনার অ্যাকাউন্টটি সাসপেন্ড করা হয়েছে।", "error");
-        }
+        if (!requireLoginOrPrompt("আইডি কিনতে")) return;
         if (isOwnPost(p)) return showToast("আপনি নিজের পোস্ট কিনতে পারবেন না।", "error");
         openBuyModal(p, finalAmount, sellerName);
       });
 
       card.querySelector(".btn-support").addEventListener("click", async () => {
-        if (myProfile.isSuspended) {
-          openSuspendLockModal();
-          return showToast("আপনার অ্যাকাউন্টটি সাসপেন্ড করা হয়েছে।", "error");
-        }
+        if (!requireLoginOrPrompt("চ্যাট বা কল করতে")) return;
         const actUid = getActiveOwnerUid();
-        if (!actUid) return showToast("আগে লগইন করুন", "error");
         if (myProfile.chatLock !== "true") return showToast("সিস্টেম ব্লক", "error");
         if (supportType === "phone") {
           const ph = String(p.Nxuri_Gm_phone || "").trim();
           if (ph) window.location.href = `tel:${ph}`;
           else showToast("যোগাযোগ নাম্বার পাওয়া যায় নি", "error");
         } else {
-          // chat.html-এ ইউজার চ্যাটের প্রয়োজনীয় তথ্যসহ পাঠানো
           const pair = `${actUid}_${sellerUid}`;
           const msgKey = push(ref(db, "messege")).key;
           try {
@@ -2782,12 +2971,9 @@
       });
 
       card.querySelector(".like-pill").addEventListener("click", async () => {
-        if (myProfile.isSuspended) {
-          openSuspendLockModal();
-          return showToast("আপনার অ্যাকাউন্ট সাসপেন্ডেড!", "error");
-        }
+        if (!requireLoginOrPrompt("লাইক দিতে")) return;
         const actUid = getActiveOwnerUid();
-        if (!actUid || !p.key) return showToast("আগে লগইন করুন", "error");
+        if (!p.key) return;
         const willLike = !likedCache[p.key]?.likedByMe;
         const delta = willLike ? 1 : -1;
         likedCache[p.key] = { likedByMe: willLike };
@@ -2800,10 +2986,7 @@
       });
 
       const openCmt = () => {
-        if (myProfile.isSuspended) {
-          openSuspendLockModal();
-          return showToast("আপনার অ্যাকাউন্ট সাসপেন্ডেড!", "error");
-        }
+        if (!requireLoginOrPrompt("কমেন্ট দেখতে বা করতে")) return;
         openCommentSheet(p.key, String(p.Nxuri_Id_Title || "কমেন্টসমূহ"));
       };
       card.querySelector(".comment-pill").addEventListener("click", openCmt);
@@ -2882,7 +3065,7 @@
     }
 
     function openCommentSheet(postKey, title) {
-      if (myProfile.isSuspended) return openSuspendLockModal();
+      if (!requireLoginOrPrompt("কমেন্ট দেখতে")) return;
       activeCommentPostKey = postKey;
       document.getElementById("cmt-sheet-title").textContent = title;
       resetCmtMode(); renderCommentSheetList(); cmtModal.classList.add("open");
@@ -2911,17 +3094,20 @@
           </div>
         `;
         div.querySelector(".act-reply").addEventListener("click", () => {
+          if (!requireLoginOrPrompt("রিপ্লাই দিতে")) return;
           editingCommentId = ""; replyToName = String(c.userName || "ইউজার"); replyToId = String(c.id || "");
           cmtModeBar.classList.remove("hidden"); cmtModeText.textContent = `${replyToName}-কে রিপ্লাই দিচ্ছেন`;
           cmtSendBtn.textContent = "রিপ্লাই"; cmtInput.focus();
         });
         if (isOwner) {
           div.querySelector(".act-edit").addEventListener("click", () => {
+            if (!requireLoginOrPrompt("এডিট করতে")) return;
             replyToName = ""; replyToId = ""; editingCommentId = String(c.id || "");
             cmtModeBar.classList.remove("hidden"); cmtModeText.textContent = "কমেন্ট এডিট করছেন";
             cmtSendBtn.textContent = "আপডেট"; cmtInput.value = String(c.comment || ""); cmtInput.focus();
           });
           div.querySelector(".act-del").addEventListener("click", async () => {
+            if (!requireLoginOrPrompt("ডিলিট করতে")) return;
             await remove(ref(db, `Nxuri_Publish/${activeCommentPostKey}/comments/${c.id}`));
           });
         }
@@ -2933,9 +3119,9 @@
     document.getElementById("cmt-close-btn").addEventListener("click", () => cmtModal.classList.remove("open"));
 
     cmtSendBtn.addEventListener("click", async () => {
-      if (myProfile.isSuspended) return openSuspendLockModal();
+      if (!requireLoginOrPrompt("কমেন্ট করতে")) return;
       const actUid = getActiveOwnerUid();
-      if (!actUid || !activeCommentPostKey) return showToast("আগে লগইন করুন", "error");
+      if (!activeCommentPostKey) return;
       const txt = cmtInput.value.trim();
       if (!txt) return;
       const cRef = ref(db, `Nxuri_Publish/${activeCommentPostKey}/comments`);
@@ -2955,7 +3141,7 @@
     const profileModal = document.getElementById("profile-modal");
     let sheetTargetUid = "";
     function openSellerProfile(uid, fallbackName) {
-      if (myProfile.isSuspended) return openSuspendLockModal();
+      if (!requireLoginOrPrompt("প্রোফাইল দেখতে")) return;
       sheetTargetUid = uid;
       const info = usersCache[uid] || { name: fallbackName, avatar: DEFAULT_USER_AVATAR, followers: 0, likes: 0 };
       document.getElementById("p-name").textContent = info.name || fallbackName;
@@ -2976,9 +3162,9 @@
     }
     document.getElementById("p-close-btn").addEventListener("click", () => profileModal.classList.remove("open"));
     document.getElementById("p-follow-btn").addEventListener("click", async () => {
-      if (myProfile.isSuspended) return openSuspendLockModal();
+      if (!requireLoginOrPrompt("ফলো করতে")) return;
       const actUid = getActiveOwnerUid();
-      if (!actUid || !sheetTargetUid) return;
+      if (!sheetTargetUid) return;
       const willFollow = !followingCache.has(sheetTargetUid);
       if (willFollow) {
         followingCache.add(sheetTargetUid);
@@ -2997,7 +3183,7 @@
     const buyModal = document.getElementById("buy-modal");
     const buyStatusMsg = document.getElementById("buy-status-msg");
     function openBuyModal(post, amount, sellerName) {
-      if (myProfile.isSuspended) return openSuspendLockModal();
+      if (!requireLoginOrPrompt("আইডি কিনতে")) return;
       pendingBuyPost = { post, amount, sellerName };
       buyStatusMsg.textContent = "";
       const imgSrc = String(post.Nxuri_Banner || "").trim() || resolveAvatar(post.Nxuri_Profile_User);
@@ -3009,12 +3195,12 @@
     }
     document.getElementById("buy-cancel-btn").addEventListener("click", () => buyModal.classList.remove("open"));
     document.getElementById("buy-confirm-btn").addEventListener("click", async () => {
-      if (myProfile.isSuspended) {
+      if (!requireLoginOrPrompt("আইডি কিনতে")) {
         buyModal.classList.remove("open");
-        return openSuspendLockModal();
+        return;
       }
       const actUid = getActiveOwnerUid();
-      if (!actUid || !pendingBuyPost) return;
+      if (!pendingBuyPost) return;
       if (isOwnPost(pendingBuyPost.post)) {
         buyStatusMsg.textContent = "নিজের পোস্ট কেনা যাবে না।";
         return;
