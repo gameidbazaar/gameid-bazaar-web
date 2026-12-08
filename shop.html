@@ -730,6 +730,8 @@
     const LEGACY_UID_KEY = "active_auth_uid_v1";
     const LOGGED_OUT_FLAG_KEY = "user_logged_out_v1";
     const ORDERS_CACHE_PREFIX = "gameid_bazaar_shop_orders_v1_";
+    const USER_META_CACHE_KEY = "gameid_bazaar_user_meta_v1";
+    const BADGE_META_CACHE_KEY = "gameid_bazaar_badge_meta_v1";
 
     // --- Core Variables & Maps ---
     let seBaln = "0";
@@ -747,6 +749,7 @@
     const Km = {};
     const activeCountdownTimers = new Map();
     const refundedOrderKeys = new Set();
+    const fetchedUserUids = new Set();
 
     let ordersRealtimeUnsub = null;
     let ordersChildAddedUnsub = null;
@@ -758,6 +761,65 @@
     const emptyEl = document.getElementById("empty");
     const pullRefreshIndicator = document.getElementById("pull-refresh-indicator");
     const pullRefreshText = document.getElementById("pull-refresh-text");
+
+    function loadPersistedUserAndBadgeCache() {
+      try {
+        const rawBadge = localStorage.getItem(BADGE_META_CACHE_KEY);
+        if (rawBadge) {
+          const parsedB = JSON.parse(rawBadge);
+          if (parsedB && typeof parsedB === "object") {
+            bl = String(parsedB.blue || "").trim();
+            rd = String(parsedB.red || "").trim();
+            gr = String(parsedB.green || "").trim();
+          }
+        }
+      } catch (_) {}
+
+      try {
+        const rawUsers = localStorage.getItem(USER_META_CACHE_KEY);
+        if (rawUsers) {
+          const parsedU = JSON.parse(rawUsers);
+          if (parsedU && typeof parsedU === "object") {
+            Object.entries(parsedU).forEach(([uid, meta]) => {
+              if (!uid || !meta || typeof meta !== "object") return;
+              if (meta.first != null) Nkm[uid] = String(meta.first).trim();
+              if (meta.last != null) Km[uid] = String(meta.last).trim();
+              if (meta.profile != null) Pt[uid] = String(meta.profile).trim();
+              if (meta.badge != null) vb[uid] = String(meta.badge).trim();
+            });
+          }
+        }
+      } catch (_) {}
+    }
+
+    function persistUserMetaCache(uid) {
+      const cleanUid = String(uid || "").trim();
+      if (!cleanUid) return;
+      try {
+        const raw = localStorage.getItem(USER_META_CACHE_KEY);
+        const map = raw ? JSON.parse(raw) : {};
+        const currentObj = (map && typeof map === "object") ? map : {};
+        currentObj[cleanUid] = {
+          first: Nkm[cleanUid] ?? "",
+          last: Km[cleanUid] ?? "",
+          profile: Pt[cleanUid] ?? "",
+          badge: vb[cleanUid] ?? ""
+        };
+        localStorage.setItem(USER_META_CACHE_KEY, JSON.stringify(currentObj));
+      } catch (_) {}
+    }
+
+    function persistBadgeMetaCache() {
+      try {
+        localStorage.setItem(BADGE_META_CACHE_KEY, JSON.stringify({
+          blue: bl || "",
+          red: rd || "",
+          green: gr || ""
+        }));
+      } catch (_) {}
+    }
+
+    loadPersistedUserAndBadgeCache();
 
     let toastTimer = null;
     function showCustomToast(msg, type = "info") {
@@ -936,6 +998,57 @@
       showCustomToast(toastMsg, "success");
     }
 
+    function getBadgeAssetByCode(badgeCode) {
+      const b = String(badgeCode || "").trim();
+      if (!b || b.toLowerCase() === "false" || b.toLowerCase() === "null") {
+        return "";
+      }
+      if (b.toLowerCase() === "red") return rd || `${ASSET_BASE}ic_badge_red.png`;
+      if (b.toLowerCase() === "green") return gr || `${ASSET_BASE}ic_badge_green.png`;
+      if (b.toLowerCase() === "blue") return bl || `${ASSET_BASE}ic_badge_blue.png`;
+      return b;
+    }
+
+    function applySellerMetaToDomForUid(targetUid) {
+      const cleanUid = String(targetUid || "").trim();
+      if (!cleanUid) return;
+
+      let fN = Nkm[cleanUid] != null ? String(Nkm[cleanUid]).trim() : "";
+      let lN = Km[cleanUid] != null ? String(Km[cleanUid]).trim() : "";
+      if (fN.toLowerCase() === "null") fN = "";
+      if (lN.toLowerCase() === "null") lN = "";
+      const fullName = `${fN} ${lN}`.trim();
+
+      const profRaw = Pt[cleanUid] != null ? String(Pt[cleanUid]).trim() : "";
+      const profUrl = (profRaw && profRaw.toLowerCase() !== "null")
+        ? resolveAssetPath(profRaw, DEFAULT_USER_AVATAR)
+        : DEFAULT_USER_AVATAR;
+
+      const badgeLink = getBadgeAssetByCode(vb[cleanUid]);
+
+      const cards = listview1.querySelectorAll(`.shop-item-card[data-seller-uid="${cleanUid}"]`);
+      cards.forEach((cardEl) => {
+        const nameEl = cardEl.querySelector(".item-user-name");
+        const profEl = cardEl.querySelector(".item-profile");
+        const verifyEl = cardEl.querySelector(".item-verify");
+
+        if (nameEl && fullName) {
+          nameEl.textContent = fullName;
+        }
+        if (profEl) {
+          profEl.src = profUrl;
+        }
+        if (verifyEl) {
+          if (badgeLink && badgeLink.toLowerCase() !== "null") {
+            verifyEl.src = resolveAssetPath(badgeLink, "");
+            verifyEl.classList.add("visible");
+          } else {
+            verifyEl.classList.remove("visible");
+          }
+        }
+      });
+    }
+
     function applyUserRecord(childKey, childValue) {
       if (!childValue || typeof childValue !== "object") return;
       const activeUid = getActiveShopUid();
@@ -951,18 +1064,28 @@
         : cleanKey;
 
       if (uid) {
-        vb[uid] = childValue["Verified Badge"] != null ? String(childValue["Verified Badge"]).trim() : "";
-        Pt[uid] = childValue["Profile"] != null ? String(childValue["Profile"]).trim() : "";
-        Nkm[uid] = childValue["Frist Name"] != null ? String(childValue["Frist Name"]).trim() : "";
-        Km[uid] = childValue["Last Name"] != null ? String(childValue["Last Name"]).trim() : "";
+        const rawFirst = (childValue["First Name"] ?? childValue["Frist Name"] ?? "");
+        const rawLast = childValue["Last Name"] ?? "";
+        const rawProf = childValue["Profile"] ?? "";
+        const rawBadge = childValue["Verified Badge"] ?? "";
+
+        if (String(rawFirst).trim() !== "") Nkm[uid] = String(rawFirst).trim();
+        if (String(rawLast).trim() !== "") Km[uid] = String(rawLast).trim();
+        if (String(rawProf).trim() !== "") Pt[uid] = String(rawProf).trim();
+        if (String(rawBadge).trim() !== "") vb[uid] = String(rawBadge).trim();
+
+        persistUserMetaCache(uid);
+        applySellerMetaToDomForUid(uid);
       }
     }
 
     function applyBadgeChild(childKey, childValue) {
       if (childKey === "V Badge" && childValue && typeof childValue === "object") {
-        bl = childValue.blue != null ? String(childValue.blue).trim() : "";
-        rd = childValue.red != null ? String(childValue.red).trim() : "";
-        gr = childValue.green != null ? String(childValue.green).trim() : "";
+        if (childValue.blue != null && String(childValue.blue).trim() !== "") bl = String(childValue.blue).trim();
+        if (childValue.red != null && String(childValue.red).trim() !== "") rd = String(childValue.red).trim();
+        if (childValue.green != null && String(childValue.green).trim() !== "") gr = String(childValue.green).trim();
+        persistBadgeMetaCache();
+        Object.keys(vb).forEach((u) => applySellerMetaToDomForUid(u));
       }
     }
 
@@ -1148,9 +1271,14 @@
         isExpired30Days = true;
       }
 
+      const itemUid = itemMap["Uid"] != null ? String(itemMap["Uid"]).trim() : "";
+
       const card = document.createElement("div");
       card.className = "shop-item-card";
       card.id = `linear1_${pos}`;
+      if (itemUid) {
+        card.setAttribute("data-seller-uid", itemUid);
+      }
 
       if (isExpired30Days && orderKy) {
         if (isConnectedNow()) {
@@ -1410,7 +1538,6 @@
       complete_linear.style.background = "#EEEEEE";
       money_send_linear.style.background = "#EEEEEE";
 
-      // Reset all step icons to their own dedicated status assets (never profile_user.png)
       setStepAssetIcon(pending, pending_badge, "ic_pnd.png", "active-step");
       setStepAssetIcon(progress, progress_badge, "ic_prg.png", "");
       setStepAssetIcon(complete, complete_badge, "ic_cmp.png", "");
@@ -1477,21 +1604,11 @@
         frame_layout1.style.display = "none";
       }
 
-      const itemUid = itemMap["Uid"] != null ? String(itemMap["Uid"]).trim() : "";
       verify.classList.remove("visible");
       profile.src = DEFAULT_USER_AVATAR;
 
       const applyBadgeUrlToImg = (badgeCode) => {
-        const b = String(badgeCode || "").trim();
-        if (!b || b.toLowerCase() === "false" || b.toLowerCase() === "null") {
-          verify.classList.remove("visible");
-          return;
-        }
-        let bLink = "";
-        if (b.toLowerCase() === "red") bLink = rd || `${ASSET_BASE}ic_badge_red.png`;
-        else if (b.toLowerCase() === "green") bLink = gr || `${ASSET_BASE}ic_badge_green.png`;
-        else if (b.toLowerCase() === "blue") bLink = bl || `${ASSET_BASE}ic_badge_blue.png`;
-
+        const bLink = getBadgeAssetByCode(badgeCode);
         if (bLink && bLink.trim() && bLink.trim().toLowerCase() !== "null") {
           verify.src = resolveAssetPath(bLink.trim(), "");
           verify.classList.add("visible");
@@ -1514,32 +1631,33 @@
         const mBadge = vb[itemUid] != null ? String(vb[itemUid]).trim() : "";
         applyBadgeUrlToImg(mBadge);
 
-        get(ref(db, `ibasu customer app/${itemUid}`)).then((uSnap) => {
-          if (!uSnap || !uSnap.exists()) return;
-          let fN = (uSnap.child("First Name").val() ?? uSnap.child("Frist Name").val() ?? "");
-          fN = String(fN).trim();
-          let lN = uSnap.child("Last Name").val() != null ? String(uSnap.child("Last Name").val()).trim() : "";
-          if (fN.toLowerCase() === "null") fN = "";
-          if (lN.toLowerCase() === "null") lN = "";
-          const fullN = `${fN} ${lN}`.trim();
-          if (fullN) {
-            Nkm[itemUid] = fN;
-            Km[itemUid] = lN;
-            user.textContent = fullN;
-          }
+        if (!fetchedUserUids.has(itemUid)) {
+          fetchedUserUids.add(itemUid);
+          get(ref(db, `ibasu customer app/${itemUid}`)).then((uSnap) => {
+            if (!uSnap || !uSnap.exists()) return;
+            let fN = (uSnap.child("First Name").val() ?? uSnap.child("Frist Name").val() ?? "");
+            fN = String(fN).trim();
+            let lN = uSnap.child("Last Name").val() != null ? String(uSnap.child("Last Name").val()).trim() : "";
+            if (fN.toLowerCase() === "null") fN = "";
+            if (lN.toLowerCase() === "null") lN = "";
 
-          const pU = uSnap.child("Profile").val() != null ? String(uSnap.child("Profile").val()).trim() : "";
-          if (pU && pU.toLowerCase() !== "null") {
-            Pt[itemUid] = pU;
-            profile.src = resolveAssetPath(pU, DEFAULT_USER_AVATAR);
-          } else {
-            profile.src = DEFAULT_USER_AVATAR;
-          }
+            if (fN) Nkm[itemUid] = fN;
+            if (lN) Km[itemUid] = lN;
 
-          const bS = uSnap.child("Verified Badge").val() != null ? String(uSnap.child("Verified Badge").val()).trim() : "false";
-          vb[itemUid] = bS;
-          applyBadgeUrlToImg(bS);
-        }).catch(() => {});
+            const pU = uSnap.child("Profile").val() != null ? String(uSnap.child("Profile").val()).trim() : "";
+            if (pU && pU.toLowerCase() !== "null") {
+              Pt[itemUid] = pU;
+            }
+
+            const bS = uSnap.child("Verified Badge").val() != null ? String(uSnap.child("Verified Badge").val()).trim() : "";
+            if (bS) {
+              vb[itemUid] = bS;
+            }
+
+            persistUserMetaCache(itemUid);
+            applySellerMetaToDomForUid(itemUid);
+          }).catch(() => {});
+        }
       }
 
       button1.addEventListener("click", () => {
@@ -1830,7 +1948,6 @@
     // --- Firebase Realtime Listeners ---
     onChildAdded(ref(db, "Verified_Badge_73"), (snap) => {
       applyBadgeChild(snap.key, snap.val());
-      renderOrdersList();
     });
 
     onValue(ref(db, "Verified_Badge_73"), (snap) => {
@@ -1838,14 +1955,12 @@
         const val = snap.val();
         if (val && typeof val === "object") {
           Object.entries(val).forEach(([k, v]) => applyBadgeChild(k, v));
-          renderOrdersList();
         }
       }
     });
 
     onChildAdded(ref(db, "ibasu customer app"), (snap) => {
       applyUserRecord(snap.key, snap.val());
-      renderOrdersList();
     });
 
     const bootUid = getActiveShopUid();
@@ -1859,7 +1974,6 @@
       onValue(ref(db, `ibasu customer app/${bootUid}`), (snap) => {
         if (snap && snap.exists()) {
           applyUserRecord(bootUid, snap.val());
-          renderOrdersList();
         }
       });
     } else {
@@ -1886,7 +2000,6 @@
         onValue(ref(db, `ibasu customer app/${uid}`), (snap) => {
           if (snap && snap.exists()) {
             applyUserRecord(uid, snap.val());
-            renderOrdersList();
           }
         });
         attachOrdersRealtimeListener(uid);
