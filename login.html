@@ -615,7 +615,7 @@
           if (window.history.length > 1) {
             window.history.back();
           } else {
-            window.location.replace("./splash.html");
+            window.location.replace("./SplashPage");
           }
         });
       }
@@ -630,7 +630,7 @@
 
       if (registerBtn) {
         registerBtn.addEventListener("click", function () {
-          window.location.href = "./signup.html";
+          window.location.href = "./RegisterPage";
         });
       }
 
@@ -984,7 +984,7 @@
 
     netCancel.addEventListener("click", () => {
       netModal.classList.remove("open");
-      window.location.replace("./splash.html");
+      window.location.replace("./SplashPage");
     });
 
     netRetry.addEventListener("click", () => {
@@ -1171,7 +1171,7 @@
 
         await update(ref(db, `${USER_DB_PATH}/${currentUid}`), ma);
 
-        // kajmaf838.html এবং অন্যান্য পেজের সাথে একই localStorage key ব্যবহার করা
+        // HomePage এবং অন্যান্য পেজের সাথে একই localStorage key ব্যবহার করা
         try {
           const activeDeviceId = shouldUpdateDeviceId ? safeDeviceId : (dbDeviceId || safeDeviceId);
           localStorage.setItem("gameid_bazaar_web_device_id", activeDeviceId);
@@ -1215,7 +1215,7 @@
       if (hasPinLock) {
         window.location.replace("./pin.html");
       } else {
-        window.location.replace("./kajmaf838.html");
+        window.location.replace("./HomePage");
       }
     });
   </script>
