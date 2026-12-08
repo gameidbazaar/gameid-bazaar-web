@@ -254,6 +254,10 @@
     const logoFallback = document.getElementById("logo-fallback");
     const statusText = document.getElementById("status-text");
 
+    const LAST_UID_KEY = "gameid_bazaar_last_uid";
+    const LEGACY_UID_KEY = "active_auth_uid_v1";
+    const LOGGED_OUT_FLAG_KEY = "user_logged_out_v1";
+
     const MIN_SPLASH_MS = 1600;
     const startTime = Date.now();
     let resolvedUser = undefined;
@@ -269,6 +273,28 @@
       logoFallback.classList.remove("hidden");
     });
 
+    function isLoggedOutSession() {
+      try {
+        return localStorage.getItem(LOGGED_OUT_FLAG_KEY) === "1";
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function saveUidSession(uid) {
+      const cleanUid = String(uid || "").trim();
+      if (!cleanUid) return;
+      try {
+        localStorage.removeItem(LOGGED_OUT_FLAG_KEY);
+        localStorage.setItem(LAST_UID_KEY, cleanUid);
+        localStorage.setItem(LEGACY_UID_KEY, cleanUid);
+      } catch (_) {}
+    }
+
+    function redirectTo(routePath) {
+      window.location.replace(new URL(routePath, window.location.href).href);
+    }
+
     function finishRouting() {
       if (redirected || !authReady) return;
       const elapsed = Date.now() - startTime;
@@ -278,12 +304,14 @@
         if (redirected) return;
         redirected = true;
 
-        if (resolvedUser && resolvedUser.uid) {
+        const loggedOut = isLoggedOutSession();
+        if (!loggedOut && resolvedUser && resolvedUser.uid) {
+          saveUidSession(resolvedUser.uid);
           statusText.textContent = "লগইন পাওয়া গেছে...";
-          window.location.replace("./HomePage");
+          redirectTo("./HomePage");
         } else {
           statusText.textContent = "স্প্ল্যাশ স্ক্রিনে যাওয়া হচ্ছে...";
-          window.location.replace("./SplashPage");
+          redirectTo("./SplashPage");
         }
       }, remaining);
     }
