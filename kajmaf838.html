@@ -8,10 +8,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Firebase Compat SDK (Browser/Static HTML Compatible) -->
+  <!-- Firebase Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <!-- তোমার রিপোজিটরির firebase-config.js -->
+  <script src="firebase-config.js"></script>
 
   <style>
     :root {
@@ -22,9 +25,7 @@
       --text-main: #0f172a;
       --text-muted: #64748b;
       --primary: #304ffe;
-      --primary-dark: #1a237e;
       --danger: #d50000;
-      --success: #059669;
       --warning-bg: #fff9c4;
       --radius-lg: 18px;
       --radius-md: 12px;
@@ -47,7 +48,6 @@
       min-height: 100vh;
     }
 
-    /* Mobile App Shell centered on desktop */
     .app-shell {
       max-width: 480px;
       margin: 0 auto;
@@ -60,7 +60,6 @@
       padding-bottom: 84px;
     }
 
-    /* Top Navigation Bar (Navigation_bg / linear111) */
     .top-nav {
       position: sticky;
       top: 0;
@@ -85,11 +84,6 @@
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
-      transition: transform 0.15s ease, background 0.15s ease;
-    }
-
-    .icon-btn:active {
-      transform: scale(0.94);
     }
 
     .icon-btn img {
@@ -168,7 +162,6 @@
       color: var(--text-main);
     }
 
-    /* Refresh & Status Strip */
     .utility-bar {
       display: flex;
       align-items: center;
@@ -210,10 +203,8 @@
       font-size: 12px;
     }
 
-    /* Slider + Notice Section (slider_body) */
     .slider-body {
       padding: 8px 12px 6px;
-      transition: opacity 0.22s ease, transform 0.22s ease;
     }
 
     .slider-body.hidden-section {
@@ -274,7 +265,6 @@
       transform: scale(1.3);
     }
 
-    /* Marquee Notice Bar (linear5 + textview37) */
     .notice-bar {
       display: flex;
       align-items: center;
@@ -317,7 +307,6 @@
       100% { transform: translateX(-200%); }
     }
 
-    /* Feed List (recyclerview -> id_home cards) */
     .feed-list {
       padding: 8px 12px;
       display: flex;
@@ -346,7 +335,6 @@
       align-items: center;
       gap: 9px;
       min-width: 0;
-      cursor: pointer;
     }
 
     .avatar-img {
@@ -398,13 +386,6 @@
       background: #0284c7;
       border-color: #0284c7;
       color: #fff;
-    }
-
-    .follow-btn.friends {
-      background: #ecfdf5;
-      border-color: #6ee7b7;
-      color: #059669;
-      cursor: default;
     }
 
     .banner-wrap {
@@ -503,30 +484,13 @@
       font-family: inherit;
       color: #fff;
       cursor: pointer;
-      transition: transform 0.12s ease;
     }
 
-    .btn-action:active {
-      transform: scale(0.96);
-    }
+    .btn-video { background: linear-gradient(90deg, #8e2de2, #fd1d1d); }
+    .btn-buy { background: #304ffe; }
+    .btn-support-chat { background: #e65100; }
+    .btn-support-phone { background: #1b5e20; }
 
-    .btn-video {
-      background: linear-gradient(90deg, #8e2de2, #fd1d1d);
-    }
-
-    .btn-buy {
-      background: #304ffe;
-    }
-
-    .btn-support-chat {
-      background: #e65100;
-    }
-
-    .btn-support-phone {
-      background: #1b5e20;
-    }
-
-    /* Engagement Bar */
     .engagement-row {
       display: flex;
       align-items: center;
@@ -559,13 +523,11 @@
       background: linear-gradient(90deg, #ff1e56, #e11d48, #9f1239);
       border-color: #ffa8c5;
       color: #fff;
-      box-shadow: 0 0 12px rgba(255, 30, 86, 0.45);
     }
 
     .like-count-text {
       font-size: 12px;
       color: #000;
-      font-weight: 400;
     }
 
     .meta-pills {
@@ -607,7 +569,6 @@
       font-size: 10.5px;
     }
 
-    /* Last Comment Preview Card */
     .last-comment-box {
       margin-top: 9px;
       background: linear-gradient(135deg, #faf5ff, #f8fafc, #eef2ff);
@@ -654,7 +615,6 @@
       word-break: break-word;
     }
 
-    /* Floating Upload Button (imageview43) */
     .fab-upload {
       position: fixed;
       bottom: 74px;
@@ -675,7 +635,6 @@
       justify-content: center;
     }
 
-    /* Bottom Navigation Bar (linear47, linear48, linear49, linear51) */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -716,7 +675,6 @@
       object-fit: contain;
     }
 
-    /* Modal / Sheet for Comments & Buy Confirm */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -826,7 +784,6 @@
   <div class="toast-banner" id="toastBanner"></div>
 
   <div class="app-shell" id="linear1">
-    <!-- Top Navigation Bar -->
     <header class="top-nav" id="Navigation_bg">
       <button class="icon-btn" id="searchToggleBtn" title="সার্চ">
         <img id="searchIconImg" src="assets/ic_se.png" alt="Search" onerror="this.style.display='none'" />
@@ -845,7 +802,6 @@
       </div>
     </header>
 
-    <!-- Utility Bar: Hide/Show Slider + Refresh + Balance -->
     <div class="utility-bar">
       <button class="chip-btn" id="hideBtn">
         <img id="hideIconImg" src="assets/ic_kh.png" alt="Toggle Slider" onerror="this.style.display='none'" />
@@ -858,7 +814,6 @@
       </div>
     </div>
 
-    <!-- Slider + Marquee Notice -->
     <section class="slider-body" id="slider_body">
       <div class="slider-card" id="ViewPager">
         <div class="slider-track" id="sliderTrack"></div>
@@ -868,20 +823,17 @@
       <div class="notice-bar" id="noticeBar">
         <span class="notice-tag">নোটিশ</span>
         <div class="marquee-box">
-          <span class="marquee-text" id="noticeText">GameID Bazaar-এ আপনাকে স্বাগতম! নিরাপদে গেম আইডি ক্রয়-বিক্রয় করুন।</span>
+          <span class="marquee-text" id="noticeText">নোটিশ লোড হচ্ছে...</span>
         </div>
       </div>
     </section>
 
-    <!-- Main Product Feed -->
     <main class="feed-list" id="feedList">
-      <div class="empty-state" id="loadingState">তথ্য লোড হচ্ছে...</div>
+      <div class="empty-state" id="loadingState">ডাটা লোড হচ্ছে...</div>
     </main>
 
-    <!-- Upload FAB -->
     <button class="fab-upload" id="uploadFab" title="আইডি আপলোড">+</button>
 
-    <!-- Bottom Navigation -->
     <nav class="bottom-nav" id="bottomNav">
       <button class="nav-tab active" data-tab="home" id="navHome">
         <img id="navHomeImg" src="assets/ic_ho.png" alt="হোম" onerror="this.style.display='none'" />
@@ -902,7 +854,6 @@
     </nav>
   </div>
 
-  <!-- Comments & Reply Modal -->
   <div class="modal-backdrop" id="commentModal">
     <div class="modal-sheet">
       <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -923,86 +874,41 @@
 
   <script>
     // =========================================================
-    // 1. Firebase Configuration (তোমার প্রজেক্টের তথ্য এখানে বসাও)
+    // firebase-config.js থেকে db ও auth অটো-ডিটেক্ট করার লজিক
     // =========================================================
-    const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-      databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT_ID.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
-    };
-
-    const DEMO_SLIDERS = [
-      {
-        "img url": "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=900&auto=format&fit=crop",
-        "activity url": ""
-      },
-      {
-        "img url": "https://images.unsplash.com/photo-1511512578047-dfb367046420?w=900&auto=format&fit=crop",
-        "activity url": ""
+    function initFirebaseFromExternalConfig() {
+      if (window.db && window.auth) {
+        return { db: window.db, auth: window.auth };
       }
-    ];
 
-    const DEMO_POSTS = [
-      {
-        Key: "demo_post_1",
-        Uid: "seller_demo_1",
-        Nxuri_Status: "true",
-        Nxuri_Banner: "https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=900&auto=format&fit=crop",
-        Nxuri_Id_Title: "Level 72 Prime Free Fire ID — Evo Max",
-        Nxuri_Gm_Catagory: "Free Fire",
-        Nxuri_Gm_Name: "ᴳᵃᵐⁱⁿᵍ᭄Nij",
-        Nxuri_Gm_Uid: "1948201948",
-        Nxuri_Gm_Level: "72",
-        Nxuri_Gm_region: "BD",
-        Nxuri_Gm_Price: "2500",
-        Nxuri_Discount: "300",
-        Nxuri_Gm_support: "chat",
-        Nxuri_Gm_Video: "https://youtube.com",
-        like: "128",
-        view: "1420",
-        comments: {
-          c1: {
-            id: "c1",
-            uid: "buyer_1",
-            userName: "রাফি আহমেদ",
-            userAvatar: "assets/profile_user.png",
-            comment: "আইডিটা কি এখনো এভেলেবল আছে?",
-            timestamp: 1730000001000
-          },
-          c2: {
-            id: "c2",
-            uid: "seller_demo_1",
-            userName: "হৃদয়",
-            userAvatar: "assets/profile_user.png",
-            comment: "হ্যাঁ ভাই, একদম ফ্রি আছে।",
-            replyToName: "রাফি আহমেদ",
-            replyToId: "c1",
-            timestamp: 1730000002000
-          }
+      const cfg =
+        window.firebaseConfig ||
+        window.FIREBASE_CONFIG ||
+        window.config ||
+        null;
+
+      if (cfg && typeof cfg === "object" && cfg.apiKey) {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(cfg);
         }
+        return {
+          db: firebase.database(),
+          auth: firebase.auth()
+        };
       }
-    ];
 
-    let db = null;
-    let auth = null;
-    let isFirebaseReady = false;
-
-    try {
-      if (!firebaseConfig.apiKey.startsWith("YOUR_")) {
-        firebase.initializeApp(firebaseConfig);
-        db = firebase.database();
-        auth = firebase.auth();
-        isFirebaseReady = true;
+      if (firebase.apps.length) {
+        return {
+          db: firebase.database(),
+          auth: firebase.auth()
+        };
       }
-    } catch (err) {
-      console.warn("Firebase init fallback to demo mode:", err);
+
+      return { db: null, auth: null };
     }
 
-    // State matching Kjmaf838Activity variables
+    const { db, auth } = initFirebaseFromExternalConfig();
+
     let allPosts = [];
     let sliderItems = [];
     let currentSlideIndex = 0;
@@ -1010,7 +916,7 @@
     let isSliderVisible = true;
     let isSearchOpen = false;
     let userBalance = 0;
-    let currentUid = "guest_user";
+    let currentUid = "";
     let badgeUrls = { red: "", green: "", blue: "" };
     let usersMap = {};
     let followingSet = new Set();
@@ -1046,25 +952,36 @@
       return "";
     }
 
-    // Slider Rendering & Autoplay
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     function renderSlider() {
       const track = document.getElementById("sliderTrack");
       const dotsRow = document.getElementById("dotsRow");
       track.innerHTML = "";
       dotsRow.innerHTML = "";
 
-      if (!sliderItems.length) return;
+      if (!sliderItems.length) {
+        document.getElementById("ViewPager").style.display = "none";
+        return;
+      }
 
+      document.getElementById("ViewPager").style.display = "block";
       sliderItems.forEach((item, idx) => {
         const slide = document.createElement("div");
         slide.className = "slide-item";
         const img = document.createElement("img");
-        img.src = item["img url"] || "assets/profile_user.png";
+        img.src = item["img url"] || item.imgUrl || item.image || "";
         img.alt = "Slider " + (idx + 1);
         slide.appendChild(img);
 
         slide.addEventListener("click", () => {
-          const url = (item["activity url"] || "").trim();
+          const url = (item["activity url"] || item.url || "").trim();
           if (url) window.open(url, "_blank");
         });
 
@@ -1072,7 +989,10 @@
 
         const dot = document.createElement("span");
         dot.className = "dot" + (idx === currentSlideIndex ? " active" : "");
-        dot.addEventListener("click", () => goToSlide(idx));
+        dot.addEventListener("click", () => {
+          currentSlideIndex = idx;
+          updateSlidePosition();
+        });
         dotsRow.appendChild(dot);
       });
 
@@ -1088,11 +1008,6 @@
       dots.forEach((d, i) => d.classList.toggle("active", i === currentSlideIndex));
     }
 
-    function goToSlide(idx) {
-      currentSlideIndex = idx;
-      updateSlidePosition();
-    }
-
     function restartSliderTimer() {
       clearInterval(sliderTimer);
       if (sliderItems.length > 1) {
@@ -1103,7 +1018,6 @@
       }
     }
 
-    // Feed Rendering
     function renderFeed(posts) {
       const feedEl = document.getElementById("feedList");
       feedEl.innerHTML = "";
@@ -1115,7 +1029,7 @@
 
       posts.forEach((item) => {
         const postKey = item.Key || "";
-        const sellerUid = (item.Uid || "").trim();
+        const sellerUid = String(item.Uid || "").trim();
         const sellerInfo = usersMap[sellerUid] || {};
 
         const sellerName =
@@ -1161,7 +1075,7 @@
           </div>
 
           <div class="banner-wrap">
-            <img src="${item.Nxuri_Banner || "assets/profile_user.png"}" alt="Banner" onerror="this.src='assets/profile_user.png'" />
+            <img src="${item.Nxuri_Banner || ""}" alt="Banner" onerror="this.style.display='none'" />
             <span class="status-pill">ভেরিফায়েড</span>
           </div>
 
@@ -1185,7 +1099,7 @@
           <div class="action-btns">
             <button class="btn-action btn-video" data-video="${escapeHtml(item.Nxuri_Gm_Video || "")}">ভিডিও দেখুন</button>
             <button class="btn-action btn-buy" data-key="${escapeHtml(postKey)}" data-price="${finalPrice}">কিনুন (${finalPrice} টাকা)</button>
-            <button class="btn-action ${supportType === "phone" ? "btn-support-phone" : "btn-support-chat"}" data-support="${escapeHtml(supportType)}" data-phone="${escapeHtml(item.Nxuri_Gm_phone || "")}" data-seller="${escapeHtml(sellerUid)}">
+            <button class="btn-action ${supportType === "phone" ? "btn-support-phone" : "btn-support-chat"}" data-support="${escapeHtml(supportType)}" data-phone="${escapeHtml(item.Nxuri_Gm_phone || "")}">
               ${supportType === "phone" ? "কল করুন" : "চ্যাট করুন"}
             </button>
           </div>
@@ -1232,16 +1146,7 @@
       bindCardEvents();
     }
 
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
     function bindCardEvents() {
-      // Copy UID
       document.querySelectorAll(".uid-copy").forEach(el => {
         el.addEventListener("click", () => {
           const val = el.dataset.uid;
@@ -1251,64 +1156,45 @@
         });
       });
 
-      // Video link
       document.querySelectorAll(".btn-video").forEach(btn => {
         btn.addEventListener("click", () => {
           const url = (btn.dataset.video || "").trim();
-          if (!url) {
-            showToast("ভিডিও লিংক পাওয়া যায় নি");
-            return;
-          }
+          if (!url) return showToast("ভিডিও লিংক পাওয়া যায় নি");
           window.open(url, "_blank");
         });
       });
 
-      // Buy button
       document.querySelectorAll(".btn-buy").forEach(btn => {
         btn.addEventListener("click", async () => {
           const price = Number(btn.dataset.price) || 0;
           const postKey = btn.dataset.key;
+          if (!db) return showToast("Firebase ডাটাবেজ যুক্ত নেই");
           if (userBalance < price) {
-            showToast("আপনার অ্যাকাউন্টে পর্যাপ্ত পরিমাণ ব্যালেন্স নেই। আগে অ্যাডমানি করুন।");
-            return;
+            return showToast("আপনার অ্যাকাউন্টে পর্যাপ্ত পরিমাণ ব্যালেন্স নেই। আগে অ্যাডমানি করুন।");
           }
-          const ok = confirm(`৳${price} দিয়ে এই আইডিটি কিনতে চান?`);
-          if (!ok) return;
+          if (!confirm(`৳${price} দিয়ে এই আইডিটি কিনতে চান?`)) return;
 
-          if (isFirebaseReady && postKey) {
-            try {
-              await db.ref("Nxuri_Publish/" + postKey).remove();
+          try {
+            await db.ref("Nxuri_Publish/" + postKey).remove();
+            if (currentUid) {
               const nextBal = Math.max(0, userBalance - price);
-              if (auth.currentUser) {
-                await db.ref("ibasu customer app/" + auth.currentUser.uid).update({
-                  "Withraw Balance": String(nextBal)
-                });
-              }
-              showToast("আইডি সফলভাবে কেনা হয়েছে!");
-              loadAllData();
-            } catch (e) {
-              showToast("ক্রয় সম্পন্ন করা যায় নি।");
+              await db.ref("ibasu customer app/" + currentUid).update({
+                "Withraw Balance": String(nextBal)
+              });
             }
-          } else {
-            userBalance = Math.max(0, userBalance - price);
-            document.getElementById("balanceBadge").textContent = `ব্যালেন্স: ৳${userBalance}`;
-            allPosts = allPosts.filter(p => p.Key !== postKey);
-            renderFeed(allPosts);
-            showToast("ডেমো মোডে আইডি কেনা হয়েছে!");
+            showToast("আইডি সফলভাবে কেনা হয়েছে!");
+            loadAllData();
+          } catch (e) {
+            showToast("ক্রয় সম্পন্ন করা যায় নি।");
           }
         });
       });
 
-      // Support Chat / Phone
       document.querySelectorAll("[data-support]").forEach(btn => {
         btn.addEventListener("click", () => {
-          const type = btn.dataset.support;
-          if (type === "phone") {
+          if (btn.dataset.support === "phone") {
             const phone = (btn.dataset.phone || "").trim();
-            if (!phone) {
-              showToast("যোগাযোগ নাম্বার পাওয়া যায় নি");
-              return;
-            }
+            if (!phone) return showToast("যোগাযোগ নাম্বার পাওয়া যায় নি");
             window.location.href = "tel:" + phone;
           } else {
             showToast("চ্যাট সিস্টেম চালু হচ্ছে...");
@@ -1316,7 +1202,6 @@
         });
       });
 
-      // Follow toggle
       document.querySelectorAll(".follow-btn").forEach(btn => {
         btn.addEventListener("click", async () => {
           const sUid = btn.dataset.seller;
@@ -1328,8 +1213,8 @@
           btn.classList.toggle("following", willFollow);
           btn.textContent = willFollow ? "ফলোয়িং" : "+ ফলো";
 
-          if (isFirebaseReady && auth.currentUser) {
-            const ref = db.ref(`ibasu customer app/${auth.currentUser.uid}/Following_Users/${sUid}`);
+          if (db && currentUid) {
+            const ref = db.ref(`ibasu customer app/${currentUid}/Following_Users/${sUid}`);
             if (willFollow) await ref.set({ Uid: sUid, following: true, time: Date.now() });
             else await ref.remove();
           }
@@ -1337,7 +1222,6 @@
         });
       });
 
-      // Like toggle
       document.querySelectorAll(".like-btn").forEach(btn => {
         btn.addEventListener("click", async () => {
           const postKey = btn.dataset.key;
@@ -1353,25 +1237,15 @@
           localStorage.setItem("liked_posts_htm", JSON.stringify([...likedSet]));
 
           target.like = String(nextLikes);
-          if (willLike) {
-            try {
-              const audio = new Audio("assets/fld.mp3");
-              audio.play().catch(() => {});
-            } catch (_) {}
-          }
-
-          if (isFirebaseReady && postKey) {
+          if (db && postKey) {
             await db.ref(`Nxuri_Publish/${postKey}/like`).set(String(nextLikes));
           }
           renderFeed(getFilteredPosts());
         });
       });
 
-      // Open Comment Modal
       document.querySelectorAll(".comment-btn, .last-comment-box").forEach(el => {
-        el.addEventListener("click", () => {
-          openCommentModal(el.dataset.key);
-        });
+        el.addEventListener("click", () => openCommentModal(el.dataset.key));
       });
     }
 
@@ -1381,7 +1255,6 @@
       return allPosts.filter(p => String(p.Nxuri_Gm_Uid || "").toLowerCase().includes(q));
     }
 
-    // Comment Modal Logic
     function openCommentModal(postKey) {
       activeCommentPostKey = postKey;
       activeReplyTo = { id: "", name: "" };
@@ -1444,7 +1317,7 @@
       const newId = "c_" + Date.now();
       const newComment = {
         id: newId,
-        uid: currentUid,
+        uid: currentUid || "guest",
         userName: usersMap[currentUid]?.["First Name"] || "ইউজার",
         userAvatar: usersMap[currentUid]?.["Profile"] || "assets/profile_user.png",
         comment: txt,
@@ -1454,7 +1327,7 @@
       };
 
       post.comments[newId] = newComment;
-      if (isFirebaseReady) {
+      if (db) {
         await db.ref(`Nxuri_Publish/${activeCommentPostKey}/comments/${newId}`).set(newComment);
       }
 
@@ -1465,7 +1338,7 @@
       renderFeed(getFilteredPosts());
     });
 
-    // Header & Controls Events
+    // Header & Controls
     document.getElementById("searchToggleBtn").addEventListener("click", () => {
       isSearchOpen = !isSearchOpen;
       const box = document.getElementById("searchBoxWrap");
@@ -1492,25 +1365,15 @@
       }
     });
 
-    document.getElementById("searchInput").addEventListener("input", () => {
-      renderFeed(getFilteredPosts());
-    });
+    document.getElementById("searchInput").addEventListener("input", () => renderFeed(getFilteredPosts()));
 
     document.getElementById("hideBtn").addEventListener("click", () => {
       isSliderVisible = !isSliderVisible;
-      const sliderSection = document.getElementById("slider_body");
-      const btnText = document.getElementById("hideBtnText");
-      const btnIcon = document.getElementById("hideIconImg");
-
-      if (isSliderVisible) {
-        sliderSection.classList.remove("hidden-section");
-        btnText.textContent = "স্লাইডার এবং নোটিশ লুকান";
-        btnIcon.src = "assets/ic_kh.png";
-      } else {
-        sliderSection.classList.add("hidden-section");
-        btnText.textContent = "স্লাইডার এবং নোটিশ দেখুন";
-        btnIcon.src = "assets/ic_hj.png";
-      }
+      document.getElementById("slider_body").classList.toggle("hidden-section", !isSliderVisible);
+      document.getElementById("hideBtnText").textContent = isSliderVisible
+        ? "স্লাইডার এবং নোটিশ লুকান"
+        : "স্লাইডার এবং নোটিশ দেখুন";
+      document.getElementById("hideIconImg").src = isSliderVisible ? "assets/ic_kh.png" : "assets/ic_hj.png";
     });
 
     document.getElementById("refreshFeedBtn").addEventListener("click", () => {
@@ -1519,14 +1382,13 @@
     });
 
     document.getElementById("liveChatBtn").addEventListener("click", () => {
-      showToast("লাইভ চ্যাট পেজে যাচ্ছেন...");
+      showToast("লাইভ চ্যাট চালু হচ্ছে...");
     });
 
     document.getElementById("uploadFab").addEventListener("click", () => {
       showToast("আইডি আপলোড পেজে যাচ্ছেন...");
     });
 
-    // Bottom Navigation Active State
     document.querySelectorAll(".nav-tab").forEach(tab => {
       tab.addEventListener("click", () => {
         document.querySelectorAll(".nav-tab").forEach(t => t.classList.remove("active"));
@@ -1538,25 +1400,25 @@
         document.getElementById("navShopImg").src = tName === "shop" ? "assets/ic_shop.png" : "assets/ic_shp.png";
         document.getElementById("navMenuImg").src = tName === "menu" ? "assets/ic_prf.png" : "assets/ic_acn.png";
 
-        if (tName !== "home") {
-          showToast(`${tab.innerText.trim()} সেকশন`);
+        if (tName === "wallet" && document.querySelector('link[href="wallet.html"]')) {
+          window.location.href = "wallet.html";
         }
       });
     });
 
-    // Load Firebase or Demo Data
+    // =========================================================
+    // Firebase Realtime Database থেকে লাইভ ডাটা লোড
+    // =========================================================
     async function loadAllData() {
-      if (!isFirebaseReady) {
-        sliderItems = DEMO_SLIDERS;
-        allPosts = DEMO_POSTS;
-        document.getElementById("balanceBadge").textContent = `ব্যালেন্স: ৳${userBalance}`;
-        renderSlider();
-        renderFeed(getFilteredPosts());
+      if (!db) {
+        document.getElementById("loadingState").textContent = "firebase-config.js থেকে ডাটাবেজ পাওয়া যায় নি।";
         return;
       }
 
+      document.getElementById("loadingState")?.remove();
+
       try {
-        if (auth.currentUser) {
+        if (auth && auth.currentUser) {
           currentUid = auth.currentUser.uid;
         }
 
@@ -1577,7 +1439,7 @@
 
         if (usersSnap.exists()) {
           usersMap = usersSnap.val() || {};
-          if (usersMap[currentUid]) {
+          if (currentUid && usersMap[currentUid]) {
             userBalance = Number(usersMap[currentUid]["Withraw Balance"]) || 0;
             const fUsers = usersMap[currentUid]["Following_Users"] || {};
             followingSet = new Set(Object.keys(fUsers));
@@ -1612,20 +1474,28 @@
             if (!p || p.Nxuri_Status !== "true") return;
             p.Key = p.Key || ch.key;
             const owner = String(p.Uid || "").trim();
-            if (owner && owner === currentUid) return;
+            if (currentUid && owner && owner === currentUid) return;
             if (owner && followingSet.has(owner)) followed.unshift(p);
             else others.unshift(p);
           });
         }
+
         allPosts = [...followed, ...others];
         renderFeed(getFilteredPosts());
       } catch (e) {
-        console.error(e);
-        showToast("ডাটা লোড করতে সমস্যা হয়েছে");
+        console.error("Data load error:", e);
+        document.getElementById("feedList").innerHTML = `<div class="empty-state">ডাটা লোড করতে সমস্যা হয়েছে।</div>`;
       }
     }
 
-    loadAllData();
+    if (auth) {
+      auth.onAuthStateChanged((user) => {
+        currentUid = user ? user.uid : "";
+        loadAllData();
+      });
+    } else {
+      loadAllData();
+    }
   </script>
 </body>
 </html>
