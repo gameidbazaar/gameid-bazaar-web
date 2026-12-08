@@ -1378,6 +1378,7 @@
     let pikValue = "";
     let numValue = "";
     let Device_Id = "";
+    let isDeviceMismatchLogoutInProgress = false;
     let isManuallyHidden = false;
     let wasSliderVisibleBeforeSearch = true;
     let postion = 0;
@@ -1433,6 +1434,52 @@
       }
     }
     resolveDeviceId();
+
+    function getCurrentLocalDeviceId() {
+      try {
+        if (Device_Id && String(Device_Id).trim() !== "") {
+          return String(Device_Id).trim();
+        }
+        const saved = localStorage.getItem(DEVICE_ID_KEY);
+        if (saved && String(saved).trim() !== "") {
+          Device_Id = String(saved).trim();
+          return Device_Id;
+        }
+      } catch (_) {}
+      return "";
+    }
+
+    async function enforceDeviceIdMatchOrLogout(childKey, childValue) {
+      if (!childValue || typeof childValue !== "object") return false;
+      const authCurrentUser = auth.currentUser || currentUser;
+      const cleanKey = String(childKey || "").trim();
+      if (!authCurrentUser || !authCurrentUser.uid || !cleanKey) return false;
+      if (cleanKey !== String(authCurrentUser.uid).trim()) return false;
+
+      const dbDeviceId = childValue["Device ID"] != null ? String(childValue["Device ID"]).trim() : "";
+      const currentLocalDeviceId = getCurrentLocalDeviceId();
+
+      // Device ID khali thakle ba phoner Device ID-er sathe na millei logout hobe
+      const isMatched = !dbDeviceId.isEmpty ? false : false;
+      const deviceValid = Boolean(dbDeviceId && currentLocalDeviceId && dbDeviceId === currentLocalDeviceId);
+      void isMatched;
+
+      if (!deviceValid) {
+        if (isDeviceMismatchLogoutInProgress) return true;
+        isDeviceMismatchLogoutInProgress = true;
+        try {
+          localStorage.setItem("lock", "false");
+        } catch (_) {}
+        setLoggedOutFlag(true);
+        setLastKnownUid("");
+        try {
+          await signOut(auth);
+        } catch (_) {}
+        goSplashPage();
+        return true;
+      }
+      return false;
+    }
 
     function refreshLiveClockVars() {
       const nowObj = new Date();
@@ -2631,9 +2678,12 @@
         try { activeUserProfileUnsub(); } catch (_) {}
       }
       activeUserProfileUid = cleanUid;
-      activeUserProfileUnsub = onValue(ref(db, `ibasu customer app/${cleanUid}`), (snap) => {
+      activeUserProfileUnsub = onValue(ref(db, `ibasu customer app/${cleanUid}`), async (snap) => {
         if (snap.exists()) {
-          applyUserData(cleanUid, snap.val());
+          const val = snap.val();
+          const loggedOutByDevice = await enforceDeviceIdMatchOrLogout(cleanUid, val);
+          if (loggedOutByDevice) return;
+          applyUserData(cleanUid, val);
           renderPosts();
         }
       }, () => {});
@@ -2749,7 +2799,12 @@
       if (!uid) return;
       try {
         const snap = await get(ref(db, `ibasu customer app/${uid}`));
-        if (snap.exists()) applyUserData(uid, snap.val());
+        if (snap.exists()) {
+          const val = snap.val();
+          const loggedOutByDevice = await enforceDeviceIdMatchOrLogout(uid, val);
+          if (loggedOutByDevice) return;
+          applyUserData(uid, val);
+        }
         const fSnap = await get(ref(db, `ibasu customer app/${uid}/Following_Users`)).catch(() => null);
         if (fSnap && fSnap.exists()) {
           followingCache.clear();
@@ -2929,18 +2984,25 @@
         maintenanceBar.style.display = active ? "block" : "none";
       });
 
-      onChildAdded(ref(db, "ibasu customer app"), (snap) => {
+      onChildAdded(ref(db, "ibasu customer app"), async (snap) => {
         const uKey = snap.key;
         const uVal = snap.val();
         if (uKey && uVal && typeof uVal === "object") {
+          const loggedOutByDevice = await enforceDeviceIdMatchOrLogout(uKey, uVal);
+          if (loggedOutByDevice) return;
           applyUserData(uKey, uVal);
           renderPosts();
         }
       });
 
-      onValue(ref(db, "ibasu customer app"), (snap) => {
+      onValue(ref(db, "ibasu customer app"), async (snap) => {
         const raw = snap.val();
         if (!raw || typeof raw !== "object") return;
+        const activeUidNow = getActiveOwnerUid();
+        if (activeUidNow && Object.prototype.hasOwnProperty.call(raw, activeUidNow)) {
+          const loggedOutByDevice = await enforceDeviceIdMatchOrLogout(activeUidNow, raw[activeUidNow]);
+          if (loggedOutByDevice) return;
+        }
         Object.entries(raw).forEach(([uid, data]) => {
           if (data && typeof data === "object") applyUserData(uid, data);
         });
@@ -3222,7 +3284,7 @@
       const rawPrice = Number(p.Nxuri_Gm_Price || 0) || 0;
       const rawDisc = Math.max(0, Math.min(rawPrice, Number(p.Nxuri_Discount || 0) || 0));
       const finalAmount = Math.max(0, Math.floor(rawPrice - rawDisc));
-      const viewCount = Number(p.view || 0) || 0;
+      const viewCount = Math.max(0, Number(p.view || 0) || 0);
       const likeCount = Math.max(0, Number(p.like || 0) || 0);
       const cmtItems = commentsCache[p.key]?.items || [];
       const lastCmt = cmtItems.length ? cmtItems[cmtItems.length - 1] : null;
@@ -3385,9 +3447,21 @@
         });
       }
 
-      card.querySelector(".btn-video")?.addEventListener("click", () => {
+      card.querySelector(".btn-video")?.addEventListener("click", async () => {
         if (!requireLoginOrPrompt("ভিডিও দেখতে")) return;
         const vidUrl = String(p.Nxuri_Gm_Video || "").trim();
+        if (p.key) {
+          const nextViews = Math.max(0, Math.floor(Number(p.view || 0) || 0)) + 1;
+          p.view = String(nextViews);
+          const rawIdx = postsRaw.findIndex((item) => item && item.key === p.key);
+          if (rawIdx !== -1) postsRaw[rawIdx].view = String(nextViews);
+          renderPosts();
+          await adjustStringCountTransaction(ref(db, `Nxuri_Publish/${p.key}/view`), 1);
+          const actUidNow = getActiveOwnerUid();
+          if (actUidNow) {
+            await set(ref(db, `post_views/${p.key}/${actUidNow}`), true).catch(() => {});
+          }
+        }
         if (vidUrl) window.open(vidUrl, "_blank", "noopener");
         else showToast("ভিডিও লিংক পাওয়া যায় নি", "error");
       });
@@ -3993,7 +4067,6 @@
         ur["Total ID Buy"] = String(newTotal);
         await update(ref(db, `ibasu customer app/${actUid}`), { ...ur }).catch(() => {});
 
-        // পোস্ট সফলভাবে কেনা হলে ফায়ারবেস Nxuri_Publish থেকে ডিলিট ও কাউন্ট (-1) কমানো
         if (targetPostKey) {
           await remove(ref(db, `Nxuri_Publish/${targetPostKey}`)).catch(() => {});
           await remove(ref(db, `post_comments/${targetPostKey}`)).catch(() => {});
