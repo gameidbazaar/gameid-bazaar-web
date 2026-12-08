@@ -1383,6 +1383,7 @@
     const POST_LIMIT_PREFS_KEY = "id_upload_prefs_v1";
     const HOME_CACHE_KEY = "kjmaf_home_cache_v2";
     const LAST_UID_KEY = "active_auth_uid_v1";
+    const LOCAL_LIKES_PREFIX = "kjmaf_liked_posts_v1_";
 
     function resolveAvatar(url) {
       const u = String(url || "").trim();
@@ -1445,6 +1446,76 @@
     }
     function isLoggedOutFlag() {
       try { return localStorage.getItem(LOGGED_OUT_FLAG_KEY) === "1"; } catch (_) { return false; }
+    }
+
+    // --- LocalStorage Like Persistence Helpers ---
+    function getLocalLikeStorageKey(uid = "") {
+      const cleanUid = String(uid || currentUser?.uid || auth.currentUser?.uid || getLastKnownUid() || "guest").trim();
+      return `${LOCAL_LIKES_PREFIX}${cleanUid || "guest"}`;
+    }
+
+    function readLocalLikedSet(uid = "") {
+      try {
+        const raw = localStorage.getItem(getLocalLikeStorageKey(uid));
+        if (!raw) return new Set();
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          return new Set(parsed.map((k) => String(k || "").trim()).filter(Boolean));
+        }
+        if (parsed && typeof parsed === "object") {
+          return new Set(
+            Object.entries(parsed)
+              .filter(([, v]) => Boolean(v))
+              .map(([k]) => String(k || "").trim())
+              .filter(Boolean)
+          );
+        }
+      } catch (_) {}
+      return new Set();
+    }
+
+    function writeLocalLikedSet(likedSet, uid = "") {
+      try {
+        const arr = Array.from(likedSet || []).map((k) => String(k || "").trim()).filter(Boolean);
+        localStorage.setItem(getLocalLikeStorageKey(uid), JSON.stringify(arr));
+      } catch (_) {}
+    }
+
+    function setLocalPostLikedState(postKey, liked, uid = "") {
+      const cleanKey = String(postKey || "").trim();
+      if (!cleanKey) return;
+      const setObj = readLocalLikedSet(uid);
+      if (liked) {
+        setObj.add(cleanKey);
+      } else {
+        setObj.delete(cleanKey);
+      }
+      writeLocalLikedSet(setObj, uid);
+      if (!likedCache[cleanKey]) likedCache[cleanKey] = { likedByMe: Boolean(liked), synced: false };
+      else likedCache[cleanKey].likedByMe = Boolean(liked);
+    }
+
+    function isPostLikedLocally(postKey, uid = "") {
+      const cleanKey = String(postKey || "").trim();
+      if (!cleanKey) return false;
+      if (likedCache[cleanKey] && typeof likedCache[cleanKey].likedByMe === "boolean") {
+        return likedCache[cleanKey].likedByMe;
+      }
+      const setObj = readLocalLikedSet(uid);
+      const val = setObj.has(cleanKey);
+      likedCache[cleanKey] = { likedByMe: val, synced: false };
+      return val;
+    }
+
+    function hydrateLocalLikesForUid(uid = "") {
+      const setObj = readLocalLikedSet(uid);
+      setObj.forEach((pKey) => {
+        if (!likedCache[pKey]) {
+          likedCache[pKey] = { likedByMe: true, synced: false };
+        } else if (likedCache[pKey].synced !== true) {
+          likedCache[pKey].likedByMe = true;
+        }
+      });
     }
 
     function saveCreatorCache(uid, isCreator) {
@@ -1898,7 +1969,10 @@
       }
     }, true);
 
-    document.getElementById("suspend-support-btn").addEventListener("click", () => {
+    // সাসপেন্ড অবস্থায় হোয়াটসঅ্যাপ সাপোর্ট বাটনে ক্লিক করলে সরাসরি হোয়াটসঅ্যাপে নিয়ে যাবে
+    document.getElementById("suspend-support-btn").addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
       openWhatsappSupport();
     });
 
@@ -1928,12 +2002,15 @@
     (function hydrateFromCache() {
       const lastUid = getLastKnownUid();
       if (!isLoggedOutFlag() && lastUid) {
+        hydrateLocalLikesForUid(lastUid);
         if (getCachedSuspended(lastUid)) {
           applySuspensionEnforcement(true);
         }
         if (getCachedCreator(lastUid)) {
           setCreatorNavState(true);
         }
+      } else {
+        hydrateLocalLikesForUid("guest");
       }
       syncGuestLoginUi();
 
@@ -2099,7 +2176,11 @@
 
         const actUid = getActiveOwnerUid();
         if (actUid) {
+          hydrateLocalLikesForUid(actUid);
           await loadMyProfile(actUid);
+          postsRaw.forEach((p) => {
+            if (p && p.key) attachPostLikeListener(p.key, actUid);
+          });
         }
       } catch (_) {}
       renderPosts();
@@ -2367,8 +2448,12 @@
 
     const initialOwnerUid = getActiveOwnerUid();
     if (!isLoggedOutFlag() && initialOwnerUid) {
+      hydrateLocalLikesForUid(initialOwnerUid);
       attachUserProfileRealtimeListener(initialOwnerUid);
       attachUserFollowListener(initialOwnerUid);
+      postsRaw.forEach((p) => {
+        if (p && p.key) attachPostLikeListener(p.key, initialOwnerUid);
+      });
     }
 
     onAuthStateChanged(auth, async (user) => {
@@ -2376,6 +2461,7 @@
       if (user) {
         setLoggedOutFlag(false);
         setLastKnownUid(user.uid);
+        hydrateLocalLikesForUid(user.uid);
         syncGuestLoginUi();
 
         if (getCachedSuspended(user.uid)) {
@@ -2586,6 +2672,7 @@
       saveHomeCache({ posts: nextPosts.slice(0, 20) });
 
       const activeUid = getActiveOwnerUid();
+      if (activeUid) hydrateLocalLikesForUid(activeUid);
       postsRaw.forEach((p) => {
         if (!p || !p.key) return;
         if (isOwnPost(p)) return;
@@ -2891,13 +2978,21 @@
 
     function attachPostLikeListener(postKey, uid) {
       if (!postKey || !uid || isLoggedOutFlag()) return;
+      hydrateLocalLikesForUid(uid);
       const listenerId = `${postKey}_${uid}`;
       if (attachedLikeListeners.has(listenerId)) return;
       attachedLikeListeners.add(listenerId);
-      if (!likedCache[postKey]) likedCache[postKey] = { likedByMe: false };
+      if (!likedCache[postKey]) {
+        likedCache[postKey] = { likedByMe: isPostLikedLocally(postKey, uid), synced: false };
+      }
 
       onValue(ref(db, `post_likes/${postKey}/${uid}`), (snap) => {
-        likedCache[postKey].likedByMe = snap.exists() && snap.val() === true;
+        const serverLiked = snap.exists() && snap.val() === true;
+        const localLiked = isPostLikedLocally(postKey, uid);
+        // যদি লোকাল স্টোরেজে ইউজার লাইক/আনলাইক করে থাকে এবং সার্ভার এখনো না পেল, তবে লোকালকে অগ্রাধিকার দাও; সার্ভার পাওয়া গেলে লোকালও সিঙ্ক করো
+        const effectiveLiked = snap.exists() ? serverLiked : localLiked;
+        likedCache[postKey] = { likedByMe: effectiveLiked, synced: true };
+        setLocalPostLikedState(postKey, effectiveLiked, uid);
         renderPosts();
       }, () => {});
     }
@@ -2916,11 +3011,11 @@
       const likeCount = Math.max(0, Number(p.like || 0) || 0);
       const cmtItems = commentsCache[p.key]?.items || [];
       const lastCmt = cmtItems.length ? cmtItems[cmtItems.length - 1] : null;
-      const likedByMe = Boolean(likedCache[p.key]?.likedByMe);
+      const activeUid = getActiveOwnerUid();
+      const likedByMe = isPostLikedLocally(p.key, activeUid);
       const isFollowing = followingCache.has(sellerUid);
       const isFriends = friendsCache.has(sellerUid) && isFollowing;
       const supportType = String(p.Nxuri_Gm_support || "chat");
-      const activeUid = getActiveOwnerUid();
       const showFollowBtn = Boolean(sellerUid && (!activeUid || sellerUid !== activeUid));
 
       const lastCmtReplyPrefix = lastCmt && String(lastCmt.replyToName || "").trim()
@@ -3116,17 +3211,19 @@
         }
       });
 
-      // --- Like Toggle + Count Sync ---
+      // --- Instant LocalStorage Like/Unlike Toggle + Firebase Count Sync ---
       card.querySelector(".like-pill")?.addEventListener("click", async () => {
         if (!requireLoginOrPrompt("লাইক দিতে")) return;
         const actUid = getActiveOwnerUid();
         if (!p.key || !actUid) return;
-        const wasLiked = Boolean(likedCache[p.key]?.likedByMe);
+
+        const wasLiked = isPostLikedLocally(p.key, actUid);
         const willLike = !wasLiked;
         const prevCount = Math.max(0, Number(p.like || 0) || 0);
         const nextOptimisticCount = willLike ? prevCount + 1 : Math.max(0, prevCount - 1);
 
-        likedCache[p.key] = { likedByMe: willLike };
+        // লোকাল স্টোরেজে সাথে সাথে সেভ/আনলাইক সেভ এবং UI আপডেট
+        setLocalPostLikedState(p.key, willLike, actUid);
         p.like = String(nextOptimisticCount);
         renderPosts();
 
@@ -3148,7 +3245,7 @@
             }).catch(() => {});
           }
         } catch (_) {
-          likedCache[p.key] = { likedByMe: wasLiked };
+          setLocalPostLikedState(p.key, wasLiked, actUid);
           p.like = String(prevCount);
           renderPosts();
         }
@@ -3229,7 +3326,7 @@
       }
     }
 
-    // --- Comments, Reply Threading, Edit & Delete ---
+    // --- Comments, Reply Threading, Edit & Instant Delete ---
     const cmtModal = document.getElementById("cmt-modal");
     const cmtList = document.getElementById("cmt-list");
     const cmtInput = document.getElementById("cmt-input");
@@ -3361,24 +3458,32 @@
           div.querySelector(".act-del")?.addEventListener("click", async () => {
             if (!requireLoginOrPrompt("ডিলিট করতে")) return;
             const targetId = String(c.id || "").trim();
-            if (!activeCommentPostKey || !targetId) return;
-            try {
-              await remove(ref(db, `Nxuri_Publish/${activeCommentPostKey}/comments/${targetId}`));
-              if (commentsCache[activeCommentPostKey]?.items) {
-                commentsCache[activeCommentPostKey].items = commentsCache[activeCommentPostKey].items.filter(
-                  (item) => String(item.id) !== targetId
-                );
-              }
-              if (editingCommentId === targetId) {
-                cmtInput.value = "";
-                resetCmtMode();
-              }
-              renderCommentSheetList();
-              renderPosts();
-              showToast("কমেন্ট ডিলিট হয়েছে", "success");
-            } catch (_) {
-              showToast("কমেন্ট ডিলিট করতে সমস্যা হয়েছে", "error");
+            const postKeyNow = String(activeCommentPostKey || "").trim();
+            if (!postKeyNow || !targetId) return;
+
+            const backupItems = commentsCache[postKeyNow]?.items ? [...commentsCache[postKeyNow].items] : [];
+            if (commentsCache[postKeyNow]?.items) {
+              commentsCache[postKeyNow].items = commentsCache[postKeyNow].items.filter(
+                (item) => String(item.id) !== targetId
+              );
             }
+            if (editingCommentId === targetId) {
+              cmtInput.value = "";
+              resetCmtMode();
+            }
+            renderCommentSheetList();
+            renderPosts();
+            persistEngagementCache();
+            showToast("কমেন্ট ডিলিট হয়েছে", "success");
+
+            remove(ref(db, `Nxuri_Publish/${postKeyNow}/comments/${targetId}`)).catch(() => {
+              if (commentsCache[postKeyNow]) {
+                commentsCache[postKeyNow].items = backupItems;
+                renderCommentSheetList();
+                renderPosts();
+              }
+              showToast("কমেন্ট ডিলিট করতে সমস্যা হয়েছে", "error");
+            });
           });
         }
         cmtList.appendChild(div);
@@ -3397,51 +3502,65 @@
         showToast("কিছু লিখুন", "warning");
         return;
       }
-      cmtSendBtn.disabled = true;
-      const cRef = ref(db, `Nxuri_Publish/${activeCommentPostKey}/comments`);
-      try {
-        if (editingCommentId) {
-          const targetEditId = String(editingCommentId).trim();
-          await update(ref(db, `Nxuri_Publish/${activeCommentPostKey}/comments/${targetEditId}`), {
-            comment: txt,
-            edited: true
-          });
-          if (commentsCache[activeCommentPostKey]?.items) {
-            commentsCache[activeCommentPostKey].items = commentsCache[activeCommentPostKey].items.map((item) =>
-              String(item.id) === targetEditId ? { ...item, comment: txt, edited: true } : item
-            );
-          }
-          showToast("কমেন্ট আপডেট হয়েছে", "success");
-        } else {
-          const newKey = push(cRef).key;
-          if (newKey) {
-            const payload = {
-              id: newKey,
-              uid: actUid,
-              userName: myProfile.fullName || "ইউজার",
-              userAvatar: resolveAvatar(myProfile.avatar),
-              userBadge: myProfile.badge || "",
-              comment: txt,
-              replyToName: replyToName || "",
-              replyToId: replyToId || "",
-              edited: false,
-              timestamp: serverTimestamp()
-            };
-            await set(ref(db, `Nxuri_Publish/${activeCommentPostKey}/comments/${newKey}`), payload);
-            if (!commentsCache[activeCommentPostKey]) commentsCache[activeCommentPostKey] = { listening: true, items: [] };
-            commentsCache[activeCommentPostKey].items.push({ ...payload, timestamp: Date.now() });
-            showToast(replyToName ? "রিপ্লাই পাঠানো হয়েছে" : "কমেন্ট পাঠানো হয়েছে", "success");
-          }
-        }
+
+      const postKeyNow = String(activeCommentPostKey).trim();
+      const cRef = ref(db, `Nxuri_Publish/${postKeyNow}/comments`);
+      const authorNameNow = (myProfile.fullName && myProfile.fullName !== "ইউজার")
+        ? myProfile.fullName
+        : (usersCache[actUid]?.name || currentUser?.displayName || "ইউজার");
+      const authorAvatarNow = resolveAvatar(myProfile.avatar || usersCache[actUid]?.avatar);
+      const authorBadgeNow = myProfile.badge || usersCache[actUid]?.badge || "";
+
+      if (editingCommentId) {
+        const targetEditId = String(editingCommentId).trim();
         cmtInput.value = "";
         resetCmtMode();
+        if (commentsCache[postKeyNow]?.items) {
+          commentsCache[postKeyNow].items = commentsCache[postKeyNow].items.map((item) =>
+            String(item.id) === targetEditId ? { ...item, comment: txt, edited: true } : item
+          );
+        }
         renderCommentSheetList();
         renderPosts();
-      } catch (_) {
-        showToast("কমেন্ট পাঠাতে সমস্যা হয়েছে", "error");
-      } finally {
-        cmtSendBtn.disabled = false;
+        persistEngagementCache();
+        showToast("কমেন্ট আপডেট হয়েছে", "success");
+        update(ref(db, `Nxuri_Publish/${postKeyNow}/comments/${targetEditId}`), {
+          comment: txt,
+          edited: true
+        }).catch(() => {});
+        return;
       }
+
+      const newKey = push(cRef).key;
+      if (!newKey) return;
+
+      const replyNameSnapshot = replyToName || "";
+      const replyIdSnapshot = replyToId || "";
+
+      const payload = {
+        id: newKey,
+        uid: actUid,
+        userName: authorNameNow,
+        userAvatar: authorAvatarNow,
+        userBadge: authorBadgeNow,
+        comment: txt,
+        replyToName: replyNameSnapshot,
+        replyToId: replyIdSnapshot,
+        edited: false,
+        timestamp: serverTimestamp()
+      };
+
+      cmtInput.value = "";
+      resetCmtMode();
+
+      if (!commentsCache[postKeyNow]) commentsCache[postKeyNow] = { listening: true, items: [] };
+      commentsCache[postKeyNow].items.push({ ...payload, timestamp: Date.now() });
+      renderCommentSheetList();
+      renderPosts();
+      persistEngagementCache();
+      showToast(replyNameSnapshot ? "রিপ্লাই পাঠানো হয়েছে" : "কমেন্ট পাঠানো হয়েছে", "success");
+
+      set(ref(db, `Nxuri_Publish/${postKeyNow}/comments/${newKey}`), payload).catch(() => {});
     });
 
     const profileModal = document.getElementById("profile-modal");
