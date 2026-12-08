@@ -1829,8 +1829,12 @@
     }
 
     function applyIdCountChild(childKey, childVal, uid) {
-      if (!uid || childKey !== uid || !childVal || typeof childVal !== "object") return;
-      if (childVal.id !== undefined && childVal.id !== null) co = String(childVal.id).trim();
+      if (!uid || childKey !== uid) return;
+      if (childVal && typeof childVal === "object") {
+        if (childVal.id !== undefined && childVal.id !== null) co = String(childVal.id).trim();
+      } else if (childVal !== undefined && childVal !== null) {
+        co = String(childVal).trim();
+      }
     }
 
     function refreshPostLimitUi() {
@@ -3488,6 +3492,7 @@
         const nextCount = willLike ? baseCount + 1 : Math.max(0, baseCount - 1);
 
         setLocalPostLikedState(p.key, willLike, actUid);
+        likedCache[p.key].pendingUntil = Date.now() + 2500;
         p.like = String(nextCount);
         const rawIdx = postsRaw.findIndex((item) => item && item.key === p.key);
         if (rawIdx !== -1) postsRaw[rawIdx].like = String(nextCount);
@@ -3946,6 +3951,9 @@
         const expMeta = computeExpireFromDayString(postDayRaw, purchaseNow);
         textview1.setText(expMeta.expiryCompact14);
 
+        const targetSellerUid = String(post.Uid || "").trim();
+        const targetPostKey = String(post.key || post.Key || post.ky || "").trim();
+
         m["id Banner"] = String(post.Nxuri_Banner || "");
         m["id Title"] = String(post.Nxuri_Id_Title || "");
         m["id Category"] = String(post.Nxuri_Gm_Catagory || "");
@@ -3955,7 +3963,7 @@
         m["id Level"] = `${post.Nxuri_Gm_Level || "0"}+`;
         m["id Region"] = String(post.Nxuri_Gm_region || "");
         m["id Video"] = String(post.Nxuri_Gm_Video || "");
-        m["uky"] = post.key;
+        m["uky"] = targetPostKey;
         m["ky"] = orderKey || "";
         m["Status"] = "Pending";
         m["expiry"] = textview1.getText();
@@ -3965,7 +3973,7 @@
         m["id Password"] = "";
         m["id Backup"] = "";
         m["id Buyer"] = actUid;
-        m["Uid"] = String(post.Uid || "");
+        m["Uid"] = targetSellerUid;
         m["Cmp Time"] = "";
         m["Progress Time"] = "";
         m["Money Send Time"] = "";
@@ -3985,14 +3993,35 @@
         ur["Total ID Buy"] = String(newTotal);
         await update(ref(db, `ibasu customer app/${actUid}`), { ...ur }).catch(() => {});
 
-        // পোস্ট সফলভাবে কেনা হলে ফায়ারবেস Nxuri_Publish থেকে ডিলিট করা
-        const targetPostKey = String(post.key || post.Key || post.ky || "").trim();
+        // পোস্ট সফলভাবে কেনা হলে ফায়ারবেস Nxuri_Publish থেকে ডিলিট ও কাউন্ট (-1) কমানো
         if (targetPostKey) {
           await remove(ref(db, `Nxuri_Publish/${targetPostKey}`)).catch(() => {});
+          await remove(ref(db, `post_comments/${targetPostKey}`)).catch(() => {});
+          await remove(ref(db, `post_likes/${targetPostKey}`)).catch(() => {});
+          await remove(ref(db, `post_views/${targetPostKey}`)).catch(() => {});
           postsRaw = postsRaw.filter((item) => item && String(item.key || "") !== targetPostKey);
           saveHomeCache({ posts: postsRaw.slice(0, 20) });
           renderPosts();
         }
+
+        if (targetSellerUid) {
+          await runTransaction(ref(db, `id_count/${targetSellerUid}`), (nodeData) => {
+            if (nodeData && typeof nodeData === "object") {
+              const cur = nodeData.id != null ? Math.max(0, Math.floor(Number(String(nodeData.id).trim()) || 0)) : 0;
+              return { ...nodeData, id: String(Math.max(0, cur - 1)), Uid: targetSellerUid };
+            }
+            const curNum = nodeData != null ? Math.max(0, Math.floor(Number(String(nodeData).trim()) || 0)) : 0;
+            return String(Math.max(0, curNum - 1));
+          }).catch(() => {});
+        }
+
+        await runTransaction(ref(db, "Total_Post/Total"), (totalNode) => {
+          if (totalNode && typeof totalNode === "object") {
+            const cur = totalNode.id != null ? Math.max(0, Math.floor(Number(String(totalNode.id).trim()) || 0)) : 0;
+            return { ...totalNode, id: String(Math.max(0, cur - 1)) };
+          }
+          return totalNode;
+        }).catch(() => {});
 
         myProfile.balance = newBal;
         myProfile.totalBuy = newTotal;
