@@ -445,7 +445,8 @@
       getAuth,
       onAuthStateChanged,
       setPersistence,
-      browserLocalPersistence
+      browserLocalPersistence,
+      browserSessionPersistence
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getDatabase,
@@ -470,14 +471,24 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getDatabase(app);
-    setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+    setPersistence(auth, browserLocalPersistence).catch(() => {
+      setPersistence(auth, browserSessionPersistence).catch(() => {});
+    });
+
+    window.addEventListener("error", (ev) => {
+      console.warn("Wallet runtime guarded:", ev && ev.message ? ev.message : ev);
+    });
+    window.addEventListener("unhandledrejection", (ev) => {
+      console.warn("Wallet promise guarded:", ev && ev.reason ? ev.reason : ev);
+    });
 
     function extractSlidesList(raw) {
       const nextSlides = [];
       const pushIfValid = (item) => {
         if (typeof item === "string") {
           const u = item.trim();
-          if (u) nextSlides.push({ imgUrl: u, actUrl: "" });
+          if (u && u.toLowerCase() !== "null") nextSlides.push({ imgUrl: u, actUrl: "" });
           return;
         }
         if (item && typeof item === "object") {
@@ -489,7 +500,7 @@
             item["activity url"] || item.activity_url || item.target_url ||
             item.action_url || item.click_url || item.redirect || ""
           ).trim();
-          if (imgUrl) {
+          if (imgUrl && imgUrl.toLowerCase() !== "null") {
             nextSlides.push({ imgUrl, actUrl: actUrl !== imgUrl ? actUrl : "" });
           } else {
             Object.values(item).forEach((sub) => {
@@ -507,14 +518,50 @@
       return nextSlides;
     }
 
-    function goPage(fileName) {
-      window.location.href = new URL(fileName, window.location.href).href;
+    const LOGGED_OUT_FLAG_KEY = "user_logged_out_v1";
+    const LAST_UID_KEY = "gameid_bazaar_last_uid";
+    const LEGACY_UID_KEY = "active_auth_uid_v1";
+    const WALLET_CACHE_KEY = "wallet_instant_cache_v2";
+    const WALLET_LOCK_PREFS_KEY = "wallet_lock_prefs";
+
+    function getLastKnownUid() {
+      try {
+        return String(localStorage.getItem(LAST_UID_KEY) || localStorage.getItem(LEGACY_UID_KEY) || "").trim();
+      } catch (_) { return ""; }
+    }
+    function setLastKnownUid(uid) {
+      try {
+        const clean = String(uid || "").trim();
+        if (clean) {
+          localStorage.setItem(LAST_UID_KEY, clean);
+          localStorage.setItem(LEGACY_UID_KEY, clean);
+        } else {
+          localStorage.removeItem(LAST_UID_KEY);
+          localStorage.removeItem(LEGACY_UID_KEY);
+        }
+      } catch (_) {}
+    }
+    function isLoggedOutFlag() {
+      try { return localStorage.getItem(LOGGED_OUT_FLAG_KEY) === "1"; } catch (_) { return false; }
+    }
+
+    function goPage(routeName) {
+      window.location.href = new URL(routeName, window.location.href).href;
+    }
+
+    function ensureLoggedInForAction(actionLabel = "এই সুবিধা") {
+      if (auth.currentUser && auth.currentUser.uid) return true;
+      if (!isLoggedOutFlag() && getLastKnownUid()) return true;
+      showToast(`${actionLabel} ব্যবহার করতে আগে লগইন করুন।`, "error");
+      setTimeout(() => goPage("./SplashPage"), 700);
+      return false;
     }
 
     const floatingToastEl = document.getElementById("floating-toast");
     let floatingToastTimer = null;
 
     function showToast(msg, type = "error") {
+      if (!floatingToastEl) return;
       floatingToastEl.textContent = String(msg || "");
       floatingToastEl.classList.remove("success", "warning");
       if (type === "success") floatingToastEl.classList.add("success");
@@ -531,19 +578,6 @@
     let setADL = "true";
     let setWDL = "true";
     let currentWithdrawLockUntil = 0;
-
-    const WALLET_CACHE_KEY = "wallet_instant_cache_v2";
-    const LAST_UID_KEY = "active_auth_uid_v1";
-
-    function getLastKnownUid() {
-      try { return String(localStorage.getItem(LAST_UID_KEY) || "").trim(); } catch (_) { return ""; }
-    }
-    function setLastKnownUid(uid) {
-      try {
-        if (uid) localStorage.setItem(LAST_UID_KEY, String(uid).trim());
-        else localStorage.removeItem(LAST_UID_KEY);
-      } catch (_) {}
-    }
 
     function getWalletCache() {
       try { return JSON.parse(localStorage.getItem(WALLET_CACHE_KEY) || "{}"); } catch (_) { return {}; }
@@ -570,7 +604,6 @@
     let walletSlideTimer = null;
     let walletListenersStarted = false;
 
-    const WALLET_LOCK_PREFS_KEY = "wallet_lock_prefs";
     function getWalletLockPrefs() {
       try { return JSON.parse(localStorage.getItem(WALLET_LOCK_PREFS_KEY) || "{}"); } catch (_) { return {}; }
     }
@@ -612,16 +645,24 @@
       }
     }
 
-    if (cachedW.isCreator) {
-      document.getElementById("pending_bal_box")?.classList.remove("hidden");
-      document.getElementById("linear117")?.classList.remove("hidden");
+    if (!isLoggedOutFlag() && getLastKnownUid()) {
+      if (cachedW.isCreator) {
+        document.getElementById("pending_bal_box")?.classList.remove("hidden");
+        document.getElementById("linear117")?.classList.remove("hidden");
+      }
+      applyPendingMeterVisuals();
+      applyWithdrawMeterVisuals();
+    } else {
+      currentPendingShown = 0;
+      currentWithdrawShown = 0;
+      applyPendingMeterVisuals();
+      applyWithdrawMeterVisuals();
     }
+
     if (typeof cachedW.notice === "string" && cachedW.notice.trim()) {
       document.getElementById("textview40").textContent = cachedW.notice.trim();
       document.getElementById("linear109")?.classList.remove("hidden");
     }
-    applyPendingMeterVisuals();
-    applyWithdrawMeterVisuals();
     if (walletSlides.length) renderWalletSlider();
 
     function animateValue(fromVal, toVal, isPending) {
@@ -711,6 +752,7 @@
     }
 
     document.getElementById("button1").addEventListener("click", () => {
+      if (!ensureLoggedInForAction("উত্তোলন")) return;
       const wthStatus = (setWth || "true").trim();
       const wdlStatus = (setWDL || "true").trim();
 
@@ -744,6 +786,7 @@
     });
 
     document.getElementById("button2").addEventListener("click", () => {
+      if (!ensureLoggedInForAction("টাকা যোগ")) return;
       if (String(setadm || "").trim() === "true") {
         if (String(setADL || "").trim() === "true") {
           showToast("টাকা যোগ করার প্যানেল প্রস্তুত আছে (AmountActivity)।", "success");
@@ -756,19 +799,19 @@
     });
 
     document.getElementById("wallet-back-home-btn").addEventListener("click", () => {
-      goPage("kajmaf838.html");
+      goPage("./kajmaf838");
     });
     document.getElementById("bnav-home").addEventListener("click", () => {
-      goPage("kajmaf838.html");
+      goPage("./kajmaf838");
     });
     document.getElementById("bnav-wallet").addEventListener("click", () => {
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
     document.getElementById("bnav-shop").addEventListener("click", () => {
-      goPage("shop.html");
+      goPage("./ShopPage");
     });
     document.getElementById("bnav-account").addEventListener("click", () => {
-      goPage("menu.html");
+      goPage("./MenuPage");
     });
 
     function applyWalletUserData(uid, d) {
@@ -885,7 +928,7 @@
         else if (fallbackHomeSlides.length) renderWalletSlider(walletSlideIndex);
       }).catch(() => {});
 
-      const preUid = getLastKnownUid();
+      const preUid = !isLoggedOutFlag() ? getLastKnownUid() : "";
       if (preUid) {
         get(ref(db, `ibasu customer app/${preUid}`)).then((uSnap) => {
           if (uSnap.exists()) applyWalletUserData(preUid, uSnap.val());
@@ -1086,8 +1129,17 @@
             if (snap.exists()) applyWalletUserData(user.uid, snap.val());
           });
         }
-      } else {
+      } else if (isLoggedOutFlag()) {
         setLastKnownUid("");
+        stopLockCountdown();
+        document.getElementById("withdraw_lock_banner")?.classList.add("hidden");
+        document.getElementById("pending_bal_box")?.classList.add("hidden");
+        document.getElementById("linear117")?.classList.add("hidden");
+        currentPendingShown = 0;
+        currentWithdrawShown = 0;
+        applyPendingMeterVisuals();
+        applyWithdrawMeterVisuals();
+      } else {
         applyPendingMeterVisuals();
         applyWithdrawMeterVisuals();
       }
