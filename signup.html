@@ -574,14 +574,14 @@
           if (window.history.length > 1) {
             window.history.back();
           } else {
-            window.location.replace("./login.html");
+            window.location.replace("./LoginPage");
           }
         });
       }
 
       if (goLoginBtn) {
         goLoginBtn.addEventListener("click", function () {
-          window.location.href = "./login.html";
+          window.location.href = "./LoginPage";
         });
       }
 
@@ -1115,7 +1115,7 @@
 
     netCancel.addEventListener("click", () => {
       netModal.classList.remove("open");
-      window.location.replace("./login.html");
+      window.location.replace("./LoginPage");
     });
 
     netRetry.addEventListener("click", () => {
@@ -1380,7 +1380,7 @@
 
         setCustomLoading(false);
         showToast("অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে!");
-        window.location.replace("./kajmaf838.html");
+        window.location.replace("./HomePage");
       } catch (dbErr) {
         setCustomLoading(false);
         showToast("ডাটাবেস সমস্যা: " + (dbErr?.message || "ডাটাবেসে তথ্য সংরক্ষণ করা যায়নি"));
