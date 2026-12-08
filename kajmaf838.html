@@ -1338,7 +1338,6 @@
     const auth = getAuth(app);
     const db = getDatabase(app);
 
-    // Local persistence চেষ্টা করে, ব্যর্থ হলে Session persistence ব্যবহার করে
     setPersistence(auth, browserLocalPersistence).catch(() => {
       setPersistence(auth, browserSessionPersistence).catch(() => {});
     });
@@ -1653,7 +1652,6 @@
     const guestLoginBar = document.getElementById("guest-login-bar");
     const guestLoginBtn = document.getElementById("guest-login-btn");
 
-    // লগইন সেশন চেক: auth.currentUser অথবা LAST_UID_KEY (যদি explicitly logged out না হয়ে থাকে)
     function hasActiveLoginSession() {
       if (currentUser && currentUser.uid) return true;
       if (auth.currentUser && auth.currentUser.uid) return true;
@@ -2596,13 +2594,11 @@
         });
       } else {
         currentUser = null;
-        // যদি ইউজার নিজের ইচ্ছায় লগআউট করে থাকে, তবেই ক্লিয়ার হবে
         if (isLoggedOutFlag()) {
           setLastKnownUid("");
           setCreatorNavState(false);
           applySuspensionEnforcement(false);
         } else {
-          // WebView বা ব্রাউজার স্টোরেজে auth.currentUser সাময়িকভাবে null এলে সেশন ধরে রাখা হবে
           const fallbackUid = getLastKnownUid();
           if (fallbackUid) {
             attachUserProfileRealtimeListener(fallbackUid);
@@ -3134,6 +3130,18 @@
       }).catch(() => {});
     }
 
+    function parseCommentsFromSnapshot(snap) {
+      const list = [];
+      if (!snap || !snap.exists()) return list;
+      snap.forEach((child) => {
+        const v = child.val();
+        if (v && typeof v === "object" && String(v.comment || "").trim()) {
+          list.push({ id: child.key, ...v });
+        }
+      });
+      return list;
+    }
+
     function listenPostComments(postKey) {
       if (!postKey) return;
       if (!commentsCache[postKey]) {
@@ -3144,18 +3152,30 @@
         commentsCache[postKey].listening = true;
       }
 
-      onValue(ref(db, `Nxuri_Publish/${postKey}/comments`), (snap) => {
-        const list = [];
-        if (snap.exists()) {
-          snap.forEach((child) => {
-            const v = child.val();
-            if (v && String(v.comment || "").trim()) list.push({ id: child.key, ...v });
+      const mainCommentsRef = ref(db, `Nxuri_Publish/${postKey}/comments`);
+      const legacyCommentsRef = ref(db, `post_comments/${postKey}`);
+
+      onValue(mainCommentsRef, (snap) => {
+        const primaryList = parseCommentsFromSnapshot(snap);
+        if (primaryList.length > 0) {
+          commentsCache[postKey].items = primaryList;
+          persistEngagementCache();
+          if (activeCommentPostKey === postKey) renderCommentSheetList();
+          renderPosts();
+        } else {
+          get(legacyCommentsRef).then((legSnap) => {
+            const legList = parseCommentsFromSnapshot(legSnap);
+            commentsCache[postKey].items = legList;
+            persistEngagementCache();
+            if (activeCommentPostKey === postKey) renderCommentSheetList();
+            renderPosts();
+          }).catch(() => {
+            commentsCache[postKey].items = [];
+            persistEngagementCache();
+            if (activeCommentPostKey === postKey) renderCommentSheetList();
+            renderPosts();
           });
         }
-        commentsCache[postKey].items = list;
-        persistEngagementCache();
-        if (activeCommentPostKey === postKey) renderCommentSheetList();
-        renderPosts();
       }, () => {});
     }
 
@@ -3314,6 +3334,13 @@
       `;
     }
 
+    async function adjustStringCountTransaction(dbRef, delta) {
+      await runTransaction(dbRef, (curVal) => {
+        const curNum = curVal != null ? Math.max(0, Math.floor(Number(String(curVal).trim()) || 0)) : 0;
+        return String(Math.max(0, curNum + delta));
+      }).catch(() => {});
+    }
+
     function bindPostCardEvents(card, p, finalAmount, sellerName, sellerUid, isFriends, supportType) {
       card.querySelector(".avatar-circle")?.addEventListener("click", () => {
         if (!requireLoginOrPrompt("প্রোফাইল দেখতে")) return;
@@ -3325,8 +3352,10 @@
         followBtnEl.addEventListener("click", async () => {
           if (!requireLoginOrPrompt("ফলো করতে")) return;
           const actUid = getActiveOwnerUid();
-          if (isFriends) return;
+          if (!actUid || isFriends) return;
           const willFollow = !followingCache.has(sellerUid);
+          const delta = willFollow ? 1 : -1;
+
           if (willFollow) {
             followingCache.add(sellerUid);
             followingSellerUids.add(sellerUid);
@@ -3348,6 +3377,9 @@
             await remove(ref(db, `user_follows/${sellerUid}/followers/${actUid}`)).catch(() => {});
             await remove(ref(db, `ibasu customer app/${sellerUid}/Followers_Users/${actUid}`)).catch(() => {});
           }
+
+          await adjustStringCountTransaction(ref(db, `ibasu customer app/${actUid}/Following`), delta);
+          await adjustStringCountTransaction(ref(db, `ibasu customer app/${sellerUid}/Followers`), delta);
         });
       }
 
@@ -3380,30 +3412,63 @@
           if (ph) window.location.href = `tel:${ph}`;
           else showToast("যোগাযোগ নাম্বার পাওয়া যায় নি", "error");
         } else {
-          const pair = `${actUid}_${sellerUid}`;
-          const msgKey = push(ref(db, "messege")).key;
-          if (msgKey) {
-            try {
-              await update(ref(db, `messege/${msgKey}`), {
-                id: actUid,
-                user: sellerUid,
-                chatPair: pair,
-                sms: `হাই, ${sellerName} আমি আপনার গেম আইডি সম্পর্কে জানতে চাচ্ছি।`,
-                time: new Date().toLocaleTimeString(),
-                timestamp: serverTimestamp(),
-                seen: "false",
-                read: "false"
+          const pairPrimary = `${actUid}_${sellerUid}`;
+          const pairReverse = `${sellerUid}_${actUid}`;
+          let inboxKey = "";
+
+          try {
+            const inboxSnap = await get(ref(db, "chat_messege"));
+            if (inboxSnap && inboxSnap.exists()) {
+              inboxSnap.forEach((ds) => {
+                if (inboxKey) return;
+                const cp = ds.child("chatPair").val();
+                if (cp === pairPrimary || cp === pairReverse) {
+                  inboxKey = ds.key;
+                }
               });
-            } catch (_) {}
+            }
+          } catch (_) {}
+
+          if (!inboxKey) {
+            inboxKey = push(ref(db, "chat_messege")).key || "";
           }
-          goPage("chat.html", {
+          const mainKey = push(ref(db, "messege")).key || "";
+          const targetName = (Nkm[sellerUid] && String(Nkm[sellerUid]).trim()) || sellerName || "";
+          const timeNowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+          const msgPayload = {
+            "Frist Name": fn || "",
+            "Last Name": ln || "",
+            "Profile": pro || "",
+            seen: "false",
+            read: "false",
+            user: sellerUid,
+            time: timeNowStr,
+            timestamp: serverTimestamp(),
+            sms: `হাই, ${targetName} আমি আপনার গেম আইডি সম্পর্কে জানতে চাচ্ছি।`,
+            id: actUid,
+            key: mainKey,
+            keydata: inboxKey,
+            chatPair: pairPrimary
+          };
+
+          if (mainKey) {
+            await update(ref(db, `messege/${mainKey}`), msgPayload).catch(() => {});
+          }
+          if (inboxKey) {
+            await update(ref(db, `chat_messege/${inboxKey}`), msgPayload).catch(() => {});
+          }
+
+          goPage("chatlist.html", {
             user_id: sellerUid,
             chatUserId: sellerUid,
             seller_uid: sellerUid,
             seller_name: sellerName,
             post_key: p.key || "",
             post_title: String(p.Nxuri_Id_Title || ""),
-            chatPair: pair
+            chatPair: pairPrimary,
+            id: actUid,
+            key: inboxKey
           });
         }
       });
@@ -3420,6 +3485,7 @@
 
         const wasLiked = isPostLikedLocally(p.key, actUid);
         const willLike = !wasLiked;
+        const delta = willLike ? 1 : -1;
 
         let baseCount = 0;
         try {
@@ -3446,12 +3512,7 @@
           await set(ref(db, `Nxuri_Publish/${p.key}/like`), String(nextCount));
 
           if (sellerUid) {
-            try {
-              const sSnap = await get(ref(db, `ibasu customer app/${sellerUid}/Likes`));
-              const sCur = sSnap.exists() && sSnap.val() !== null ? Math.max(0, Math.floor(Number(sSnap.val()) || 0)) : 0;
-              const sNext = willLike ? sCur + 1 : Math.max(0, sCur - 1);
-              await set(ref(db, `ibasu customer app/${sellerUid}/Likes`), String(sNext));
-            } catch (_) {}
+            await adjustStringCountTransaction(ref(db, `ibasu customer app/${sellerUid}/Likes`), delta);
           }
         } catch (_) {
           await update(ref(db, `Nxuri_Publish/${p.key}`), { like: String(nextCount) }).catch(() => {});
@@ -3796,13 +3857,37 @@
         pFollowBtn.textContent = (followingCache.has(uid) || followingSellerUids.has(uid)) ? "ফলোয়িং" : "ফলো";
       }
       profileModal.classList.add("open");
+
+      get(ref(db, `ibasu customer app/${uid}`)).then((snap) => {
+        if (!snap.exists()) return;
+        const d = snap.val() || {};
+        const fCount = Math.max(0, Number(d["Followers"] || 0) || 0);
+        const lCount = Math.max(0, Number(d["Likes"] || 0) || 0);
+        const fnV = String(d["First Name"] || d["Frist Name"] || "").trim();
+        const lnV = String(d["Last Name"] || "").trim();
+        const fullN = `${fnV} ${lnV}`.trim() || info.name || fallbackName;
+        usersCache[uid] = {
+          ...(usersCache[uid] || {}),
+          name: fullN,
+          avatar: resolveAvatar(d["Profile"] || info.avatar),
+          followers: fCount,
+          likes: lCount
+        };
+        if (sheetTargetUid === uid && profileModal.classList.contains("open")) {
+          document.getElementById("p-name").textContent = fullN;
+          pAv.src = resolveAvatar(d["Profile"] || info.avatar);
+          document.getElementById("p-followers").textContent = formatCompact(fCount);
+          document.getElementById("p-likes").textContent = formatCompact(lCount);
+        }
+      }).catch(() => {});
     }
     document.getElementById("p-close-btn").addEventListener("click", () => profileModal.classList.remove("open"));
     document.getElementById("p-follow-btn").addEventListener("click", async () => {
       if (!requireLoginOrPrompt("ফলো করতে")) return;
       const actUid = getActiveOwnerUid();
-      if (!sheetTargetUid) return;
+      if (!actUid || !sheetTargetUid) return;
       const willFollow = !(followingCache.has(sheetTargetUid) || followingSellerUids.has(sheetTargetUid));
+      const delta = willFollow ? 1 : -1;
       if (willFollow) {
         followingCache.add(sheetTargetUid);
         followingSellerUids.add(sheetTargetUid);
@@ -3814,6 +3899,8 @@
         await remove(ref(db, `user_follows/${actUid}/following/${sheetTargetUid}`)).catch(() => {});
         await remove(ref(db, `user_follows/${sheetTargetUid}/followers/${actUid}`)).catch(() => {});
       }
+      await adjustStringCountTransaction(ref(db, `ibasu customer app/${actUid}/Following`), delta);
+      await adjustStringCountTransaction(ref(db, `ibasu customer app/${sheetTargetUid}/Followers`), delta);
       persistEngagementCache();
       document.getElementById("p-follow-btn").textContent = willFollow ? "ফলোয়িং" : "ফলো";
       renderPosts();
@@ -3888,12 +3975,22 @@
         m["Status"] = "Pending";
         m["expiry"] = textview1.getText();
         m["buy cancel"] = "active";
+        m["Hkey"] = "";
+        m["id Email"] = "";
+        m["id Password"] = "";
+        m["id Backup"] = "";
         m["id Buyer"] = actUid;
         m["Uid"] = String(post.Uid || "");
+        m["Cmp Time"] = "";
+        m["Progress Time"] = "";
+        m["Money Send Time"] = "";
+        m["id Account"] = "";
         m["day"] = String(expMeta.days);
         m["expireDate"] = expMeta.expireDateText;
         m["expireTimestamp"] = expMeta.expireTimestamp;
         m["Date"] = formatPostTime(purchaseNow);
+        m["Office Time"] = purchaseNow.toLocaleString();
+        m["Order id"] = "1";
 
         if (orderKey) {
           await set(ref(db, `Id_Buy_User_ibu/${orderKey}`), { ...m }).catch(() => {});
