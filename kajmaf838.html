@@ -1348,8 +1348,10 @@
     const LOGGED_OUT_FLAG_KEY = "user_logged_out_v1";
     const POST_LIMIT_PREFS_KEY = "id_upload_prefs_v1";
     const HOME_CACHE_KEY = "kjmaf_home_cache_v2";
-    const LAST_UID_KEY = "active_auth_uid_v1";
-    const DEVICE_ID_KEY = "kjmaf_device_id_v1";
+    const LAST_UID_KEY = "gameid_bazaar_last_uid";
+    const LEGACY_UID_KEY = "active_auth_uid_v1";
+    const DEVICE_ID_KEY = "gameid_bazaar_web_device_id";
+    const LEGACY_DEVICE_ID_KEY = "kjmaf_device_id_v1";
     const LOCAL_LIKES_PREFIX = "kjmaf_liked_posts_v1_";
 
     // --- Core Java / Android Parity Variables & Maps ---
@@ -1418,18 +1420,36 @@
     const Km = {};
     const followingSellerUids = new Set();
 
+    function normalizeDeviceValue(rawVal) {
+      if (rawVal == null) return "";
+      const cleaned = String(rawVal)
+        .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "")
+        .trim();
+      const lower = cleaned.toLowerCase();
+      if (!cleaned || lower === "null" || lower === "none" || lower === "empty") {
+        return "";
+      }
+      return cleaned.slice(0, 128);
+    }
+
     function resolveDeviceId() {
       if (Device_Id && String(Device_Id).trim() !== "") return String(Device_Id).trim();
       try {
-        let savedDev = localStorage.getItem(DEVICE_ID_KEY);
-        if (!savedDev || !savedDev.trim()) {
-          savedDev = "web_" + (navigator.userAgent || "dev").replace(/\W+/g, "").slice(0, 12) + "_" + Math.random().toString(36).slice(2, 8);
-          localStorage.setItem(DEVICE_ID_KEY, savedDev);
+        let savedDev = normalizeDeviceValue(localStorage.getItem(DEVICE_ID_KEY))
+          || normalizeDeviceValue(localStorage.getItem(LEGACY_DEVICE_ID_KEY));
+        if (!savedDev) {
+          savedDev = "WEB_" + (
+            crypto?.randomUUID
+              ? crypto.randomUUID().replace(/-/g, "")
+              : (navigator.userAgent || "dev").replace(/\W+/g, "").slice(0, 12) + "_" + Math.random().toString(36).slice(2, 10)
+          );
         }
-        Device_Id = savedDev.trim();
+        localStorage.setItem(DEVICE_ID_KEY, savedDev);
+        localStorage.setItem(LEGACY_DEVICE_ID_KEY, savedDev);
+        Device_Id = savedDev;
         return Device_Id;
       } catch (_) {
-        Device_Id = "web_default_device";
+        Device_Id = "WEB_DEFAULT_DEVICE";
         return Device_Id;
       }
     }
@@ -1437,13 +1457,13 @@
 
     function getCurrentLocalDeviceId() {
       try {
-        if (Device_Id && String(Device_Id).trim() !== "") {
-          return String(Device_Id).trim();
-        }
-        const saved = localStorage.getItem(DEVICE_ID_KEY);
-        if (saved && String(saved).trim() !== "") {
-          Device_Id = String(saved).trim();
-          return Device_Id;
+        const current = normalizeDeviceValue(Device_Id);
+        if (current) return current;
+        const saved = normalizeDeviceValue(localStorage.getItem(DEVICE_ID_KEY))
+          || normalizeDeviceValue(localStorage.getItem(LEGACY_DEVICE_ID_KEY));
+        if (saved) {
+          Device_Id = saved;
+          return saved;
         }
       } catch (_) {}
       return "";
@@ -1456,15 +1476,13 @@
       if (!authCurrentUser || !authCurrentUser.uid || !cleanKey) return false;
       if (cleanKey !== String(authCurrentUser.uid).trim()) return false;
 
-      const dbDeviceId = childValue["Device ID"] != null ? String(childValue["Device ID"]).trim() : "";
+      const dbDeviceId = normalizeDeviceValue(
+        childValue["Device ID"] ?? childValue["Device_Id"] ?? childValue.deviceId
+      );
       const currentLocalDeviceId = getCurrentLocalDeviceId();
 
-      // Device ID khali thakle ba phoner Device ID-er sathe na millei logout hobe
-      const isMatched = !dbDeviceId.isEmpty ? false : false;
-      const deviceValid = Boolean(dbDeviceId && currentLocalDeviceId && dbDeviceId === currentLocalDeviceId);
-      void isMatched;
-
-      if (!deviceValid) {
+      // ডাটাবেজে কোনো Device ID সেট করা থাকলে এবং বর্তমান ডিভাইসের সাথে না মিললেই লগআউট হবে
+      if (dbDeviceId && currentLocalDeviceId && dbDeviceId !== currentLocalDeviceId) {
         if (isDeviceMismatchLogoutInProgress) return true;
         isDeviceMismatchLogoutInProgress = true;
         try {
@@ -1477,6 +1495,13 @@
         } catch (_) {}
         goSplashPage();
         return true;
+      }
+
+      // ডাটাবেজে Device ID ফাঁকা থাকলে বর্তমান ডিভাইস আইডি সেভ করে সিঙ্ক রাখা হবে
+      if (!dbDeviceId && currentLocalDeviceId) {
+        try {
+          await update(ref(db, `ibasu customer app/${cleanKey}`), { "Device ID": currentLocalDeviceId });
+        } catch (_) {}
       }
       return false;
     }
@@ -1541,12 +1566,20 @@
     }
 
     function getLastKnownUid() {
-      try { return String(localStorage.getItem(LAST_UID_KEY) || "").trim(); } catch (_) { return ""; }
+      try {
+        return String(localStorage.getItem(LAST_UID_KEY) || localStorage.getItem(LEGACY_UID_KEY) || "").trim();
+      } catch (_) { return ""; }
     }
     function setLastKnownUid(uid) {
       try {
-        if (uid) localStorage.setItem(LAST_UID_KEY, String(uid).trim());
-        else localStorage.removeItem(LAST_UID_KEY);
+        const clean = String(uid || "").trim();
+        if (clean) {
+          localStorage.setItem(LAST_UID_KEY, clean);
+          localStorage.setItem(LEGACY_UID_KEY, clean);
+        } else {
+          localStorage.removeItem(LAST_UID_KEY);
+          localStorage.removeItem(LEGACY_UID_KEY);
+        }
       } catch (_) {}
     }
 
