@@ -567,30 +567,6 @@
       font-size: 11px;
       line-height: 1.1;
     }
-    #linear114 {
-      flex: 0 0 58px;
-      display: none;
-      align-items: center;
-      justify-content: center;
-    }
-    #linear114.visible {
-      display: flex;
-    }
-    #imageview43 {
-      width: 44px;
-      height: 44px;
-      border-radius: 999px;
-      background: #2563eb;
-      color: #ffffff;
-      font-size: 22px;
-      font-weight: 800;
-      border: none;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.28);
-    }
 
     /* LOADING OVERLAY */
     .loading-overlay {
@@ -648,7 +624,7 @@
         <div id="empty">
           <div id="text">কোনো গেম আইডি ক্রয় করা হয় নি। আগে গেম আইডি ক্রয় করুন।</div>
           <div id="linear115">
-            <span style="font-size:18px;">🛍️</span>
+            <img id="imageview40" src="assets/ic_shop_bag.png" onerror="this.onerror=null;this.src='assets/profile_user.png'" alt="" />
             <span id="textview1">গেম আইডি কিনুন</span>
           </div>
         </div>
@@ -657,7 +633,7 @@
 
     <div id="textViewResult" style="display:none;">TextView</div>
 
-    <!-- Bottom Navigation -->
+    <!-- Bottom Navigation (No ID Upload Button here) -->
     <div id="Navigation_bg">
       <button id="linear47" type="button" class="bnav-tab">
         <span>🏠</span>
@@ -668,10 +644,6 @@
         <span>💰</span>
         <span id="textview33" class="bnav-lbl">ওয়ালেট</span>
       </button>
-
-      <div id="linear114">
-        <button id="imageview43" type="button" title="আইডি আপলোড">+</button>
-      </div>
 
       <button id="linear49" type="button" class="bnav-tab active">
         <span>🛍️</span>
@@ -725,12 +697,14 @@
       setPersistence(auth, browserSessionPersistence).catch(() => {});
     });
 
-    const DEFAULT_USER_AVATAR = "profile_user.png";
+    const ASSET_BASE = "assets/";
+    const DEFAULT_USER_AVATAR = `${ASSET_BASE}profile_user.png`;
     const LAST_UID_KEY = "gameid_bazaar_last_uid";
     const LEGACY_UID_KEY = "active_auth_uid_v1";
     const LOGGED_OUT_FLAG_KEY = "user_logged_out_v1";
+    const ORDERS_CACHE_PREFIX = "gameid_bazaar_shop_orders_v1_";
 
-    // --- Core Variables & Maps (Parity with ShopActivity & onBindCustomView) ---
+    // --- Core Variables & Maps ---
     let seBaln = "0";
     let setWbln = "0";
     let bl = "";
@@ -748,13 +722,13 @@
     const refundedOrderKeys = new Set();
 
     let ordersRealtimeUnsub = null;
-    let ordersRealtimeAttached = false;
+    let ordersChildAddedUnsub = null;
+    let ordersListenerUid = "";
 
     const floatingToastEl = document.getElementById("floating-toast");
     const customLoadingEl = document.getElementById("custom-loading");
     const listview1 = document.getElementById("listview1");
     const emptyEl = document.getElementById("empty");
-    const linear114 = document.getElementById("linear114");
     const pullRefreshIndicator = document.getElementById("pull-refresh-indicator");
     const pullRefreshText = document.getElementById("pull-refresh-text");
 
@@ -782,6 +756,14 @@
       return Boolean(navigator.onLine);
     }
 
+    function resolveAssetPath(rawNameOrPath) {
+      const s = String(rawNameOrPath || "").trim();
+      if (!s) return DEFAULT_USER_AVATAR;
+      if (/^(https?:\/\/|data:|blob:)/i.test(s)) return s;
+      if (s.startsWith("assets/")) return s;
+      return `${ASSET_BASE}${s.replace(/^\/+/, "")}`;
+    }
+
     function getStoredUid() {
       try {
         if (localStorage.getItem(LOGGED_OUT_FLAG_KEY) === "1") return "";
@@ -800,6 +782,30 @@
         return String(auth.currentUser.uid).trim();
       }
       return getStoredUid();
+    }
+
+    function readCachedOrders(uid) {
+      const cleanUid = String(uid || "").trim();
+      if (!cleanUid) return [];
+      try {
+        const raw = sessionStorage.getItem(`${ORDERS_CACHE_PREFIX}${cleanUid}`) ||
+                    localStorage.getItem(`${ORDERS_CACHE_PREFIX}${cleanUid}`);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function writeCachedOrders(uid, list) {
+      const cleanUid = String(uid || "").trim();
+      if (!cleanUid || !Array.isArray(list)) return;
+      try {
+        const serialized = JSON.stringify(list);
+        sessionStorage.setItem(`${ORDERS_CACHE_PREFIX}${cleanUid}`, serialized);
+        localStorage.setItem(`${ORDERS_CACHE_PREFIX}${cleanUid}`, serialized);
+      } catch (_) {}
     }
 
     function refreshClockVars() {
@@ -894,15 +900,6 @@
       if (activeUid && cleanKey && cleanKey === activeUid) {
         seBaln = childValue["Balance"] != null ? String(childValue["Balance"]).trim() : "0";
         setWbln = childValue["Withraw Balance"] != null ? String(childValue["Withraw Balance"]).trim() : "0";
-
-        const creatorObj = childValue["Creator"];
-        const isCreator = typeof creatorObj === "boolean"
-          ? creatorObj
-          : String(creatorObj ?? "").trim().toLowerCase() === "true";
-
-        if (linear114) {
-          linear114.classList.toggle("visible", Boolean(isCreator));
-        }
       }
 
       const uid = (childValue["Uid"] != null && String(childValue["Uid"]).trim() !== "")
@@ -958,6 +955,35 @@
       return nextList;
     }
 
+    function upsertSingleOrderItem(orderKey, valObj, targetUid) {
+      if (!valObj || typeof valObj !== "object" || !targetUid) return false;
+      const buyerUid = String(
+        valObj["id Buyer"] ??
+        valObj["id_Buyer"] ??
+        valObj["buyerUid"] ??
+        valObj["buyer_uid"] ??
+        ""
+      ).trim();
+
+      if (!buyerUid || buyerUid !== String(targetUid).trim()) return false;
+
+      const ky = String(valObj.ky || orderKey || "").trim();
+      const normalized = {
+        ...valObj,
+        "id Buyer": buyerUid,
+        ky
+      };
+
+      const existingIdx = id.findIndex((entry) => entry && String(entry.ky || "").trim() === ky);
+      if (existingIdx >= 0) {
+        id[existingIdx] = normalized;
+      } else {
+        id.unshift(normalized);
+      }
+      writeCachedOrders(targetUid, id);
+      return true;
+    }
+
     function attachOrdersRealtimeListener(uid) {
       const cleanUid = String(uid || "").trim();
       if (!cleanUid) {
@@ -966,20 +992,32 @@
         return;
       }
 
+      if (ordersListenerUid === cleanUid && typeof ordersRealtimeUnsub === "function") {
+        return;
+      }
+
+      if (typeof ordersRealtimeUnsub === "function") {
+        ordersRealtimeUnsub();
+        ordersRealtimeUnsub = null;
+      }
+      if (typeof ordersChildAddedUnsub === "function") {
+        ordersChildAddedUnsub();
+        ordersChildAddedUnsub = null;
+      }
+
+      ordersListenerUid = cleanUid;
       refreshClockVars();
       const byRef = ref(db, "Id_Buy_User_ibu");
 
-      // Immediate snapshot fetch so data renders right away
-      get(byRef).then((snap) => {
-        if (snap && snap.exists()) {
-          id = parseOrdersSnapshotToList(snap, cleanUid);
-          renderOrdersList();
-        }
-      }).catch(() => {});
+      // Fast child listener for immediate item arrival
+      ordersChildAddedUnsub = onChildAdded(byRef, (childSnap) => {
+        const activeNow = getActiveShopUid();
+        if (!activeNow || activeNow !== cleanUid) return;
+        const changed = upsertSingleOrderItem(childSnap.key, childSnap.val(), activeNow);
+        if (changed) renderOrdersList();
+      });
 
-      if (ordersRealtimeAttached && typeof ordersRealtimeUnsub === "function") return;
-      ordersRealtimeAttached = true;
-
+      // Full snapshot sync listener
       ordersRealtimeUnsub = onValue(byRef, (snap) => {
         const activeNow = getActiveShopUid();
         if (!activeNow) {
@@ -987,7 +1025,9 @@
           renderOrdersList();
           return;
         }
-        id = parseOrdersSnapshotToList(snap, activeNow);
+        const parsed = parseOrdersSnapshotToList(snap, activeNow);
+        id = parsed;
+        writeCachedOrders(activeNow, parsed);
         renderOrdersList();
       }, () => {
         renderOrdersList();
@@ -1007,7 +1047,9 @@
       const byRef = ref(db, "Id_Buy_User_ibu");
       try {
         const snapshot = await get(byRef);
-        id = parseOrdersSnapshotToList(snapshot, cleanUid);
+        const parsed = parseOrdersSnapshotToList(snapshot, cleanUid);
+        id = parsed;
+        writeCachedOrders(cleanUid, parsed);
         renderOrdersList();
       } catch (_) {
         renderOrdersList();
@@ -1085,7 +1127,7 @@
             </div>
             <div id="linear3_${pos}" class="item-user-meta">
               <span id="user_${pos}" class="item-user-name">User Name</span>
-              <img id="verify_${pos}" class="item-verify" src="" alt="" />
+              <img id="verify_${pos}" class="item-verify" src="" onerror="this.onerror=null;this.classList.remove('visible')" alt="" />
             </div>
             <div id="plan_body_${pos}" class="item-plan-body">
               <div class="cd-unit">
@@ -1109,28 +1151,28 @@
 
           <div id="linear_progress_main_${pos}" class="item-progress-main">
             <div class="step-col">
-              <img id="pending_${pos}" class="step-icon" src="ic_pnd.png" onerror="this.onerror=null;this.src='${DEFAULT_USER_AVATAR}'" alt="" />
+              <img id="pending_${pos}" class="step-icon" src="${ASSET_BASE}ic_pnd.png" onerror="this.onerror=null;this.src='${DEFAULT_USER_AVATAR}'" alt="" />
               <div id="Time_${pos}" class="step-time"></div>
             </div>
             <div id="progress_linear_${pos}" class="step-line"></div>
             <div class="step-col">
-              <img id="progress_${pos}" class="step-icon" src="ic_prg.png" onerror="this.onerror=null;this.src='${DEFAULT_USER_AVATAR}'" alt="" />
+              <img id="progress_${pos}" class="step-icon" src="${ASSET_BASE}ic_prg.png" onerror="this.onerror=null;this.src='${DEFAULT_USER_AVATAR}'" alt="" />
               <div id="Progress_time_${pos}" class="step-time"></div>
             </div>
             <div id="complete_linear_${pos}" class="step-line"></div>
             <div class="step-col">
-              <img id="complete_${pos}" class="step-icon" src="ic_cmp.png" onerror="this.onerror=null;this.src='${DEFAULT_USER_AVATAR}'" alt="" />
+              <img id="complete_${pos}" class="step-icon" src="${ASSET_BASE}ic_cmp.png" onerror="this.onerror=null;this.src='${DEFAULT_USER_AVATAR}'" alt="" />
               <div id="Cmp_time_${pos}" class="step-time"></div>
             </div>
             <div id="money_send_linear_${pos}" class="step-line"></div>
             <div class="step-col">
-              <img id="money_send_${pos}" class="step-icon" src="ic_pmy.png" onerror="this.onerror=null;this.src='${DEFAULT_USER_AVATAR}'" alt="" />
+              <img id="money_send_${pos}" class="step-icon" src="${ASSET_BASE}ic_pmy.png" onerror="this.onerror=null;this.src='${DEFAULT_USER_AVATAR}'" alt="" />
               <div id="Money_send_time_${pos}" class="step-time"></div>
             </div>
           </div>
 
           <div id="cardview1_${pos}" class="item-banner-card">
-            <img id="banner_${pos}" class="item-banner" src="idd.png" onerror="this.onerror=null;this.src='${DEFAULT_USER_AVATAR}'" alt="" />
+            <img id="banner_${pos}" class="item-banner" src="${ASSET_BASE}idd.png" onerror="this.onerror=null;this.src='${DEFAULT_USER_AVATAR}'" alt="" />
           </div>
 
           <div id="title_${pos}" class="item-title">Free Fire 40 Level ID</div>
@@ -1172,7 +1214,7 @@
           <div id="frame_layout1_${pos}" class="item-frame-layout">
             <div id="design_${pos}" class="item-design-box">
               <div id="lottie1_${pos}" class="item-lottie-trigger" title="লগইন তথ্য দেখতে ক্লিক করুন">
-                <span style="font-size:32px;">🎁</span>
+                <img src="${ASSET_BASE}ic_gift.png" onerror="this.onerror=null;this.style.display='none'" style="width:42px;height:42px;object-fit:contain;" alt="" />
                 <span style="font-size:11px;font-weight:800;color:#9a3412;">লগইন তথ্য দেখুন</span>
               </div>
             </div>
@@ -1246,7 +1288,7 @@
       const button4 = card.querySelector(`#button4_${pos}`);
 
       const bannerUrl = itemMap["id Banner"] != null ? String(itemMap["id Banner"]).trim() : "";
-      if (bannerUrl) banner.src = bannerUrl;
+      banner.src = bannerUrl ? resolveAssetPath(bannerUrl) : `${ASSET_BASE}idd.png`;
       title.textContent = itemMap["id Title"] != null ? String(itemMap["id Title"]) : "";
       bibhag.textContent = itemMap["id Category"] != null ? String(itemMap["id Category"]) : "";
       name.textContent = itemMap["id Name"] != null ? String(itemMap["id Name"]) : "";
@@ -1313,29 +1355,29 @@
       money_send_linear.style.background = "#EEEEEE";
 
       if (currentStatus === "Pending") {
-        pending.src = "ic_pnd.png";
-        progress.src = "ic_prg.png";
-        complete.src = "ic_cmp.png";
-        money_send.src = "ic_pmy.png";
+        pending.src = `${ASSET_BASE}ic_pnd.png`;
+        progress.src = `${ASSET_BASE}ic_prg.png`;
+        complete.src = `${ASSET_BASE}ic_cmp.png`;
+        money_send.src = `${ASSET_BASE}ic_pmy.png`;
         new_btn_linear.style.display = "none";
         plan_body.style.display = "flex";
         frame_layout1.style.display = "none";
       } else if (currentStatus === "Progress") {
         progress_linear.style.background = "#2E7D32";
-        pending.src = "ic_pnd.png";
-        progress.src = "ic_prb.png";
-        complete.src = "ic_cmp.png";
-        money_send.src = "ic_pmy.png";
+        pending.src = `${ASSET_BASE}ic_pnd.png`;
+        progress.src = `${ASSET_BASE}ic_prb.png`;
+        complete.src = `${ASSET_BASE}ic_cmp.png`;
+        money_send.src = `${ASSET_BASE}ic_pmy.png`;
         new_btn_linear.style.display = "none";
         plan_body.style.display = "none";
         frame_layout1.style.display = "none";
       } else if (currentStatus === "Complete") {
         progress_linear.style.background = "#2E7D32";
         complete_linear.style.background = "#2E7D32";
-        pending.src = "ic_pnd.png";
-        progress.src = "ic_prb.png";
-        complete.src = "ic_dne.png";
-        money_send.src = "ic_pmy.png";
+        pending.src = `${ASSET_BASE}ic_pnd.png`;
+        progress.src = `${ASSET_BASE}ic_prb.png`;
+        complete.src = `${ASSET_BASE}ic_dne.png`;
+        money_send.src = `${ASSET_BASE}ic_pmy.png`;
         new_btn_linear.style.display = "block";
         plan_body.style.display = "none";
         if (idEmailVal) frame_layout1.style.display = "block";
@@ -1343,20 +1385,20 @@
         progress_linear.style.background = "#2E7D32";
         complete_linear.style.background = "#2E7D32";
         money_send_linear.style.background = "#2E7D32";
-        pending.src = "ic_pnd.png";
-        progress.src = "ic_prb.png";
-        complete.src = "ic_dne.png";
-        money_send.src = "ic_pam.png";
+        pending.src = `${ASSET_BASE}ic_pnd.png`;
+        progress.src = `${ASSET_BASE}ic_prb.png`;
+        complete.src = `${ASSET_BASE}ic_dne.png`;
+        money_send.src = `${ASSET_BASE}ic_pam.png`;
         new_btn_linear.style.display = "none";
         plan_body.style.display = "none";
         if (idEmailVal) frame_layout1.style.display = "block";
       } else if (currentStatus === "Cancel") {
         progress_linear.style.background = "#2E7D32";
         complete_linear.style.background = "#D50000";
-        pending.src = "ic_pnd.png";
-        progress.src = "ic_prb.png";
-        complete.src = "ic_bto.png";
-        money_send.src = "ic_pmy.png";
+        pending.src = `${ASSET_BASE}ic_pnd.png`;
+        progress.src = `${ASSET_BASE}ic_prb.png`;
+        complete.src = `${ASSET_BASE}ic_bto.png`;
+        money_send.src = `${ASSET_BASE}ic_pmy.png`;
         new_btn_linear.style.display = "none";
         plan_body.style.display = "none";
         frame_layout1.style.display = "none";
@@ -1364,10 +1406,10 @@
         progress_linear.style.background = "#2E7D32";
         complete_linear.style.background = "#2E7D32";
         money_send_linear.style.background = "#D50000";
-        pending.src = "ic_pnd.png";
-        progress.src = "ic_prb.png";
-        complete.src = "ic_dne.png";
-        money_send.src = "ic_jesn.png";
+        pending.src = `${ASSET_BASE}ic_pnd.png`;
+        progress.src = `${ASSET_BASE}ic_prb.png`;
+        complete.src = `${ASSET_BASE}ic_dne.png`;
+        money_send.src = `${ASSET_BASE}ic_jesn.png`;
         new_btn_linear.style.display = "none";
         plan_body.style.display = "none";
         frame_layout1.style.display = "none";
@@ -1384,12 +1426,12 @@
           return;
         }
         let bLink = "";
-        if (b.toLowerCase() === "red") bLink = rd;
-        else if (b.toLowerCase() === "green") bLink = gr;
-        else if (b.toLowerCase() === "blue") bLink = bl;
+        if (b.toLowerCase() === "red") bLink = rd || `${ASSET_BASE}ic_badge_red.png`;
+        else if (b.toLowerCase() === "green") bLink = gr || `${ASSET_BASE}ic_badge_green.png`;
+        else if (b.toLowerCase() === "blue") bLink = bl || `${ASSET_BASE}ic_badge_blue.png`;
 
         if (bLink && bLink.trim() && bLink.trim().toLowerCase() !== "null") {
-          verify.src = bLink.trim();
+          verify.src = resolveAssetPath(bLink.trim());
           verify.classList.add("visible");
         } else {
           verify.classList.remove("visible");
@@ -1405,7 +1447,7 @@
         if (mFullName) user.textContent = mFullName;
 
         const mProf = Pt[itemUid] != null ? String(Pt[itemUid]).trim() : "";
-        if (mProf && mProf.toLowerCase() !== "null") profile.src = mProf;
+        if (mProf && mProf.toLowerCase() !== "null") profile.src = resolveAssetPath(mProf);
 
         const mBadge = vb[itemUid] != null ? String(vb[itemUid]).trim() : "";
         applyBadgeUrlToImg(mBadge);
@@ -1427,7 +1469,7 @@
           const pU = uSnap.child("Profile").val() != null ? String(uSnap.child("Profile").val()).trim() : "";
           if (pU && pU.toLowerCase() !== "null") {
             Pt[itemUid] = pU;
-            profile.src = pU;
+            profile.src = resolveAssetPath(pU);
           } else {
             profile.src = DEFAULT_USER_AVATAR;
           }
@@ -1716,7 +1758,6 @@
     document.getElementById("linear48").addEventListener("click", () => {
       window.location.href = new URL("wallet.html", window.location.href).href;
     });
-    document.getElementById("imageview43").addEventListener("click", () => goHomePage("?upload=1"));
     document.getElementById("linear49").addEventListener("click", () => {
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
@@ -1745,9 +1786,14 @@
       renderOrdersList();
     });
 
-    // Immediate boot check using stored UID so data loads even before auth callback resolves
+    // Instant boot load from cache + immediate Firebase listener attachment
     const bootUid = getActiveShopUid();
     if (bootUid) {
+      const cached = readCachedOrders(bootUid);
+      if (cached.length > 0) {
+        id = cached;
+        renderOrdersList();
+      }
       attachOrdersRealtimeListener(bootUid);
       onValue(ref(db, `ibasu customer app/${bootUid}`), (snap) => {
         if (snap && snap.exists()) {
@@ -1768,6 +1814,14 @@
           localStorage.setItem(LEGACY_UID_KEY, uid);
         } catch (_) {}
 
+        if (id.length === 0) {
+          const cached = readCachedOrders(uid);
+          if (cached.length > 0) {
+            id = cached;
+            renderOrdersList();
+          }
+        }
+
         onValue(ref(db, `ibasu customer app/${uid}`), (snap) => {
           if (snap && snap.exists()) {
             applyUserRecord(uid, snap.val());
@@ -1783,7 +1837,6 @@
           loadUserOrders(fallbackUid, false);
         } else {
           id = [];
-          if (linear114) linear114.classList.remove("visible");
           renderOrdersList();
         }
       }
