@@ -526,6 +526,11 @@
       font-weight: 700;
       cursor: pointer;
       border: 1px solid transparent;
+      user-select: none;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .engage-pill:active {
+      transform: scale(0.97);
     }
     .view-pill {
       background: #eff6ff;
@@ -553,7 +558,7 @@
       background: linear-gradient(90deg, #ff1e56, #e11d48, #9f1239);
       border-color: #ffa8c5;
       color: #ffffff;
-      box-shadow: 0 0 12px rgba(255, 42, 109, 0.45);
+      box-shadow: 0 0 14px rgba(255, 42, 109, 0.55);
     }
     .last-comment-box {
       margin: 0 12px 12px;
@@ -1325,7 +1330,6 @@
       }, 2800);
     }
 
-    // অপ্রত্যাশিত JS/Promise ত্রুটি ঘটলে পেজ আটকে না রেখে সুরক্ষিত রাখা
     window.addEventListener("error", (ev) => {
       console.warn("Runtime guarded:", ev && ev.message ? ev.message : ev);
     });
@@ -1370,7 +1374,7 @@
       const pushIfValid = (item) => {
         if (typeof item === "string") {
           const u = item.trim();
-          if (u) nextSlides.push({ imgUrl: u, actUrl: "" });
+          if (u && u.toLowerCase() !== "null") nextSlides.push({ imgUrl: u, actUrl: "" });
           return;
         }
         if (item && typeof item === "object") {
@@ -1382,7 +1386,7 @@
             item["activity url"] || item.activity_url || item.target_url ||
             item.action_url || item.click_url || item.redirect || ""
           ).trim();
-          if (imgUrl) {
+          if (imgUrl && imgUrl.toLowerCase() !== "null") {
             nextSlides.push({ imgUrl, actUrl: actUrl !== imgUrl ? actUrl : "" });
           } else {
             Object.values(item).forEach((sub) => {
@@ -1587,13 +1591,18 @@
       try { const beacon = new Image(); beacon.src = url; } catch (_) {}
     }
 
+    // --- Support WhatsApp Link Handler ---
     let helpWhatsappLink = "";
+    try {
+      const cachedSup = getHomeCache().supportWhatsapp;
+      if (cachedSup) helpWhatsappLink = String(cachedSup).trim();
+    } catch (_) {}
 
     function extractHelpValue(raw) {
-      if (!raw) return "";
-      if (typeof raw === "string") {
-        const s = raw.trim();
-        return s && s.toLowerCase() !== "null" ? s : "";
+      if (raw == null) return "";
+      if (typeof raw === "string" || typeof raw === "number") {
+        const s = String(raw).trim();
+        return s && s.toLowerCase() !== "null" && s.toLowerCase() !== "undefined" ? s : "";
       }
       if (typeof raw === "object") {
         const candidates = [
@@ -1601,10 +1610,8 @@
           raw.link, raw.Link, raw.url, raw.URL, raw.number, raw.Number
         ];
         for (const c of candidates) {
-          if (c != null) {
-            const s = String(c).trim();
-            if (s && s.toLowerCase() !== "null") return s;
-          }
+          const found = extractHelpValue(c);
+          if (found) return found;
         }
         for (const v of Object.values(raw)) {
           const found = extractHelpValue(v);
@@ -1615,26 +1622,47 @@
     }
 
     function applySupportIdChild(childKey, childVal) {
-      const k = String(childKey || "").trim();
-      if (k === "help" || k === "Help") {
+      const k = String(childKey || "").trim().toLowerCase();
+      if (k === "help") {
         const extracted = extractHelpValue(childVal);
-        if (extracted) helpWhatsappLink = extracted;
-      } else if (!helpWhatsappLink && childVal && typeof childVal === "object") {
-        if (childVal.help != null) {
-          const extracted = extractHelpValue(childVal.help);
-          if (extracted) helpWhatsappLink = extracted;
+        if (extracted) {
+          helpWhatsappLink = extracted;
+          saveHomeCache({ supportWhatsapp: extracted });
+        }
+      } else if (childVal && typeof childVal === "object") {
+        const extracted = extractHelpValue(childVal);
+        if (extracted) {
+          helpWhatsappLink = extracted;
+          saveHomeCache({ supportWhatsapp: extracted });
         }
       }
     }
 
-    function openWhatsappSupport() {
+    async function openWhatsappSupport() {
       let raw = String(helpWhatsappLink || "").trim();
+      if (!raw) {
+        try {
+          const snap = await get(ref(db, "support_id"));
+          if (snap.exists()) {
+            const val = snap.val();
+            if (val && typeof val === "object") {
+              Object.entries(val).forEach(([k, v]) => applySupportIdChild(k, v));
+            } else {
+              applySupportIdChild("help", val);
+            }
+            raw = String(helpWhatsappLink || "").trim();
+          }
+        } catch (_) {}
+      }
+
       if (!raw) {
         showToast("সাপোর্ট লিংক পাওয়া যায় নি। অনুগ্রহ করে পরে চেষ্টা করুন।", "warning");
         return;
       }
-      if (/^\+?\d{7,15}$/.test(raw.replace(/[\s-]/g, ""))) {
-        const cleanNum = raw.replace(/[^\d]/g, "");
+
+      const cleanedPhone = raw.replace(/[\s()-]/g, "");
+      if (/^\+?\d{7,15}$/.test(cleanedPhone)) {
+        const cleanNum = cleanedPhone.replace(/[^\d]/g, "");
         raw = `https://wa.me/${cleanNum}`;
       } else if (!/^https?:\/\//i.test(raw)) {
         raw = `https://${raw}`;
@@ -1768,6 +1796,8 @@
     let sliderTimer = null;
     let listenersStarted = false;
     let idCountUidListenerStarted = false;
+    let activeUserProfileUnsub = null;
+    let activeUserProfileUid = "";
     let badgeAssets = { blue: "", red: "", green: "" };
 
     const usersCache = {};
@@ -1803,6 +1833,7 @@
     const postsFeed = document.getElementById("posts-feed");
     const emptyFeed = document.getElementById("empty-feed");
 
+    // --- Instant Suspension Popup ---
     function openSuspendLockModal() {
       myProfile.isSuspended = true;
       suspendBanner.style.display = "block";
@@ -1817,8 +1848,9 @@
     }
 
     function applySuspensionEnforcement(suspended) {
-      myProfile.isSuspended = Boolean(suspended);
-      if (myProfile.isSuspended) {
+      const isSusp = Boolean(suspended);
+      myProfile.isSuspended = isSusp;
+      if (isSusp) {
         openSuspendLockModal();
       } else {
         suspendBanner.style.display = "none";
@@ -1918,7 +1950,7 @@
       const slimComments = {};
       Object.entries(commentsCache).forEach(([k, v]) => {
         if (v && Array.isArray(v.items) && v.items.length) {
-          slimComments[k] = v.items.slice(-10);
+          slimComments[k] = v.items.slice(-15);
         }
       });
       const slimUsers = {};
@@ -2015,8 +2047,9 @@
       updateNetworkStatus();
       showToast("ডেটা রিফ্রেশ হচ্ছে...", "warning");
       try {
-        const [sSnap, nSnap, pSnap, bSnap, supSnap, totSnap, notifSnap] = await Promise.all([
+        const [sSnap, sAltSnap, nSnap, pSnap, bSnap, supSnap, totSnap, notifSnap] = await Promise.all([
           get(ref(db, "home_screen_slider")).catch(() => null),
+          get(ref(db, "Slider_Img")).catch(() => null),
           get(ref(db, "Home_Notice")).catch(() => null),
           get(ref(db, "Nxuri_Publish")).catch(() => null),
           get(ref(db, "Verified_Badge_73")).catch(() => null),
@@ -2025,6 +2058,7 @@
           get(ref(db, "notification/api")).catch(() => null)
         ]);
         if (sSnap && sSnap.exists()) applySliderRaw(sSnap.val());
+        else if (sAltSnap && sAltSnap.exists()) applySliderRaw(sAltSnap.val());
         if (nSnap && nSnap.exists()) applyNoticeRaw(nSnap.val());
         if (bSnap && bSnap.exists()) applyBadgeRaw(bSnap.val());
         if (pSnap && pSnap.exists()) applyPostsRaw(pSnap.val());
@@ -2032,6 +2066,8 @@
           const sVal = supSnap.val();
           if (sVal && typeof sVal === "object") {
             Object.entries(sVal).forEach(([k, v]) => applySupportIdChild(k, v));
+          } else {
+            applySupportIdChild("help", sVal);
           }
         }
         if (totSnap && totSnap.exists()) applyTotalPostChildData("Total", totSnap.val());
@@ -2305,6 +2341,12 @@
 
     startHomeListeners();
 
+    const initialOwnerUid = getActiveOwnerUid();
+    if (!isLoggedOutFlag() && initialOwnerUid) {
+      attachUserProfileRealtimeListener(initialOwnerUid);
+      attachUserFollowListener(initialOwnerUid);
+    }
+
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
       if (user) {
@@ -2324,6 +2366,7 @@
           myProfile.postLimit = String(prefs.current_post_limit);
         }
         refreshPostLimitUi();
+        attachUserProfileRealtimeListener(user.uid);
         await loadMyProfile(user.uid);
         attachUserFollowListener(user.uid);
         postsRaw.forEach((p) => {
@@ -2347,6 +2390,22 @@
       }
       renderPosts();
     });
+
+    function attachUserProfileRealtimeListener(uid) {
+      const cleanUid = String(uid || "").trim();
+      if (!cleanUid || isLoggedOutFlag()) return;
+      if (activeUserProfileUid === cleanUid && typeof activeUserProfileUnsub === "function") return;
+      if (typeof activeUserProfileUnsub === "function") {
+        try { activeUserProfileUnsub(); } catch (_) {}
+      }
+      activeUserProfileUid = cleanUid;
+      activeUserProfileUnsub = onValue(ref(db, `ibasu customer app/${cleanUid}`), (snap) => {
+        if (snap.exists()) {
+          applyUserData(cleanUid, snap.val());
+          renderPosts();
+        }
+      }, () => {});
+    }
 
     function attachUserFollowListener(uid) {
       if (!uid || attachedFollowListeners.has(uid)) return;
@@ -2519,14 +2578,16 @@
 
       Promise.all([
         get(ref(db, "home_screen_slider")).catch(() => null),
+        get(ref(db, "Slider_Img")).catch(() => null),
         get(ref(db, "Home_Notice")).catch(() => null),
         get(ref(db, "Nxuri_Publish")).catch(() => null),
         get(ref(db, "Verified_Badge_73")).catch(() => null),
         get(ref(db, "support_id")).catch(() => null),
         get(ref(db, "Total_Post/Total")).catch(() => null),
         get(ref(db, "notification/api")).catch(() => null)
-      ]).then(([s, n, p, b, sup, tot, notif]) => {
+      ]).then(([s, sAlt, n, p, b, sup, tot, notif]) => {
         if (s && s.exists()) applySliderRaw(s.val());
+        else if (sAlt && sAlt.exists()) applySliderRaw(sAlt.val());
         if (n && n.exists()) applyNoticeRaw(n.val());
         if (b && b.exists()) applyBadgeRaw(b.val());
         if (p && p.exists()) applyPostsRaw(p.val());
@@ -2534,6 +2595,8 @@
           const sVal = sup.val();
           if (sVal && typeof sVal === "object") {
             Object.entries(sVal).forEach(([k, v]) => applySupportIdChild(k, v));
+          } else {
+            applySupportIdChild("help", sVal);
           }
         }
         if (tot && tot.exists()) applyTotalPostChildData("Total", tot.val());
@@ -2551,8 +2614,14 @@
       });
 
       onChildAdded(ref(db, "support_id"), (snap) => applySupportIdChild(snap.key, snap.val()));
-      onValue(ref(db, "support_id/help"), (snap) => {
-        if (snap.exists()) applySupportIdChild("help", snap.val());
+      onValue(ref(db, "support_id"), (snap) => {
+        if (!snap.exists()) return;
+        const val = snap.val();
+        if (val && typeof val === "object") {
+          Object.entries(val).forEach(([k, v]) => applySupportIdChild(k, v));
+        } else {
+          applySupportIdChild("help", val);
+        }
       });
 
       onChildAdded(ref(db, "notification"), (snap) => {
@@ -2600,7 +2669,13 @@
       });
 
       onValue(ref(db, "home_screen_slider"), (snap) => {
-        applySliderRaw(snap.val());
+        if (snap.exists()) {
+          applySliderRaw(snap.val());
+        } else {
+          get(ref(db, "Slider_Img")).then((alt) => {
+            if (alt && alt.exists()) applySliderRaw(alt.val());
+          }).catch(() => {});
+        }
       });
 
       onValue(ref(db, "Nxuri_Publish"), (snap) => {
@@ -2813,7 +2888,7 @@
       const rawDisc = Math.max(0, Math.min(rawPrice, Number(p.Nxuri_Discount || 0) || 0));
       const finalAmount = Math.max(0, Math.floor(rawPrice - rawDisc));
       const viewCount = Number(p.view || 0) || 0;
-      const likeCount = Number(p.like || 0) || 0;
+      const likeCount = Math.max(0, Number(p.like || 0) || 0);
       const cmtItems = commentsCache[p.key]?.items || [];
       const lastCmt = cmtItems.length ? cmtItems[cmtItems.length - 1] : null;
       const likedByMe = Boolean(likedCache[p.key]?.likedByMe);
@@ -2910,7 +2985,7 @@
             <span class="count-bubble">${formatCompact(cmtItems.length)}</span>
           </div>
           <div class="engage-pill like-pill ${likedByMe ? "liked" : ""}">
-            <span>👍</span>
+            <span>${likedByMe ? "❤️" : "👍"}</span>
             <span>${likedByMe ? "লাইকড ★" : "লাইক"}</span>
           </div>
         </div>
@@ -3013,18 +3088,41 @@
         }
       });
 
+      // --- Like Toggle + Count Sync ---
       card.querySelector(".like-pill")?.addEventListener("click", async () => {
         if (!requireLoginOrPrompt("লাইক দিতে")) return;
         const actUid = getActiveOwnerUid();
-        if (!p.key) return;
-        const willLike = !likedCache[p.key]?.likedByMe;
-        const delta = willLike ? 1 : -1;
+        if (!p.key || !actUid) return;
+        const wasLiked = Boolean(likedCache[p.key]?.likedByMe);
+        const willLike = !wasLiked;
+        const prevCount = Math.max(0, Number(p.like || 0) || 0);
+        const nextOptimisticCount = willLike ? prevCount + 1 : Math.max(0, prevCount - 1);
+
         likedCache[p.key] = { likedByMe: willLike };
+        p.like = String(nextOptimisticCount);
         renderPosts();
-        await set(ref(db, `post_likes/${p.key}/${actUid}`), willLike ? true : null).catch(() => {});
-        await runTransaction(ref(db, `Nxuri_Publish/${p.key}/like`), (cur) => String(Math.max(0, Number(cur || 0) + delta))).catch(() => {});
-        if (sellerUid) {
-          await runTransaction(ref(db, `ibasu customer app/${sellerUid}/Likes`), (cur) => String(Math.max(0, Number(cur || 0) + delta))).catch(() => {});
+
+        try {
+          await set(ref(db, `post_likes/${p.key}/${actUid}`), willLike ? true : null);
+          const txRes = await runTransaction(ref(db, `Nxuri_Publish/${p.key}/like`), (cur) => {
+            const cNum = Math.max(0, Number(cur || 0) || 0);
+            return String(willLike ? cNum + 1 : Math.max(0, cNum - 1));
+          });
+          if (txRes && txRes.committed && txRes.snapshot) {
+            const finalServerCount = Math.max(0, Number(txRes.snapshot.val() || 0) || 0);
+            p.like = String(finalServerCount);
+            renderPosts();
+          }
+          if (sellerUid) {
+            await runTransaction(ref(db, `ibasu customer app/${sellerUid}/Likes`), (cur) => {
+              const sNum = Math.max(0, Number(cur || 0) || 0);
+              return String(willLike ? sNum + 1 : Math.max(0, sNum - 1));
+            }).catch(() => {});
+          }
+        } catch (_) {
+          likedCache[p.key] = { likedByMe: wasLiked };
+          p.like = String(prevCount);
+          renderPosts();
         }
       });
 
@@ -3103,6 +3201,7 @@
       }
     }
 
+    // --- Comments, Reply, Edit & Delete ---
     const cmtModal = document.getElementById("cmt-modal");
     const cmtList = document.getElementById("cmt-list");
     const cmtInput = document.getElementById("cmt-input");
@@ -3111,7 +3210,9 @@
     const cmtModeText = document.getElementById("cmt-mode-text");
 
     function resetCmtMode() {
-      replyToName = ""; replyToId = ""; editingCommentId = "";
+      replyToName = "";
+      replyToId = "";
+      editingCommentId = "";
       cmtModeBar.classList.add("hidden");
       cmtInput.placeholder = "একটি কমেন্ট লিখুন...";
       cmtSendBtn.textContent = "পাঠান";
@@ -3120,8 +3221,12 @@
     function openCommentSheet(postKey, title) {
       if (!requireLoginOrPrompt("কমেন্ট দেখতে")) return;
       activeCommentPostKey = postKey;
+      listenPostComments(postKey);
       document.getElementById("cmt-sheet-title").textContent = title;
-      resetCmtMode(); renderCommentSheetList(); cmtModal.classList.add("open");
+      resetCmtMode();
+      cmtInput.value = "";
+      renderCommentSheetList();
+      cmtModal.classList.add("open");
     }
 
     function renderCommentSheetList() {
@@ -3131,10 +3236,11 @@
         cmtList.innerHTML = '<div style="text-align:center;color:#64748b;padding:24px;">কোনো কমেন্ট পাওয়া যায় নি।</div>';
         return;
       }
-      const actUid = getActiveOwnerUid();
+      const actUid = String(getActiveOwnerUid() || "").trim();
       items.forEach((c) => {
         const isReply = Boolean(c.replyToName);
-        const isOwner = Boolean(actUid && c.uid === actUid);
+        const cOwnerUid = String(c.uid || "").trim();
+        const isOwner = Boolean(actUid && cOwnerUid && cOwnerUid === actUid);
         const div = document.createElement("div");
         div.className = "cmt-item" + (isReply ? " reply" : "");
         div.innerHTML = `
@@ -3146,22 +3252,49 @@
             ${isOwner ? `<span class="act-edit">এডিট</span><span class="act-del" style="color:#dc2626;">ডিলিট</span>` : ""}
           </div>
         `;
-        div.querySelector(".act-reply").addEventListener("click", () => {
+        div.querySelector(".act-reply")?.addEventListener("click", () => {
           if (!requireLoginOrPrompt("রিপ্লাই দিতে")) return;
-          editingCommentId = ""; replyToName = String(c.userName || "ইউজার"); replyToId = String(c.id || "");
-          cmtModeBar.classList.remove("hidden"); cmtModeText.textContent = `${replyToName}-কে রিপ্লাই দিচ্ছেন`;
-          cmtSendBtn.textContent = "রিপ্লাই"; cmtInput.focus();
+          editingCommentId = "";
+          replyToName = String(c.userName || "ইউজার");
+          replyToId = String(c.id || "");
+          cmtModeBar.classList.remove("hidden");
+          cmtModeText.textContent = `${replyToName}-কে রিপ্লাই দিচ্ছেন`;
+          cmtSendBtn.textContent = "রিপ্লাই";
+          cmtInput.focus();
         });
         if (isOwner) {
-          div.querySelector(".act-edit").addEventListener("click", () => {
+          div.querySelector(".act-edit")?.addEventListener("click", () => {
             if (!requireLoginOrPrompt("এডিট করতে")) return;
-            replyToName = ""; replyToId = ""; editingCommentId = String(c.id || "");
-            cmtModeBar.classList.remove("hidden"); cmtModeText.textContent = "কমেন্ট এডিট করছেন";
-            cmtSendBtn.textContent = "আপডেট"; cmtInput.value = String(c.comment || ""); cmtInput.focus();
+            replyToName = "";
+            replyToId = "";
+            editingCommentId = String(c.id || "");
+            cmtModeBar.classList.remove("hidden");
+            cmtModeText.textContent = "কমেন্ট এডিট করছেন";
+            cmtSendBtn.textContent = "আপডেট";
+            cmtInput.value = String(c.comment || "");
+            cmtInput.focus();
           });
-          div.querySelector(".act-del").addEventListener("click", async () => {
+          div.querySelector(".act-del")?.addEventListener("click", async () => {
             if (!requireLoginOrPrompt("ডিলিট করতে")) return;
-            await remove(ref(db, `Nxuri_Publish/${activeCommentPostKey}/comments/${c.id}`)).catch(() => {});
+            const targetId = String(c.id || "").trim();
+            if (!activeCommentPostKey || !targetId) return;
+            try {
+              await remove(ref(db, `Nxuri_Publish/${activeCommentPostKey}/comments/${targetId}`));
+              if (commentsCache[activeCommentPostKey]?.items) {
+                commentsCache[activeCommentPostKey].items = commentsCache[activeCommentPostKey].items.filter(
+                  (item) => String(item.id) !== targetId
+                );
+              }
+              if (editingCommentId === targetId) {
+                cmtInput.value = "";
+                resetCmtMode();
+              }
+              renderCommentSheetList();
+              renderPosts();
+              showToast("কমেন্ট ডিলিট হয়েছে", "success");
+            } catch (_) {
+              showToast("কমেন্ট ডিলিট করতে সমস্যা হয়েছে", "error");
+            }
           });
         }
         cmtList.appendChild(div);
@@ -3173,24 +3306,58 @@
 
     cmtSendBtn.addEventListener("click", async () => {
       if (!requireLoginOrPrompt("কমেন্ট করতে")) return;
-      const actUid = getActiveOwnerUid();
-      if (!activeCommentPostKey) return;
+      const actUid = String(getActiveOwnerUid() || "").trim();
+      if (!activeCommentPostKey || !actUid) return;
       const txt = cmtInput.value.trim();
-      if (!txt) return;
-      const cRef = ref(db, `Nxuri_Publish/${activeCommentPostKey}/comments`);
-      if (editingCommentId) {
-        await update(ref(db, `Nxuri_Publish/${activeCommentPostKey}/comments/${editingCommentId}`), { comment: txt, edited: true }).catch(() => {});
-      } else {
-        const newKey = push(cRef).key;
-        if (newKey) {
-          await set(ref(db, `Nxuri_Publish/${activeCommentPostKey}/comments/${newKey}`), {
-            id: newKey, uid: actUid, userName: myProfile.fullName,
-            userAvatar: resolveAvatar(myProfile.avatar), userBadge: myProfile.badge,
-            comment: txt, replyToName, replyToId, edited: false, timestamp: serverTimestamp()
-          }).catch(() => {});
-        }
+      if (!txt) {
+        showToast("কিছু লিখুন", "warning");
+        return;
       }
-      cmtInput.value = ""; resetCmtMode();
+      cmtSendBtn.disabled = true;
+      const cRef = ref(db, `Nxuri_Publish/${activeCommentPostKey}/comments`);
+      try {
+        if (editingCommentId) {
+          const targetEditId = String(editingCommentId).trim();
+          await update(ref(db, `Nxuri_Publish/${activeCommentPostKey}/comments/${targetEditId}`), {
+            comment: txt,
+            edited: true
+          });
+          if (commentsCache[activeCommentPostKey]?.items) {
+            commentsCache[activeCommentPostKey].items = commentsCache[activeCommentPostKey].items.map((item) =>
+              String(item.id) === targetEditId ? { ...item, comment: txt, edited: true } : item
+            );
+          }
+          showToast("কমেন্ট আপডেট হয়েছে", "success");
+        } else {
+          const newKey = push(cRef).key;
+          if (newKey) {
+            const payload = {
+              id: newKey,
+              uid: actUid,
+              userName: myProfile.fullName || "ইউজার",
+              userAvatar: resolveAvatar(myProfile.avatar),
+              userBadge: myProfile.badge || "",
+              comment: txt,
+              replyToName: replyToName || "",
+              replyToId: replyToId || "",
+              edited: false,
+              timestamp: serverTimestamp()
+            };
+            await set(ref(db, `Nxuri_Publish/${activeCommentPostKey}/comments/${newKey}`), payload);
+            if (!commentsCache[activeCommentPostKey]) commentsCache[activeCommentPostKey] = { listening: true, items: [] };
+            commentsCache[activeCommentPostKey].items.push({ ...payload, timestamp: Date.now() });
+            showToast(replyToName ? "রিপ্লাই পাঠানো হয়েছে" : "কমেন্ট পাঠানো হয়েছে", "success");
+          }
+        }
+        cmtInput.value = "";
+        resetCmtMode();
+        renderCommentSheetList();
+        renderPosts();
+      } catch (_) {
+        showToast("কমেন্ট পাঠাতে সমস্যা হয়েছে", "error");
+      } finally {
+        cmtSendBtn.disabled = false;
+      }
     });
 
     const profileModal = document.getElementById("profile-modal");
