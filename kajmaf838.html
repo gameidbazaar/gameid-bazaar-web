@@ -192,7 +192,7 @@
       display: flex;
       width: 100%;
       height: 100%;
-      transition: transform 0.28s ease;
+      transition: transform 0.24s ease;
       will-change: transform;
     }
     .slider-slide-item {
@@ -294,10 +294,11 @@
       width: 18px;
       height: 18px;
       border-radius: 999px;
-      background: #dbeafe;
-      color: #1d4ed8;
+      background: #2563eb;
+      color: #ffffff;
       font-size: 11px;
       font-weight: 800;
+      flex-shrink: 0;
     }
     .follow-btn {
       padding: 5px 11px;
@@ -1217,7 +1218,7 @@
     let numValue = "";
 
     const POST_LIMIT_PREFS_KEY = "id_upload_prefs_v1";
-    const HOME_CACHE_KEY = "kjmaf_home_cache_v1";
+    const HOME_CACHE_KEY = "kjmaf_home_cache_v2";
     const LAST_UID_KEY = "active_auth_uid_v1";
 
     function getLastKnownUid() {
@@ -1380,6 +1381,8 @@
     const likedCache = {};
     const followingCache = new Set();
     const friendsCache = new Set();
+    const attachedLikeListeners = new Set();
+    const attachedFollowListeners = new Set();
 
     let activeCommentPostKey = null;
     let replyToName = "";
@@ -1404,10 +1407,24 @@
     const postsFeed = document.getElementById("posts-feed");
     const emptyFeed = document.getElementById("empty-feed");
 
-    setCreatorNavState(false);
-
     (function hydrateFromCache() {
       const cached = getHomeCache();
+      if (cached.users && typeof cached.users === "object") {
+        Object.entries(cached.users).forEach(([uId, uObj]) => {
+          if (uObj && typeof uObj === "object") usersCache[uId] = uObj;
+        });
+      }
+      if (Array.isArray(cached.following)) {
+        cached.following.forEach((uId) => followingCache.add(uId));
+      }
+      if (cached.comments && typeof cached.comments === "object") {
+        Object.entries(cached.comments).forEach(([pKey, list]) => {
+          if (Array.isArray(list)) commentsCache[pKey] = { listening: false, items: list };
+        });
+      }
+      if (cached.badges && typeof cached.badges === "object") {
+        badgeAssets = { ...badgeAssets, ...cached.badges };
+      }
       if (Array.isArray(cached.slides) && cached.slides.length) {
         sliderSlides = cached.slides;
         renderSlider();
@@ -1421,6 +1438,32 @@
         renderPosts();
       }
     })();
+
+    function persistEngagementCache() {
+      const slimComments = {};
+      Object.entries(commentsCache).forEach(([k, v]) => {
+        if (v && Array.isArray(v.items) && v.items.length) {
+          slimComments[k] = v.items.slice(-10);
+        }
+      });
+      const slimUsers = {};
+      Object.entries(usersCache).forEach(([k, v]) => {
+        if (v && typeof v === "object") {
+          slimUsers[k] = {
+            name: v.name || "User",
+            avatar: v.avatar || DEFAULT_USER_AVATAR,
+            badge: v.badge || "",
+            followers: Number(v.followers || 0) || 0,
+            likes: Number(v.likes || 0) || 0
+          };
+        }
+      });
+      saveHomeCache({
+        users: slimUsers,
+        comments: slimComments,
+        following: Array.from(followingCache)
+      });
+    }
 
     function updateNetworkStatus() {
       offlineBar.style.display = navigator.onLine ? "none" : "block";
@@ -1769,6 +1812,10 @@
         }
         refreshPostLimitUi();
         await loadMyProfile(user.uid);
+        attachUserFollowListener(user.uid);
+        postsRaw.forEach((p) => {
+          if (p.key) attachPostLikeListener(p.key, user.uid);
+        });
       } else {
         setLastKnownUid("");
         myProfile.isCreator = false;
@@ -1783,6 +1830,19 @@
       }
       renderPosts();
     });
+
+    function attachUserFollowListener(uid) {
+      if (!uid || attachedFollowListeners.has(uid)) return;
+      attachedFollowListeners.add(uid);
+      onValue(ref(db, `ibasu customer app/${uid}/Following_Users`), (snap) => {
+        followingCache.clear();
+        if (snap.exists()) {
+          Object.keys(snap.val() || {}).forEach((k) => followingCache.add(k));
+        }
+        persistEngagementCache();
+        renderPosts();
+      });
+    }
 
     function applyUserData(uid, d) {
       if (!d || typeof d !== "object") return;
@@ -1840,6 +1900,8 @@
         setCreatorNavState(isCreator);
         suspendBanner.style.display = isSuspended ? "block" : "none";
       }
+
+      persistEngagementCache();
     }
 
     async function loadMyProfile(uid) {
@@ -1847,7 +1909,11 @@
         const snap = await get(ref(db, `ibasu customer app/${uid}`));
         if (snap.exists()) applyUserData(uid, snap.val());
         const fSnap = await get(ref(db, `ibasu customer app/${uid}/Following_Users`));
-        if (fSnap.exists()) Object.keys(fSnap.val() || {}).forEach((k) => followingCache.add(k));
+        if (fSnap.exists()) {
+          followingCache.clear();
+          Object.keys(fSnap.val() || {}).forEach((k) => followingCache.add(k));
+          persistEngagementCache();
+        }
         const uplSnap = await get(ref(db, "upload_id_data/load"));
         if (uplSnap.exists()) applyUploadIdDataChild("load", uplSnap.val());
         const totSnap = await get(ref(db, "Total_Post/Total"));
@@ -1893,6 +1959,7 @@
           red: String(vBadge.red || badgeAssets.red || "").trim(),
           green: String(vBadge.green || badgeAssets.green || "").trim()
         };
+        saveHomeCache({ badges: badgeAssets });
       }
     }
 
@@ -1908,11 +1975,13 @@
       nextPosts.reverse();
       postsRaw = nextPosts;
       saveHomeCache({ posts: nextPosts.slice(0, 20) });
+
+      const activeUid = getActiveOwnerUid();
       postsRaw.forEach((p) => {
         if (isOwnPost(p)) return;
         if (p.Uid) fetchSellerInfo(String(p.Uid));
         listenPostComments(p.key);
-        listenPostLikes(p.key);
+        if (activeUid) attachPostLikeListener(p.key, activeUid);
       });
       renderPosts();
     }
@@ -1990,14 +2059,13 @@
     function syncHomeSliderVisuals(idx) {
       if (!sliderSlides.length) return;
       sliderIndex = ((idx % sliderSlides.length) + sliderSlides.length) % sliderSlides.length;
-      homeSliderTrack.style.transition = "transform 0.28s ease";
+      homeSliderTrack.style.transition = "transform 0.24s ease";
       homeSliderTrack.style.transform = `translateX(-${sliderIndex * 100}%)`;
       Array.from(sliderDots.children).forEach((dot, dIdx) => {
         dot.classList.toggle("active", dIdx === sliderIndex);
       });
     }
 
-    // Touch swipe + dot sync for Home Slider
     (function bindHomeSliderSwipe() {
       let startX = 0;
       let startY = 0;
@@ -2114,13 +2182,17 @@
       else if (lower.includes("red") && badgeAssets.red) imgUrl = badgeAssets.red;
       else if (lower.includes("green") && badgeAssets.green) imgUrl = badgeAssets.green;
       else if (b.startsWith("http")) imgUrl = b;
-      if (imgUrl) return `<img class="badge-only-img" src="${esc(imgUrl)}" onerror="this.style.display='none'" alt="" />`;
+      if (imgUrl) {
+        return `<img class="badge-only-img" src="${esc(imgUrl)}" onerror="this.style.display='none'" alt="" /><span class="badge-only-mark">✓</span>`;
+      }
       return `<span class="badge-only-mark">✓</span>`;
     }
 
     function fetchSellerInfo(sellerUid) {
-      if (!sellerUid || usersCache[sellerUid]) return;
-      usersCache[sellerUid] = { name: "User", avatar: DEFAULT_USER_AVATAR, badge: "", followers: 0, likes: 0 };
+      if (!sellerUid) return;
+      if (!usersCache[sellerUid]) {
+        usersCache[sellerUid] = { name: "User", avatar: DEFAULT_USER_AVATAR, badge: "true", followers: 0, likes: 0 };
+      }
       get(ref(db, `ibasu customer app/${sellerUid}`)).then((snap) => {
         if (!snap.exists()) return;
         applyUserData(sellerUid, snap.val());
@@ -2129,8 +2201,15 @@
     }
 
     function listenPostComments(postKey) {
-      if (!postKey || commentsCache[postKey]?.listening) return;
-      commentsCache[postKey] = { listening: true, items: commentsCache[postKey]?.items || [] };
+      if (!postKey) return;
+      if (!commentsCache[postKey]) {
+        commentsCache[postKey] = { listening: true, items: [] };
+      } else if (commentsCache[postKey].listening) {
+        return;
+      } else {
+        commentsCache[postKey].listening = true;
+      }
+
       onValue(ref(db, `Nxuri_Publish/${postKey}/comments`), (snap) => {
         const list = [];
         if (snap.exists()) {
@@ -2140,16 +2219,20 @@
           });
         }
         commentsCache[postKey].items = list;
+        persistEngagementCache();
         if (activeCommentPostKey === postKey) renderCommentSheetList();
         renderPosts();
       });
     }
 
-    function listenPostLikes(postKey) {
-      if (!postKey || likedCache[postKey]?.listening) return;
-      likedCache[postKey] = { listening: true, likedByMe: Boolean(likedCache[postKey]?.likedByMe) };
-      if (!currentUser) return;
-      onValue(ref(db, `post_likes/${postKey}/${currentUser.uid}`), (snap) => {
+    function attachPostLikeListener(postKey, uid) {
+      if (!postKey || !uid) return;
+      const listenerId = `${postKey}_${uid}`;
+      if (attachedLikeListeners.has(listenerId)) return;
+      attachedLikeListeners.add(listenerId);
+      if (!likedCache[postKey]) likedCache[postKey] = { likedByMe: false };
+
+      onValue(ref(db, `post_likes/${postKey}/${uid}`), (snap) => {
         likedCache[postKey].likedByMe = snap.exists() && snap.val() === true;
         renderPosts();
       });
@@ -2160,7 +2243,7 @@
       const cachedSeller = usersCache[sellerUid];
       const sellerName = (cachedSeller && cachedSeller.name) || p.Nxuri_User_Name || "User";
       const sellerAvatar = resolveAvatar((cachedSeller && cachedSeller.avatar) || p.Nxuri_Profile_User);
-      const sellerBadge = (cachedSeller && cachedSeller.badge) || "";
+      const sellerBadge = (cachedSeller && cachedSeller.badge) || "true";
 
       const rawPrice = Number(p.Nxuri_Gm_Price || 0) || 0;
       const rawDisc = Math.max(0, Math.min(rawPrice, Number(p.Nxuri_Discount || 0) || 0));
@@ -2173,6 +2256,8 @@
       const isFollowing = followingCache.has(sellerUid);
       const isFriends = friendsCache.has(sellerUid) && isFollowing;
       const supportType = String(p.Nxuri_Gm_support || "chat");
+      const activeUid = getActiveOwnerUid();
+      const showFollowBtn = Boolean(sellerUid && (!activeUid || sellerUid !== activeUid));
 
       return `
         <div class="post-header">
@@ -2180,7 +2265,7 @@
           <div class="seller-meta">
             <span class="seller-name">${esc(sellerName)}</span>
             ${getBadgeHtml(sellerBadge)}
-            ${sellerUid && currentUser && sellerUid !== currentUser.uid ? `
+            ${showFollowBtn ? `
               <button type="button" class="follow-btn ${isFriends ? "friends" : isFollowing ? "following" : ""}">
                 ${isFriends ? "ফ্রেন্ডস" : isFollowing ? "ফলোয়িং" : "+ ফলো"}
               </button>
@@ -2278,22 +2363,27 @@
       const followBtnEl = card.querySelector(".follow-btn");
       if (followBtnEl && sellerUid) {
         followBtnEl.addEventListener("click", async () => {
-          if (!currentUser || isFriends) return;
+          const actUid = getActiveOwnerUid();
+          if (!actUid) return showToast("আগে লগইন করুন", "error");
+          if (isFriends) return;
           const willFollow = !followingCache.has(sellerUid);
           if (willFollow) {
             followingCache.add(sellerUid);
-            await update(ref(db, `ibasu customer app/${currentUser.uid}/Following_Users/${sellerUid}`), {
+            persistEngagementCache();
+            renderPosts();
+            await update(ref(db, `ibasu customer app/${actUid}/Following_Users/${sellerUid}`), {
               Uid: sellerUid, following: true, time: Date.now()
             });
-            await set(ref(db, `user_follows/${currentUser.uid}/following/${sellerUid}`), true);
-            await set(ref(db, `user_follows/${sellerUid}/followers/${currentUser.uid}`), true);
+            await set(ref(db, `user_follows/${actUid}/following/${sellerUid}`), true);
+            await set(ref(db, `user_follows/${sellerUid}/followers/${actUid}`), true);
           } else {
             followingCache.delete(sellerUid);
-            await remove(ref(db, `ibasu customer app/${currentUser.uid}/Following_Users/${sellerUid}`));
-            await remove(ref(db, `user_follows/${currentUser.uid}/following/${sellerUid}`));
-            await remove(ref(db, `user_follows/${sellerUid}/followers/${currentUser.uid}`));
+            persistEngagementCache();
+            renderPosts();
+            await remove(ref(db, `ibasu customer app/${actUid}/Following_Users/${sellerUid}`));
+            await remove(ref(db, `user_follows/${actUid}/following/${sellerUid}`));
+            await remove(ref(db, `user_follows/${sellerUid}/followers/${actUid}`));
           }
-          renderPosts();
         });
       }
 
@@ -2316,7 +2406,8 @@
       });
 
       card.querySelector(".btn-support").addEventListener("click", async () => {
-        if (!currentUser) return showToast("আগে লগইন করুন", "error");
+        const actUid = getActiveOwnerUid();
+        if (!actUid) return showToast("আগে লগইন করুন", "error");
         if (myProfile.isSuspended) return showToast("আপনার অ্যাকাউন্টটি সাসপেন্ড করা হয়েছে।", "error");
         if (myProfile.chatLock !== "true") return showToast("সিস্টেম ব্লক", "error");
         if (supportType === "phone") {
@@ -2324,10 +2415,10 @@
           if (ph) window.location.href = `tel:${ph}`;
           else showToast("যোগাযোগ নাম্বার পাওয়া যায় নি", "error");
         } else {
-          const pair = `${currentUser.uid}_${sellerUid}`;
+          const pair = `${actUid}_${sellerUid}`;
           const msgKey = push(ref(db, "messege")).key;
           await update(ref(db, `messege/${msgKey}`), {
-            id: currentUser.uid, user: sellerUid, chatPair: pair,
+            id: actUid, user: sellerUid, chatPair: pair,
             sms: `হাই, ${sellerName} আমি আপনার গেম আইডি সম্পর্কে জানতে চাচ্ছি।`,
             time: new Date().toLocaleTimeString(), timestamp: serverTimestamp(),
             seen: "false", read: "false"
@@ -2337,10 +2428,13 @@
       });
 
       card.querySelector(".like-pill").addEventListener("click", async () => {
-        if (!currentUser || !p.key) return showToast("আগে লগইন করুন", "error");
+        const actUid = getActiveOwnerUid();
+        if (!actUid || !p.key) return showToast("আগে লগইন করুন", "error");
         const willLike = !likedCache[p.key]?.likedByMe;
         const delta = willLike ? 1 : -1;
-        await set(ref(db, `post_likes/${p.key}/${currentUser.uid}`), willLike ? true : null);
+        likedCache[p.key] = { likedByMe: willLike };
+        renderPosts();
+        await set(ref(db, `post_likes/${p.key}/${actUid}`), willLike ? true : null);
         await runTransaction(ref(db, `Nxuri_Publish/${p.key}/like`), (cur) => String(Math.max(0, Number(cur || 0) + delta)));
         if (sellerUid) {
           await runTransaction(ref(db, `ibasu customer app/${sellerUid}/Likes`), (cur) => String(Math.max(0, Number(cur || 0) + delta)));
@@ -2436,9 +2530,10 @@
         cmtList.innerHTML = '<div style="text-align:center;color:#64748b;padding:24px;">কোনো কমেন্ট পাওয়া যায় নি।</div>';
         return;
       }
+      const actUid = getActiveOwnerUid();
       items.forEach((c) => {
         const isReply = Boolean(c.replyToName);
-        const isOwner = currentUser && c.uid === currentUser.uid;
+        const isOwner = Boolean(actUid && c.uid === actUid);
         const div = document.createElement("div");
         div.className = "cmt-item" + (isReply ? " reply" : "");
         div.innerHTML = `
@@ -2473,7 +2568,8 @@
     document.getElementById("cmt-close-btn").addEventListener("click", () => cmtModal.classList.remove("open"));
 
     cmtSendBtn.addEventListener("click", async () => {
-      if (!currentUser || !activeCommentPostKey) return;
+      const actUid = getActiveOwnerUid();
+      if (!actUid || !activeCommentPostKey) return showToast("আগে লগইন করুন", "error");
       const txt = cmtInput.value.trim();
       if (!txt) return;
       const cRef = ref(db, `Nxuri_Publish/${activeCommentPostKey}/comments`);
@@ -2482,7 +2578,7 @@
       } else {
         const newKey = push(cRef).key;
         await set(ref(db, `Nxuri_Publish/${activeCommentPostKey}/comments/${newKey}`), {
-          id: newKey, uid: currentUser.uid, userName: myProfile.fullName,
+          id: newKey, uid: actUid, userName: myProfile.fullName,
           userAvatar: resolveAvatar(myProfile.avatar), userBadge: myProfile.badge,
           comment: txt, replyToName, replyToId, edited: false, timestamp: serverTimestamp()
         });
@@ -2502,7 +2598,8 @@
       document.getElementById("p-followers").textContent = formatCompact(info.followers);
       document.getElementById("p-likes").textContent = formatCompact(info.likes);
       const pFollowBtn = document.getElementById("p-follow-btn");
-      if (!currentUser || currentUser.uid === uid) {
+      const actUid = getActiveOwnerUid();
+      if (!actUid || actUid === uid) {
         pFollowBtn.classList.add("hidden");
       } else {
         pFollowBtn.classList.remove("hidden");
@@ -2512,17 +2609,19 @@
     }
     document.getElementById("p-close-btn").addEventListener("click", () => profileModal.classList.remove("open"));
     document.getElementById("p-follow-btn").addEventListener("click", async () => {
-      if (!currentUser || !sheetTargetUid) return;
+      const actUid = getActiveOwnerUid();
+      if (!actUid || !sheetTargetUid) return;
       const willFollow = !followingCache.has(sheetTargetUid);
       if (willFollow) {
         followingCache.add(sheetTargetUid);
-        await set(ref(db, `user_follows/${currentUser.uid}/following/${sheetTargetUid}`), true);
-        await set(ref(db, `user_follows/${sheetTargetUid}/followers/${currentUser.uid}`), true);
+        await set(ref(db, `user_follows/${actUid}/following/${sheetTargetUid}`), true);
+        await set(ref(db, `user_follows/${sheetTargetUid}/followers/${actUid}`), true);
       } else {
         followingCache.delete(sheetTargetUid);
-        await remove(ref(db, `user_follows/${currentUser.uid}/following/${sheetTargetUid}`));
-        await remove(ref(db, `user_follows/${sheetTargetUid}/followers/${currentUser.uid}`));
+        await remove(ref(db, `user_follows/${actUid}/following/${sheetTargetUid}`));
+        await remove(ref(db, `user_follows/${sheetTargetUid}/followers/${actUid}`));
       }
+      persistEngagementCache();
       document.getElementById("p-follow-btn").textContent = willFollow ? "ফলোয়িং" : "ফলো";
       renderPosts();
     });
@@ -2543,7 +2642,8 @@
     }
     document.getElementById("buy-cancel-btn").addEventListener("click", () => buyModal.classList.remove("open"));
     document.getElementById("buy-confirm-btn").addEventListener("click", async () => {
-      if (!currentUser || !pendingBuyPost) return;
+      const actUid = getActiveOwnerUid();
+      if (!actUid || !pendingBuyPost) return;
       if (isOwnPost(pendingBuyPost.post)) {
         buyStatusMsg.textContent = "নিজের পোস্ট কেনা যাবে না।";
         return;
@@ -2572,11 +2672,11 @@
         "uky": post.key,
         "ky": orderKey,
         "Status": "Pending",
-        "id Buyer": currentUser.uid,
+        "id Buyer": actUid,
         "Uid": String(post.Uid || ""),
         "Date": new Date().toLocaleString()
       });
-      await update(ref(db, `ibasu customer app/${currentUser.uid}`), {
+      await update(ref(db, `ibasu customer app/${actUid}`), {
         "Withraw Balance": String(newBal),
         "Total ID Buy": String(newTotal)
       });
