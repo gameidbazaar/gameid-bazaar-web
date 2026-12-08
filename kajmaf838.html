@@ -52,7 +52,7 @@
       border-left-color: #f59e0b;
     }
 
-    /* MAIN SHELL (MOBILE + DESKTOP VERSION) */
+    /* MAIN SHELL */
     .app-shell {
       width: 100%;
       max-width: 680px;
@@ -499,7 +499,7 @@
       border-radius: 14px;
     }
 
-    /* BOTTOM NAVIGATION */
+    /* DYNAMIC 4-COL / 5-COL BOTTOM NAVIGATION */
     .bottom-nav {
       position: fixed;
       left: 0;
@@ -511,8 +511,9 @@
       height: 62px;
       background: #ffffff;
       border-top: 1px solid #e2e8f0;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
       z-index: 30;
       box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.06);
     }
@@ -523,6 +524,8 @@
       }
     }
     .nav-item {
+      flex: 1 1 0;
+      min-width: 0;
       border: none;
       background: transparent;
       display: flex;
@@ -530,7 +533,7 @@
       align-items: center;
       justify-content: center;
       gap: 2px;
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 600;
       color: #475569;
       cursor: pointer;
@@ -539,20 +542,27 @@
       color: #2563eb;
       font-weight: 800;
     }
+    .nav-plus-slot {
+      flex: 0 0 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
     .nav-center-btn {
       width: 44px;
       height: 44px;
       border-radius: 999px;
       background: #2563eb;
       color: #ffffff;
-      font-size: 20px;
+      font-size: 22px;
       font-weight: 800;
+      line-height: 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: auto;
       border: none;
       cursor: pointer;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.28);
     }
 
     /* MODAL / SHEET */
@@ -844,8 +854,8 @@
       <div id="empty-feed" class="empty-state hidden">কোনো পোস্ট পাওয়া যায় নি।</div>
     </div>
 
-    <!-- Bottom Navigation -->
-    <div class="bottom-nav">
+    <!-- Bottom Navigation (4 cols when Creator=false, 5 cols with + when Creator=true) -->
+    <div id="bottom-nav" class="bottom-nav">
       <button id="bnav-home" type="button" class="nav-item active">
         <span>🏠</span>
         <span>হোম</span>
@@ -854,9 +864,8 @@
         <span>💰</span>
         <span>ওয়ালেট</span>
       </button>
-      <div style="display:flex;align-items:center;justify-content:center;">
-        <button id="bnav-plus" type="button" class="nav-center-btn hidden">+</button>
-        <span id="bnav-plus-placeholder" style="font-size:10px;color:#94a3b8;">Bazaar</span>
+      <div id="bnav-plus-slot" class="nav-plus-slot hidden">
+        <button id="bnav-plus" type="button" class="nav-center-btn" title="আইডি আপলোড">+</button>
       </div>
       <button id="bnav-shop" type="button" class="nav-item">
         <span>🛍️</span>
@@ -1074,6 +1083,19 @@
     const db = getDatabase(app);
     setPersistence(auth, browserLocalPersistence).catch(() => {});
 
+    function goPage(fileName) {
+      window.location.href = new URL(fileName, window.location.href).href;
+    }
+
+    const plusSlotEl = document.getElementById("bnav-plus-slot");
+    function setCreatorNavState(isCreator) {
+      if (isCreator) {
+        plusSlotEl.classList.remove("hidden");
+      } else {
+        plusSlotEl.classList.add("hidden");
+      }
+    }
+
     const floatingToastEl = document.getElementById("floating-toast");
     let floatingToastTimer = null;
 
@@ -1133,11 +1155,22 @@
     let numValue = "";
 
     const POST_LIMIT_PREFS_KEY = "id_upload_prefs_v1";
+    const HOME_CACHE_KEY = "kjmaf_home_cache_v1";
+
     function getPostLimitPrefs() {
       try { return JSON.parse(localStorage.getItem(POST_LIMIT_PREFS_KEY) || "{}"); } catch (_) { return {}; }
     }
     function savePostLimitPrefs(obj) {
       try { localStorage.setItem(POST_LIMIT_PREFS_KEY, JSON.stringify(obj)); } catch (_) {}
+    }
+    function getHomeCache() {
+      try { return JSON.parse(localStorage.getItem(HOME_CACHE_KEY) || "{}"); } catch (_) { return {}; }
+    }
+    function saveHomeCache(partial) {
+      try {
+        const cur = getHomeCache();
+        localStorage.setItem(HOME_CACHE_KEY, JSON.stringify({ ...cur, ...partial }));
+      } catch (_) {}
     }
 
     function formatPostTime(d) {
@@ -1297,6 +1330,25 @@
     const postsFeed = document.getElementById("posts-feed");
     const emptyFeed = document.getElementById("empty-feed");
 
+    // Default 4-col until Creator=true is confirmed
+    setCreatorNavState(false);
+
+    (function hydrateFromCache() {
+      const cached = getHomeCache();
+      if (Array.isArray(cached.slides) && cached.slides.length) {
+        sliderSlides = cached.slides;
+        renderSlider();
+      }
+      if (typeof cached.notice === "string" && cached.notice.trim()) {
+        noticeText.textContent = cached.notice.trim();
+        noticeStrip.classList.remove("hidden");
+      }
+      if (Array.isArray(cached.posts) && cached.posts.length) {
+        postsRaw = cached.posts;
+        renderPosts();
+      }
+    })();
+
     function updateNetworkStatus() {
       offlineBar.style.display = navigator.onLine ? "none" : "block";
     }
@@ -1345,8 +1397,19 @@
         searchInput.blur();
       }
     });
-    refreshBtn.addEventListener("click", () => {
+    refreshBtn.addEventListener("click", async () => {
       updateNetworkStatus();
+      showToast("ডেটা রিফ্রেশ হচ্ছে...", "warning");
+      try {
+        const [sSnap, nSnap, pSnap] = await Promise.all([
+          get(ref(db, "home_screen_slider")),
+          get(ref(db, "Home_Notice")),
+          get(ref(db, "Nxuri_Publish"))
+        ]);
+        if (sSnap.exists()) applySliderRaw(sSnap.val());
+        if (nSnap.exists()) applyNoticeRaw(nSnap.val());
+        if (pSnap.exists()) applyPostsRaw(pSnap.val());
+      } catch (_) {}
       renderPosts();
     });
 
@@ -1401,6 +1464,7 @@
 
     function openUploadModal() {
       if (!currentUser) return showToast("আগে লগইন করুন।", "error");
+      if (!myProfile.isCreator) return showToast("শুধুমাত্র ক্রিয়েটর অ্যাকাউন্ট থেকে পোস্ট করা যাবে।", "error");
       if (myProfile.isSuspended) return showToast("আপনার অ্যাকাউন্টটি সাসপেন্ড করা হয়েছে।", "error");
       refreshPostLimitUi();
       uploadModal.classList.add("open");
@@ -1591,16 +1655,17 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
     document.getElementById("bnav-wallet").addEventListener("click", () => {
-      window.location.href = "wallet.html";
+      goPage("wallet.html");
     });
     document.getElementById("bnav-plus").addEventListener("click", () => openUploadModal());
     document.getElementById("bnav-shop").addEventListener("click", () => {
-      document.getElementById("posts-feed").scrollIntoView({ behavior: "smooth" });
+      goPage("shop.html");
     });
     document.getElementById("bnav-account").addEventListener("click", () => {
-      if (currentUser) openSellerProfile(currentUser.uid, myProfile.fullName);
-      else showToast("আগে লগইন করুন।", "warning");
+      goPage("menu.html");
     });
+
+    startHomeListeners();
 
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
@@ -1611,10 +1676,9 @@
         }
         refreshPostLimitUi();
         await loadMyProfile(user.uid);
-      }
-      if (!listenersStarted) {
-        startHomeListeners();
-        listenersStarted = true;
+      } else {
+        myProfile.isCreator = false;
+        setCreatorNavState(false);
       }
       if (user && !idCountUidListenerStarted) {
         idCountUidListenerStarted = true;
@@ -1623,6 +1687,7 @@
           if (snap.exists()) applyIdCountChild(user.uid, snap.val(), user.uid);
         });
       }
+      renderPosts();
     });
 
     function applyUserData(uid, d) {
@@ -1676,17 +1741,7 @@
 
         savePostLimitPrefs({ ...getPostLimitPrefs(), post_limit_loaded: true, current_post_limit: myProfile.postLimit });
         refreshPostLimitUi();
-
-        const plusBtn = document.getElementById("bnav-plus");
-        const plusPh = document.getElementById("bnav-plus-placeholder");
-        if (isCreator) {
-          plusBtn.classList.remove("hidden");
-          plusPh.classList.add("hidden");
-        } else {
-          plusBtn.classList.add("hidden");
-          plusPh.classList.remove("hidden");
-        }
-
+        setCreatorNavState(isCreator);
         suspendBanner.style.display = isSuspended ? "block" : "none";
       }
     }
@@ -1706,7 +1761,72 @@
       } catch (e) {}
     }
 
+    function applyNoticeRaw(val) {
+      let msg = "";
+      if (typeof val === "string") {
+        msg = val.trim();
+      } else if (val && typeof val === "object") {
+        const hm = val["Hm Notice"] || val.Hm_Notice || val;
+        if (typeof hm === "string") msg = hm.trim();
+        else if (hm && typeof hm === "object") {
+          msg = String(hm.Notice || hm.notice || hm.text || hm.message || hm["Adm Notice"] || "").trim();
+        }
+      }
+      saveHomeCache({ notice: msg });
+      if (!msg) {
+        noticeText.textContent = "";
+        noticeStrip.classList.add("hidden");
+      } else {
+        noticeText.textContent = msg;
+        noticeStrip.classList.remove("hidden");
+      }
+    }
+
+    function applySliderRaw(raw) {
+      const nextSlides = [];
+      if (raw && typeof raw === "object") {
+        const entries = Array.isArray(raw) ? raw : Object.values(raw);
+        entries.forEach((item) => {
+          if (item && typeof item === "object") {
+            const imgUrl = String(item["img url"] || item.img_url || item.image || item.img || "").trim();
+            const actUrl = String(item["activity url"] || item.activity_url || item.url || item.link || "").trim();
+            if (imgUrl) nextSlides.push({ imgUrl, actUrl });
+          }
+        });
+      }
+      sliderSlides = nextSlides;
+      saveHomeCache({ slides: nextSlides });
+      renderSlider();
+    }
+
+    function applyPostsRaw(raw) {
+      const nextPosts = [];
+      if (raw && typeof raw === "object") {
+        Object.entries(raw).forEach(([key, val]) => {
+          if (val && typeof val === "object" && String(val.Nxuri_Status) === "true") {
+            nextPosts.push({ key, ...val });
+          }
+        });
+      }
+      nextPosts.reverse();
+      postsRaw = nextPosts;
+      saveHomeCache({ posts: nextPosts.slice(0, 20) });
+      postsRaw.forEach((p) => {
+        if (p.Uid) fetchSellerInfo(String(p.Uid));
+        listenPostComments(p.key);
+        listenPostLikes(p.key);
+      });
+      renderPosts();
+    }
+
     function startHomeListeners() {
+      if (listenersStarted) return;
+      listenersStarted = true;
+
+      get(ref(db, "home_screen_slider")).then((s) => { if (s.exists()) applySliderRaw(s.val()); }).catch(() => {});
+      get(ref(db, "Home_Notice")).then((s) => { if (s.exists()) applyNoticeRaw(s.val()); }).catch(() => {});
+      get(ref(db, "Nxuri_Publish")).then((s) => { if (s.exists()) applyPostsRaw(s.val()); }).catch(() => {});
+
       onChildAdded(ref(db, "Total_Post"), (snap) => applyTotalPostChildData(snap.key, snap.val()));
       onValue(ref(db, "Total_Post/Total"), (snap) => {
         if (snap.exists()) applyTotalPostChildData("Total", snap.val());
@@ -1740,24 +1860,7 @@
       });
 
       onValue(ref(db, "Home_Notice"), (snap) => {
-        const val = snap.val();
-        let msg = "";
-        if (typeof val === "string") {
-          msg = val.trim();
-        } else if (val && typeof val === "object") {
-          const hm = val["Hm Notice"] || val.Hm_Notice || val;
-          if (typeof hm === "string") msg = hm.trim();
-          else if (hm && typeof hm === "object") {
-            msg = String(hm.Notice || hm.notice || hm.text || hm.message || hm["Adm Notice"] || "").trim();
-          }
-        }
-        if (!msg) {
-          noticeText.textContent = "";
-          noticeStrip.classList.add("hidden");
-        } else {
-          noticeText.textContent = msg;
-          noticeStrip.classList.remove("hidden");
-        }
+        applyNoticeRaw(snap.val());
       });
 
       onValue(ref(db, "maintenance"), (snap) => {
@@ -1767,38 +1870,11 @@
       });
 
       onValue(ref(db, "home_screen_slider"), (snap) => {
-        const raw = snap.val();
-        sliderSlides = [];
-        if (raw && typeof raw === "object") {
-          const entries = Array.isArray(raw) ? raw : Object.values(raw);
-          entries.forEach((item) => {
-            if (item && typeof item === "object") {
-              const imgUrl = String(item["img url"] || item.img_url || item.image || item.img || "").trim();
-              const actUrl = String(item["activity url"] || item.activity_url || item.url || item.link || "").trim();
-              if (imgUrl) sliderSlides.push({ imgUrl, actUrl });
-            }
-          });
-        }
-        renderSlider();
+        applySliderRaw(snap.val());
       });
 
       onValue(ref(db, "Nxuri_Publish"), (snap) => {
-        const raw = snap.val();
-        postsRaw = [];
-        if (raw && typeof raw === "object") {
-          Object.entries(raw).forEach(([key, val]) => {
-            if (val && typeof val === "object" && String(val.Nxuri_Status) === "true") {
-              postsRaw.push({ key, ...val });
-            }
-          });
-        }
-        postsRaw.reverse();
-        postsRaw.forEach((p) => {
-          if (p.Uid) fetchSellerInfo(String(p.Uid));
-          listenPostComments(p.key);
-          listenPostLikes(p.key);
-        });
-        renderPosts();
+        applyPostsRaw(snap.val());
       });
     }
 
@@ -1818,24 +1894,20 @@
         return;
       }
       sliderStage.classList.remove("hidden");
-      sliderIndex = sliderIndex % sliderSlides.length;
-
-      sliderImg.onerror = () => {
-        const current = sliderSlides[sliderIndex];
-        sliderSlides = sliderSlides.filter((s) => s !== current);
-        if (sliderSlides.length === 0) hideSliderStage();
-        else renderSlider();
-      };
+      sliderIndex = ((sliderIndex % sliderSlides.length) + sliderSlides.length) % sliderSlides.length;
+      sliderImg.onerror = null;
 
       const showAt = (idx) => {
         if (!sliderSlides.length) return hideSliderStage();
         sliderIndex = ((idx % sliderSlides.length) + sliderSlides.length) % sliderSlides.length;
         const slide = sliderSlides[sliderIndex];
-        sliderImg.src = slide.imgUrl;
+        sliderImg.setAttribute("src", slide.imgUrl);
         sliderImg.onclick = () => {
           if (slide.actUrl) window.open(slide.actUrl, "_blank", "noopener");
         };
-        Array.from(sliderDots.children).forEach((dot, dIdx) => dot.classList.toggle("active", dIdx === sliderIndex));
+        Array.from(sliderDots.children).forEach((dot, dIdx) => {
+          dot.classList.toggle("active", dIdx === sliderIndex);
+        });
       };
 
       if (sliderSlides.length > 1) {
@@ -1843,11 +1915,19 @@
           const b = document.createElement("button");
           b.type = "button";
           b.className = "dot" + (idx === sliderIndex ? " active" : "");
-          b.addEventListener("click", () => showAt(idx));
+          b.addEventListener("click", () => {
+            showAt(idx);
+            if (sliderTimer) {
+              clearInterval(sliderTimer);
+              sliderTimer = setInterval(() => showAt(sliderIndex + 1), 3500);
+            }
+          });
           sliderDots.appendChild(b);
         });
       }
+
       showAt(sliderIndex);
+
       if (sliderSlides.length > 1) {
         sliderTimer = setInterval(() => {
           if (sliderSlides.length > 1) showAt(sliderIndex + 1);
