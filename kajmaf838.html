@@ -854,7 +854,7 @@
       <div id="empty-feed" class="empty-state hidden">কোনো পোস্ট পাওয়া যায় নি।</div>
     </div>
 
-    <!-- Bottom Navigation (4 cols when Creator=false, 5 cols with + when Creator=true) -->
+    <!-- Bottom Navigation -->
     <div id="bottom-nav" class="bottom-nav">
       <button id="bnav-home" type="button" class="nav-item active">
         <span>🏠</span>
@@ -1156,6 +1156,17 @@
 
     const POST_LIMIT_PREFS_KEY = "id_upload_prefs_v1";
     const HOME_CACHE_KEY = "kjmaf_home_cache_v1";
+    const LAST_UID_KEY = "active_auth_uid_v1";
+
+    function getLastKnownUid() {
+      try { return String(localStorage.getItem(LAST_UID_KEY) || "").trim(); } catch (_) { return ""; }
+    }
+    function setLastKnownUid(uid) {
+      try {
+        if (uid) localStorage.setItem(LAST_UID_KEY, String(uid).trim());
+        else localStorage.removeItem(LAST_UID_KEY);
+      } catch (_) {}
+    }
 
     function getPostLimitPrefs() {
       try { return JSON.parse(localStorage.getItem(POST_LIMIT_PREFS_KEY) || "{}"); } catch (_) { return {}; }
@@ -1330,7 +1341,6 @@
     const postsFeed = document.getElementById("posts-feed");
     const emptyFeed = document.getElementById("empty-feed");
 
-    // Default 4-col until Creator=true is confirmed
     setCreatorNavState(false);
 
     (function hydrateFromCache() {
@@ -1367,6 +1377,22 @@
       if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M";
       if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K";
       return String(Math.floor(n));
+    }
+
+    function getActiveOwnerUid() {
+      if (currentUser && currentUser.uid) return String(currentUser.uid).trim();
+      if (auth.currentUser && auth.currentUser.uid) return String(auth.currentUser.uid).trim();
+      return getLastKnownUid();
+    }
+
+    function isOwnPost(post) {
+      const ownerUid = getActiveOwnerUid();
+      const postUid = String(post?.Uid || "").trim();
+      if (ownerUid && postUid && postUid === ownerUid) return true;
+      const myNameNorm = String(myProfile.fullName || "").trim().toLowerCase();
+      const postUserNorm = String(post?.Nxuri_User_Name || "").trim().toLowerCase();
+      if (ownerUid && myNameNorm && postUserNorm && myNameNorm === postUserNorm) return true;
+      return false;
     }
 
     function applySliderVisibilityState(visible) {
@@ -1670,6 +1696,7 @@
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
       if (user) {
+        setLastKnownUid(user.uid);
         const prefs = getPostLimitPrefs();
         if (prefs.post_limit_loaded && prefs.current_post_limit) {
           myProfile.postLimit = String(prefs.current_post_limit);
@@ -1677,6 +1704,7 @@
         refreshPostLimitUi();
         await loadMyProfile(user.uid);
       } else {
+        setLastKnownUid("");
         myProfile.isCreator = false;
         setCreatorNavState(false);
       }
@@ -1707,7 +1735,8 @@
         likes: Number(d["Likes"] || 0) || 0
       };
 
-      if (currentUser && uid === currentUser.uid) {
+      const ownerUid = getActiveOwnerUid();
+      if (ownerUid && uid === ownerUid) {
         const isCreator = parseBool(d["Creator"]);
         const isSuspended = parseBool(d["Suspension"]);
         const limStr = d["post limit"] != null ? String(d["post limit"]).trim() : "0";
@@ -1725,7 +1754,7 @@
         numValue = phoneStr;
 
         myProfile = {
-          fullName: fullName || (currentUser.displayName || "ইউজার"),
+          fullName: fullName || (currentUser?.displayName || "ইউজার"),
           avatar,
           badge,
           balance: Math.max(0, Math.floor(Number(balStr) || 0)),
@@ -1812,6 +1841,7 @@
       postsRaw = nextPosts;
       saveHomeCache({ posts: nextPosts.slice(0, 20) });
       postsRaw.forEach((p) => {
+        if (isOwnPost(p)) return;
         if (p.Uid) fetchSellerInfo(String(p.Uid));
         listenPostComments(p.key);
         listenPostLikes(p.key);
@@ -1988,7 +2018,8 @@
     function renderPosts() {
       const q = searchInput.value.trim().toLowerCase();
       const filtered = postsRaw.filter((p) => {
-        if (currentUser && String(p.Uid) === currentUser.uid) return false;
+        // Strictly hide posts created by the logged-in user
+        if (isOwnPost(p)) return false;
         if (!q) return true;
         return JSON.stringify(p).toLowerCase().includes(q);
       });
@@ -2151,6 +2182,7 @@
         });
 
         card.querySelector(".btn-buy").addEventListener("click", () => {
+          if (isOwnPost(p)) return showToast("আপনি নিজের পোস্ট কিনতে পারবেন না।", "error");
           if (myProfile.isSuspended) return showToast("আপনার অ্যাকাউন্টটি সাসপেন্ড করা হয়েছে।", "error");
           openBuyModal(p, finalAmount, seller.name);
         });
@@ -2327,6 +2359,10 @@
     document.getElementById("buy-cancel-btn").addEventListener("click", () => buyModal.classList.remove("open"));
     document.getElementById("buy-confirm-btn").addEventListener("click", async () => {
       if (!currentUser || !pendingBuyPost) return;
+      if (isOwnPost(pendingBuyPost.post)) {
+        buyStatusMsg.textContent = "নিজের পোস্ট কেনা যাবে না।";
+        return;
+      }
       if (myProfile.buyerLock !== "true") {
         buyStatusMsg.textContent = "আপনি আইডি ক্রয় করতে পারবেন না।";
         return;
