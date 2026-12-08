@@ -1,1124 +1,1747 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kjmaf838 Activity</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        body {
-            background-color: #E2E8F0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            user-select: none;
-            margin: 0;
-            padding: 0;
-        }
-        .app-shell {
-            max-width: 480px;
-            margin: 0 auto;
-            background: #FFFFFF;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            position: relative;
-            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.15);
-            overflow: hidden;
-        }
-        .slider-body {
-            transition: transform 0.22s ease, opacity 0.22s ease, max-height 0.25s ease;
-            overflow: hidden;
-        }
-        .slider-body.collapsed {
-            max-height: 0 !important;
-            opacity: 0.15;
-            transform: translateY(-30px);
-            pointer-events: none;
-        }
-        .strike-red {
-            position: relative;
-            display: inline-block;
-        }
-        .strike-red::after {
-            content: "";
-            position: absolute;
-            left: -2px;
-            right: -2px;
-            top: 50%;
-            height: 2px;
-            background: #DC2626;
-            transform: rotate(-10deg);
-        }
-        .marquee-text {
-            display: inline-block;
-            white-space: nowrap;
-            animation: marqueeScroll 14s linear infinite;
-        }
-        @keyframes marqueeScroll {
-            0% { transform: translateX(60%); }
-            100% { transform: translateX(-100%); }
-        }
-        .sheet-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.55);
-            display: none;
-            align-items: flex-end;
-            justify-content: center;
-            z-index: 100;
-        }
-        .sheet-backdrop.open {
-            display: flex;
-        }
-        .sheet-panel {
-            width: 100%;
-            max-width: 480px;
-            background: #FFFFFF;
-            border-top-left-radius: 26px;
-            border-top-right-radius: 26px;
-            max-height: 88vh;
-            overflow-y: auto;
-            animation: sheetUp 0.24s ease-out;
-        }
-        @keyframes sheetUp {
-            from { transform: translateY(100%); }
-            to { transform: translateY(0); }
-        }
-        .like-glow-pulse {
-            box-shadow: 0 0 16px rgba(255, 42, 109, 0.65), 0 0 0 2px #FFA8C5;
-        }
-        .no-scroll::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scroll {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <title>GameID Bazaar</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: #E2E8F0;
+      color: #000000;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    }
+
+    .app-shell {
+      max-width: 540px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 72px;
+      box-shadow: 0 0 24px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Top Bar (#linear1) */
+    #linear1 {
+      width: 100%;
+      padding: 4px 6px;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-bottom: 1px solid #F1F5F9;
+    }
+
+    #linear128 {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    #linear129 {
+      width: 100%;
+      padding: 2px;
+      display: none;
+      align-items: center;
+    }
+
+    #edittext1 {
+      width: 100%;
+      padding: 8px 10px;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #000000;
+      outline: none;
+    }
+    #edittext1::placeholder { color: #607D8B; }
+
+    #imageview39 {
+      width: 180px;
+      max-width: 100%;
+      height: 50px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding-left: 4px;
+      user-select: none;
+    }
+
+    .brand-wordmark {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: baseline;
+      font-family: "Trebuchet MS", system-ui, sans-serif;
+    }
+    .brand-g { color: #1D4ED8; font-size: 26px; margin-right: 1px; }
+    .brand-rest { color: #1E293B; }
+    .brand-bazaar { color: #DC2626; margin-left: 5px; font-size: 18px; font-weight: 800; }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-right: 6px;
+      flex-shrink: 0;
+    }
+
+    #imageview1 {
+      width: 30px;
+      height: 30px;
+      border: none;
+      background: transparent;
+      color: #1D4ED8;
+      font-size: 20px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    #lottie1 {
+      width: 44px;
+      height: 44px;
+      border: none;
+      background: transparent;
+      color: #0284C7;
+      font-size: 22px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    /* Hide / Show Button (#hide_btn) */
+    #hide_btn {
+      width: 100%;
+      padding: 6px 10px;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      user-select: none;
+    }
+    #txtlk { font-size: 14px; font-weight: 500; color: #000000; line-height: 1.25; }
+    #imglk { font-size: 14px; font-weight: 800; line-height: 1; color: #000000; }
+
+    /* Slider & Notice Container (#slider_body) */
+    #slider_body { width: 100%; background: #FFFFFF; }
+    #slider_body.hidden { display: none; }
+
+    .slider-viewport {
+      margin: 0 5px;
+      height: 180px;
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+      background: #0F172A;
+    }
+
+    .slider-slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      cursor: pointer;
+    }
+    .slider-slide.active { opacity: 1; z-index: 2; }
+
+    #linear107 {
+      padding: 8px 4px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .slider-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      border: none;
+      background: #CBD5E1;
+      cursor: pointer;
+      padding: 0;
+    }
+    .slider-dot.active { width: 12px; height: 12px; background: #2563EB; }
+
+    /* Notice Marquee (#linear5) */
+    #linear5 {
+      margin: 6px 10px 10px;
+      padding: 8px 14px;
+      background: #FFF9C4;
+      border: 1px solid #E6A100;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    .notice-marquee-wrap {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    #textview37 {
+      display: inline-block;
+      padding-left: 100%;
+      font-size: 12px;
+      font-weight: 500;
+      color: #000000;
+      line-height: 1.35;
+      white-space: nowrap;
+      animation: noticeScroll 16s linear infinite;
+    }
+    #textview37:hover { animation-play-state: paused; }
+
+    @keyframes noticeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-200%); }
+    }
+
+    /* Posts List (#recyclerview & #linear43) */
+    #recyclerview {
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 4px 5px 12px;
+    }
+
+    #linear43 {
+      display: none;
+      padding: 28px 20px;
+      text-align: center;
+      color: #000000;
+      background: #FFFFFF;
+    }
+    #linear43.visible { display: block; }
+
+    .post-card {
+      background: #FFFFFF;
+      border: 5px solid #EEEEEE;
+      padding-bottom: 10px;
+    }
+
+    .post-head {
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .post-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 2px solid #F43F5E;
+      object-fit: cover;
+      background: #F8FAFC;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .post-author-row {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .post-author-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0F172A;
+      line-height: 1.25;
+    }
+
+    /* Verified Badge Image Icon */
+    .verify-badge-img {
+      width: 18px;
+      height: 18px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .follow-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 26px;
+      padding: 0 12px;
+      border-radius: 18px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      border: 1px solid #7DD3FC;
+      background: #E0F2FE;
+      color: #0369A1;
+      white-space: nowrap;
+    }
+    .follow-pill-btn.following {
+      background: #0284C7;
+      border-color: #0284C7;
+      color: #FFFFFF;
+    }
+    .follow-pill-btn.friends {
+      background: #ECFDF5;
+      border-color: #6EE7B7;
+      color: #059669;
+      cursor: default;
+    }
+
+    .post-banner-wrap {
+      width: 100%;
+      height: 205px;
+      background: #0F172A;
+      overflow: hidden;
+    }
+    .post-banner-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .video-btn-box { padding: 12px 12px 6px; }
+    .btn-video-grad {
+      width: 100%;
+      height: 44px;
+      border: none;
+      border-radius: 20px;
+      background: linear-gradient(90deg, #8E2DE2 0%, #FD1D1D 100%);
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .post-title-txt {
+      padding: 8px 12px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: #0F172A;
+      line-height: 1.4;
+    }
+
+    .meta-section { padding: 8px 12px 4px; }
+    .meta-row-2 {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .meta-label { font-size: 13px; font-weight: 600; color: #64748B; line-height: 1.3; }
+    .meta-val-dark { font-size: 14px; font-weight: 700; color: #0F172A; margin-top: 3px; line-height: 1.35; }
+    .price-main { font-size: 18px; font-weight: 800; color: #15803D; }
+    .price-strike { font-size: 13px; color: #94A3B8; text-decoration: line-through; margin-left: 8px; }
+    .uid-code-val { font-size: 14px; font-weight: 700; color: #2563EB; margin-top: 3px; cursor: pointer; }
+    .level-val-txt { font-size: 15px; font-weight: 800; color: #DC2626; margin-top: 2px; }
+
+    .status-line {
+      padding: 4px 12px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .verified-pill {
+      background: #304FFE;
+      color: #FACC15;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .not-verified-pill {
+      background: #D50000;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .action-btns-row {
+      padding: 6px 12px 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-buy-now {
+      flex: 1;
+      height: 44px;
+      border: none;
+      border-radius: 20px;
+      background: #304FFE;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .btn-support-act {
+      flex: 1;
+      height: 44px;
+      border: none;
+      border-radius: 20px;
+      background: #E65100;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .like-count-top {
+      padding: 6px 12px 2px;
+      font-size: 12px;
+      color: #000000;
+      font-weight: 400;
+    }
+
+    .engage-row {
+      padding: 6px 10px 8px;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1fr;
+      gap: 6px;
+    }
+
+    .view-badge {
+      height: 36px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #EFF6FF, #DBEAFE);
+      border: 1px solid #BFDBFE;
+      color: #1D4ED8;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      line-height: 1;
+    }
+
+    .comment-btn-box {
+      height: 36px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #F5F3FF, #EDE9FE);
+      border: 1px solid #C4B5FD;
+      color: #5B21B6;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .comment-pill-num {
+      background: linear-gradient(180deg, #7C3AED, #4F46E5);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      line-height: 1;
+    }
+
+    .like-btn-box {
+      height: 36px;
+      border-radius: 16px;
+      background: linear-gradient(90deg, #FFF1F2, #FFE4E6);
+      border: 1.5px solid #FDA4AF;
+      color: #9F1239;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      line-height: 1;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .like-btn-box.liked {
+      background: linear-gradient(90deg, #FF1E56, #E11D48, #9F1239);
+      border: 2.5px solid #FFA8C5;
+      color: #FFFFFF;
+      box-shadow: 0 0 14px rgba(255, 42, 109, 0.55);
+    }
+
+    .last-cmt-wrap { padding: 4px 12px 6px; }
+    .last-cmt-card {
+      padding: 8px 10px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #FAF5FF, #F8FAFC, #EEF2FF);
+      border: 1px solid #D8B4FE;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .last-cmt-bar {
+      width: 4px;
+      height: 36px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #9333EA, #EC4899, #2563EB);
+      flex-shrink: 0;
+    }
+    .last-cmt-av {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid #8B5CF6;
+      object-fit: cover;
+      background: #EDE9FE;
+      flex-shrink: 0;
+    }
+    .last-cmt-user {
+      font-size: 12px;
+      font-weight: 700;
+      color: #4C1D95;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .seller-pill {
+      background: #D1FAE5;
+      border: 1px solid #6EE7B7;
+      color: #047857;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      line-height: 1.2;
+    }
+    .last-cmt-tag {
+      background: #EDE9FE;
+      color: #6D28D9;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      line-height: 1.2;
+    }
+    .last-cmt-text {
+      font-size: 12.5px;
+      color: #1E293B;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    /* Bottom Navigation Bar (#Navigation_bg) */
+    #Navigation_bg {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 540px;
+      height: 65px;
+      background: #FFFFFF;
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+      display: flex;
+      align-items: center;
+      z-index: 40;
+      border-top: 1px solid #F1F5F9;
+    }
+
+    .nav-tab-item {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 600;
+      color: #000000;
+      cursor: pointer;
+      user-select: none;
+    }
+    .nav-tab-item.active { color: #2563EB; font-weight: 700; }
+
+    .center-plus-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 999px;
+      background: #9333EA;
+      color: #FFFFFF;
+      font-size: 24px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      box-shadow: 0 4px 12px rgba(147, 51, 234, 0.35);
+    }
+
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 80;
+    }
+    .sheet-backdrop.open { display: flex; }
+
+    .sheet-panel {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      color: #0F172A;
+      border-radius: 26px 26px 0 0;
+      padding: 10px 16px 22px;
+    }
+
+    .sheet-handle {
+      width: 42px;
+      height: 4.5px;
+      border-radius: 999px;
+      background: #CBD5E1;
+      margin: 0 auto 14px;
+    }
+
+    .toast-msg {
+      position: fixed;
+      left: 50%;
+      bottom: 80px;
+      transform: translateX(-50%) translateY(16px);
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+      max-width: 90%;
+      text-align: center;
+    }
+    .toast-msg.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
 </head>
 <body>
-
-<div id="app" class="app-shell">
-
-    <!-- linear1 -> linear111 -> linear126 -->
-    <div id="linear1" class="w-full bg-white p-[2px]">
-        <div id="linear111" class="w-full flex items-center justify-end">
-            <div id="linear126" class="w-full flex items-center justify-end pr-[6px]">
-                <div id="linear128" class="flex-1 flex flex-col">
-                    <div id="linear129" class="hidden w-full p-[2px] items-center">
-                        <input id="edittext1" type="number" step="any" inputmode="decimal"
-                               placeholder="অনুসন্ধান করুন"
-                               class="w-full p-[8px] bg-white text-[14px] text-black placeholder-[#607D8B] border border-slate-200 rounded focus:outline-none" />
-                    </div>
-                    <img id="imageview39" src="https://via.placeholder.com/180x50/2563EB/FFFFFF?text=ic_bl"
-                         alt="ic_bl" class="w-[180px] h-[50px] object-cover" />
-                </div>
-                <button id="imageview1" type="button" aria-label="Search"
-                        class="w-[30px] h-[30px] ml-[10px] mr-[10px] flex items-center justify-center text-slate-800">
-                    <i class="fa-solid fa-magnifying-glass text-lg"></i>
-                </button>
-                <div id="lottie1" class="w-[50px] h-[50px] flex items-center justify-center"></div>
-            </div>
+  <div class="app-shell">
+    <!-- Top Header Bar -->
+    <div id="linear1">
+      <div id="linear128">
+        <div id="linear129">
+          <input id="edittext1" type="search" placeholder="অনুসন্ধান করুন" />
         </div>
+        <div id="imageview39">
+          <span class="brand-wordmark">
+            <span class="brand-g">G</span><span class="brand-rest">AMEID</span><span class="brand-bazaar">BAZAAR</span>
+          </span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="imageview1" type="button" aria-label="Search">🔍</button>
+        <button id="lottie1" type="button" aria-label="Messages">💬</button>
+      </div>
     </div>
 
-    <!-- swipeRefreshLayout -> linear3 -->
-    <div id="swipeRefreshLayout" class="flex-1 overflow-y-auto no-scroll flex flex-col bg-white">
-        <div id="linear3" class="flex-1 flex flex-col">
-
-            <!-- hide_btn -->
-            <div id="hide_btn" class="hidden w-full flex items-center justify-end px-3 py-1.5 cursor-pointer select-none">
-                <span id="txtlk" class="text-[14px] text-black pr-[4px]">স্লাইডার এবং নোটিশ লুকান</span>
-                <i id="imglk" class="fa-solid fa-chevron-up w-[20px] h-[30px] flex items-center justify-center text-slate-700 text-xs"></i>
-            </div>
-
-            <!-- slider_body -->
-            <div id="slider_body" class="slider-body w-full flex flex-col">
-                <div id="linear131" class="hidden w-full flex flex-col">
-                    <div id="ViewPager" class="w-auto h-[180px] mx-[5px] rounded-lg overflow-hidden bg-slate-100 relative">
-                        <img id="viewpager_img" src="https://via.placeholder.com/460x180/1E293B/FFFFFF?text=Slider+Banner"
-                             alt="Slider" class="w-full h-full object-cover cursor-pointer" />
-                    </div>
-                    <div id="linear107" class="w-full p-[4px] flex items-center justify-center">
-                        <div id="recyclerview1" class="flex items-center space-x-2"></div>
-                    </div>
-                </div>
-
-                <!-- linear5 (Home Notice) -->
-                <div id="linear5" class="hidden w-auto m-[10px] p-[8px] bg-[#FFF9C4] rounded flex items-center overflow-hidden">
-                    <i class="fa-solid fa-bullhorn w-[20px] h-[20px] flex items-center justify-center text-amber-700 text-xs shrink-0"></i>
-                    <div class="flex-1 overflow-hidden ml-[5px]">
-                        <span id="textview37" class="marquee-text text-[12px] text-black">
-                            আসসালামুয়ালাইকুম প্রিয় গ্রাহক...
-                        </span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- linear130 (RecyclerView + Empty State linear43) -->
-            <div id="linear130" class="flex-1 w-full flex flex-col">
-                <div id="recyclerview" class="hidden w-auto mx-[5px] pb-4 flex flex-col space-y-2"></div>
-
-                <div id="linear43" class="flex-1 w-full p-[20px] flex flex-col items-center justify-center text-center">
-                    <i class="fa-solid fa-circle-exclamation w-[80px] h-[80px] flex items-center justify-center text-slate-400 text-4xl"></i>
-                    <span id="textview1" class="text-[12px] text-black mt-2">কোনো পোস্ট পাওয়া যায়নি</span>
-                </div>
-            </div>
-
-        </div>
+    <!-- Hide/Show Slider & Notice Toggle -->
+    <div id="hide_btn">
+      <span id="txtlk">স্লাইডার এবং নোটিশ লুকান</span>
+      <span id="imglk">⌃</span>
     </div>
 
-    <!-- Navigation_bg -->
-    <div id="Navigation_bg" class="w-full h-[65px] bg-white flex items-center shadow-[0_-4px_12px_rgba(0,0,0,0.08)] z-20">
-        <div id="linear47" class="flex-1 h-full flex flex-col items-center justify-center cursor-pointer">
-            <i id="imageview4" class="fa-solid fa-house w-[25px] h-[25px] flex items-center justify-center text-blue-600 text-base"></i>
-            <span id="textview2" class="text-[10px] text-black mt-0.5">হোম</span>
+    <!-- Slider & Notice Body -->
+    <div id="slider_body">
+      <div id="linear131">
+        <div id="ViewPager" class="slider-viewport"></div>
+        <div id="linear107"></div>
+      </div>
+
+      <div id="linear5">
+        <span>📢</span>
+        <div class="notice-marquee-wrap">
+          <div id="textview37">আইডি ক্রয় এবং বিক্রয় সম্পূর্ণ নিজের দায়িত্বে আমাদের সাপোর্ট টিম সবসময় আপনার পাশে আছে।</div>
         </div>
-        <div id="linear48" class="flex-1 h-full flex flex-col items-center justify-center cursor-pointer">
-            <i id="imageview5" class="fa-solid fa-wallet w-[25px] h-[25px] flex items-center justify-center text-slate-700 text-base"></i>
-            <span id="textview3" class="text-[10px] text-black mt-0.5">ওয়ালেট</span>
-        </div>
-        <div id="linear118" class="hidden flex-1 h-full flex items-center justify-center cursor-pointer">
-            <div id="imageview43" class="w-[50px] h-[50px] rounded-full bg-indigo-600 text-white flex items-center justify-center shadow">
-                <i class="fa-solid fa-plus text-lg"></i>
-            </div>
-        </div>
-        <div id="linear49" class="flex-1 h-full flex flex-col items-center justify-center cursor-pointer">
-            <i id="imageview6" class="fa-solid fa-store w-[25px] h-[25px] flex items-center justify-center text-slate-700 text-base"></i>
-            <span id="textview4" class="text-[10px] text-black mt-0.5">শপ</span>
-        </div>
-        <div id="linear51" class="flex-1 h-full flex flex-col items-center justify-center cursor-pointer">
-            <i id="imageview7" class="fa-solid fa-user w-[25px] h-[25px] flex items-center justify-center text-slate-700 text-base"></i>
-            <span id="textview5" class="text-[10px] text-black mt-0.5">একাউন্ট</span>
-        </div>
+      </div>
     </div>
 
-</div>
+    <!-- Posts Feed Area -->
+    <div id="recyclerview"></div>
 
-<!-- Suspend BottomSheet -->
-<div id="suspend_sheet" class="sheet-backdrop">
-    <div class="sheet-panel p-5 text-center">
-        <div class="w-14 h-14 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-3 text-2xl">
-            <i class="fa-solid fa-ban"></i>
-        </div>
-        <h3 class="text-base font-bold text-slate-900 mb-1">আপনার অ্যাকাউন্ট সাসপেন্ড করা হয়েছে</h3>
-        <p class="text-xs text-slate-600 mb-4">বিস্তারিত জানতে আবেদন করুন অথবা বাতিল করুন।</p>
-        <div class="flex space-x-3">
-            <button id="suspend_b1" type="button" class="flex-1 h-11 rounded-[40px] border-2 border-red-600 bg-white text-red-600 font-bold text-xs">বাতিল করুন</button>
-            <button id="suspend_b2" type="button" class="flex-1 h-11 rounded-[40px] bg-[#304FFE] text-white font-bold text-xs">আবেদন করুন</button>
-        </div>
+    <!-- Empty State Message -->
+    <div id="linear43">
+      <div style="font-size:42px;margin-bottom:8px;">⚠️</div>
+      <div id="textview1" style="font-size:12px;color:#000000;">কোনো পোস্ট পাওয়া যায়নি</div>
     </div>
-</div>
 
-<!-- Maintenance BottomSheet (R.layout.maint) -->
-<div id="maint_sheet" class="sheet-backdrop">
-    <div class="sheet-panel p-5">
-        <div id="Bg1" class="p-4 bg-white rounded-[10px] text-center">
-            <h3 id="Tv1" class="text-lg font-bold text-slate-900 mb-2">মেইনটেন্যান্স চলছে</h3>
-            <p id="Tv3" class="text-sm text-slate-700">অ্যাপের রক্ষণাবেক্ষণ কাজ চলছে, অনুগ্রহ করে পরে চেষ্টা করুন।</p>
-        </div>
+    <!-- Bottom Navigation -->
+    <div id="Navigation_bg">
+      <div id="linear47" class="nav-tab-item active" data-tab="home">
+        <span>🏠</span>
+        <span id="textview2">হোম</span>
+      </div>
+      <div id="linear48" class="nav-tab-item" data-tab="wallet">
+        <span>👛</span>
+        <span id="textview3">ওয়ালেট</span>
+      </div>
+      <div id="linear118" class="nav-tab-item" data-tab="create">
+        <div class="center-plus-btn">+</div>
+      </div>
+      <div id="linear49" class="nav-tab-item" data-tab="shop">
+        <span>🛒</span>
+        <span id="textview4">শপ</span>
+      </div>
+      <div id="linear51" class="nav-tab-item" data-tab="account">
+        <span>👤</span>
+        <span id="textview5">একাউন্ট</span>
+      </div>
     </div>
-</div>
+  </div>
 
-<!-- Network Error BottomSheet (R.layout.net_error) -->
-<div id="net_error_sheet" class="sheet-backdrop">
-    <div class="sheet-panel p-5 text-center">
-        <i id="net_i1" class="fa-solid fa-wifi-slash text-4xl text-red-600 mb-2"></i>
-        <h3 id="net_t1" class="text-base font-bold text-slate-900 mb-1">নেটওয়ার্ক সংযোগ নেই</h3>
-        <p id="net_t2" class="text-xs text-slate-600 mb-4">ইন্টারনেট সংযোগ চালু করে আবার চেষ্টা করুন।</p>
-        <div class="flex space-x-3">
-            <button id="net_b1" type="button" class="flex-1 h-11 rounded-[40px] border-2 border-red-600 bg-white text-red-600 font-bold text-xs">বাতিল করুন</button>
-            <button id="net_b2" type="button" class="flex-1 h-11 rounded-[40px] bg-red-600 text-white font-bold text-xs">আবার চেষ্টা করুন</button>
-        </div>
-    </div>
-</div>
+  <!-- Bottom Sheet Dialog Container -->
+  <div id="sheetModal" class="sheet-backdrop" role="dialog" aria-modal="true">
+    <div id="sheetPanel" class="sheet-panel"></div>
+  </div>
 
-<!-- Buy Note BottomSheet (R.layout.buy_note) -->
-<div id="buy_note_sheet" class="sheet-backdrop">
-    <div class="sheet-panel p-4">
-        <div id="d1" class="p-3 bg-[#EEEEEE] border-2 border-[#9E9E9E] rounded-[50px] mb-4 flex flex-col items-center">
-            <img id="p1" src="assets/profile_user.png" alt="Banner" class="w-full h-36 object-cover rounded-3xl mb-2" />
-            <span class="text-xs font-bold text-slate-800">আপনি কি এই আইডিটি ক্রয় করতে নিশ্চিত?</span>
-        </div>
-        <div class="flex space-x-3">
-            <button id="buy_b1" type="button" class="flex-1 h-11 rounded-[40px] border-2 border-red-600 bg-white text-red-600 font-bold text-xs">এখন নয়</button>
-            <button id="buy_b2" type="button" class="flex-1 h-11 rounded-[40px] bg-[#1B5E20] text-white font-bold text-xs">হ্যাঁ</button>
-        </div>
-    </div>
-</div>
+  <div id="toastMsg" class="toast-msg"></div>
 
-<!-- Profile Popup BottomSheet -->
-<div id="profile_sheet" class="sheet-backdrop">
-    <div class="sheet-panel p-5 flex flex-col items-center bg-gradient-to-b from-[#F8FAFC] to-white">
-        <div class="w-[42px] h-[4.5px] rounded-full bg-[#CBD5E1] mb-4"></div>
-        <div class="w-full p-5 rounded-[24px] bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#312E81] flex flex-col items-center text-white">
-            <div class="w-[92px] h-[92px] rounded-full p-[3px] bg-gradient-to-tr from-[#38BDF8] via-[#A855F7] to-[#F43F5E] flex items-center justify-center">
-                <img id="popupAvatar" src="assets/profile_user.png" alt="Avatar" class="w-full h-full rounded-full border-2 border-white object-cover bg-white" />
-            </div>
-            <div class="flex items-center justify-center mt-3 mb-1">
-                <span id="popupNameTv" class="text-[19px] font-bold text-white">User</span>
-                <img id="popupBadgeIv" src="" alt="Badge" class="hidden w-[20px] h-[20px] ml-[6px] object-contain" />
-            </div>
-            <span class="text-[10.5px] font-bold text-[#E2E8F0] bg-white/20 px-3 py-1 rounded-full">CREATOR PROFILE</span>
-        </div>
+  <script type="module">
+    let auth = null;
+    let db = null;
+    let fbAuthMod = null;
+    let fbDbMod = null;
 
-        <div class="w-full flex space-x-3.5 mt-3.5">
-            <div class="flex-1 p-4 rounded-[20px] bg-gradient-to-b from-[#F0F9FF] to-[#E0F2FE] border-[1.5px] border-[#BAE6FD] flex flex-col items-center">
-                <span class="text-[12.5px] font-bold text-[#0369A1]">ফলোয়ার্স</span>
-                <span id="folValTv" class="text-[22px] font-bold text-[#0F172A] mt-1.5 mb-0.5">0</span>
-                <span id="folExactTv" class="text-[10.5px] text-[#64748B]">মোট: 0</span>
-            </div>
-            <div class="flex-1 p-4 rounded-[20px] bg-gradient-to-b from-[#FFF1F2] to-[#FFE4E6] border-[1.5px] border-[#FECDD3] flex flex-col items-center">
-                <span class="text-[12.5px] font-bold text-[#BE123C]">সর্বমোট লাইক</span>
-                <span id="likeValTv" class="text-[22px] font-bold text-[#0F172A] mt-1.5 mb-0.5">0</span>
-                <span id="likeExactTv" class="text-[10.5px] text-[#64748B]">মোট: 0</span>
-            </div>
-        </div>
+    try {
+      const fbConfig = await import("./firebase-config.js");
+      fbAuthMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+      fbDbMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");
+      auth = fbConfig.auth || fbAuthMod.getAuth();
+      db = fbConfig.db || fbConfig.database || fbDbMod.getDatabase();
+    } catch (_) {}
 
-        <button id="popupFollowBtn" type="button" class="w-full h-[48px] mt-4 rounded-[24px] bg-[#16A34A] text-white font-bold text-[14.5px]">ফলো</button>
-    </div>
-</div>
+    const DEFAULT_AVATAR = "https://placehold.co/120x120/fde68a/0f172a?text=USER";
+    const DEFAULT_BANNER = "https://placehold.co/860x420/1e1b4b/f8fafc?text=GameID+Bazaar+Post";
 
-<!-- Comments BottomSheet -->
-<div id="comments_sheet" class="sheet-backdrop">
-    <div class="sheet-panel p-3.5 flex flex-col bg-gradient-to-b from-[#F8FAFC] to-white">
-        <div class="w-[40px] h-[4px] rounded-full bg-[#CBD5E1] mx-auto mb-2.5"></div>
-        <div class="flex items-center pb-2.5">
-            <span class="text-[16px] font-bold text-[#0F172A]">কমেন্টসমূহ</span>
-            <span id="sheetCountBadge" class="ml-2 px-2 py-0.5 rounded-full text-[11px] font-bold text-white bg-gradient-to-r from-[#7C3AED] to-[#4F46E5]">0</span>
-        </div>
-        <div class="w-full h-[1px] bg-[#E2E8F0]"></div>
+    const recyclerview = document.getElementById("recyclerview");
+    const linear43 = document.getElementById("linear43");
+    const linear129 = document.getElementById("linear129");
+    const edittext1 = document.getElementById("edittext1");
+    const imageview39 = document.getElementById("imageview39");
+    const imageview1 = document.getElementById("imageview1");
+    const lottie1 = document.getElementById("lottie1");
+    const hideBtn = document.getElementById("hide_btn");
+    const txtlk = document.getElementById("txtlk");
+    const imglk = document.getElementById("imglk");
+    const sliderBody = document.getElementById("slider_body");
+    const viewPagerEl = document.getElementById("ViewPager");
+    const dotsEl = document.getElementById("linear107");
+    const textview37 = document.getElementById("textview37");
+    const sheetModal = document.getElementById("sheetModal");
+    const sheetPanel = document.getElementById("sheetPanel");
+    const toastMsg = document.getElementById("toastMsg");
 
-        <div id="commentsScrollList" class="h-[360px] my-2 overflow-y-auto no-scroll flex flex-col"></div>
+    const isBuyingInProgress = [false];
+    let myUid = localStorage.getItem("demo_uid") || "buyer_user_01";
+    let Mn = localStorage.getItem("demo_balance") || "1500";
+    let Total = localStorage.getItem("demo_total_buy") || "0";
+    let setBYL = "true";
+    let setCHT = "true";
+    let fn = "হৃদয়";
+    let ln = "ইসলাম";
+    let pro = DEFAULT_AVATAR;
 
-        <div id="modeBanner" class="hidden items-center justify-between px-2.5 py-1.5 mb-1.5 rounded-[12px] bg-[#EDE9FE]">
-            <span id="modeLabelTv" class="text-[12px] font-bold text-[#5B21B6] flex-1"></span>
-            <button id="cancelModeTv" type="button" class="text-[12px] font-bold text-[#DC2626] px-2 py-0.5">বাতিল ✕</button>
-        </div>
+    // --- Verified Badge Links from Firebase Verified_Badge_73 under 'V Badge' child key ---
+    let rd = "https://placehold.co/36x36/dc2626/ffffff?text=✓"; // Red badge link
+    let gr = "https://placehold.co/36x36/16a34a/ffffff?text=✓"; // Green badge link
+    let bl = "https://placehold.co/36x36/2563eb/ffffff?text=✓"; // Blue badge link
 
-        <div class="flex items-center space-x-2">
-            <input id="commentInput" type="text" placeholder="একটি কমেন্ট লিখুন..."
-                   class="flex-1 px-3 py-2.5 text-[13.5px] text-[#0F172A] placeholder-[#94A3B8] bg-[#F1F5F9] border border-[#CBD5E1] rounded-[16px] focus:outline-none" />
-            <button id="sendBtn" type="button" class="h-[44px] px-3.5 rounded-[16px] bg-gradient-to-r from-[#7C3AED] to-[#4F46E5] text-white text-[13px] font-bold">পাঠান</button>
-        </div>
-    </div>
-</div>
+    const Nkm = {}; // First name map
+    const Km = {};  // Last name map
+    const Pt = {};  // Profile image map
+    const vb = {};  // Verified Badge map (code: "red", "green", "blue" or direct URL)
 
-<script>
-    const DEFAULT_AVATAR = "assets/profile_user.png";
-
-    // Firebase DB mirrors
-    const state = {
-        currentUser: { uid: "current_user_demo" },
-        Total: "0",
-        Mn: "5000",
-        setWbln: "5000",
-        pro: DEFAULT_AVATAR,
-        fn: "হৃদয়",
-        ln: "",
-        setBYL: "true",
-        setCHT: "true",
-        Device_Id: "WEB_DEVICE_838",
-        isSliderVisible: true,
-        isManuallyHidden: false,
-        wasSliderVisibleBeforeSearch: true,
-        bl: "https://cdn-icons-png.flaticon.com/512/7641/7641727.png",
-        rd: "https://cdn-icons-png.flaticon.com/512/10629/10629607.png",
-        gr: "https://cdn-icons-png.flaticon.com/512/5290/5290058.png",
-        help: "https://wa.me/8801700000000",
-        setON: "false",
-        setKey: "",
-        setBot: "",
-        day: "7",
-        pose: "1",
-        co: "1",
-        vb: {},
-        Pt: {},
-        Nkm: {},
-        Km: {},
-        sliderList: [
-            { "img url": "https://via.placeholder.com/460x180/1D4ED8/FFFFFF?text=Slider+1", "activity url": "" },
-            { "img url": "https://via.placeholder.com/460x180/0F172A/FFFFFF?text=Slider+2", "activity url": "" }
-        ],
-        sliderIndex: 0,
-        posts: [
-            {
-                Key: "post_001",
-                Uid: "seller_01",
-                Nxuri_Status: "true",
-                Nxuri_Banner: "https://via.placeholder.com/460x200/0F172A/FFFFFF?text=CapCut+SlowMo+Banner",
-                Nxuri_Id_Title: "Capcut দিয়ে স্লোমোশন ভিডিও এডিট শেখুন।",
-                Nxuri_Gm_Catagory: "capcut",
-                Nxuri_Gm_Name: "ভিডিও এডিটিং",
-                Nxuri_Gm_Uid: "1234567890",
-                Nxuri_Gm_Level: "10",
-                Nxuri_Gm_region: "বাংলাদেশ",
-                Nxuri_Gm_Price: "250",
-                Nxuri_Discount: "20",
-                Nxuri_Gm_Video: "https://youtube.com",
-                Nxuri_Gm_support: "chat",
-                Nxuri_Gm_phone: "01700000000",
-                Nxuri_User_Name: "সেলার ইউজার",
-                Nxuri_Profile_User: DEFAULT_AVATAR,
-                view: "120",
-                like: "15"
-            }
-        ],
-        commentsByPost: {
-            post_001: [
-                {
-                    id: "c_1",
-                    uid: "seller_01",
-                    userName: "সেলার ইউজার",
-                    userAvatar: DEFAULT_AVATAR,
-                    userBadge: "blue",
-                    comment: "যেকোনো প্রশ্ন থাকলে কমেন্ট বা চ্যাটে জানান।",
-                    replyToName: "",
-                    replyToId: "",
-                    edited: false,
-                    timestamp: Date.now() - 60000
-                }
-            ]
-        },
-        likedPostKeys: new Set(),
-        viewedPostKeys: new Set(),
-        followingUids: new Set(),
-        friendsUids: new Set(),
-        userStats: {
-            seller_01: { followers: 1250, likes: 4800 }
-        }
-    };
+    // Sketchware logic: if (_childKey.equals("V Badge")) { bl = ...; rd = ...; gr = ...; }
+    function resolveBadgeUrl(badgeCode) {
+      if (!badgeCode) return "";
+      const b = String(badgeCode).trim();
+      if (!b || ["false", "null"].includes(b.toLowerCase())) return "";
+      if ("red" === b.toLowerCase()) return rd ? rd.trim() : "";
+      if ("green" === b.toLowerCase()) return gr ? gr.trim() : "";
+      if ("blue" === b.toLowerCase()) return bl ? bl.trim() : "";
+      if (b.startsWith("http://") || b.startsWith("https://")) return b;
+      return "";
+    }
 
     function formatCompactCount(val) {
-        const n = Math.max(0, Number(val) || 0);
-        if (n >= 1_000_000_000) {
-            return (n / 1_000_000_000).toFixed(1).replace(/\.0$/, "") + "B";
-        }
-        if (n >= 1_000_000) {
-            return (n / 1_000_000).toFixed(1).replace(/\.0$/, "") + "M";
-        }
-        if (n >= 1_000) {
-            return (n / 1_000).toFixed(1).replace(/\.0$/, "") + "K";
-        }
-        return String(n);
+      const n = Math.max(0, Number(val) || 0);
+      if (n >= 1e9) return (n / 1e9).toFixed(1).replace(/\.0$/, "") + "B";
+      if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M";
+      if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K";
+      return String(Math.floor(n));
     }
 
-    function resolveBadgeUrl(badgeCode) {
-        if (!badgeCode) return "";
-        const b = String(badgeCode).trim();
-        if (!b || ["false", "null"].includes(b.toLowerCase())) return "";
-        if (b.toLowerCase() === "red") return (state.rd || "").trim();
-        if (b.toLowerCase() === "green") return (state.gr || "").trim();
-        if (b.toLowerCase() === "blue") return (state.bl || "").trim();
-        if (b.startsWith("http://") || b.startsWith("https://")) return b;
-        return "";
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
-    function openSheet(id) {
-        document.getElementById(id).classList.add("open");
+    let toastTimer = null;
+    function showToast(msg) {
+      if (!msg) return;
+      toastMsg.textContent = msg;
+      toastMsg.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastMsg.classList.remove("show"), 2600);
     }
 
-    function closeSheet(id) {
-        document.getElementById(id).classList.remove("open");
+    function openSheet(renderFn) {
+      sheetPanel.innerHTML = `<div class="sheet-handle"></div>`;
+      const bodyDiv = document.createElement("div");
+      sheetPanel.appendChild(bodyDiv);
+      renderFn(bodyDiv);
+      sheetModal.classList.add("open");
     }
 
-    function playFldSound() {
-        try {
-            const audio = new Audio("assets/fld.mp3");
-            audio.volume = 1.0;
-            audio.play().catch(() => {});
-        } catch (_) {}
+    function closeSheet() {
+      sheetModal.classList.remove("open");
+      sheetPanel.innerHTML = "";
     }
 
-    // onCreate logic
-    function onCreate() {
-        try {
-            lottie.loadAnimation({
-                container: document.getElementById("lottie1"),
-                renderer: "svg",
-                loop: true,
-                autoplay: true,
-                path: "assets/live.json"
-            });
-        } catch (_) {
-            document.getElementById("lottie1").style.display = "none";
-        }
+    sheetModal.addEventListener("click", (e) => {
+      if (e.target === sheetModal && !isBuyingInProgress[0]) closeSheet();
+    });
 
-        // id_buy_and_sell_user mirror
-        const myUidCreate = state.currentUser.uid;
-        state.vb[myUidCreate] = state.vb[myUidCreate] || "";
-        state.Pt[myUidCreate] = state.pro;
-        state.Nkm[myUidCreate] = state.fn;
-        state.Km[myUidCreate] = state.ln;
-        document.getElementById("linear118").classList.add("hidden");
-
-        // Slider toggle init & click
-        const sliderBody = document.getElementById("slider_body");
-        const txtlk = document.getElementById("txtlk");
-        const imglk = document.getElementById("imglk");
-        const hideBtn = document.getElementById("hide_btn");
-
-        sliderBody.classList.remove("collapsed");
-        txtlk.textContent = "স্লাইডার এবং নোটিশ লুকান";
-        imglk.className = "fa-solid fa-chevron-up w-[20px] h-[30px] flex items-center justify-center text-slate-700 text-xs";
-
-        hideBtn.addEventListener("click", () => {
-            state.isSliderVisible = !state.isSliderVisible;
-            if (state.isSliderVisible) {
-                state.isManuallyHidden = false;
-                state.wasSliderVisibleBeforeSearch = true;
-                txtlk.textContent = "স্লাইডার এবং নোটিশ লুকান";
-                imglk.className = "fa-solid fa-chevron-up w-[20px] h-[30px] flex items-center justify-center text-slate-700 text-xs";
-                sliderBody.classList.remove("collapsed");
-            } else {
-                state.isManuallyHidden = true;
-                state.wasSliderVisibleBeforeSearch = false;
-                txtlk.textContent = "স্লাইডার এবং নোটিশ দেখুন";
-                imglk.className = "fa-solid fa-chevron-down w-[20px] h-[30px] flex items-center justify-center text-slate-700 text-xs";
-                sliderBody.classList.add("collapsed");
-            }
-        });
-
-        // ViewPager auto slide
-        renderSlider();
-        setInterval(() => {
-            if (!state.sliderList.length) return;
-            state.sliderIndex = (state.sliderIndex + 1) % state.sliderList.length;
-            renderSlider();
-        }, 3500);
-
-        // Initial visibility states from onCreate
-        document.getElementById("linear131").classList.remove("hidden");
-        document.getElementById("linear5").classList.remove("hidden");
-        hideBtn.classList.remove("hidden");
-        document.getElementById("linear129").classList.add("hidden");
-        document.getElementById("imageview39").classList.remove("hidden");
-
-        // Search toggle & action
-        const searchIcon = document.getElementById("imageview1");
-        const searchBox = document.getElementById("linear129");
-        const edittext1 = document.getElementById("edittext1");
-
-        searchIcon.addEventListener("click", () => {
-            searchBox.classList.toggle("hidden");
-            if (!searchBox.classList.contains("hidden")) {
-                edittext1.focus();
-            }
-        });
-
-        edittext1.addEventListener("keydown", (e) => {
-            if (e.key === "Enter") {
-                e.preventDefault();
-                edittext1.blur();
-                renderRecyclerView(edittext1.value.trim());
-            }
-        });
-
-        edittext1.addEventListener("input", () => {
-            renderRecyclerView(edittext1.value.trim());
-        });
-
-        // Bottom sheet buttons
-        document.getElementById("suspend_b1").onclick = () => closeSheet("suspend_sheet");
-        document.getElementById("suspend_b2").onclick = () => closeSheet("suspend_sheet");
-        document.getElementById("net_b1").onclick = () => closeSheet("net_error_sheet");
-        document.getElementById("net_b2").onclick = () => {
-            closeSheet("net_error_sheet");
-            renderRecyclerView();
-        };
-
-        renderRecyclerView();
-    }
+    // --- Slider Component (isabu_slider_img : home_screen_slider) ---
+    let sliderData = [
+      {
+        "img url": "https://placehold.co/900x360/0f172a/facc15?text=GameID+Bazaar+Community+%7C+Buy+Sell+Exchange",
+        "activity url": ""
+      },
+      {
+        "img url": "https://placehold.co/900x360/1e1b4b/38bdf8?text=Verified+Game+Accounts+Marketplace",
+        "activity url": ""
+      }
+    ];
+    let currentSlideIdx = 0;
+    let sliderVisible = true;
 
     function renderSlider() {
-        const vpImg = document.getElementById("viewpager_img");
-        const dotsWrap = document.getElementById("recyclerview1");
-        const current = state.sliderList[state.sliderIndex];
-        if (!current) return;
+      viewPagerEl.innerHTML = "";
+      dotsEl.innerHTML = "";
+      sliderData.forEach((item, idx) => {
+        const imgUrl = item["img url"] ? String(item["img url"]).trim() : "";
+        const actUrl = item["activity url"] ? String(item["activity url"]).trim() : "";
+        if (!imgUrl) return;
 
-        vpImg.src = current["img url"];
-        vpImg.onclick = () => {
-            if (current["activity url"]) {
-                window.open(current["activity url"], "_blank");
-            }
-        };
-
-        dotsWrap.innerHTML = "";
-        state.sliderList.forEach((_, idx) => {
-            const dot = document.createElement("span");
-            dot.className = `w-2 h-2 rounded-full ${idx === state.sliderIndex ? "bg-blue-600" : "bg-slate-300"}`;
-            dotsWrap.appendChild(dot);
+        const slide = document.createElement("img");
+        slide.className = "slider-slide" + (idx === currentSlideIdx ? " active" : "");
+        slide.src = imgUrl;
+        slide.alt = "Slide " + (idx + 1);
+        slide.addEventListener("click", () => {
+          if (actUrl) window.open(actUrl, "_blank", "noopener,noreferrer");
         });
+        viewPagerEl.appendChild(slide);
+
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "slider-dot" + (idx === currentSlideIdx ? " active" : "");
+        dot.addEventListener("click", () => {
+          currentSlideIdx = idx;
+          updateSlide();
+        });
+        dotsEl.appendChild(dot);
+      });
     }
 
-    function renderRecyclerView(query = "") {
-        const rv = document.getElementById("recyclerview");
-        const emptyLinear43 = document.getElementById("linear43");
-        const myUid = state.currentUser.uid;
+    function updateSlide() {
+      viewPagerEl.querySelectorAll(".slider-slide").forEach((s, i) => {
+        s.classList.toggle("active", i === currentSlideIdx);
+      });
+      dotsEl.querySelectorAll(".slider-dot").forEach((d, i) => {
+        d.classList.toggle("active", i === currentSlideIdx);
+      });
+    }
 
-        const filtered = state.posts.filter(p => {
-            if (!p || p.Uid === myUid || p.Nxuri_Status !== "true") return false;
-            if (!query) return true;
-            const hay = `${p.Nxuri_Id_Title} ${p.Nxuri_Gm_Catagory} ${p.Nxuri_Gm_Name} ${p.Nxuri_Gm_Uid} ${p.Nxuri_Gm_region}`.toLowerCase();
-            return hay.includes(query.toLowerCase());
-        });
+    setInterval(() => {
+      if (sliderData.length > 1) {
+        currentSlideIdx = (currentSlideIdx + 1) % sliderData.length;
+        updateSlide();
+      }
+    }, 3500);
 
-        rv.innerHTML = "";
-        if (!filtered.length) {
-            rv.classList.add("hidden");
-            emptyLinear43.classList.remove("hidden");
-            return;
+    hideBtn.addEventListener("click", () => {
+      sliderVisible = !sliderVisible;
+      sliderBody.classList.toggle("hidden", !sliderVisible);
+      txtlk.textContent = sliderVisible ? "স্লাইডার এবং নোটিশ লুকান" : "স্লাইডার এবং নোটিশ দেখুন";
+      imglk.textContent = sliderVisible ? "⌃" : "⌄";
+    });
+
+    let searchOpen = false;
+    imageview1.addEventListener("click", () => {
+      searchOpen = !searchOpen;
+      if (searchOpen) {
+        linear129.style.display = "flex";
+        imageview39.style.display = "none";
+        edittext1.focus();
+      } else {
+        edittext1.value = "";
+        linear129.style.display = "none";
+        imageview39.style.display = "inline-flex";
+        renderFeed();
+      }
+    });
+
+    edittext1.addEventListener("input", renderFeed);
+    lottie1.addEventListener("click", () => showToast("চ্যাট ইনবক্স খোলা হয়েছে"));
+
+    // --- Post Data Node (Id: Nxuri_Publish) ---
+    let _data = [
+      {
+        Key: "post_101",
+        Uid: "seller_nasir_01",
+        Nxuri_Status: "true",
+        Nxuri_User_Name: "Md Nasir Hossain",
+        Nxuri_Profile_User: DEFAULT_AVATAR,
+        Nxuri_Verified_Badge: "red",
+        Nxuri_Banner: DEFAULT_BANNER,
+        Nxuri_Gm_Video: "https://youtube.com",
+        Nxuri_Id_Title: "Testing Post",
+        Nxuri_Gm_Catagory: "ফ্রি ফায়ার",
+        Nxuri_Gm_Name: "Test website",
+        Nxuri_Gm_Price: "203",
+        Nxuri_Discount: "0",
+        Nxuri_Gm_Uid: "204548499",
+        Nxuri_Gm_region: "বাংলাদেশ",
+        Nxuri_Gm_Level: "26",
+        Nxuri_Gm_support: "chat",
+        Nxuri_Gm_phone: "+8801700000000",
+        view: "128",
+        like: "14",
+        followers: "245",
+        comments: [
+          {
+            id: "cmt_1",
+            uid: "seller_nasir_01",
+            userName: "Md Nasir Hossain",
+            userAvatar: DEFAULT_AVATAR,
+            userBadge: "red",
+            comment: "আইডি একদম ফ্রেশ আছে, আগ্রহী হলে কথা বলতে পারেন।",
+            replyToName: "",
+            replyToId: "",
+            edited: false,
+            timestamp: Date.now() - 60000
+          }
+        ]
+      }
+    ];
+
+    const likedSet = new Set(JSON.parse(localStorage.getItem("liked_posts") || "[]"));
+    const followingSet = new Set(JSON.parse(localStorage.getItem("following_uids") || "[]"));
+    const friendsSet = new Set(["seller_nasir_01"]);
+
+    function saveLocalStates() {
+      localStorage.setItem("liked_posts", JSON.stringify([...likedSet]));
+      localStorage.setItem("following_uids", JSON.stringify([...followingSet]));
+      localStorage.setItem("demo_balance", String(Mn));
+      localStorage.setItem("demo_total_buy", String(Total));
+    }
+
+    function renderFeed() {
+      const query = (edittext1.value || "").trim().toLowerCase();
+      recyclerview.innerHTML = "";
+
+      const visibleItems = _data.filter((item, idx) => {
+        item._idx = idx;
+        if (!item || String(item.Nxuri_Status || "").trim() !== "true") return false;
+        if (myUid && item.Uid && String(item.Uid).trim() === myUid) return false;
+        if (!query) return true;
+        const text = [
+          item.Nxuri_User_Name,
+          item.Nxuri_Id_Title,
+          item.Nxuri_Gm_Catagory,
+          item.Nxuri_Gm_Name,
+          item.Nxuri_Gm_Uid,
+          item.Nxuri_Gm_region
+        ].map((x) => (x != null ? String(x).toLowerCase() : "")).join(" ");
+        return text.includes(query);
+      });
+
+      if (!visibleItems.length) {
+        linear43.classList.add("visible");
+        return;
+      }
+      linear43.classList.remove("visible");
+
+      visibleItems.forEach((post) => {
+        recyclerview.appendChild(buildPostCard(post));
+      });
+    }
+
+    function buildPostCard(post) {
+      const sellerUid = post.Uid ? String(post.Uid).trim() : "";
+      const productKey = post.Key ? String(post.Key).trim() : (post.ky ? String(post.ky).trim() : "");
+
+      let rawPrice = 0;
+      let rawDiscount = 0;
+      try { rawPrice = parseFloat(post.Nxuri_Gm_Price); if (isNaN(rawPrice)) rawPrice = 0; } catch (_) { rawPrice = 0; }
+      try { rawDiscount = parseFloat(post.Nxuri_Discount); if (isNaN(rawDiscount)) rawDiscount = 0; } catch (_) { rawDiscount = 0; }
+      if (rawDiscount < 0) rawDiscount = 0;
+      if (rawDiscount > rawPrice) rawDiscount = rawPrice;
+      const finalAmount = Math.max(0, Math.floor(rawPrice - rawDiscount));
+
+      const fName = Nkm[sellerUid] ? String(Nkm[sellerUid]).trim() : "";
+      const lName = Km[sellerUid] ? String(Km[sellerUid]).trim() : "";
+      const mapFullName = `${fName} ${lName}`.trim();
+      const postUserName = post.Nxuri_User_Name ? String(post.Nxuri_User_Name).trim() : "";
+      const displaySellerName = mapFullName || postUserName || "User";
+
+      const avatarSrc = (Pt[sellerUid] && String(Pt[sellerUid]).trim()) || (post.Nxuri_Profile_User && String(post.Nxuri_Profile_User).trim()) || DEFAULT_AVATAR;
+      const badgeCode = (vb[sellerUid] && String(vb[sellerUid]).trim()) || (post.Nxuri_Verified_Badge && String(post.Nxuri_Verified_Badge).trim()) || "";
+      const badgeUrl = resolveBadgeUrl(badgeCode);
+
+      let viewCount = Math.max(0, parseInt(post.view, 10) || 0);
+      let likeCount = Math.max(0, parseInt(post.like, 10) || 0);
+      let hasLiked = likedSet.has(productKey);
+      let commentsArr = Array.isArray(post.comments) ? post.comments : [];
+
+      const card = document.createElement("article");
+      card.className = "post-card";
+      card.id = "bg";
+
+      // Card Header
+      const head = document.createElement("div");
+      head.className = "post-head";
+
+      const avImg = document.createElement("img");
+      avImg.className = "post-avatar";
+      avImg.src = avatarSrc;
+      avImg.alt = displaySellerName;
+      avImg.onerror = () => { avImg.src = DEFAULT_AVATAR; };
+      avImg.addEventListener("click", () => openSellerProfileSheet(post, displaySellerName, avatarSrc, badgeUrl));
+
+      const authorRow = document.createElement("div");
+      authorRow.className = "post-author-row";
+
+      const nameEl = document.createElement("span");
+      nameEl.className = "post-author-name";
+      nameEl.textContent = displaySellerName;
+      authorRow.appendChild(nameEl);
+
+      // --- Show Verified Badge Image next to User Name ---
+      if (badgeUrl) {
+        const vImg = document.createElement("img");
+        vImg.className = "verify-badge-img";
+        vImg.id = "verify";
+        vImg.src = badgeUrl;
+        vImg.alt = "Verified Badge";
+        vImg.onerror = () => { vImg.style.display = "none"; };
+        authorRow.appendChild(vImg);
+      }
+
+      const followBtn = document.createElement("button");
+      followBtn.type = "button";
+      followBtn.className = "follow-pill-btn";
+
+      let isFollowing = followingSet.has(sellerUid);
+      let isMutualFriends = friendsSet.has(sellerUid);
+
+      function syncFollowBtn() {
+        if (!sellerUid || !myUid || sellerUid === myUid) {
+          followBtn.style.display = "none";
+          return;
         }
-
-        rv.classList.remove("hidden");
-        emptyLinear43.classList.add("hidden");
-
-        filtered.forEach((post) => {
-            const sellerUid = (post.Uid || "").trim();
-            const productKey = (post.Key || "").trim();
-
-            if (productKey && !state.viewedPostKeys.has(productKey)) {
-                state.viewedPostKeys.add(productKey);
-                post.view = String((Number(post.view) || 0) + 1);
-            }
-
-            const rawPrice = Number(post.Nxuri_Gm_Price) || 0;
-            let rawDiscount = Number(post.Nxuri_Discount) || 0;
-            if (rawDiscount < 0) rawDiscount = 0;
-            if (rawDiscount > rawPrice) rawDiscount = rawPrice;
-            const finalAmount = Math.max(0, Math.floor(rawPrice - rawDiscount));
-
-            const isLiked = state.likedPostKeys.has(productKey);
-            const likeCount = Number(post.like) || 0;
-            const viewCount = Number(post.view) || 0;
-            const commentsArr = state.commentsByPost[productKey] || [];
-            const lastComment = commentsArr.length ? commentsArr[commentsArr.length - 1] : null;
-
-            const isFollowing = state.followingUids.has(sellerUid);
-            const isFriend = state.friendsUids.has(sellerUid);
-            const isMutual = isFollowing && isFriend;
-
-            const mapFirst = (state.Nkm[sellerUid] || "").trim();
-            const mapLast = (state.Km[sellerUid] || "").trim();
-            const mapProf = (state.Pt[sellerUid] || "").trim();
-            const mapBadge = (state.vb[sellerUid] || "").trim();
-
-            const displayName = (mapFirst + " " + mapLast).trim() || (post.Nxuri_User_Name || "User Name");
-            const displayAvatar = mapProf || post.Nxuri_Profile_User || DEFAULT_AVATAR;
-            const badgeUrl = resolveBadgeUrl(mapBadge);
-
-            const card = document.createElement("div");
-            card.className = "w-full bg-[#E2E8F0] flex flex-col";
-
-            card.innerHTML = `
-                <div class="w-full mt-[4px] bg-white shadow-[0_4px_10px_rgba(0,0,0,0.08)] border-[5px] border-[#EEEEEE] flex flex-col">
-                    <!-- linear33 -> linear37 -->
-                    <div class="w-full px-[12px] pt-[12px] pb-[10px] flex items-center">
-                        <div class="w-[46px] h-[46px] rounded-full overflow-hidden bg-[#F8FAFC] shadow shrink-0 cursor-pointer" data-role="profile-open">
-                            <img src="${displayAvatar}" onerror="this.src='${DEFAULT_AVATAR}'" alt="profile"
-                                 class="w-full h-full object-cover rounded-full border-2 border-[#E11D48] bg-white" />
-                        </div>
-                        <div class="flex-1 ml-[10px] flex items-center min-w-0">
-                            <span class="text-[15px] font-bold text-[#0F172A] truncate">${displayName}</span>
-                            ${badgeUrl ? `<img src="${badgeUrl}" alt="verify" class="w-[17px] h-[17px] ml-[5px] object-contain shrink-0" />` : ""}
-                            ${sellerUid && myUid && sellerUid !== myUid ? `
-                                <button type="button" data-role="follow-btn"
-                                        class="h-[28px] ml-[8px] px-[11px] text-[12px] font-bold rounded-[18px] border shrink-0 cursor-pointer ${
-                                            isMutual
-                                                ? "bg-[#ECFDF5] text-[#059669] border-[#6EE7B7]"
-                                                : isFollowing
-                                                    ? "bg-[#0284C7] text-white border-[#0284C7]"
-                                                    : "bg-[#E0F2FE] text-[#0369A1] border-[#7DD3FC]"
-                                        }">
-                                    ${isMutual ? "ফ্রেন্ডস" : isFollowing ? "ফলোয়িং" : "+ ফলো"}
-                                </button>
-                            ` : ""}
-                        </div>
-                    </div>
-
-                    <!-- Banner -->
-                    <div class="w-full h-[198px] bg-[#0F172A] overflow-hidden">
-                        <img src="${post.Nxuri_Banner}" onerror="this.src='${DEFAULT_AVATAR}'" alt="banner"
-                             class="w-full h-full object-cover" />
-                    </div>
-
-                    <!-- button1 -->
-                    <div class="w-full px-[12px] pt-[10px] pb-[4px]">
-                        <button type="button" data-role="video-btn"
-                                class="w-full h-[44px] rounded-[20px] text-white text-[16px] font-bold bg-gradient-to-r from-[#8E2DE2] to-[#FD1D1D] active:opacity-90 cursor-pointer">
-                            ভিডিও দেখুন
-                        </button>
-                    </div>
-
-                    <!-- title -->
-                    <div class="w-full px-[12px] py-[8px]">
-                        <div class="w-full text-center text-[15px] font-bold text-[#0F172A] leading-[22px]">
-                            ${post.Nxuri_Id_Title}
-                        </div>
-                    </div>
-
-                    <div class="w-full h-[1px] mx-[12px] w-auto bg-[#E2E8F0]"></div>
-
-                    <!-- Game Name & ID Name -->
-                    <div class="w-full px-[12px] pt-[10px] pb-[6px] flex flex-col">
-                        <div class="w-full flex items-end justify-between text-[13px] font-bold text-[#64748B]">
-                            <span>গেম নাম</span>
-                            <span>আইডি নাম</span>
-                        </div>
-                        <div class="w-full flex items-center justify-between mt-[3px] text-[14px] font-bold text-[#0F172A]">
-                            <span>${post.Nxuri_Gm_Catagory}</span>
-                            <span>${post.Nxuri_Gm_Name}</span>
-                        </div>
-                    </div>
-
-                    <!-- Price, Discount & UID -->
-                    <div class="w-full px-[12px] py-[6px] flex items-center justify-between">
-                        <div class="flex flex-col">
-                            <span class="text-[13px] font-bold text-[#64748B]">আইডি বিক্রয় মূল্য</span>
-                            <div class="flex items-center pt-[3px]">
-                                <span class="text-[18px] font-bold text-[#15803D]">৳${finalAmount}</span>
-                                ${rawDiscount > 0 && String(post.Nxuri_Discount) !== "0"
-                                    ? `<span class="ml-[8px] strike-red text-[13px] text-[#94A3B8]">৳${Math.floor(rawPrice)}</span>`
-                                    : ""}
-                            </div>
-                        </div>
-                        <div class="flex flex-col items-end">
-                            <span class="text-[13px] font-bold text-[#64748B]">আইডি কোড</span>
-                            <span data-role="copy-uid" class="pt-[3px] text-[14px] font-bold text-[#2563EB] cursor-pointer">${post.Nxuri_Gm_Uid}</span>
-                        </div>
-                    </div>
-
-                    <!-- Region & Level -->
-                    <div class="w-full px-[12px] pt-[6px] pb-[8px] flex items-center justify-between">
-                        <div class="flex flex-col">
-                            <span class="text-[13px] font-bold text-[#64748B]">অঞ্চল</span>
-                            <span class="pt-[2px] text-[14px] text-[#0F172A]">${post.Nxuri_Gm_region}</span>
-                        </div>
-                        <div class="flex flex-col items-end">
-                            <span class="text-[13px] font-bold text-[#64748B]">লেভেল</span>
-                            <span class="pt-[2px] text-[15px] font-bold text-[#DC2626]">${post.Nxuri_Gm_Level}+</span>
-                        </div>
-                    </div>
-
-                    <!-- Post Status -->
-                    <div class="w-full px-[12px] pt-[6px] pb-[8px] flex items-center justify-between">
-                        <span class="text-[14px] font-bold text-[#475569]">পোস্ট স্ট্যাটাস</span>
-                        <div class="flex items-center">
-                            <span class="px-[7px] py-[3px] rounded-full bg-[#2563EB] text-[#FACC15] text-[12px] font-bold flex items-center">
-                                <span>যাচাইকৃত</span>
-                                <i class="fa-solid fa-circle-check ml-[4px] text-xs"></i>
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- button3 & button5 -->
-                    <div class="w-full h-[58px] px-[12px] pt-[8px] pb-[6px] flex items-center">
-                        <button type="button" data-role="buy-btn"
-                                class="flex-1 h-[44px] rounded-[20px] bg-[#304FFE] text-white text-[14px] font-bold cursor-pointer">
-                            কিনুন (${finalAmount} টাকা)
-                        </button>
-                        <div class="w-[10px]"></div>
-                        <button type="button" data-role="support-btn"
-                                class="flex-1 h-[44px] rounded-[20px] text-white text-[14px] font-bold cursor-pointer ${
-                                    post.Nxuri_Gm_support === "phone" ? "bg-[#1B5E20]" : "bg-[#E65100]"
-                                }">
-                            ${post.Nxuri_Gm_support === "phone" ? "কল করুন" : "চ্যাট করুন"}
-                        </button>
-                    </div>
-
-                    <div class="w-full h-[1px] mx-[12px] mt-[4px] w-auto bg-[#E2E8F0]"></div>
-
-                    <!-- Like Top Counter Row -->
-                    <div class="w-full px-[10px] pt-[8px] pb-[2px] flex items-center">
-                        <div class="flex-1"></div>
-                        <div class="flex-1"></div>
-                        <div class="flex-1 flex items-center justify-center">
-                            <span class="text-[11.5px] font-normal text-[#000000] whitespace-nowrap">
-                                ${formatCompactCount(likeCount)} লাইক পেয়েছে
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- View, Comment, Like Row -->
-                    <div class="w-full px-[10px] pt-[6px] pb-[8px] flex items-center space-x-2">
-                        <div class="flex-1 h-[38px] px-[8px] rounded-[14px] bg-gradient-to-r from-[#EFF6FF] to-[#DBEAFE] border border-[#BFDBFE] flex items-center justify-center">
-                            <span class="text-[13px]">👁️</span>
-                            <span class="ml-[5px] text-[12px] font-bold text-[#1D4ED8] truncate">${formatCompactCount(viewCount)} ভিউ</span>
-                        </div>
-
-                        <div data-role="comment-open"
-                             class="flex-1 h-[38px] px-[8px] rounded-[14px] bg-gradient-to-r from-[#F5F3FF] to-[#EDE9FE] border border-[#C4B5FD] flex items-center justify-center cursor-pointer">
-                            <span class="text-[14px]">💬</span>
-                            <span class="ml-[5px] text-[12px] font-bold text-[#6D28D9]">কমেন্ট</span>
-                            <span class="ml-[6px] h-[20px] px-[7px] rounded-full bg-gradient-to-b from-[#7C3AED] to-[#4F46E5] text-white text-[11px] font-bold flex items-center justify-center">
-                                ${formatCompactCount(commentsArr.length)}
-                            </span>
-                        </div>
-
-                        <div class="flex-1 flex justify-end">
-                            <div data-role="like-btn"
-                                 class="w-full h-[38px] px-[10px] rounded-[16px] flex items-center justify-center cursor-pointer ${
-                                     isLiked
-                                         ? "bg-gradient-to-r from-[#FF1E56] via-[#E11D48] to-[#9F1239] border-[2.5px] border-[#FFA8C5] like-glow-pulse"
-                                         : "bg-gradient-to-r from-[#FFF1F2] to-[#FFE4E6] border-[1.5px] border-[#FDA4AF]"
-                                 }">
-                                <span class="text-[14px]">👍</span>
-                                <span class="ml-[6px] text-[12px] font-bold whitespace-nowrap ${isLiked ? "text-white" : "text-[#9F1239]"}">
-                                    ${isLiked ? "লাইকড ★" : "লাইক"}
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Last Comment Card -->
-                    <div data-role="comment-open" class="w-full px-[12px] pt-[2px] pb-[12px] cursor-pointer">
-                        ${lastComment ? `
-                            <div class="p-[4px] rounded-[16px] bg-gradient-to-br from-[#FAF5FF] via-[#F8FAFC] to-[#EEF2FF] border border-[#D8B4FE] flex items-center">
-                                <div class="w-[4px] h-[38px] mr-[9px] rounded-full bg-gradient-to-b from-[#9333EA] via-[#EC4899] to-[#2563EB] shrink-0"></div>
-                                <img src="${lastComment.userAvatar || DEFAULT_AVATAR}" onerror="this.src='${DEFAULT_AVATAR}'"
-                                     class="w-[34px] h-[34px] rounded-full border border-[#8B5CF6] object-cover shrink-0 bg-white" />
-                                <div class="flex-1 ml-[9px] min-w-0">
-                                    <div class="flex items-center">
-                                        <span class="text-[12px] font-bold text-[#4C1D95] truncate">${lastComment.userName}</span>
-                                        ${sellerUid && sellerUid === lastComment.uid
-                                            ? `<span class="ml-[5px] px-[5.5px] py-[1.5px] rounded-full bg-[#D1FAE5] border border-[#6EE7B7] text-[#047857] text-[9.5px] font-bold">সেলার</span>`
-                                            : ""}
-                                        <span class="ml-[6px] px-[6px] py-[1px] rounded bg-[#EDE9FE] text-[#6D28D9] text-[10px] font-bold">সর্বশেষ কমেন্ট</span>
-                                    </div>
-                                    <div class="mt-[2px] text-[12px] line-clamp-2 ${sellerUid && sellerUid === lastComment.uid ? "text-[#065F46]" : "text-[#1E293B]"}">
-                                        ${lastComment.replyToName ? `@${lastComment.replyToName} — ${lastComment.comment}` : lastComment.comment}
-                                    </div>
-                                </div>
-                            </div>
-                        ` : `
-                            <div class="p-[4px] flex items-center">
-                                <span class="text-[12px] text-[#64748B]">কোনো কমেন্ট পাওয়া যায় নি।</span>
-                            </div>
-                        `}
-                    </div>
-                </div>
-            `;
-
-            // Bindings
-            card.querySelector('[data-role="copy-uid"]').onclick = () => {
-                navigator.clipboard?.writeText(post.Nxuri_Gm_Uid || "");
-                alert("আইডি কোড কপি হয়েছে");
-            };
-
-            card.querySelector('[data-role="video-btn"]').onclick = () => {
-                if (post.Nxuri_Gm_Video && post.Nxuri_Gm_Video.trim()) {
-                    window.open(post.Nxuri_Gm_Video.trim(), "_blank");
-                } else {
-                    alert("ভিডিও লিংক পাওয়া যায় নি");
-                }
-            };
-
-            card.querySelectorAll('[data-role="comment-open"]').forEach(el => {
-                el.onclick = () => openCommentsSheet(productKey, sellerUid);
-            });
-
-            const likeBtn = card.querySelector('[data-role="like-btn"]');
-            if (likeBtn) {
-                likeBtn.onclick = () => {
-                    const willLike = !state.likedPostKeys.has(productKey);
-                    if (willLike) {
-                        state.likedPostKeys.add(productKey);
-                        post.like = String((Number(post.like) || 0) + 1);
-                        playFldSound();
-                    } else {
-                        state.likedPostKeys.delete(productKey);
-                        post.like = String(Math.max(0, (Number(post.like) || 0) - 1));
-                    }
-                    renderRecyclerView(document.getElementById("edittext1").value.trim());
-                };
-            }
-
-            const followBtn = card.querySelector('[data-role="follow-btn"]');
-            if (followBtn) {
-                followBtn.onclick = () => {
-                    if (state.followingUids.has(sellerUid) && state.friendsUids.has(sellerUid)) return;
-                    if (state.followingUids.has(sellerUid)) {
-                        state.followingUids.delete(sellerUid);
-                        state.friendsUids.delete(sellerUid);
-                    } else {
-                        state.followingUids.add(sellerUid);
-                    }
-                    renderRecyclerView(document.getElementById("edittext1").value.trim());
-                };
-            }
-
-            card.querySelector('[data-role="profile-open"]').onclick = () => {
-                openProfileSheet(sellerUid, displayName, displayAvatar, badgeUrl);
-            };
-
-            card.querySelector('[data-role="buy-btn"]').onclick = () => {
-                if (state.setBYL !== "true") {
-                    alert("আপনি আইডি ক্রয় করতে পারবেন না");
-                    return;
-                }
-                document.getElementById("p1").src = post.Nxuri_Banner || DEFAULT_AVATAR;
-                openSheet("buy_note_sheet");
-
-                document.getElementById("buy_b1").onclick = () => closeSheet("buy_note_sheet");
-                document.getElementById("buy_b2").onclick = () => {
-                    const bal = Number(state.Mn) || 0;
-                    if (bal < finalAmount) {
-                        alert("আপনার অ্যাকাউন্টে পর্যাপ্ত পরিমাণ ব্যালেন্স নেই। আগে অ্যাডমানি করুন। তারপর আবার চেষ্টা করুন।");
-                        return;
-                    }
-                    state.Mn = String(Math.max(0, bal - finalAmount));
-                    state.setWbln = state.Mn;
-                    state.Total = String((Number(state.Total) || 0) + 1);
-                    state.posts = state.posts.filter(p => p.Key !== productKey);
-                    closeSheet("buy_note_sheet");
-                    renderRecyclerView(document.getElementById("edittext1").value.trim());
-                    alert("অর্ডার সম্পন্ন হয়েছে।");
-                };
-            };
-
-            card.querySelector('[data-role="support-btn"]').onclick = () => {
-                if (state.setCHT !== "true") {
-                    alert("সিস্টেম ব্লক");
-                    return;
-                }
-                if (post.Nxuri_Gm_support === "phone") {
-                    const ph = (post.Nxuri_Gm_phone || "").trim();
-                    if (!ph) {
-                        alert("যোগাযোগ নাম্বার পাওয়া যায় নি");
-                    } else {
-                        window.location.href = "tel:" + ph;
-                    }
-                } else {
-                    alert(`হাই, ${displayName} আমি আপনার গেম আইডি সম্পর্কে জানতে চাচ্ছি।`);
-                }
-            };
-
-            rv.appendChild(card);
-        });
-    }
-
-    function openProfileSheet(sellerUid, name, avatar, badgeUrl) {
-        const stats = state.userStats[sellerUid] || { followers: 0, likes: 0 };
-        document.getElementById("popupNameTv").textContent = name || "User";
-        const popAv = document.getElementById("popupAvatar");
-        popAv.src = avatar || DEFAULT_AVATAR;
-        popAv.onerror = () => { popAv.src = DEFAULT_AVATAR; };
-
-        const popBadge = document.getElementById("popupBadgeIv");
-        if (badgeUrl) {
-            popBadge.src = badgeUrl;
-            popBadge.classList.remove("hidden");
+        followBtn.style.display = "inline-flex";
+        followBtn.classList.remove("following", "friends");
+        if (isMutualFriends) {
+          followBtn.textContent = "ফ্রেন্ডস";
+          followBtn.classList.add("friends");
+        } else if (isFollowing) {
+          followBtn.textContent = "ফলোয়িং";
+          followBtn.classList.add("following");
         } else {
-            popBadge.classList.add("hidden");
+          followBtn.textContent = "+ ফলো";
         }
+      }
+      syncFollowBtn();
 
-        document.getElementById("folValTv").textContent = formatCompactCount(stats.followers);
-        document.getElementById("folExactTv").textContent = "মোট: " + stats.followers.toLocaleString("en-US");
-        document.getElementById("likeValTv").textContent = formatCompactCount(stats.likes);
-        document.getElementById("likeExactTv").textContent = "মোট: " + stats.likes.toLocaleString("en-US");
+      followBtn.addEventListener("click", () => {
+        if (isMutualFriends) return;
+        isFollowing = !isFollowing;
+        if (isFollowing) followingSet.add(sellerUid);
+        else followingSet.delete(sellerUid);
+        saveLocalStates();
+        syncFollowBtn();
+      });
 
-        const pBtn = document.getElementById("popupFollowBtn");
-        const isFollowing = state.followingUids.has(sellerUid);
-        const isFriend = state.friendsUids.has(sellerUid);
+      authorRow.appendChild(followBtn);
+      head.appendChild(avImg);
+      head.appendChild(authorRow);
+      card.appendChild(head);
 
-        if (!sellerUid || sellerUid === state.currentUser.uid) {
-            pBtn.classList.add("hidden");
-        } else {
-            pBtn.classList.remove("hidden");
-            if (isFollowing && isFriend) {
-                pBtn.textContent = "ফ্রেন্ডস";
-                pBtn.className = "w-full h-[48px] mt-4 rounded-[24px] bg-[#059669] text-white font-bold text-[14.5px]";
-            } else if (isFollowing) {
-                pBtn.textContent = "ফলোয়িং";
-                pBtn.className = "w-full h-[48px] mt-4 rounded-[24px] bg-[#0284C7] text-white font-bold text-[14.5px]";
-            } else {
-                pBtn.textContent = "ফলো";
-                pBtn.className = "w-full h-[48px] mt-4 rounded-[24px] bg-[#16A34A] text-white font-bold text-[14.5px]";
-            }
+      // Banner Image
+      const bannerWrap = document.createElement("div");
+      bannerWrap.className = "post-banner-wrap";
+      const bannerImg = document.createElement("img");
+      bannerImg.className = "post-banner-img";
+      bannerImg.src = post.Nxuri_Banner || DEFAULT_BANNER;
+      bannerImg.alt = post.Nxuri_Id_Title || "Banner";
+      bannerImg.onerror = () => { bannerImg.src = DEFAULT_BANNER; };
+      bannerWrap.appendChild(bannerImg);
+      card.appendChild(bannerWrap);
 
-            pBtn.onclick = () => {
-                if (state.followingUids.has(sellerUid) && state.friendsUids.has(sellerUid)) return;
-                if (state.followingUids.has(sellerUid)) {
-                    state.followingUids.delete(sellerUid);
-                    stats.followers = Math.max(0, stats.followers - 1);
-                } else {
-                    state.followingUids.add(sellerUid);
-                    stats.followers += 1;
-                }
-                renderRecyclerView(document.getElementById("edittext1").value.trim());
-                openProfileSheet(sellerUid, name, avatar, badgeUrl);
-            };
+      // Video Button
+      const vidBox = document.createElement("div");
+      vidBox.className = "video-btn-box";
+      const vidBtn = document.createElement("button");
+      vidBtn.type = "button";
+      vidBtn.className = "btn-video-grad";
+      vidBtn.textContent = "ভিডিও দেখুন";
+      vidBtn.addEventListener("click", () => {
+        const vUrl = post.Nxuri_Gm_Video ? String(post.Nxuri_Gm_Video).trim() : "";
+        if (!vUrl) {
+          showToast("ভিডিও লিংক পাওয়া যায় নি");
+          return;
         }
+        window.open(vUrl, "_blank", "noopener,noreferrer");
+      });
+      vidBox.appendChild(vidBtn);
+      card.appendChild(vidBox);
 
-        openSheet("profile_sheet");
+      // Title
+      const titleEl = document.createElement("div");
+      titleEl.className = "post-title-txt";
+      titleEl.textContent = post.Nxuri_Id_Title || "";
+      card.appendChild(titleEl);
+
+      // Information Section
+      const metaSec = document.createElement("div");
+      metaSec.className = "meta-section";
+
+      const row1 = document.createElement("div");
+      row1.className = "meta-row-2";
+      row1.innerHTML = `
+        <div>
+          <div class="meta-label">গেম নাম</div>
+          <div class="meta-val-dark">${escapeHtml(post.Nxuri_Gm_Catagory || "")}</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="meta-label">আইডি নাম</div>
+          <div class="meta-val-dark">${escapeHtml(post.Nxuri_Gm_Name || "")}</div>
+        </div>
+      `;
+      metaSec.appendChild(row1);
+
+      const row2 = document.createElement("div");
+      row2.className = "meta-row-2";
+      const strikeHtml = rawDiscount > 0 ? `<span class="price-strike">৳${Math.floor(rawPrice)}</span>` : "";
+      const idCodeText = String(post.Nxuri_Gm_Uid || "");
+      row2.innerHTML = `
+        <div>
+          <div class="meta-label">আইডি বিক্রয় মূল্য</div>
+          <div style="margin-top:3px;">
+            <span class="price-main">৳${finalAmount}</span>
+            ${strikeHtml}
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div class="meta-label">আইডি কোড</div>
+          <div class="uid-code-val" title="কপি করতে ক্লিক করুন">${escapeHtml(idCodeText)}</div>
+        </div>
+      `;
+      metaSec.appendChild(row2);
+
+      const uidClickable = row2.querySelector(".uid-code-val");
+      uidClickable.addEventListener("click", () => {
+        navigator.clipboard?.writeText(idCodeText).catch(() => {});
+        showToast("আইডি কোড কপি হয়েছে");
+      });
+
+      const row3 = document.createElement("div");
+      row3.className = "meta-row-2";
+      row3.style.marginBottom = "4px";
+      row3.innerHTML = `
+        <div>
+          <div class="meta-label">অঞ্চল</div>
+          <div class="meta-val-dark">${escapeHtml(post.Nxuri_Gm_region || "")}</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="meta-label">লেভেল</div>
+          <div class="level-val-txt">${escapeHtml(String(post.Nxuri_Gm_Level || ""))}+</div>
+        </div>
+      `;
+      metaSec.appendChild(row3);
+      card.appendChild(metaSec);
+
+      // Status Badge
+      const statusLine = document.createElement("div");
+      statusLine.className = "status-line";
+      const isOk = String(post.Nxuri_Status || "").trim() === "true";
+      statusLine.innerHTML = `
+        <span style="font-size:14px;font-weight:700;color:#475569;">পোস্ট স্ট্যাটাস</span>
+        ${isOk
+          ? `<span class="verified-pill">যাচাইকৃত ★</span>`
+          : `<span class="not-verified-pill">যাচাইকৃত নয় ✕</span>`
+        }
+      `;
+      card.appendChild(statusLine);
+
+      // Buy & Support Action Buttons
+      const actRow = document.createElement("div");
+      actRow.className = "action-btns-row";
+
+      const buyBtn = document.createElement("button");
+      buyBtn.type = "button";
+      buyBtn.className = "btn-buy-now";
+      buyBtn.textContent = `কিনুন (${finalAmount} টাকা)`;
+      buyBtn.addEventListener("click", () => openBuyBottomSheet(post, productKey, finalAmount));
+
+      const supportType = post.Nxuri_Gm_support ? String(post.Nxuri_Gm_support).trim() : "chat";
+      const supBtn = document.createElement("button");
+      supBtn.type = "button";
+      supBtn.className = "btn-support-act";
+      if (supportType === "phone") {
+        supBtn.style.background = "#1B5E20";
+        supBtn.textContent = "কল করুন";
+      } else {
+        supBtn.style.background = "#E65100";
+        supBtn.textContent = "চ্যাট করুন";
+      }
+      supBtn.addEventListener("click", () => handleSupport(supportType, post, sellerUid, displaySellerName));
+
+      actRow.appendChild(buyBtn);
+      actRow.appendChild(supBtn);
+      card.appendChild(actRow);
+
+      // Like count text
+      const likeTopEl = document.createElement("div");
+      likeTopEl.className = "like-count-top";
+      likeTopEl.textContent = `${formatCompactCount(likeCount)} লাইক পেয়েছে`;
+      card.appendChild(likeTopEl);
+
+      // Engagement Row (View, Comment, Like)
+      const engRow = document.createElement("div");
+      engRow.className = "engage-row";
+
+      const viewEl = document.createElement("div");
+      viewEl.className = "view-badge";
+      viewEl.textContent = `👁️ ${formatCompactCount(viewCount)} ভিউ`;
+
+      const cmtBtn = document.createElement("div");
+      cmtBtn.className = "comment-btn-box";
+      const cmtPill = document.createElement("span");
+      cmtPill.className = "comment-pill-num";
+      cmtPill.textContent = formatCompactCount(commentsArr.length);
+      cmtBtn.innerHTML = `<span>💬</span><span>কমেন্ট</span>`;
+      cmtBtn.appendChild(cmtPill);
+
+      const likeBtn = document.createElement("div");
+      likeBtn.className = "like-btn-box" + (hasLiked ? " liked" : "");
+      likeBtn.innerHTML = `<span>👍</span><span>${hasLiked ? "লাইকড ★" : "লাইক"}</span>`;
+
+      function syncLikeAndView() {
+        likeTopEl.textContent = `${formatCompactCount(likeCount)} লাইক পেয়েছে`;
+        viewEl.textContent = `👁️ ${formatCompactCount(viewCount)} ভিউ`;
+        likeBtn.classList.toggle("liked", hasLiked);
+        likeBtn.innerHTML = `<span>👍</span><span>${hasLiked ? "লাইকড ★" : "লাইক"}</span>`;
+        cmtPill.textContent = formatCompactCount(commentsArr.length);
+        post.like = String(likeCount);
+        post.view = String(viewCount);
+      }
+
+      likeBtn.addEventListener("click", () => {
+        if (!myUid) {
+          showToast("আগে লগইন করুন");
+          return;
+        }
+        hasLiked = !hasLiked;
+        likeCount = hasLiked ? (likeCount + 1) : Math.max(0, likeCount - 1);
+        if (hasLiked) likedSet.add(productKey);
+        else likedSet.delete(productKey);
+        saveLocalStates();
+        syncLikeAndView();
+      });
+
+      engRow.appendChild(viewEl);
+      engRow.appendChild(cmtBtn);
+      engRow.appendChild(likeBtn);
+      card.appendChild(engRow);
+
+      // Last Comment Box
+      const lastCmtWrap = document.createElement("div");
+      lastCmtWrap.className = "last-cmt-wrap";
+      const lastCmtCard = document.createElement("div");
+      lastCmtCard.className = "last-cmt-card";
+
+      function renderLastCommentPreview() {
+        cmtPill.textContent = formatCompactCount(commentsArr.length);
+        if (!commentsArr.length) {
+          lastCmtCard.innerHTML = `<div class="last-cmt-text" style="color:#64748B;">কোনো কমেন্ট পাওয়া যায় নি।</div>`;
+          return;
+        }
+        const last = commentsArr[commentsArr.length - 1];
+        const isBySeller = sellerUid && sellerUid === String(last.uid || "").trim();
+        const replyPrefix = last.replyToName ? `@${escapeHtml(last.replyToName)} — ` : "";
+
+        lastCmtCard.innerHTML = `
+          <div class="last-cmt-bar"></div>
+          <img class="last-cmt-av" src="${escapeHtml(last.userAvatar || DEFAULT_AVATAR)}" alt="Avatar" />
+          <div style="flex:1;min-width:0;">
+            <div class="last-cmt-user">
+              <span>${escapeHtml(last.userName || "ইউজার")}</span>
+              ${isBySeller ? `<span class="seller-pill">সেলার</span>` : ""}
+              <span class="last-cmt-tag">সর্বশেষ কমেন্ট</span>
+            </div>
+            <div class="last-cmt-text" style="color:${isBySeller ? "#065F46" : "#1E293B"};">${replyPrefix}${escapeHtml(last.comment || "")}</div>
+          </div>
+        `;
+      }
+      renderLastCommentPreview();
+
+      const openCmtHandler = () => openCommentsSheet(post, sellerUid, commentsArr, renderLastCommentPreview);
+      cmtBtn.addEventListener("click", openCmtHandler);
+      lastCmtCard.addEventListener("click", openCmtHandler);
+
+      lastCmtWrap.appendChild(lastCmtCard);
+      card.appendChild(lastCmtWrap);
+
+      return card;
     }
 
-    function openCommentsSheet(productKey, sellerUid) {
-        const listEl = document.getElementById("commentsScrollList");
-        const badgeEl = document.getElementById("sheetCountBadge");
-        const inputEl = document.getElementById("commentInput");
-        const sendBtn = document.getElementById("sendBtn");
-        const modeBanner = document.getElementById("modeBanner");
-        const modeLabel = document.getElementById("modeLabelTv");
-        const cancelModeBtn = document.getElementById("cancelModeTv");
+    function openCommentsSheet(post, sellerUid, commentsArr, onPreviewChange) {
+      openSheet((panel) => {
+        panel.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid #E2E8F0;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <strong style="font-size:16px;">কমেন্টসমূহ</strong>
+              <span id="sheetCmtBadge" style="background:linear-gradient(90deg,#7C3AED,#4F46E5);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;">${commentsArr.length}</span>
+            </div>
+            <button id="closeCmtBtn" type="button" style="border:none;background:#F1F5F9;padding:5px 10px;border-radius:8px;font-weight:700;cursor:pointer;">বন্ধ ✕</button>
+          </div>
+          <div id="cmtListBox" style="max-height:330px;overflow-y:auto;margin:10px 0;display:flex;flex-direction:column;gap:8px;"></div>
+          <div id="modeBanner" style="display:none;background:#EDE9FE;color:#5B21B6;padding:6px 10px;border-radius:12px;font-size:12px;font-weight:700;margin-bottom:6px;align-items:center;justify-content:space-between;">
+            <span id="modeBannerText"></span>
+            <button id="cancelModeBtn" type="button" style="border:none;background:none;color:#DC2626;font-weight:700;cursor:pointer;">বাতিল ✕</button>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input id="cmtInput" type="text" placeholder="একটি কমেন্ট লিখুন..." style="flex:1;padding:10px 12px;border:1px solid #CBD5E1;border-radius:16px;background:#F1F5F9;font-size:13.5px;outline:none;" />
+            <button id="cmtSendBtn" type="button" style="height:42px;padding:0 16px;border:none;border-radius:16px;background:linear-gradient(90deg,#7C3AED,#4F46E5);color:#fff;font-weight:700;cursor:pointer;">পাঠান</button>
+          </div>
+        `;
+
+        panel.querySelector("#closeCmtBtn").addEventListener("click", closeSheet);
 
         let replyToName = "";
         let replyToId = "";
         let editingId = "";
 
+        const listBox = panel.querySelector("#cmtListBox");
+        const modeBanner = panel.querySelector("#modeBanner");
+        const modeBannerText = panel.querySelector("#modeBannerText");
+        const cmtInput = panel.querySelector("#cmtInput");
+        const cmtSendBtn = panel.querySelector("#cmtSendBtn");
+        const badgeEl = panel.querySelector("#sheetCmtBadge");
+
         function resetMode() {
-            replyToName = "";
-            replyToId = "";
-            editingId = "";
-            modeBanner.classList.add("hidden");
-            modeBanner.classList.remove("flex");
-            inputEl.placeholder = "একটি কমেন্ট লিখুন...";
-            sendBtn.textContent = "পাঠান";
+          replyToName = "";
+          replyToId = "";
+          editingId = "";
+          modeBanner.style.display = "none";
+          cmtInput.placeholder = "একটি কমেন্ট লিখুন...";
+          cmtSendBtn.textContent = "পাঠান";
         }
 
-        function drawComments() {
-            const list = state.commentsByPost[productKey] || [];
-            badgeEl.textContent = formatCompactCount(list.length);
-            listEl.innerHTML = "";
+        panel.querySelector("#cancelModeBtn").addEventListener("click", () => {
+          cmtInput.value = "";
+          resetMode();
+        });
 
-            if (!list.length) {
-                listEl.innerHTML = `
-                    <div class="py-12 flex flex-col items-center justify-center text-center">
-                        <span class="text-[14px] font-bold text-[#64748B]">কোনো কমেন্ট পাওয়া যায় নি।</span>
-                        <span class="text-[12px] text-[#94A3B8] mt-1">নিচে লিখে প্রথম কমেন্টটি করুন!</span>
-                    </div>
-                `;
-                return;
-            }
+        function paintComments() {
+          badgeEl.textContent = String(commentsArr.length);
+          listBox.innerHTML = "";
+          if (!commentsArr.length) {
+            listBox.innerHTML = `<div style="text-align:center;padding:36px 12px;color:#64748B;font-size:13px;">কোনো কমেন্ট পাওয়া যায় নি। নিচে লিখে প্রথম কমেন্টটি করুন!</div>`;
+            return;
+          }
 
-            list.forEach(c => {
-                const isSeller = sellerUid && sellerUid === c.uid;
-                const isOwner = state.currentUser.uid === c.uid;
-                const row = document.createElement("div");
-                row.className = `mb-2 p-2.5 rounded-[14px] border flex items-start ${
-                    isSeller
-                        ? "bg-[#ECFDF5] border-[#6EE7B7]"
-                        : isOwner
-                            ? "bg-[#FAF5FF] border-[#D8B4FE]"
-                            : "bg-[#F8FAFC] border-[#E2E8F0]"
-                }`;
+          commentsArr.forEach((item) => {
+            const isSeller = sellerUid && sellerUid === String(item.uid || "").trim();
+            const isOwner = myUid && myUid === String(item.uid || "").trim();
+            const isReply = Boolean(item.replyToName);
 
-                row.innerHTML = `
-                    <img src="${c.userAvatar || DEFAULT_AVATAR}" onerror="this.src='${DEFAULT_AVATAR}'"
-                         class="w-[34px] h-[34px] rounded-full border border-[#8B5CF6] object-cover shrink-0 bg-white" />
-                    <div class="flex-1 ml-2 min-w-0">
-                        <div class="flex items-center flex-wrap">
-                            <span class="text-[13px] font-bold text-[#0F172A]">${c.userName}</span>
-                            ${isSeller ? `<span class="ml-1.5 px-1.5 py-0.5 rounded-full bg-[#D1FAE5] border border-[#6EE7B7] text-[#047857] text-[10px] font-bold">সেলার</span>` : ""}
-                            ${c.edited ? `<span class="ml-1.5 text-[10.5px] text-[#64748B]">• সম্পাদিত</span>` : ""}
-                        </div>
-                        ${c.replyToName ? `<div class="text-[10.5px] font-bold text-[#7C3AED] mt-0.5">↪ @${c.replyToName}-এর রিপ্লাই</div>` : ""}
-                        <div class="text-[13px] text-[#1E293B] mt-0.5">${c.comment}</div>
-                        <button type="button" data-reply class="text-[12px] font-bold text-[#6D28D9] mt-1 cursor-pointer">রিপ্লাই</button>
-                    </div>
-                    ${isOwner ? `
-                        <div class="flex flex-col space-y-1 ml-1">
-                            <button type="button" data-edit class="text-[11px] font-bold text-blue-600 px-1.5 py-0.5">এডিট</button>
-                            <button type="button" data-del class="text-[11px] font-bold text-red-600 px-1.5 py-0.5">ডিলিট</button>
-                        </div>
-                    ` : ""}
-                `;
+            const row = document.createElement("div");
+            row.style.cssText = `
+              margin-left:${isReply ? "22px" : "0px"};
+              background:${isSeller ? "#ECFDF5" : "#F8FAFC"};
+              border:1px solid ${isSeller ? "#6EE7B7" : "#E2E8F0"};
+              border-radius:14px;
+              padding:9px 10px;
+            `;
 
-                row.querySelector("[data-reply]")?.addEventListener("click", () => {
-                    editingId = "";
-                    replyToName = c.userName;
-                    replyToId = c.id;
-                    modeBanner.classList.remove("hidden");
-                    modeBanner.classList.add("flex");
-                    modeLabel.textContent = `${c.userName}-কে রিপ্লাই দিচ্ছেন`;
-                    inputEl.placeholder = `${c.userName}-এর রিপ্লাই লিখুন...`;
-                    sendBtn.textContent = "রিপ্লাই";
-                    inputEl.focus();
-                });
+            row.innerHTML = `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:12.5px;font-weight:700;color:#0F172A;">
+                  <span>${escapeHtml(item.userName || "ইউজার")}</span>
+                  ${isSeller ? `<span class="seller-pill">সেলার</span>` : ""}
+                  ${item.edited ? `<span style="font-size:10px;color:#64748B;font-weight:400;">• সম্পাদিত</span>` : ""}
+                </div>
+                ${isOwner ? `
+                  <div style="display:flex;gap:8px;font-size:11px;font-weight:700;">
+                    <button type="button" class="edit-cmt-btn" style="border:none;background:none;color:#2563EB;cursor:pointer;padding:0;">এডিট</button>
+                    <button type="button" class="del-cmt-btn" style="border:none;background:none;color:#DC2626;cursor:pointer;padding:0;">ডিলিট</button>
+                  </div>
+                ` : ""}
+              </div>
+              ${item.replyToName ? `<div style="font-size:11px;color:#7C3AED;font-weight:700;margin-top:2px;">↪ @${escapeHtml(item.replyToName)}-এর রিপ্লাই</div>` : ""}
+              <div style="font-size:13px;color:#1E293B;margin:3px 0 5px;">${escapeHtml(item.comment || "")}</div>
+              <button type="button" class="rep-cmt-btn" style="border:none;background:none;color:#6D28D9;font-size:11.5px;font-weight:700;cursor:pointer;padding:0;">রিপ্লাই</button>
+            `;
 
-                row.querySelector("[data-edit]")?.addEventListener("click", () => {
-                    replyToName = "";
-                    replyToId = "";
-                    editingId = c.id;
-                    modeBanner.classList.remove("hidden");
-                    modeBanner.classList.add("flex");
-                    modeLabel.textContent = "কমেন্ট এডিট করছেন";
-                    inputEl.placeholder = "নতুন কমেন্ট লিখুন...";
-                    sendBtn.textContent = "আপডেট";
-                    inputEl.value = c.comment;
-                    inputEl.focus();
-                });
-
-                row.querySelector("[data-del]")?.addEventListener("click", () => {
-                    state.commentsByPost[productKey] = (state.commentsByPost[productKey] || []).filter(item => item.id !== c.id);
-                    if (editingId === c.id) {
-                        inputEl.value = "";
-                        resetMode();
-                    }
-                    drawComments();
-                    renderRecyclerView(document.getElementById("edittext1").value.trim());
-                });
-
-                listEl.appendChild(row);
+            row.querySelector(".rep-cmt-btn").addEventListener("click", () => {
+              editingId = "";
+              replyToName = item.userName || "ইউজার";
+              replyToId = item.id || "";
+              modeBanner.style.display = "flex";
+              modeBannerText.textContent = `${replyToName}-কে রিপ্লাই দিচ্ছেন`;
+              cmtInput.placeholder = `${replyToName}-এর রিপ্লাই লিখুন...`;
+              cmtSendBtn.textContent = "রিপ্লাই";
+              cmtInput.focus();
             });
+
+            row.querySelector(".edit-cmt-btn")?.addEventListener("click", () => {
+              replyToName = "";
+              replyToId = "";
+              editingId = item.id;
+              modeBanner.style.display = "flex";
+              modeBannerText.textContent = "কমেন্ট এডিট করছেন";
+              cmtSendBtn.textContent = "আপডেট";
+              cmtInput.value = item.comment || "";
+              cmtInput.focus();
+            });
+
+            row.querySelector(".del-cmt-btn")?.addEventListener("click", () => {
+              const idx = commentsArr.findIndex((x) => x.id === item.id);
+              if (idx > -1) commentsArr.splice(idx, 1);
+              post.comments = commentsArr;
+              paintComments();
+              onPreviewChange();
+              showToast("কমেন্ট ডিলিট হয়েছে");
+            });
+
+            listBox.appendChild(row);
+          });
         }
 
-        cancelModeBtn.onclick = () => {
-            inputEl.value = "";
-            resetMode();
-        };
+        paintComments();
 
-        sendBtn.onclick = () => {
-            const val = (inputEl.value || "").trim();
-            if (!val) {
-                alert("কিছু লিখুন");
-                return;
+        cmtSendBtn.addEventListener("click", () => {
+          if (!myUid) {
+            showToast("আগে লগইন করুন");
+            return;
+          }
+          const txt = (cmtInput.value || "").trim();
+          if (!txt) {
+            showToast("কিছু লিখুন");
+            return;
+          }
+
+          if (editingId) {
+            const target = commentsArr.find((x) => x.id === editingId);
+            if (target) {
+              target.comment = txt;
+              target.edited = true;
             }
-            if (!state.commentsByPost[productKey]) state.commentsByPost[productKey] = [];
+          } else {
+            commentsArr.push({
+              id: "cmt_" + Date.now(),
+              uid: myUid,
+              userName: `${fn} ${ln}`.trim() || "ইউজার",
+              userAvatar: pro || DEFAULT_AVATAR,
+              userBadge: "",
+              comment: txt,
+              replyToName,
+              replyToId,
+              edited: false,
+              timestamp: Date.now()
+            });
+          }
 
-            if (editingId) {
-                const target = state.commentsByPost[productKey].find(item => item.id === editingId);
-                if (target) {
-                    target.comment = val;
-                    target.edited = true;
-                }
-            } else {
-                state.commentsByPost[productKey].push({
-                    id: "c_" + Date.now(),
-                    uid: state.currentUser.uid,
-                    userName: ((state.fn || "") + " " + (state.ln || "")).trim() || "ইউজার",
-                    userAvatar: state.pro || DEFAULT_AVATAR,
-                    userBadge: "",
-                    comment: val,
-                    replyToName,
-                    replyToId,
-                    edited: false,
-                    timestamp: Date.now()
-                });
-            }
-
-            inputEl.value = "";
-            resetMode();
-            drawComments();
-            renderRecyclerView(document.getElementById("edittext1").value.trim());
-            listEl.scrollTop = listEl.scrollHeight;
-        };
-
-        resetMode();
-        drawComments();
-        openSheet("comments_sheet");
+          post.comments = commentsArr;
+          cmtInput.value = "";
+          resetMode();
+          paintComments();
+          onPreviewChange();
+          listBox.scrollTop = listBox.scrollHeight;
+        });
+      });
     }
 
-    document.querySelectorAll(".sheet-backdrop").forEach(backdrop => {
-        backdrop.addEventListener("click", (e) => {
-            if (e.target === backdrop && backdrop.id !== "suspend_sheet" && backdrop.id !== "maint_sheet") {
-                backdrop.classList.remove("open");
-            }
+    function openSellerProfileSheet(post, sellerName, avatarSrc, badgeUrl) {
+      openSheet((panel) => {
+        const folNum = Math.max(0, parseInt(post.followers, 10) || 0);
+        const likeNum = Math.max(0, parseInt(post.like, 10) || 0);
+        panel.innerHTML = `
+          <div style="background:linear-gradient(135deg,#0F172A,#1E293B,#312E81);color:#fff;border-radius:24px;padding:20px;text-align:center;">
+            <img src="${escapeHtml(avatarSrc || DEFAULT_AVATAR)}" alt="Profile" style="width:82px;height:82px;border-radius:50%;border:3px solid #38BDF8;object-fit:cover;background:#fff;" />
+            <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;font-size:19px;font-weight:800;">
+              <span>${escapeHtml(sellerName || "User")}</span>
+              ${badgeUrl ? `<img src="${escapeHtml(badgeUrl)}" alt="Badge" style="width:19px;height:19px;" />` : ""}
+            </div>
+            <div style="display:inline-block;margin-top:6px;background:rgba(255,255,255,0.16);padding:4px 12px;border-radius:999px;font-size:10.5px;font-weight:700;">CREATOR PROFILE</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;">
+            <div style="background:#F0F9FF;border:1.5px solid #BAE6FD;border-radius:20px;padding:14px;text-align:center;">
+              <div style="font-size:12.5px;font-weight:700;color:#0369A1;">ফলোয়ার্স</div>
+              <div style="font-size:22px;font-weight:800;color:#0F172A;margin-top:4px;">${formatCompactCount(folNum)}</div>
+              <div style="font-size:10.5px;color:#64748B;">মোট: ${folNum.toLocaleString("en-US")}</div>
+            </div>
+            <div style="background:#FFF1F2;border:1.5px solid #FECDD3;border-radius:20px;padding:14px;text-align:center;">
+              <div style="font-size:12.5px;font-weight:700;color:#BE123C;">সর্বমোট লাইক</div>
+              <div style="font-size:22px;font-weight:800;color:#0F172A;margin-top:4px;">${formatCompactCount(likeNum)}</div>
+              <div style="font-size:10.5px;color:#64748B;">মোট: ${likeNum.toLocaleString("en-US")}</div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    // Buy Bottom Sheet (#by : Id_Buy_User_ibu Node Transaction)
+    function openBuyBottomSheet(post, productKey, finalAmount) {
+      const bannerSrc = post.Nxuri_Banner ? String(post.Nxuri_Banner).trim() : DEFAULT_BANNER;
+      openSheet((panel) => {
+        panel.innerHTML = `
+          <div style="background:#EEEEEE;border:2px solid #9E9E9E;border-radius:24px;padding:14px;">
+            <div style="text-align:center;font-size:16px;font-weight:800;color:#1B5E20;">গেম আইডি ক্রয় নিশ্চিতকরণ</div>
+            <div style="font-size:12.5px;color:#334155;margin-top:6px;line-height:1.5;">
+              • সেলার রেসপন্স না করলে সময় শেষে রিফান্ড পাবেন।<br/>
+              • বর্তমান ব্যালেন্স: <strong>৳${Number(Mn) || 0}</strong> | মূল্য: <strong>৳${finalAmount}</strong>
+            </div>
+            <div style="margin-top:12px;border-radius:14px;overflow:hidden;height:165px;background:#CBD5E1;">
+              <img src="${escapeHtml(bannerSrc)}" alt="Banner" style="width:100%;height:100%;object-fit:cover;display:block;" />
+            </div>
+            <div style="display:flex;gap:14px;margin-top:16px;">
+              <button id="b1" type="button" style="flex:1;height:44px;border:2px solid #FF0000;border-radius:20px;background:#FFFFFF;color:#FF0000;font-weight:700;cursor:pointer;">এখন নয়</button>
+              <button id="b2" type="button" style="flex:1;height:44px;border:none;border-radius:20px;background:#1B5E20;color:#FFFFFF;font-weight:700;cursor:pointer;">হ্যাঁ</button>
+            </div>
+          </div>
+        `;
+
+        const b1 = panel.querySelector("#b1");
+        const b2 = panel.querySelector("#b2");
+
+        b1.addEventListener("click", () => {
+          if (!isBuyingInProgress[0]) closeSheet();
         });
+
+        b2.addEventListener("click", () => {
+          if (isBuyingInProgress[0]) return;
+          if (!myUid) {
+            showToast("আগে লগইন করুন");
+            return;
+          }
+          if (setBYL !== "true") {
+            showToast("আপনি আইডি ক্রয় করতে পারবেন না");
+            return;
+          }
+          const curBal = parseFloat(Mn) || 0;
+          if (curBal < finalAmount) {
+            showToast("আপনার অ্যাকাউন্টে পর্যাপ্ত পরিমাণ ব্যালেন্স নেই। আগে অ্যাডমানি করুন।");
+            return;
+          }
+
+          isBuyingInProgress[0] = true;
+          b2.disabled = true;
+          b1.disabled = true;
+
+          Mn = String(Math.max(0, Math.floor(curBal - finalAmount)));
+          Total = String((parseInt(Total, 10) || 0) + 1);
+          _data = _data.filter((x) => x.Key !== productKey);
+          saveLocalStates();
+
+          isBuyingInProgress[0] = false;
+          closeSheet();
+          renderFeed();
+          showToast(`অর্ডার সফল হয়েছে! অবশিষ্ট ব্যালেন্স: ৳${Mn}`);
+        });
+      });
+    }
+
+    function handleSupport(supportType, post, sellerUid, sellerName) {
+      if (setCHT !== "true") {
+        showToast("সিস্টেম ব্লক");
+        return;
+      }
+      if (supportType === "phone") {
+        const ph = post.Nxuri_Gm_phone ? String(post.Nxuri_Gm_phone).trim() : "";
+        if (!ph) {
+          showToast("যোগাযোগ নাম্বার পাওয়া যায় নি");
+          return;
+        }
+        window.location.href = `tel:${ph}`;
+        return;
+      }
+      showToast(`হাই, ${sellerName || ""} আমি আপনার গেম আইডি সম্পর্কে জানতে চাচ্ছি।`);
+    }
+
+    document.querySelectorAll(".nav-tab-item").forEach((tabEl) => {
+      tabEl.addEventListener("click", () => {
+        document.querySelectorAll(".nav-tab-item").forEach((x) => x.classList.remove("active"));
+        tabEl.classList.add("active");
+        const tab = tabEl.dataset.tab;
+        if (tab === "home") renderFeed();
+        else if (tab === "wallet") showToast(`ওয়ালেট ব্যালেন্স: ৳${Mn}`);
+        else if (tab === "shop") showToast(`মোট কেনা আইডি: ${Total}`);
+        else if (tab === "account") showToast(`ইউজার: ${fn} ${ln}`);
+        else if (tab === "create") showToast("নতুন পোস্ট তৈরি করুন");
+      });
     });
 
-    onCreate();
-</script>
+    // --- Firebase Live Listeners (Matching your exact Sketchware Components) ---
+    if (db && fbDbMod) {
+      const { ref, onValue } = fbDbMod;
+
+      // 1. isabu_slider_img: home_screen_slider
+      onValue(ref(db, "isabu_slider_img"), (snap) => {
+        if (!snap.exists()) return;
+        const arr = [];
+        snap.forEach((ch) => {
+          if (ch.val() && typeof ch.val() === "object") arr.push(ch.val());
+        });
+        if (arr.length) {
+          sliderData = arr;
+          currentSlideIdx = 0;
+          renderSlider();
+        }
+      });
+
+      // 2. Sc: Home_Notice
+      onValue(ref(db, "Sc/Hm Notice"), (snap) => {
+        if (snap.exists() && snap.val() && snap.val().Notice != null) {
+          textview37.textContent = String(snap.val().Notice).trim();
+        }
+      });
+
+      // 3. Badge: Verified_Badge_73 (Handles 'V Badge' child key logic)
+      onValue(ref(db, "Badge/V Badge"), (snap) => {
+        if (!snap.exists() || !snap.val()) return;
+        const v = snap.val();
+        if (v.red) rd = String(v.red).trim();
+        if (v.green) gr = String(v.green).trim();
+        if (v.blue) bl = String(v.blue).trim();
+        renderFeed();
+      });
+
+      // 4. ibasu customer app (User Profile data: Nkm, Km, Pt, vb)
+      onValue(ref(db, "ibasu customer app"), (snap) => {
+        if (!snap.exists()) return;
+        snap.forEach((uSnap) => {
+          const k = uSnap.key ? uSnap.key.trim() : "";
+          const val = uSnap.val();
+          if (!k || !val || typeof val !== "object") return;
+          if (val["First Name"] != null) Nkm[k] = String(val["First Name"]).trim();
+          else if (val["Frist Name"] != null) Nkm[k] = String(val["Frist Name"]).trim();
+          if (val["Last Name"] != null) Km[k] = String(val["Last Name"]).trim();
+          if (val.Profile != null) Pt[k] = String(val.Profile).trim();
+          if (val["Verified Badge"] != null) vb[k] = String(val["Verified Badge"]).trim();
+        });
+        renderFeed();
+      });
+
+      // 5. Id: Nxuri_Publish (Post Data)
+      onValue(ref(db, "Nxuri_Publish"), (snap) => {
+        if (!snap.exists()) return;
+        const list = [];
+        snap.forEach((ch) => {
+          const v = ch.val();
+          if (v && typeof v === "object") list.push({ Key: ch.key, ...v });
+        });
+        if (list.length) {
+          _data = list;
+          renderFeed();
+        }
+      });
+    }
+
+    if (auth && fbAuthMod) {
+      fbAuthMod.onAuthStateChanged(auth, (u) => {
+        if (u && u.uid) {
+          myUid = u.uid.trim();
+          renderFeed();
+        }
+      });
+    }
+
+    renderSlider();
+    renderFeed();
+  </script>
 </body>
 </html>
