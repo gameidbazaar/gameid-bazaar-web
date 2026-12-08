@@ -748,11 +748,23 @@
       showToast(msg);
     }
 
+    function normalizeDeviceValue(rawVal) {
+      if (rawVal == null) return "";
+      let cleaned = String(rawVal)
+        .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "")
+        .trim();
+      const lower = cleaned.toLowerCase();
+      if (!cleaned || lower === "null" || lower === "none" || lower === "empty") {
+        return "";
+      }
+      return cleaned.slice(0, 128);
+    }
+
     function getOrCreateDeviceId() {
       const key = "gameid_bazaar_web_device_id";
       let existing = "";
       try {
-        existing = (localStorage.getItem(key) || "").trim();
+        existing = normalizeDeviceValue(localStorage.getItem(key));
       } catch (_) {}
       if (existing) return existing;
 
@@ -792,10 +804,7 @@
       let emailStr = rawEmailObj == null ? "" : String(rawEmailObj).trim();
       if (emailStr.toLowerCase() === "null") emailStr = "";
 
-      const rawDevObj = val["Device ID"] ?? val["Device_Id"];
-      let devStr = rawDevObj == null ? "" : String(rawDevObj).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "").trim();
-      if (devStr.toLowerCase() === "null") devStr = "";
-      if (devStr.length > 128) devStr = devStr.slice(0, 128);
+      const devStr = normalizeDeviceValue(val["Device ID"] ?? val["Device_Id"] ?? val.deviceId);
 
       const rawTypeObj = val["Account Type"];
       let typeStr = rawTypeObj == null ? "" : String(rawTypeObj).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "").trim();
@@ -1104,9 +1113,7 @@
         const userSnap = await get(ref(db, `${USER_DB_PATH}/${currentUid}`));
         if (userSnap.exists()) {
           const uVal = userSnap.val() || {};
-          const devObj = uVal["Device ID"] ?? uVal["Device_Id"];
-          if (devObj != null) dbDeviceId = String(devObj).trim();
-          if (dbDeviceId.toLowerCase() === "null") dbDeviceId = "";
+          dbDeviceId = normalizeDeviceValue(uVal["Device ID"] ?? uVal["Device_Id"] ?? uVal.deviceId);
 
           const pinObj = uVal["PIN"] ?? uVal["Pin"] ?? uVal["pin"];
           if (pinObj != null) dbPin = String(pinObj).trim();
@@ -1122,6 +1129,7 @@
         return;
       }
 
+      // ১. আগে থেকেই ভিন্ন কোনো Device ID সেট করা থাকলে লগইন আটকাবে
       if (dbDeviceId && safeDeviceId && dbDeviceId !== safeDeviceId) {
         setCustomLoading(false);
         try {
@@ -1135,18 +1143,31 @@
         return;
       }
 
+      // ২. Device ID ফাঁকা থাকলে আপডেট হবে; আগে থেকেই মিলে গেলে Device ID আর আপডেট হবে না
+      const shouldUpdateDeviceId = !dbDeviceId && Boolean(safeDeviceId);
+
       try {
         const ma = {
           "Device Model": safeModel,
           "Device Version": safeVersion
         };
-        if (!dbDeviceId && safeDeviceId) {
+
+        if (shouldUpdateDeviceId) {
           ma["Device ID"] = safeDeviceId;
         }
+
         if (dbAccountType) {
           ma["Account Type"] = dbAccountType;
         }
+
         await update(ref(db, `${USER_DB_PATH}/${currentUid}`), ma);
+
+        // পরের পেজগুলোতে (যেমন হোম বা পিন পেজ) session/device mismatch এড়াতে localStorage-এ সেভ রাখা
+        try {
+          const activeDeviceId = shouldUpdateDeviceId ? safeDeviceId : (dbDeviceId || safeDeviceId);
+          localStorage.setItem("gameid_bazaar_web_device_id", activeDeviceId);
+          localStorage.setItem("gameid_bazaar_last_uid", currentUid);
+        } catch (_) {}
       } catch (updErr) {
         setCustomLoading(false);
         showToast("ডিভাইস আপডেট পারমিশন এরর: " + (updErr?.message || "Permission denied"));
@@ -1165,7 +1186,7 @@
         if (generatedKey) {
           const lo = {
             Hold: "Login",
-            Number: "New Device Login",
+            Number: shouldUpdateDeviceId ? "New Device Bind Login" : "Device Login",
             TrxId: safeModel,
             Amount: formatNowDateTime(),
             Key: generatedKey,
