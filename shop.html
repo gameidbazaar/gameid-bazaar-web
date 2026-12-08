@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GameID Bazaar — Shop</title>
+  <title>GameID Bazaar — Shop History</title>
   <style>
     * {
       box-sizing: border-box;
@@ -52,7 +52,7 @@
       border-left-color: #f59e0b;
     }
 
-    /* SHOP ACTIVITY SHELL (#linear5_main) */
+    /* SHOP ACTIVITY MAIN SHELL (#linear5_main) */
     #linear5_main {
       width: 100%;
       max-width: 680px;
@@ -70,11 +70,11 @@
       }
     }
 
-    /* TOP HEADER */
+    /* TOP HEADER WITH SHOP HISTORY TITLE & NAVIGATION */
     .shop-top-bar {
       width: 100%;
       background: #FFFFFF;
-      padding: 8px 12px;
+      padding: 10px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -84,11 +84,29 @@
       top: 0;
       z-index: 20;
     }
-    #imageview39 {
-      width: 150px;
-      height: 42px;
-      object-fit: contain;
-      display: block;
+    .shop-header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .shop-back-btn {
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .shop-history-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: #0f172a;
+      white-space: nowrap;
     }
     #linear111 {
       display: flex;
@@ -105,6 +123,7 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     /* SWIPE REFRESH & LISTVIEW CONTAINER */
@@ -195,7 +214,7 @@
       color: #000000;
     }
 
-    /* ITEM CARD (#linear1) */
+    /* CUSTOM ITEM CARD (#linear1) */
     .shop-item-card {
       width: 100%;
       background: #FFFFFF;
@@ -511,7 +530,7 @@
       width: 100%;
       max-width: 680px;
       margin: 0 auto;
-      height: 65px;
+      height: 62px;
       background: #FFFFFF;
       border-top: 1px solid #e2e8f0;
       display: flex;
@@ -537,24 +556,19 @@
       justify-content: center;
       gap: 2px;
       cursor: pointer;
-      color: #000000;
+      color: #475569;
+      font-weight: 600;
     }
-    .bnav-tab.active .bnav-lbl {
+    .bnav-tab.active {
       color: #2563eb;
       font-weight: 800;
     }
-    .bnav-ico {
-      width: 24px;
-      height: 24px;
-      object-fit: contain;
-    }
     .bnav-lbl {
-      font-size: 10px;
-      color: #000000;
-      font-weight: 600;
+      font-size: 11px;
+      line-height: 1.1;
     }
     #linear114 {
-      flex: 0 0 60px;
+      flex: 0 0 58px;
       display: none;
       align-items: center;
       justify-content: center;
@@ -563,10 +577,19 @@
       display: flex;
     }
     #imageview43 {
-      width: 50px;
-      height: 50px;
-      object-fit: contain;
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 800;
+      border: none;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.28);
     }
 
     /* LOADING OVERLAY */
@@ -601,9 +624,12 @@
 
   <!-- SHOP ACTIVITY MAIN CONTAINER -->
   <div id="linear5_main">
-    <!-- Top Header -->
+    <!-- Top Header with Shop History Title & Navigation -->
     <div id="linear1" class="shop-top-bar">
-      <img id="imageview39" src="ic_bl.png" onerror="this.onerror=null;this.src='profile_user.png'" alt="GameID Bazaar" />
+      <div class="shop-header-left">
+        <button id="shop-back-btn" type="button" class="shop-back-btn">← হোম</button>
+        <h1 id="shop-history-title" class="shop-history-title">Shop History</h1>
+      </div>
       <div id="linear111">
         <button id="shop-refresh-btn" type="button" class="shop-refresh-btn">রিফ্রেশ</button>
       </div>
@@ -622,7 +648,7 @@
         <div id="empty">
           <div id="text">কোনো গেম আইডি ক্রয় করা হয় নি। আগে গেম আইডি ক্রয় করুন।</div>
           <div id="linear115">
-            <img id="imageview40" src="ic_ho.png" onerror="this.onerror=null;this.src='profile_user.png'" alt="" />
+            <span style="font-size:18px;">🛍️</span>
             <span id="textview1">গেম আইডি কিনুন</span>
           </div>
         </div>
@@ -634,26 +660,26 @@
     <!-- Bottom Navigation -->
     <div id="Navigation_bg">
       <button id="linear47" type="button" class="bnav-tab">
-        <img id="imageview36" class="bnav-ico" src="ic_hom.png" onerror="this.onerror=null;this.src='profile_user.png'" alt="" />
+        <span>🏠</span>
         <span id="textview32" class="bnav-lbl">হোম</span>
       </button>
 
       <button id="linear48" type="button" class="bnav-tab">
-        <img id="imageview33" class="bnav-ico" src="ic_bln.png" onerror="this.onerror=null;this.src='profile_user.png'" alt="" />
+        <span>💰</span>
         <span id="textview33" class="bnav-lbl">ওয়ালেট</span>
       </button>
 
       <div id="linear114">
-        <img id="imageview43" src="ic_b.png" onerror="this.onerror=null;this.src='profile_user.png'" alt="Upload" />
+        <button id="imageview43" type="button" title="আইডি আপলোড">+</button>
       </div>
 
       <button id="linear49" type="button" class="bnav-tab active">
-        <img id="imageview35" class="bnav-ico" src="ic_shp.png" onerror="this.onerror=null;this.src='profile_user.png'" alt="" />
+        <span>🛍️</span>
         <span id="textview34" class="bnav-lbl">শপ</span>
       </button>
 
       <button id="linear51" type="button" class="bnav-tab">
-        <img id="imageview37" class="bnav-ico" src="ic_acn.png" onerror="this.onerror=null;this.src='profile_user.png'" alt="" />
+        <span>👤</span>
         <span id="textview36" class="bnav-lbl">একাউন্ট</span>
       </button>
     </div>
@@ -699,6 +725,11 @@
       setPersistence(auth, browserSessionPersistence).catch(() => {});
     });
 
+    const DEFAULT_USER_AVATAR = "profile_user.png";
+    const LAST_UID_KEY = "gameid_bazaar_last_uid";
+    const LEGACY_UID_KEY = "active_auth_uid_v1";
+    const LOGGED_OUT_FLAG_KEY = "user_logged_out_v1";
+
     // --- Core Variables & Maps (Parity with ShopActivity & onBindCustomView) ---
     let seBaln = "0";
     let setWbln = "0";
@@ -715,6 +746,9 @@
     const Km = {};
     const activeCountdownTimers = new Map();
     const refundedOrderKeys = new Set();
+
+    let ordersRealtimeUnsub = null;
+    let ordersRealtimeAttached = false;
 
     const floatingToastEl = document.getElementById("floating-toast");
     const customLoadingEl = document.getElementById("custom-loading");
@@ -746,6 +780,26 @@
 
     function isConnectedNow() {
       return Boolean(navigator.onLine);
+    }
+
+    function getStoredUid() {
+      try {
+        if (localStorage.getItem(LOGGED_OUT_FLAG_KEY) === "1") return "";
+        return String(
+          localStorage.getItem(LAST_UID_KEY) ||
+          localStorage.getItem(LEGACY_UID_KEY) ||
+          ""
+        ).trim();
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function getActiveShopUid() {
+      if (auth.currentUser && auth.currentUser.uid) {
+        return String(auth.currentUser.uid).trim();
+      }
+      return getStoredUid();
     }
 
     function refreshClockVars() {
@@ -788,7 +842,7 @@
     }
 
     function parseCreatedMillis(dateStr, officeTimeStr) {
-      let createdMillis = -1L;
+      let createdMillis = -1;
       const dClean = String(dateStr || "").trim();
       const oClean = String(officeTimeStr || "").trim();
 
@@ -834,17 +888,17 @@
 
     function applyUserRecord(childKey, childValue) {
       if (!childValue || typeof childValue !== "object") return;
-      const currentUserShop = auth.currentUser;
+      const activeUid = getActiveShopUid();
       const cleanKey = childKey ? String(childKey).trim() : "";
 
-      if (currentUserShop && cleanKey && cleanKey === currentUserShop.uid.trim()) {
+      if (activeUid && cleanKey && cleanKey === activeUid) {
         seBaln = childValue["Balance"] != null ? String(childValue["Balance"]).trim() : "0";
         setWbln = childValue["Withraw Balance"] != null ? String(childValue["Withraw Balance"]).trim() : "0";
 
         const creatorObj = childValue["Creator"];
         const isCreator = typeof creatorObj === "boolean"
           ? creatorObj
-          : "true".equalsIgnoreCase ? false : String(creatorObj ?? "").trim().toLowerCase() === "true";
+          : String(creatorObj ?? "").trim().toLowerCase() === "true";
 
         if (linear114) {
           linear114.classList.toggle("visible", Boolean(isCreator));
@@ -876,8 +930,73 @@
       activeCountdownTimers.clear();
     }
 
+    function parseOrdersSnapshotToList(snapshot, targetUid) {
+      const nextList = [];
+      if (!snapshot || !snapshot.exists() || !targetUid) return nextList;
+      const cleanTarget = String(targetUid).trim();
+
+      snapshot.forEach((pushKeySnapshot) => {
+        const valObj = pushKeySnapshot.val();
+        if (!valObj || typeof valObj !== "object") return;
+        const buyerUid = String(
+          valObj["id Buyer"] ??
+          valObj["id_Buyer"] ??
+          valObj["buyerUid"] ??
+          valObj["buyer_uid"] ??
+          ""
+        ).trim();
+
+        if (buyerUid && buyerUid === cleanTarget) {
+          nextList.unshift({
+            ...valObj,
+            "id Buyer": buyerUid,
+            ky: String(valObj.ky || pushKeySnapshot.key || "").trim()
+          });
+        }
+      });
+
+      return nextList;
+    }
+
+    function attachOrdersRealtimeListener(uid) {
+      const cleanUid = String(uid || "").trim();
+      if (!cleanUid) {
+        id = [];
+        renderOrdersList();
+        return;
+      }
+
+      refreshClockVars();
+      const byRef = ref(db, "Id_Buy_User_ibu");
+
+      // Immediate snapshot fetch so data renders right away
+      get(byRef).then((snap) => {
+        if (snap && snap.exists()) {
+          id = parseOrdersSnapshotToList(snap, cleanUid);
+          renderOrdersList();
+        }
+      }).catch(() => {});
+
+      if (ordersRealtimeAttached && typeof ordersRealtimeUnsub === "function") return;
+      ordersRealtimeAttached = true;
+
+      ordersRealtimeUnsub = onValue(byRef, (snap) => {
+        const activeNow = getActiveShopUid();
+        if (!activeNow) {
+          id = [];
+          renderOrdersList();
+          return;
+        }
+        id = parseOrdersSnapshotToList(snap, activeNow);
+        renderOrdersList();
+      }, () => {
+        renderOrdersList();
+      });
+    }
+
     async function loadUserOrders(uid, showLoading = false) {
-      if (!uid) {
+      const cleanUid = String(uid || getActiveShopUid() || "").trim();
+      if (!cleanUid) {
         id = [];
         renderOrdersList();
         return;
@@ -888,24 +1007,7 @@
       const byRef = ref(db, "Id_Buy_User_ibu");
       try {
         const snapshot = await get(byRef);
-        const nextList = [];
-        if (snapshot && snapshot.exists()) {
-          snapshot.forEach((pushKeySnapshot) => {
-            if (pushKeySnapshot.hasChild("id Buyer")) {
-              const buyerUid = String(pushKeySnapshot.child("id Buyer").val() || "");
-              if (uid === buyerUid) {
-                const valObj = pushKeySnapshot.val();
-                if (valObj && typeof valObj === "object") {
-                  nextList.unshift({
-                    ...valObj,
-                    ky: valObj.ky || pushKeySnapshot.key
-                  });
-                }
-              }
-            }
-          });
-        }
-        id = nextList;
+        id = parseOrdersSnapshotToList(snapshot, cleanUid);
         renderOrdersList();
       } catch (_) {
         renderOrdersList();
@@ -918,17 +1020,18 @@
       clearActiveCountdowns();
       listview1.innerHTML = "";
 
-      const currentUserAuth = auth.currentUser;
-      if (!currentUserAuth) {
+      const currentUid = getActiveShopUid();
+      if (!currentUid) {
         listview1.style.display = "none";
         emptyEl.style.display = "flex";
         return;
       }
 
-      const currentUid = currentUserAuth.uid;
-      const validItems = (Array.isArray(id) ? id : []).filter(
-        (item) => item && item["id Buyer"] != null && currentUid === String(item["id Buyer"])
-      );
+      const validItems = (Array.isArray(id) ? id : []).filter((item) => {
+        if (!item || typeof item !== "object") return false;
+        const bUid = String(item["id Buyer"] ?? item["id_Buyer"] ?? "").trim();
+        return bUid === currentUid;
+      });
 
       if (validItems.length === 0) {
         listview1.style.display = "none";
@@ -949,7 +1052,7 @@
       const isBuyerActionBusy = [false];
       const orderKy = itemMap["ky"] != null ? String(itemMap["ky"]).trim() : "";
 
-      // ৩০ দিন অতিক্রম করলে ky দিয়ে Id_Buy_User_ibu নোড থেকে অটো ডিলিট চেক
+      // ৩০ দিন অতিক্রম করলে ky দিয়ে Id_Buy_User_ibu নোড থেকে অটো ডিলিট চেক (শুধুমাত্র বৈধ পুরনো তারিখ থাকলে)
       let isExpired30Days = false;
       const thirtyDaysMillis = 30 * 24 * 60 * 60 * 1000;
       const nowCurrentMillis = Date.now();
@@ -958,7 +1061,7 @@
       const officeTimeStr = itemMap["Office Time"] != null ? String(itemMap["Office Time"]).trim() : "";
       const createdMillis = parseCreatedMillis(dateStr, officeTimeStr);
 
-      if (createdMillis > 0 && (nowCurrentMillis - createdMillis) >= thirtyDaysMillis) {
+      if (createdMillis > 0 && createdMillis <= nowCurrentMillis && (nowCurrentMillis - createdMillis) >= thirtyDaysMillis) {
         isExpired30Days = true;
       }
 
@@ -978,7 +1081,7 @@
         <div id="vscroll1_${pos}" class="item-scroll">
           <div id="linear2_${pos}" class="item-header">
             <div class="avatar-box">
-              <img id="profile_${pos}" class="item-profile" src="profile_user.png" onerror="this.onerror=null;this.src='profile_user.png'" alt="" />
+              <img id="profile_${pos}" class="item-profile" src="${DEFAULT_USER_AVATAR}" onerror="this.onerror=null;this.src='${DEFAULT_USER_AVATAR}'" alt="" />
             </div>
             <div id="linear3_${pos}" class="item-user-meta">
               <span id="user_${pos}" class="item-user-name">User Name</span>
@@ -1006,28 +1109,28 @@
 
           <div id="linear_progress_main_${pos}" class="item-progress-main">
             <div class="step-col">
-              <img id="pending_${pos}" class="step-icon" src="ic_pnd.png" onerror="this.onerror=null;this.src='profile_user.png'" alt="" />
+              <img id="pending_${pos}" class="step-icon" src="ic_pnd.png" onerror="this.onerror=null;this.src='${DEFAULT_USER_AVATAR}'" alt="" />
               <div id="Time_${pos}" class="step-time"></div>
             </div>
             <div id="progress_linear_${pos}" class="step-line"></div>
             <div class="step-col">
-              <img id="progress_${pos}" class="step-icon" src="ic_prg.png" onerror="this.onerror=null;this.src='profile_user.png'" alt="" />
+              <img id="progress_${pos}" class="step-icon" src="ic_prg.png" onerror="this.onerror=null;this.src='${DEFAULT_USER_AVATAR}'" alt="" />
               <div id="Progress_time_${pos}" class="step-time"></div>
             </div>
             <div id="complete_linear_${pos}" class="step-line"></div>
             <div class="step-col">
-              <img id="complete_${pos}" class="step-icon" src="ic_cmp.png" onerror="this.onerror=null;this.src='profile_user.png'" alt="" />
+              <img id="complete_${pos}" class="step-icon" src="ic_cmp.png" onerror="this.onerror=null;this.src='${DEFAULT_USER_AVATAR}'" alt="" />
               <div id="Cmp_time_${pos}" class="step-time"></div>
             </div>
             <div id="money_send_linear_${pos}" class="step-line"></div>
             <div class="step-col">
-              <img id="money_send_${pos}" class="step-icon" src="ic_pmy.png" onerror="this.onerror=null;this.src='profile_user.png'" alt="" />
+              <img id="money_send_${pos}" class="step-icon" src="ic_pmy.png" onerror="this.onerror=null;this.src='${DEFAULT_USER_AVATAR}'" alt="" />
               <div id="Money_send_time_${pos}" class="step-time"></div>
             </div>
           </div>
 
           <div id="cardview1_${pos}" class="item-banner-card">
-            <img id="banner_${pos}" class="item-banner" src="idd.png" onerror="this.onerror=null;this.src='profile_user.png'" alt="" />
+            <img id="banner_${pos}" class="item-banner" src="idd.png" onerror="this.onerror=null;this.src='${DEFAULT_USER_AVATAR}'" alt="" />
           </div>
 
           <div id="title_${pos}" class="item-title">Free Fire 40 Level ID</div>
@@ -1205,7 +1308,6 @@
 
       const currentStatus = itemMap["Status"] != null ? String(itemMap["Status"]).trim() : "";
 
-      // Reset progress colors before applying status
       progress_linear.style.background = "#EEEEEE";
       complete_linear.style.background = "#EEEEEE";
       money_send_linear.style.background = "#EEEEEE";
@@ -1271,14 +1373,13 @@
         frame_layout1.style.display = "none";
       }
 
-      // --- ইউজারের নাম, প্রোফাইল ছবি ও ভেরিফাইড ব্যাজ সেট করা ---
       const itemUid = itemMap["Uid"] != null ? String(itemMap["Uid"]).trim() : "";
       verify.classList.remove("visible");
-      profile.src = "profile_user.png";
+      profile.src = DEFAULT_USER_AVATAR;
 
       const applyBadgeUrlToImg = (badgeCode) => {
         const b = String(badgeCode || "").trim();
-        if (!b || "false".equalsIgnoreCase ? false : (b.toLowerCase() === "false" || b.toLowerCase() === "null")) {
+        if (!b || b.toLowerCase() === "false" || b.toLowerCase() === "null") {
           verify.classList.remove("visible");
           return;
         }
@@ -1311,7 +1412,8 @@
 
         get(ref(db, `ibasu customer app/${itemUid}`)).then((uSnap) => {
           if (!uSnap || !uSnap.exists()) return;
-          let fN = uSnap.child("Frist Name").val() != null ? String(uSnap.child("Frist Name").val()).trim() : "";
+          let fN = (uSnap.child("First Name").val() ?? uSnap.child("Frist Name").val() ?? "");
+          fN = String(fN).trim();
           let lN = uSnap.child("Last Name").val() != null ? String(uSnap.child("Last Name").val()).trim() : "";
           if (fN.toLowerCase() === "null") fN = "";
           if (lN.toLowerCase() === "null") lN = "";
@@ -1327,7 +1429,7 @@
             Pt[itemUid] = pU;
             profile.src = pU;
           } else {
-            profile.src = "profile_user.png";
+            profile.src = DEFAULT_USER_AVATAR;
           }
 
           const bS = uSnap.child("Verified Badge").val() != null ? String(uSnap.child("Verified Badge").val()).trim() : "false";
@@ -1372,13 +1474,6 @@
         _Custom_Loading(true);
 
         try {
-          const connSnap = await get(ref(db, ".info/connected"));
-          const isOnline = connSnap && connSnap.val() === true;
-          if (!isConnectedNow() || !isOnline) {
-            showCustomToast("নেটওয়ার্ক সমস্যা হয়েছে", "error");
-            return;
-          }
-
           const params = new URLSearchParams({
             Uid: itemMap["Uid"] != null ? String(itemMap["Uid"]) : "",
             ky: itemMap["ky"] != null ? String(itemMap["ky"]) : "",
@@ -1393,7 +1488,7 @@
         }
       });
 
-      // --- ডাবল পেমেন্ট/রিফান্ড ঠেকাতে শুধু বর্তমান orderKy-এর জন্য নিরাপদ Transaction ---
+      // Safe refund transaction per orderKey
       const singleBuyerId = itemMap["id Buyer"] != null ? String(itemMap["id Buyer"]).trim() : "";
       const singleOrderKey = itemMap["ky"] != null ? String(itemMap["ky"]).trim() : "";
       const singleOrderStatus = itemMap["Status"] != null ? String(itemMap["Status"]).trim() : "";
@@ -1440,7 +1535,7 @@
         }).catch(() => {});
       }
 
-      // --- Expiry & Countdown Timer ---
+      // Expiry & Countdown Timer
       const expVal = itemMap["expiry"] != null ? String(itemMap["expiry"]).trim() : "";
       if (
         currentStatus !== "Money Send" &&
@@ -1578,9 +1673,9 @@
     async function triggerShopRefresh() {
       pullRefreshIndicator.classList.add("active");
       pullRefreshText.textContent = "রিফ্রেশ হচ্ছে...";
-      const u = auth.currentUser;
-      if (u && u.uid) {
-        await loadUserOrders(u.uid, false);
+      const cleanUid = getActiveShopUid();
+      if (cleanUid) {
+        await loadUserOrders(cleanUid, false);
       } else {
         renderOrdersList();
       }
@@ -1610,20 +1705,18 @@
       }, { passive: true });
     })();
 
-    document.getElementById("linear115").addEventListener("click", () => {
-      window.location.href = new URL("home.html", window.location.href).href;
-    });
+    function goHomePage(extraQuery = "") {
+      const target = extraQuery ? `home.html${extraQuery}` : "home.html";
+      window.location.href = new URL(target, window.location.href).href;
+    }
 
-    // Bottom Navigation Listeners
-    document.getElementById("linear47").addEventListener("click", () => {
-      window.location.href = new URL("home.html", window.location.href).href;
-    });
+    document.getElementById("linear115").addEventListener("click", () => goHomePage());
+    document.getElementById("shop-back-btn").addEventListener("click", () => goHomePage());
+    document.getElementById("linear47").addEventListener("click", () => goHomePage());
     document.getElementById("linear48").addEventListener("click", () => {
       window.location.href = new URL("wallet.html", window.location.href).href;
     });
-    document.getElementById("imageview43").addEventListener("click", () => {
-      window.location.href = new URL("home.html?upload=1", window.location.href).href;
-    });
+    document.getElementById("imageview43").addEventListener("click", () => goHomePage("?upload=1"));
     document.getElementById("linear49").addEventListener("click", () => {
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
@@ -1652,20 +1745,47 @@
       renderOrdersList();
     });
 
+    // Immediate boot check using stored UID so data loads even before auth callback resolves
+    const bootUid = getActiveShopUid();
+    if (bootUid) {
+      attachOrdersRealtimeListener(bootUid);
+      onValue(ref(db, `ibasu customer app/${bootUid}`), (snap) => {
+        if (snap && snap.exists()) {
+          applyUserRecord(bootUid, snap.val());
+          renderOrdersList();
+        }
+      });
+    } else {
+      renderOrdersList();
+    }
+
     onAuthStateChanged(auth, (user) => {
       if (user && user.uid) {
-        const uid = user.uid.trim();
+        const uid = String(user.uid).trim();
+        try {
+          localStorage.removeItem(LOGGED_OUT_FLAG_KEY);
+          localStorage.setItem(LAST_UID_KEY, uid);
+          localStorage.setItem(LEGACY_UID_KEY, uid);
+        } catch (_) {}
+
         onValue(ref(db, `ibasu customer app/${uid}`), (snap) => {
           if (snap && snap.exists()) {
             applyUserRecord(uid, snap.val());
             renderOrdersList();
           }
         });
-        loadUserOrders(uid, true);
+        attachOrdersRealtimeListener(uid);
+        loadUserOrders(uid, false);
       } else {
-        id = [];
-        if (linear114) linear114.classList.remove("visible");
-        renderOrdersList();
+        const fallbackUid = getActiveShopUid();
+        if (fallbackUid) {
+          attachOrdersRealtimeListener(fallbackUid);
+          loadUserOrders(fallbackUid, false);
+        } else {
+          id = [];
+          if (linear114) linear114.classList.remove("visible");
+          renderOrdersList();
+        }
       }
     });
   </script>
