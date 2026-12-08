@@ -620,6 +620,9 @@
       font-weight: 800;
       color: #0f172a;
     }
+    .sheet-title.center {
+      text-align: center;
+    }
     .up-card {
       background: #ffffff;
       border: 1px solid #e2e8f0;
@@ -1041,25 +1044,23 @@
   <!-- BUY CONFIRM MODAL -->
   <div id="buy-modal" class="modal-bg">
     <div class="sheet-panel">
-      <h3 class="sheet-title">গেম আইডি কেনা ও রিফান্ড নীতিমালা</h3>
+      <h3 class="sheet-title center">গেম আইডি কেনা ও রিফান্ড নীতিমালা</h3>
 
-      <div class="policy-box">
+      <div class="policy-box" style="max-height:none;">
         <ul>
-          <li>কেনার আগে গেম নাম, আইডি কোড, লেভেল ও বিবরণ যাচাই করে নিন; অর্ডার ও চ্যাট প্ল্যাটফর্মের ভেতরেই রাখুন।</li>
-          <li>আইডি না পেলে বা বর্ণনার সাথে বড় অমিল প্রমাণিত হলে ওয়ালেটে রিফান্ড পাবেন।</li>
-          <li>মন পরিবর্তনের কারণে বা আইডি গ্রহণের পর ক্রেতার অবহেলায় কোনো সমস্যা হলে রিফান্ড প্রযোজ্য নয়।</li>
-          <li>সমস্যা হলে অর্ডার আইডি ও প্রমাণসহ সাপোর্টে যোগাযোগ করুন।</li>
+          <li>সেলার রেসপন্স না করলে নির্ধারিত সময় শেষে অটো রিফান্ড পাবেন।</li>
+          <li>সময় শেষের ২৪ ঘণ্টায়ও রিফান্ড না পেলে সাপোর্টে যোগাযোগ করুন।</li>
+          <li>আইডি কেনার স্টেটমেন্ট ৩০ দিন পর অটো ডিলিট হয়ে যাবে।</li>
         </ul>
       </div>
 
-      <img id="buy-banner-img" src="profile_user.png" alt="" style="width:100%;height:155px;object-fit:cover;border-radius:14px;margin-bottom:10px;background:#0f172a;" />
-      <p id="buy-summary-text" style="font-size:13.5px;font-weight:700;color:#0f172a;margin:0 0 12px;line-height:1.5;"></p>
+      <img id="buy-banner-img" src="profile_user.png" alt="" style="width:100%;height:165px;object-fit:cover;border-radius:14px;margin-bottom:12px;background:#0f172a;" />
 
       <div style="display:flex;gap:10px;">
         <button id="buy-cancel-btn" type="button" class="btn-close-sheet" style="margin-top:0;flex:1;">এখন নয়</button>
         <button id="buy-confirm-btn" type="button" class="auth-submit" style="flex:1;">হ্যাঁ</button>
       </div>
-      <div id="buy-status-msg" style="margin-top:8px;font-size:12px;font-weight:700;color:#b91c1c;"></div>
+      <div id="buy-status-msg" style="margin-top:8px;font-size:12px;font-weight:700;color:#b91c1c;text-align:center;"></div>
     </div>
   </div>
 
@@ -2183,7 +2184,7 @@
       else if (lower.includes("green") && badgeAssets.green) imgUrl = badgeAssets.green;
       else if (b.startsWith("http")) imgUrl = b;
       if (imgUrl) {
-        return `<img class="badge-only-img" src="${esc(imgUrl)}" onerror="this.style.display='none'" alt="" /><span class="badge-only-mark">✓</span>`;
+        return `<img class="badge-only-img" src="${esc(imgUrl)}" onerror="this.outerHTML='<span class=\\'badge-only-mark\\'>✓</span>'" alt="" />`;
       }
       return `<span class="badge-only-mark">✓</span>`;
     }
@@ -2636,8 +2637,6 @@
       buyImg.onerror = () => { buyImg.onerror = null; buyImg.src = DEFAULT_USER_AVATAR; };
       buyImg.src = imgSrc;
       buyImg.style.display = "block";
-      document.getElementById("buy-summary-text").textContent =
-        `${post.Nxuri_Id_Title || "আইডি"} — মূল্য ৳${amount} (সেলার: ${sellerName})`;
       buyModal.classList.add("open");
     }
     document.getElementById("buy-cancel-btn").addEventListener("click", () => buyModal.classList.remove("open"));
