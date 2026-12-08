@@ -733,7 +733,6 @@
     const USER_META_CACHE_KEY = "gameid_bazaar_user_meta_v1";
     const BADGE_META_CACHE_KEY = "gameid_bazaar_badge_meta_v1";
 
-    // --- Core Variables & Maps ---
     let seBaln = "0";
     let setWbln = "0";
     let bl = "";
@@ -741,7 +740,7 @@
     let gr = "";
     let currentTime = 0;
     let LiveTime = "";
-    let id = []; // ListMap name = id
+    let id = [];
 
     const vb = {};
     const Pt = {};
@@ -1710,7 +1709,6 @@
         }
       });
 
-      // Safe refund transaction per orderKey
       const singleBuyerId = itemMap["id Buyer"] != null ? String(itemMap["id Buyer"]).trim() : "";
       const singleOrderKey = itemMap["ky"] != null ? String(itemMap["ky"]).trim() : "";
       const singleOrderStatus = itemMap["Status"] != null ? String(itemMap["Status"]).trim() : "";
@@ -1757,7 +1755,6 @@
         }).catch(() => {});
       }
 
-      // Expiry & Countdown Timer
       const expVal = itemMap["expiry"] != null ? String(itemMap["expiry"]).trim() : "";
       if (
         currentStatus !== "Money Send" &&
@@ -1840,12 +1837,10 @@
         }
       }
 
-      // Copy Listeners
       log_email.addEventListener("click", () => copyToClipboard(log_email.textContent, "ইমেইল কপি হয়েছে"));
       log_password.addEventListener("click", () => copyToClipboard(log_password.textContent, "পাসওয়ার্ড কপি হয়েছে"));
       log_backup.addEventListener("click", () => copyToClipboard(log_backup.textContent, "ব্যাকআপ কোড কপি হয়েছে"));
 
-      // Lottie <-> Credentials Toggle Animation
       log_linear.classList.remove("open");
       design.style.display = "flex";
       design.style.opacity = "1";
@@ -1891,7 +1886,6 @@
       return card;
     }
 
-    // --- Swipe Refresh & Button Listeners ---
     async function triggerShopRefresh() {
       pullRefreshIndicator.classList.add("active");
       pullRefreshText.textContent = "রিফ্রেশ হচ্ছে...";
@@ -1927,23 +1921,18 @@
       }, { passive: true });
     })();
 
-    function goHomePage(extraQuery = "") {
-      const target = extraQuery ? `home.html${extraQuery}` : "home.html";
-      window.location.href = new URL(target, window.location.href).href;
+    function navigateToPage(fileName) {
+      window.location.href = new URL(fileName, window.location.href).href;
     }
 
-    document.getElementById("linear115").addEventListener("click", () => goHomePage());
-    document.getElementById("shop-back-btn").addEventListener("click", () => goHomePage());
-    document.getElementById("linear47").addEventListener("click", () => goHomePage());
-    document.getElementById("linear48").addEventListener("click", () => {
-      window.location.href = new URL("wallet.html", window.location.href).href;
-    });
+    document.getElementById("linear115").addEventListener("click", () => navigateToPage("kajmaf838.html"));
+    document.getElementById("shop-back-btn").addEventListener("click", () => navigateToPage("kajmaf838.html"));
+    document.getElementById("linear47").addEventListener("click", () => navigateToPage("kajmaf838.html"));
+    document.getElementById("linear48").addEventListener("click", () => navigateToPage("wallet.html"));
     document.getElementById("linear49").addEventListener("click", () => {
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
-    document.getElementById("linear51").addEventListener("click", () => {
-      window.location.href = new URL("menu.html", window.location.href).href;
-    });
+    document.getElementById("linear51").addEventListener("click", () => navigateToPage("menu.html"));
 
     // --- Firebase Realtime Listeners ---
     onChildAdded(ref(db, "Verified_Badge_73"), (snap) => {
