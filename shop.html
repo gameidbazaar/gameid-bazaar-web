@@ -322,14 +322,40 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      min-width: 52px;
+      min-width: 56px;
       min-height: 45px;
     }
+    .step-icon-wrap {
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
     .step-icon {
-      width: 22px;
-      height: 22px;
+      width: 24px;
+      height: 24px;
       object-fit: contain;
       display: block;
+    }
+    .step-fallback-badge {
+      display: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #ffffff;
+      background: #94a3b8;
+    }
+    .step-fallback-badge.active-step {
+      background: #16a34a;
+    }
+    .step-fallback-badge.cancel-step {
+      background: #dc2626;
     }
     .step-time {
       margin-top: 4px;
@@ -342,7 +368,7 @@
     .step-line {
       flex: 1;
       height: 4px;
-      margin-top: 9px;
+      margin-top: 12px;
       background: #EEEEEE;
       border-radius: 30px;
     }
@@ -624,7 +650,7 @@
         <div id="empty">
           <div id="text">কোনো গেম আইডি ক্রয় করা হয় নি। আগে গেম আইডি ক্রয় করুন।</div>
           <div id="linear115">
-            <img id="imageview40" src="assets/ic_shop_bag.png" onerror="this.onerror=null;this.src='assets/profile_user.png'" alt="" />
+            <img id="imageview40" src="assets/ic_shop_bag.png" onerror="this.onerror=null;this.style.display='none'" alt="" />
             <span id="textview1">গেম আইডি কিনুন</span>
           </div>
         </div>
@@ -633,7 +659,7 @@
 
     <div id="textViewResult" style="display:none;">TextView</div>
 
-    <!-- Bottom Navigation (No ID Upload Button here) -->
+    <!-- Bottom Navigation -->
     <div id="Navigation_bg">
       <button id="linear47" type="button" class="bnav-tab">
         <span>🏠</span>
@@ -699,6 +725,7 @@
 
     const ASSET_BASE = "assets/";
     const DEFAULT_USER_AVATAR = `${ASSET_BASE}profile_user.png`;
+    const DEFAULT_BANNER_IMG = `${ASSET_BASE}idd.png`;
     const LAST_UID_KEY = "gameid_bazaar_last_uid";
     const LEGACY_UID_KEY = "active_auth_uid_v1";
     const LOGGED_OUT_FLAG_KEY = "user_logged_out_v1";
@@ -756,12 +783,29 @@
       return Boolean(navigator.onLine);
     }
 
-    function resolveAssetPath(rawNameOrPath) {
+    function resolveAssetPath(rawNameOrPath, fallbackPath = DEFAULT_USER_AVATAR) {
       const s = String(rawNameOrPath || "").trim();
-      if (!s) return DEFAULT_USER_AVATAR;
+      if (!s) return fallbackPath;
       if (/^(https?:\/\/|data:|blob:)/i.test(s)) return s;
       if (s.startsWith("assets/")) return s;
       return `${ASSET_BASE}${s.replace(/^\/+/, "")}`;
+    }
+
+    function setStepAssetIcon(imgEl, badgeEl, assetName, stateClass = "") {
+      if (!imgEl) return;
+      const targetSrc = resolveAssetPath(assetName, `${ASSET_BASE}ic_pnd.png`);
+      if (badgeEl) {
+        badgeEl.style.display = "none";
+        badgeEl.classList.remove("active-step", "cancel-step");
+        if (stateClass) badgeEl.classList.add(stateClass);
+      }
+      imgEl.style.display = "block";
+      imgEl.onerror = () => {
+        imgEl.onerror = null;
+        imgEl.style.display = "none";
+        if (badgeEl) badgeEl.style.display = "flex";
+      };
+      imgEl.src = targetSrc;
     }
 
     function getStoredUid() {
@@ -1009,7 +1053,6 @@
       refreshClockVars();
       const byRef = ref(db, "Id_Buy_User_ibu");
 
-      // Fast child listener for immediate item arrival
       ordersChildAddedUnsub = onChildAdded(byRef, (childSnap) => {
         const activeNow = getActiveShopUid();
         if (!activeNow || activeNow !== cleanUid) return;
@@ -1017,7 +1060,6 @@
         if (changed) renderOrdersList();
       });
 
-      // Full snapshot sync listener
       ordersRealtimeUnsub = onValue(byRef, (snap) => {
         const activeNow = getActiveShopUid();
         if (!activeNow) {
@@ -1094,7 +1136,6 @@
       const isBuyerActionBusy = [false];
       const orderKy = itemMap["ky"] != null ? String(itemMap["ky"]).trim() : "";
 
-      // ৩০ দিন অতিক্রম করলে ky দিয়ে Id_Buy_User_ibu নোড থেকে অটো ডিলিট চেক (শুধুমাত্র বৈধ পুরনো তারিখ থাকলে)
       let isExpired30Days = false;
       const thirtyDaysMillis = 30 * 24 * 60 * 60 * 1000;
       const nowCurrentMillis = Date.now();
@@ -1151,28 +1192,40 @@
 
           <div id="linear_progress_main_${pos}" class="item-progress-main">
             <div class="step-col">
-              <img id="pending_${pos}" class="step-icon" src="${ASSET_BASE}ic_pnd.png" onerror="this.onerror=null;this.src='${DEFAULT_USER_AVATAR}'" alt="" />
+              <div class="step-icon-wrap">
+                <img id="pending_${pos}" class="step-icon" src="${ASSET_BASE}ic_pnd.png" alt="" />
+                <span id="pending_badge_${pos}" class="step-fallback-badge active-step">1</span>
+              </div>
               <div id="Time_${pos}" class="step-time"></div>
             </div>
             <div id="progress_linear_${pos}" class="step-line"></div>
             <div class="step-col">
-              <img id="progress_${pos}" class="step-icon" src="${ASSET_BASE}ic_prg.png" onerror="this.onerror=null;this.src='${DEFAULT_USER_AVATAR}'" alt="" />
+              <div class="step-icon-wrap">
+                <img id="progress_${pos}" class="step-icon" src="${ASSET_BASE}ic_prg.png" alt="" />
+                <span id="progress_badge_${pos}" class="step-fallback-badge">2</span>
+              </div>
               <div id="Progress_time_${pos}" class="step-time"></div>
             </div>
             <div id="complete_linear_${pos}" class="step-line"></div>
             <div class="step-col">
-              <img id="complete_${pos}" class="step-icon" src="${ASSET_BASE}ic_cmp.png" onerror="this.onerror=null;this.src='${DEFAULT_USER_AVATAR}'" alt="" />
+              <div class="step-icon-wrap">
+                <img id="complete_${pos}" class="step-icon" src="${ASSET_BASE}ic_cmp.png" alt="" />
+                <span id="complete_badge_${pos}" class="step-fallback-badge">3</span>
+              </div>
               <div id="Cmp_time_${pos}" class="step-time"></div>
             </div>
             <div id="money_send_linear_${pos}" class="step-line"></div>
             <div class="step-col">
-              <img id="money_send_${pos}" class="step-icon" src="${ASSET_BASE}ic_pmy.png" onerror="this.onerror=null;this.src='${DEFAULT_USER_AVATAR}'" alt="" />
+              <div class="step-icon-wrap">
+                <img id="money_send_${pos}" class="step-icon" src="${ASSET_BASE}ic_pmy.png" alt="" />
+                <span id="money_send_badge_${pos}" class="step-fallback-badge">4</span>
+              </div>
               <div id="Money_send_time_${pos}" class="step-time"></div>
             </div>
           </div>
 
           <div id="cardview1_${pos}" class="item-banner-card">
-            <img id="banner_${pos}" class="item-banner" src="${ASSET_BASE}idd.png" onerror="this.onerror=null;this.src='${DEFAULT_USER_AVATAR}'" alt="" />
+            <img id="banner_${pos}" class="item-banner" src="${DEFAULT_BANNER_IMG}" onerror="this.onerror=null;this.src='${DEFAULT_BANNER_IMG}'" alt="" />
           </div>
 
           <div id="title_${pos}" class="item-title">Free Fire 40 Level ID</div>
@@ -1257,6 +1310,10 @@
       const progress = card.querySelector(`#progress_${pos}`);
       const complete = card.querySelector(`#complete_${pos}`);
       const money_send = card.querySelector(`#money_send_${pos}`);
+      const pending_badge = card.querySelector(`#pending_badge_${pos}`);
+      const progress_badge = card.querySelector(`#progress_badge_${pos}`);
+      const complete_badge = card.querySelector(`#complete_badge_${pos}`);
+      const money_send_badge = card.querySelector(`#money_send_badge_${pos}`);
       const progress_linear = card.querySelector(`#progress_linear_${pos}`);
       const complete_linear = card.querySelector(`#complete_linear_${pos}`);
       const money_send_linear = card.querySelector(`#money_send_linear_${pos}`);
@@ -1278,7 +1335,6 @@
       const lottie1 = card.querySelector(`#lottie1_${pos}`);
       const log_linear = card.querySelector(`#log_linear_${pos}`);
       const log_account = card.querySelector(`#log_account_${pos}`);
-      const em_body = card.querySelector(`#em_body_${pos}`);
       const log_email = card.querySelector(`#log_email_${pos}`);
       const pass_body = card.querySelector(`#pass_body_${pos}`);
       const log_password = card.querySelector(`#log_password_${pos}`);
@@ -1288,7 +1344,7 @@
       const button4 = card.querySelector(`#button4_${pos}`);
 
       const bannerUrl = itemMap["id Banner"] != null ? String(itemMap["id Banner"]).trim() : "";
-      banner.src = bannerUrl ? resolveAssetPath(bannerUrl) : `${ASSET_BASE}idd.png`;
+      banner.src = bannerUrl ? resolveAssetPath(bannerUrl, DEFAULT_BANNER_IMG) : DEFAULT_BANNER_IMG;
       title.textContent = itemMap["id Title"] != null ? String(itemMap["id Title"]) : "";
       bibhag.textContent = itemMap["id Category"] != null ? String(itemMap["id Category"]) : "";
       name.textContent = itemMap["id Name"] != null ? String(itemMap["id Name"]) : "";
@@ -1354,30 +1410,36 @@
       complete_linear.style.background = "#EEEEEE";
       money_send_linear.style.background = "#EEEEEE";
 
+      // Reset all step icons to their own dedicated status assets (never profile_user.png)
+      setStepAssetIcon(pending, pending_badge, "ic_pnd.png", "active-step");
+      setStepAssetIcon(progress, progress_badge, "ic_prg.png", "");
+      setStepAssetIcon(complete, complete_badge, "ic_cmp.png", "");
+      setStepAssetIcon(money_send, money_send_badge, "ic_pmy.png", "");
+
       if (currentStatus === "Pending") {
-        pending.src = `${ASSET_BASE}ic_pnd.png`;
-        progress.src = `${ASSET_BASE}ic_prg.png`;
-        complete.src = `${ASSET_BASE}ic_cmp.png`;
-        money_send.src = `${ASSET_BASE}ic_pmy.png`;
+        setStepAssetIcon(pending, pending_badge, "ic_pnd.png", "active-step");
+        setStepAssetIcon(progress, progress_badge, "ic_prg.png", "");
+        setStepAssetIcon(complete, complete_badge, "ic_cmp.png", "");
+        setStepAssetIcon(money_send, money_send_badge, "ic_pmy.png", "");
         new_btn_linear.style.display = "none";
         plan_body.style.display = "flex";
         frame_layout1.style.display = "none";
       } else if (currentStatus === "Progress") {
         progress_linear.style.background = "#2E7D32";
-        pending.src = `${ASSET_BASE}ic_pnd.png`;
-        progress.src = `${ASSET_BASE}ic_prb.png`;
-        complete.src = `${ASSET_BASE}ic_cmp.png`;
-        money_send.src = `${ASSET_BASE}ic_pmy.png`;
+        setStepAssetIcon(pending, pending_badge, "ic_pnd.png", "active-step");
+        setStepAssetIcon(progress, progress_badge, "ic_prb.png", "active-step");
+        setStepAssetIcon(complete, complete_badge, "ic_cmp.png", "");
+        setStepAssetIcon(money_send, money_send_badge, "ic_pmy.png", "");
         new_btn_linear.style.display = "none";
         plan_body.style.display = "none";
         frame_layout1.style.display = "none";
       } else if (currentStatus === "Complete") {
         progress_linear.style.background = "#2E7D32";
         complete_linear.style.background = "#2E7D32";
-        pending.src = `${ASSET_BASE}ic_pnd.png`;
-        progress.src = `${ASSET_BASE}ic_prb.png`;
-        complete.src = `${ASSET_BASE}ic_dne.png`;
-        money_send.src = `${ASSET_BASE}ic_pmy.png`;
+        setStepAssetIcon(pending, pending_badge, "ic_pnd.png", "active-step");
+        setStepAssetIcon(progress, progress_badge, "ic_prb.png", "active-step");
+        setStepAssetIcon(complete, complete_badge, "ic_dne.png", "active-step");
+        setStepAssetIcon(money_send, money_send_badge, "ic_pmy.png", "");
         new_btn_linear.style.display = "block";
         plan_body.style.display = "none";
         if (idEmailVal) frame_layout1.style.display = "block";
@@ -1385,20 +1447,20 @@
         progress_linear.style.background = "#2E7D32";
         complete_linear.style.background = "#2E7D32";
         money_send_linear.style.background = "#2E7D32";
-        pending.src = `${ASSET_BASE}ic_pnd.png`;
-        progress.src = `${ASSET_BASE}ic_prb.png`;
-        complete.src = `${ASSET_BASE}ic_dne.png`;
-        money_send.src = `${ASSET_BASE}ic_pam.png`;
+        setStepAssetIcon(pending, pending_badge, "ic_pnd.png", "active-step");
+        setStepAssetIcon(progress, progress_badge, "ic_prb.png", "active-step");
+        setStepAssetIcon(complete, complete_badge, "ic_dne.png", "active-step");
+        setStepAssetIcon(money_send, money_send_badge, "ic_pam.png", "active-step");
         new_btn_linear.style.display = "none";
         plan_body.style.display = "none";
         if (idEmailVal) frame_layout1.style.display = "block";
       } else if (currentStatus === "Cancel") {
         progress_linear.style.background = "#2E7D32";
         complete_linear.style.background = "#D50000";
-        pending.src = `${ASSET_BASE}ic_pnd.png`;
-        progress.src = `${ASSET_BASE}ic_prb.png`;
-        complete.src = `${ASSET_BASE}ic_bto.png`;
-        money_send.src = `${ASSET_BASE}ic_pmy.png`;
+        setStepAssetIcon(pending, pending_badge, "ic_pnd.png", "active-step");
+        setStepAssetIcon(progress, progress_badge, "ic_prb.png", "active-step");
+        setStepAssetIcon(complete, complete_badge, "ic_bto.png", "cancel-step");
+        setStepAssetIcon(money_send, money_send_badge, "ic_pmy.png", "");
         new_btn_linear.style.display = "none";
         plan_body.style.display = "none";
         frame_layout1.style.display = "none";
@@ -1406,10 +1468,10 @@
         progress_linear.style.background = "#2E7D32";
         complete_linear.style.background = "#2E7D32";
         money_send_linear.style.background = "#D50000";
-        pending.src = `${ASSET_BASE}ic_pnd.png`;
-        progress.src = `${ASSET_BASE}ic_prb.png`;
-        complete.src = `${ASSET_BASE}ic_dne.png`;
-        money_send.src = `${ASSET_BASE}ic_jesn.png`;
+        setStepAssetIcon(pending, pending_badge, "ic_pnd.png", "active-step");
+        setStepAssetIcon(progress, progress_badge, "ic_prb.png", "active-step");
+        setStepAssetIcon(complete, complete_badge, "ic_dne.png", "active-step");
+        setStepAssetIcon(money_send, money_send_badge, "ic_jesn.png", "cancel-step");
         new_btn_linear.style.display = "none";
         plan_body.style.display = "none";
         frame_layout1.style.display = "none";
@@ -1431,7 +1493,7 @@
         else if (b.toLowerCase() === "blue") bLink = bl || `${ASSET_BASE}ic_badge_blue.png`;
 
         if (bLink && bLink.trim() && bLink.trim().toLowerCase() !== "null") {
-          verify.src = resolveAssetPath(bLink.trim());
+          verify.src = resolveAssetPath(bLink.trim(), "");
           verify.classList.add("visible");
         } else {
           verify.classList.remove("visible");
@@ -1447,7 +1509,7 @@
         if (mFullName) user.textContent = mFullName;
 
         const mProf = Pt[itemUid] != null ? String(Pt[itemUid]).trim() : "";
-        if (mProf && mProf.toLowerCase() !== "null") profile.src = resolveAssetPath(mProf);
+        if (mProf && mProf.toLowerCase() !== "null") profile.src = resolveAssetPath(mProf, DEFAULT_USER_AVATAR);
 
         const mBadge = vb[itemUid] != null ? String(vb[itemUid]).trim() : "";
         applyBadgeUrlToImg(mBadge);
@@ -1469,7 +1531,7 @@
           const pU = uSnap.child("Profile").val() != null ? String(uSnap.child("Profile").val()).trim() : "";
           if (pU && pU.toLowerCase() !== "null") {
             Pt[itemUid] = pU;
-            profile.src = resolveAssetPath(pU);
+            profile.src = resolveAssetPath(pU, DEFAULT_USER_AVATAR);
           } else {
             profile.src = DEFAULT_USER_AVATAR;
           }
@@ -1786,7 +1848,6 @@
       renderOrdersList();
     });
 
-    // Instant boot load from cache + immediate Firebase listener attachment
     const bootUid = getActiveShopUid();
     if (bootUid) {
       const cached = readCachedOrders(bootUid);
