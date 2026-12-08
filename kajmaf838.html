@@ -352,6 +352,17 @@
       font-weight: 800;
       flex-shrink: 0;
     }
+    .seller-pill {
+      display: inline-flex;
+      align-items: center;
+      background: #d1fae5;
+      border: 1px solid #6ee7b7;
+      color: #047857;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
     .follow-btn {
       padding: 5px 11px;
       border-radius: 999px;
@@ -878,33 +889,45 @@
       margin-bottom: 5px;
     }
     .cmt-list {
-      max-height: 300px;
+      max-height: 320px;
       overflow-y: auto;
       margin-bottom: 10px;
     }
     .cmt-item {
       background: #f8fafc;
       border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 8px 10px;
-      margin-bottom: 7px;
+      border-radius: 14px;
+      padding: 9px 10px;
+      margin-bottom: 8px;
       font-size: 12.5px;
     }
+    .cmt-item.seller {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+    }
     .cmt-item.reply {
-      margin-left: 20px;
+      margin-left: 24px;
       background: #f5f3ff;
       border-color: #ddd6fe;
+    }
+    .cmt-item.reply.seller {
+      background: #f2fdf9;
+      border-color: #a7f3d0;
     }
     .cmt-author {
       font-weight: 700;
       color: #0f172a;
       margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
     }
     .cmt-actions {
       display: flex;
       gap: 12px;
-      margin-top: 4px;
-      font-size: 11px;
+      margin-top: 5px;
+      font-size: 11.5px;
       font-weight: 700;
       color: #6d28d9;
     }
@@ -1591,83 +1614,83 @@
       try { const beacon = new Image(); beacon.src = url; } catch (_) {}
     }
 
-    // --- Support WhatsApp Link Handler ---
-    let helpWhatsappLink = "";
+    // --- Support DB (sn : support_id -> if (_childKey.equals("help")) help = _childValue.get("WhatsApp").toString()) ---
+    let help = "";
     try {
       const cachedSup = getHomeCache().supportWhatsapp;
-      if (cachedSup) helpWhatsappLink = String(cachedSup).trim();
+      if (cachedSup) help = String(cachedSup).trim();
     } catch (_) {}
 
-    function extractHelpValue(raw) {
-      if (raw == null) return "";
-      if (typeof raw === "string" || typeof raw === "number") {
-        const s = String(raw).trim();
+    function extractWhatsAppFromChildValue(_childValue) {
+      if (_childValue == null) return "";
+      if (typeof _childValue === "string" || typeof _childValue === "number") {
+        const s = String(_childValue).trim();
         return s && s.toLowerCase() !== "null" && s.toLowerCase() !== "undefined" ? s : "";
       }
-      if (typeof raw === "object") {
-        const candidates = [
-          raw.WhatsApp, raw.whatsapp, raw.Help, raw.help,
-          raw.link, raw.Link, raw.url, raw.URL, raw.number, raw.Number
-        ];
-        for (const c of candidates) {
-          const found = extractHelpValue(c);
-          if (found) return found;
+      if (typeof _childValue === "object") {
+        if (_childValue.WhatsApp !== undefined && _childValue.WhatsApp !== null) {
+          const w = String(_childValue.WhatsApp).trim();
+          if (w && w.toLowerCase() !== "null") return w;
         }
-        for (const v of Object.values(raw)) {
-          const found = extractHelpValue(v);
+        if (_childValue.whatsapp !== undefined && _childValue.whatsapp !== null) {
+          const w = String(_childValue.whatsapp).trim();
+          if (w && w.toLowerCase() !== "null") return w;
+        }
+        for (const v of Object.values(_childValue)) {
+          const found = extractWhatsAppFromChildValue(v);
           if (found) return found;
         }
       }
       return "";
     }
 
-    function applySupportIdChild(childKey, childVal) {
-      const k = String(childKey || "").trim().toLowerCase();
-      if (k === "help") {
-        const extracted = extractHelpValue(childVal);
-        if (extracted) {
-          helpWhatsappLink = extracted;
-          saveHomeCache({ supportWhatsapp: extracted });
-        }
-      } else if (childVal && typeof childVal === "object") {
-        const extracted = extractHelpValue(childVal);
-        if (extracted) {
-          helpWhatsappLink = extracted;
-          saveHomeCache({ supportWhatsapp: extracted });
+    function handleSupportIdOnChildAdded(_childKey, _childValue) {
+      const keyStr = String(_childKey || "").trim();
+      if (keyStr === "help" || keyStr.toLowerCase() === "help") {
+        const waVal = extractWhatsAppFromChildValue(_childValue);
+        if (waVal) {
+          help = waVal;
+          saveHomeCache({ supportWhatsapp: help });
         }
       }
     }
 
+    function normalizeWhatsAppTarget(rawValue) {
+      let raw = String(rawValue || "").trim();
+      if (!raw) return "";
+      const cleanedPhone = raw.replace(/[\s()-]/g, "");
+      if (/^\+?\d{7,15}$/.test(cleanedPhone)) {
+        const cleanNum = cleanedPhone.replace(/[^\d]/g, "");
+        return `https://wa.me/${cleanNum}`;
+      }
+      if (!/^https?:\/\//i.test(raw) && !/^whatsapp:\/\//i.test(raw)) {
+        return `https://${raw}`;
+      }
+      return raw;
+    }
+
     async function openWhatsappSupport() {
-      let raw = String(helpWhatsappLink || "").trim();
-      if (!raw) {
+      let target = normalizeWhatsAppTarget(help);
+      if (!target) {
         try {
           const snap = await get(ref(db, "support_id"));
           if (snap.exists()) {
             const val = snap.val();
             if (val && typeof val === "object") {
-              Object.entries(val).forEach(([k, v]) => applySupportIdChild(k, v));
+              Object.entries(val).forEach(([k, v]) => handleSupportIdOnChildAdded(k, v));
             } else {
-              applySupportIdChild("help", val);
+              handleSupportIdOnChildAdded("help", val);
             }
-            raw = String(helpWhatsappLink || "").trim();
+            target = normalizeWhatsAppTarget(help);
           }
         } catch (_) {}
       }
 
-      if (!raw) {
-        showToast("সাপোর্ট লিংক পাওয়া যায় নি। অনুগ্রহ করে পরে চেষ্টা করুন।", "warning");
+      if (!target) {
+        showToast("WhatsApp সাপোর্ট লিংক পাওয়া যায় নি। অনুগ্রহ করে পরে চেষ্টা করুন।", "warning");
         return;
       }
-
-      const cleanedPhone = raw.replace(/[\s()-]/g, "");
-      if (/^\+?\d{7,15}$/.test(cleanedPhone)) {
-        const cleanNum = cleanedPhone.replace(/[^\d]/g, "");
-        raw = `https://wa.me/${cleanNum}`;
-      } else if (!/^https?:\/\//i.test(raw)) {
-        raw = `https://${raw}`;
-      }
-      window.open(raw, "_blank", "noopener");
+      window.open(target, "_blank", "noopener");
     }
 
     let pfee = "100";
@@ -1809,6 +1832,7 @@
     const attachedFollowListeners = new Set();
 
     let activeCommentPostKey = null;
+    let activeCommentSellerUid = "";
     let replyToName = "";
     let replyToId = "";
     let editingCommentId = "";
@@ -1950,7 +1974,7 @@
       const slimComments = {};
       Object.entries(commentsCache).forEach(([k, v]) => {
         if (v && Array.isArray(v.items) && v.items.length) {
-          slimComments[k] = v.items.slice(-15);
+          slimComments[k] = v.items.slice(-20);
         }
       });
       const slimUsers = {};
@@ -2065,9 +2089,9 @@
         if (supSnap && supSnap.exists()) {
           const sVal = supSnap.val();
           if (sVal && typeof sVal === "object") {
-            Object.entries(sVal).forEach(([k, v]) => applySupportIdChild(k, v));
+            Object.entries(sVal).forEach(([k, v]) => handleSupportIdOnChildAdded(k, v));
           } else {
-            applySupportIdChild("help", sVal);
+            handleSupportIdOnChildAdded("help", sVal);
           }
         }
         if (totSnap && totSnap.exists()) applyTotalPostChildData("Total", totSnap.val());
@@ -2594,9 +2618,9 @@
         if (sup && sup.exists()) {
           const sVal = sup.val();
           if (sVal && typeof sVal === "object") {
-            Object.entries(sVal).forEach(([k, v]) => applySupportIdChild(k, v));
+            Object.entries(sVal).forEach(([k, v]) => handleSupportIdOnChildAdded(k, v));
           } else {
-            applySupportIdChild("help", sVal);
+            handleSupportIdOnChildAdded("help", sVal);
           }
         }
         if (tot && tot.exists()) applyTotalPostChildData("Total", tot.val());
@@ -2613,14 +2637,15 @@
         if (snap.exists()) applyUploadIdDataChild("load", snap.val());
       });
 
-      onChildAdded(ref(db, "support_id"), (snap) => applySupportIdChild(snap.key, snap.val()));
+      // Firebase DB: support_id -> onChildAdded
+      onChildAdded(ref(db, "support_id"), (snap) => handleSupportIdOnChildAdded(snap.key, snap.val()));
       onValue(ref(db, "support_id"), (snap) => {
         if (!snap.exists()) return;
         const val = snap.val();
         if (val && typeof val === "object") {
-          Object.entries(val).forEach(([k, v]) => applySupportIdChild(k, v));
+          Object.entries(val).forEach(([k, v]) => handleSupportIdOnChildAdded(k, v));
         } else {
-          applySupportIdChild("help", val);
+          handleSupportIdOnChildAdded("help", val);
         }
       });
 
@@ -2898,6 +2923,9 @@
       const activeUid = getActiveOwnerUid();
       const showFollowBtn = Boolean(sellerUid && (!activeUid || sellerUid !== activeUid));
 
+      const lastCmtReplyPrefix = lastCmt && String(lastCmt.replyToName || "").trim()
+        ? `@${esc(String(lastCmt.replyToName).trim())} — ` : "";
+
       return `
         <div class="post-header">
           <img class="avatar-circle" src="${esc(sellerAvatar)}" onerror="this.onerror=null;this.src='${DEFAULT_USER_AVATAR}'" alt="" />
@@ -2992,7 +3020,7 @@
 
         <div class="last-comment-box ${lastCmt ? "has-cmt" : ""}">
           ${lastCmt
-            ? `<strong>${esc(String(lastCmt.userName || "ইউজার"))}:</strong> ${esc(String(lastCmt.comment || ""))}`
+            ? `<strong>${esc(String(lastCmt.userName || "ইউজার"))}:</strong> ${lastCmtReplyPrefix}${esc(String(lastCmt.comment || ""))}`
             : "কোনো কমেন্ট পাওয়া যায় নি।"}
         </div>
       `;
@@ -3128,7 +3156,7 @@
 
       const openCmt = () => {
         if (!requireLoginOrPrompt("কমেন্ট দেখতে বা করতে")) return;
-        openCommentSheet(p.key, String(p.Nxuri_Id_Title || "কমেন্টসমূহ"));
+        openCommentSheet(p.key, String(p.Nxuri_Id_Title || "কমেন্টসমূহ"), sellerUid);
       };
       card.querySelector(".comment-pill")?.addEventListener("click", openCmt);
       card.querySelector(".last-comment-box")?.addEventListener("click", openCmt);
@@ -3201,7 +3229,7 @@
       }
     }
 
-    // --- Comments, Reply, Edit & Delete ---
+    // --- Comments, Reply Threading, Edit & Delete ---
     const cmtModal = document.getElementById("cmt-modal");
     const cmtList = document.getElementById("cmt-list");
     const cmtInput = document.getElementById("cmt-input");
@@ -3218,9 +3246,10 @@
       cmtSendBtn.textContent = "পাঠান";
     }
 
-    function openCommentSheet(postKey, title) {
+    function openCommentSheet(postKey, title, sellerUid = "") {
       if (!requireLoginOrPrompt("কমেন্ট দেখতে")) return;
       activeCommentPostKey = postKey;
+      activeCommentSellerUid = String(sellerUid || "").trim();
       listenPostComments(postKey);
       document.getElementById("cmt-sheet-title").textContent = title;
       resetCmtMode();
@@ -3229,23 +3258,76 @@
       cmtModal.classList.add("open");
     }
 
+    function buildThreadedComments(rawItems) {
+      const allIds = new Set(rawItems.map((it) => String(it.id)));
+      const repliesByParent = new Map();
+      const topLevel = [];
+
+      rawItems.forEach((it) => {
+        const rId = String(it.replyToId || "").trim();
+        if (rId && allIds.has(rId)) {
+          if (!repliesByParent.has(rId)) repliesByParent.set(rId, []);
+          repliesByParent.get(rId).push(it);
+        } else {
+          topLevel.push(it);
+        }
+      });
+
+      const ordered = [];
+      const added = new Set();
+
+      topLevel.forEach((parent) => {
+        const pId = String(parent.id);
+        ordered.push({ ...parent, _isReply: false });
+        added.add(pId);
+        if (repliesByParent.has(pId)) {
+          repliesByParent.get(pId).forEach((rep) => {
+            const repId = String(rep.id);
+            if (!added.has(repId)) {
+              ordered.push({ ...rep, _isReply: true });
+              added.add(repId);
+            }
+          });
+        }
+      });
+
+      rawItems.forEach((it) => {
+        const cid = String(it.id);
+        if (!added.has(cid)) {
+          ordered.push({ ...it, _isReply: Boolean(String(it.replyToName || "").trim()) });
+          added.add(cid);
+        }
+      });
+
+      return ordered;
+    }
+
     function renderCommentSheetList() {
-      const items = commentsCache[activeCommentPostKey]?.items || [];
+      const rawItems = commentsCache[activeCommentPostKey]?.items || [];
       cmtList.innerHTML = "";
-      if (!items.length) {
+      if (!rawItems.length) {
         cmtList.innerHTML = '<div style="text-align:center;color:#64748b;padding:24px;">কোনো কমেন্ট পাওয়া যায় নি।</div>';
         return;
       }
       const actUid = String(getActiveOwnerUid() || "").trim();
-      items.forEach((c) => {
-        const isReply = Boolean(c.replyToName);
+      const threadedItems = buildThreadedComments(rawItems);
+
+      threadedItems.forEach((c) => {
+        const isReply = Boolean(c._isReply || String(c.replyToName || "").trim());
         const cOwnerUid = String(c.uid || "").trim();
         const isOwner = Boolean(actUid && cOwnerUid && cOwnerUid === actUid);
+        const isSeller = Boolean(activeCommentSellerUid && cOwnerUid && cOwnerUid === activeCommentSellerUid);
+        const cUserName = String(c.userName || "ইউজার");
+
         const div = document.createElement("div");
-        div.className = "cmt-item" + (isReply ? " reply" : "");
+        div.className = "cmt-item" + (isReply ? " reply" : "") + (isSeller ? " seller" : "");
         div.innerHTML = `
-          <div class="cmt-author">${esc(String(c.userName || "ইউজার"))} ${c.edited ? "• সম্পাদিত" : ""}</div>
-          ${c.replyToName ? `<div style="font-size:11px;color:#7c3aed;font-weight:700;">↪ @${esc(String(c.replyToName))}</div>` : ""}
+          <div class="cmt-author">
+            <span>${esc(cUserName)}</span>
+            ${isSeller ? `<span class="seller-pill">সেলার</span>` : ""}
+            ${c.edited ? `<span style="font-size:10.5px;color:#64748b;font-weight:600;">• সম্পাদিত</span>` : ""}
+          </div>
+          ${c.replyToName ? `<div style="font-size:11px;color:#7c3aed;font-weight:700;margin-bottom:2px;">↪ @${esc(String(c.replyToName))}-এর রিপ্লাই</div>` : ""}
           <div>${esc(String(c.comment || ""))}</div>
           <div class="cmt-actions">
             <span class="act-reply">রিপ্লাই</span>
@@ -3255,10 +3337,11 @@
         div.querySelector(".act-reply")?.addEventListener("click", () => {
           if (!requireLoginOrPrompt("রিপ্লাই দিতে")) return;
           editingCommentId = "";
-          replyToName = String(c.userName || "ইউজার");
+          replyToName = cUserName;
           replyToId = String(c.id || "");
           cmtModeBar.classList.remove("hidden");
           cmtModeText.textContent = `${replyToName}-কে রিপ্লাই দিচ্ছেন`;
+          cmtInput.placeholder = `${replyToName}-এর রিপ্লাই লিখুন...`;
           cmtSendBtn.textContent = "রিপ্লাই";
           cmtInput.focus();
         });
@@ -3270,6 +3353,7 @@
             editingCommentId = String(c.id || "");
             cmtModeBar.classList.remove("hidden");
             cmtModeText.textContent = "কমেন্ট এডিট করছেন";
+            cmtInput.placeholder = "নতুন কমেন্ট লিখুন...";
             cmtSendBtn.textContent = "আপডেট";
             cmtInput.value = String(c.comment || "");
             cmtInput.focus();
