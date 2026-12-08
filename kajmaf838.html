@@ -2,935 +2,2036 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>GameID Bazaar — Kajmaf838</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-
-  <!-- Firebase Compat SDK -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-
-  <!-- তোমার রিপোজিটরির firebase-config.js -->
-  <script src="firebase-config.js"></script>
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GameID Bazaar — Kajmaf838 Home</title>
   <style>
-    :root {
-      --bg-app: #f1f5f9;
-      --surface: #ffffff;
-      --surface-soft: #f8fafc;
-      --border: #e2e8f0;
-      --text-main: #0f172a;
-      --text-muted: #64748b;
-      --primary: #304ffe;
-      --danger: #d50000;
-      --warning-bg: #fff9c4;
-      --radius-lg: 18px;
-      --radius-md: 12px;
-      --radius-pill: 999px;
-      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
-    }
-
     * {
       box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
     }
-
-    html, body {
+    body {
       margin: 0;
-      padding: 0;
-      background: var(--bg-app);
-      color: var(--text-main);
-      font-family: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif;
-      min-height: 100vh;
+      font-family: system-ui, -apple-system, Arial, sans-serif;
+      background: #e2e8f0;
+      color: #0f172a;
+      padding-bottom: 76px;
+    }
+    .hidden {
+      display: none !important;
     }
 
+    /* FLOATING TOAST */
+    .floating-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%) translateY(14px);
+      width: calc(100% - 32px);
+      max-width: 560px;
+      background: #0f172a;
+      color: #ffffff;
+      border-left: 5px solid #ef4444;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.35);
+      z-index: 300;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .floating-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .floating-toast.success {
+      border-left-color: #10b981;
+    }
+    .floating-toast.warning {
+      border-left-color: #f59e0b;
+    }
+
+    /* MAIN SHELL */
     .app-shell {
-      max-width: 480px;
+      width: 100%;
+      max-width: 680px;
       margin: 0 auto;
+      background: #f1f5f9;
       min-height: 100vh;
-      background: var(--surface);
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      box-shadow: var(--shadow-md);
-      padding-bottom: 84px;
+    }
+    @media (min-width: 768px) {
+      body {
+        background: #e2e8f0;
+        padding-bottom: 84px;
+      }
+      .app-shell {
+        max-width: 1120px;
+        padding: 0 18px 24px;
+        background: transparent;
+      }
+      .top-search-bar {
+        border-radius: 0 0 16px 16px;
+      }
+      #posts-feed {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 12px;
+      }
+      #posts-feed .post-card {
+        margin-top: 0;
+        border-radius: 16px;
+        border: 1px solid #e2e8f0;
+        overflow: hidden;
+      }
     }
 
-    .top-nav {
+    /* GUEST / NOT LOGGED IN TOP BAR */
+    .guest-login-bar {
+      display: none;
+      background: linear-gradient(90deg, #1d4ed8, #2563eb);
+      color: #ffffff;
+      padding: 10px 12px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid #1e40af;
+    }
+    .guest-login-bar.show {
+      display: flex;
+    }
+    .guest-login-text {
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    .guest-login-btn {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: none;
+      background: #facc15;
+      color: #0f172a;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .suspend-banner {
+      display: none;
+      background: #7f1d1d;
+      color: #fef2f2;
+      padding: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .offline-bar {
+      display: none;
+      background: #fef2f2;
+      border-bottom: 1px solid #fca5a5;
+      color: #991b1b;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .maintenance-bar {
+      display: none;
+      background: #fee2e2;
+      border-bottom: 1px solid #f87171;
+      color: #991b1b;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .top-search-bar {
+      background: #ffffff;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid #e2e8f0;
       position: sticky;
       top: 0;
-      z-index: 30;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(10px);
-      border-bottom: 1.5px solid #eeeeee;
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      z-index: 20;
     }
-
+    .search-box {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 13.5px;
+      outline: none;
+      min-width: 0;
+    }
     .icon-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: var(--surface-soft);
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 4px;
+    }
+    .chat-header-btn {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 13px;
+      font-weight: 800;
       cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .icon-btn img {
-      width: 20px;
-      height: 20px;
-      object-fit: contain;
-    }
-
-    .brand-header {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex: 1;
-      min-width: 0;
-    }
-
-    .brand-title {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--text-main);
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .live-pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      background: #fff1f2;
-      color: #e11d48;
-      border: 1px solid #fecdd3;
-      padding: 3px 9px;
-      border-radius: var(--radius-pill);
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      flex-shrink: 0;
+      justify-content: center;
+      gap: 4px;
     }
-
-    .live-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #e11d48;
-      animation: pulseDot 1.3s infinite;
-    }
-
-    @keyframes pulseDot {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.45); opacity: 0.55; }
-    }
-
-    .search-box-wrap {
-      flex: 1;
-      display: none;
-      align-items: center;
-      background: #f1f5f9;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 0 10px;
-      height: 38px;
-    }
-
-    .search-box-wrap.active {
+    .toggle-slider-row {
+      background: #ffffff;
+      padding: 7px 12px;
       display: flex;
-    }
-
-    .search-box-wrap input {
-      width: 100%;
-      border: none;
-      background: transparent;
-      outline: none;
-      font-size: 13.5px;
-      font-family: inherit;
-      color: var(--text-main);
-    }
-
-    .utility-bar {
-      display: flex;
+      justify-content: flex-end;
       align-items: center;
-      justify-content: space-between;
-      padding: 8px 12px 4px;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .chip-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 5px 11px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--border);
-      background: var(--surface-soft);
-      color: var(--text-main);
-      font-size: 12px;
+      gap: 6px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 12.5px;
       font-weight: 600;
-      font-family: inherit;
+      color: #0f172a;
       cursor: pointer;
     }
-
-    .chip-btn img {
-      width: 14px;
-      height: 14px;
-      object-fit: contain;
+    .slider-wrap {
+      background: #ffffff;
+      padding: 8px 10px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      transition: transform 0.22s ease, opacity 0.22s ease;
     }
-
-    .balance-badge {
-      background: #eef2ff;
-      color: var(--primary);
-      border: 1px solid #c7d2fe;
-      padding: 4px 10px;
-      border-radius: var(--radius-pill);
-      font-weight: 700;
-      font-size: 12px;
+    .slider-wrap.anim-hide {
+      opacity: 0.15;
+      transform: translateY(-20px);
     }
-
-    .slider-body {
-      padding: 8px 12px 6px;
+    .slider-stage {
+      margin-bottom: 8px;
     }
-
-    .slider-body.hidden-section {
-      display: none;
-    }
-
     .slider-card {
       position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 8;
-      border-radius: var(--radius-md);
+      border-radius: 14px;
       overflow: hidden;
-      background: #e2e8f0;
-      box-shadow: var(--shadow-sm);
+      height: 175px;
+      background: #0f172a;
+      touch-action: pan-y;
+      user-select: none;
     }
-
+    @media (min-width: 768px) {
+      .slider-card {
+        height: 220px;
+      }
+    }
     .slider-track {
       display: flex;
-      height: 100%;
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .slide-item {
-      min-width: 100%;
-      height: 100%;
-      cursor: pointer;
-    }
-
-    .slide-item img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
-      display: block;
+      transition: transform 0.24s ease;
+      will-change: transform;
     }
-
-    .dots-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 9px 0 6px;
-    }
-
-    .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #90a4ae;
-      opacity: 0.45;
-      transform: scale(0.85);
-      transition: all 0.22s ease;
-      cursor: pointer;
-    }
-
-    .dot.active {
-      background: #2196f3;
-      opacity: 1;
-      transform: scale(1.3);
-    }
-
-    .notice-bar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--warning-bg);
-      border: 1.5px solid var(--danger);
-      border-radius: var(--radius-pill);
-      padding: 6px 12px;
-      margin-top: 2px;
-      overflow: hidden;
-    }
-
-    .notice-tag {
-      background: var(--danger);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: var(--radius-pill);
-      flex-shrink: 0;
-    }
-
-    .marquee-box {
-      overflow: hidden;
-      white-space: nowrap;
-      flex: 1;
-    }
-
-    .marquee-text {
-      display: inline-block;
-      padding-left: 100%;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: #1e293b;
-      animation: marqueeScroll 14s linear infinite;
-    }
-
-    @keyframes marqueeScroll {
-      0% { transform: translateX(0%); }
-      100% { transform: translateX(-200%); }
-    }
-
-    .feed-list {
-      padding: 8px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .post-card {
-      background: var(--surface);
-      border: 2px solid #eeeeee;
-      border-radius: var(--radius-lg);
-      padding: 12px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .post-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .seller-info {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      min-width: 0;
-    }
-
-    .avatar-img {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 1.5px solid #cbd5e1;
-      flex-shrink: 0;
-    }
-
-    .seller-name-wrap {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      min-width: 0;
-    }
-
-    .seller-name {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text-main);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .badge-icon {
-      width: 16px;
-      height: 16px;
-      object-fit: contain;
-      flex-shrink: 0;
-    }
-
-    .follow-btn {
-      border: 1.5px solid #7dd3fc;
-      background: #e0f2fe;
-      color: #0369a1;
-      border-radius: var(--radius-pill);
-      padding: 5px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      font-family: inherit;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .follow-btn.following {
-      background: #0284c7;
-      border-color: #0284c7;
-      color: #fff;
-    }
-
-    .banner-wrap {
+    .slider-slide-item {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
       position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 10;
-      border-radius: var(--radius-md);
-      overflow: hidden;
-      background: #0f172a;
-      margin-bottom: 10px;
     }
-
-    .banner-wrap img {
+    .slider-slide-item img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
-    }
-
-    .status-pill {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      background: #304ffe;
-      color: #fff;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: var(--radius-pill);
-    }
-
-    .post-title {
-      font-size: 15.5px;
-      font-weight: 700;
-      margin: 0 0 8px;
-      color: var(--text-main);
-    }
-
-    .specs-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 7px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 9px 10px;
-      margin-bottom: 10px;
-      font-size: 12.5px;
-    }
-
-    .spec-item strong {
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    .uid-copy {
-      color: var(--primary);
-      font-weight: 700;
       cursor: pointer;
-      text-decoration: underline dotted;
+      -webkit-user-drag: none;
     }
-
-    .price-row {
+    .slider-dots {
       display: flex;
-      align-items: baseline;
-      gap: 8px;
-      margin-bottom: 10px;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 8px;
     }
-
-    .price-now {
-      font-size: 19px;
-      font-weight: 800;
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: width 0.2s ease, background-color 0.2s ease;
+    }
+    .dot.active {
+      width: 18px;
+      background: #2563eb;
+    }
+    .notice-strip {
+      background: #fff9c4;
+      border: 1px solid #fde047;
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
       color: #0f172a;
     }
 
-    .price-old {
-      font-size: 13px;
-      color: #ef4444;
-      text-decoration: line-through;
-      font-weight: 600;
+    /* POST CARD */
+    .post-card {
+      background: #ffffff;
+      margin-top: 8px;
+      border-top: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
     }
-
-    .action-btns {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 7px;
-      margin-bottom: 10px;
-    }
-
-    .btn-action {
-      border: none;
-      border-radius: 12px;
-      padding: 9px 6px;
-      font-size: 12.5px;
-      font-weight: 700;
-      font-family: inherit;
-      color: #fff;
-      cursor: pointer;
-    }
-
-    .btn-video { background: linear-gradient(90deg, #8e2de2, #fd1d1d); }
-    .btn-buy { background: #304ffe; }
-    .btn-support-chat { background: #e65100; }
-    .btn-support-phone { background: #1b5e20; }
-
-    .engagement-row {
+    .post-header {
+      padding: 12px 12px 10px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
+      gap: 10px;
     }
-
-    .like-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .like-btn {
-      background: linear-gradient(90deg, #fff1f2, #ffe4e6);
-      border: 1.5px solid #fda4af;
-      color: #9f1239;
-      border-radius: 14px;
-      padding: 5px 11px;
-      font-size: 12px;
-      font-weight: 700;
-      font-family: inherit;
-      cursor: pointer;
-    }
-
-    .like-btn.liked {
-      background: linear-gradient(90deg, #ff1e56, #e11d48, #9f1239);
-      border-color: #ffa8c5;
-      color: #fff;
-    }
-
-    .like-count-text {
-      font-size: 12px;
-      color: #000;
-    }
-
-    .meta-pills {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .view-pill {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1d4ed8;
-      border-radius: 12px;
-      padding: 4px 9px;
-      font-size: 11.5px;
-      font-weight: 700;
-    }
-
-    .comment-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: #f5f3ff;
-      border: 1px solid #c4b5fd;
-      color: #5b21b6;
-      border-radius: 12px;
-      padding: 4px 10px;
-      font-size: 11.5px;
-      font-weight: 700;
-      font-family: inherit;
-      cursor: pointer;
-    }
-
-    .comment-count-badge {
-      background: linear-gradient(180deg, #7c3aed, #4f46e5);
-      color: #fff;
-      padding: 1px 6px;
+    .avatar-circle {
+      width: 44px;
+      height: 44px;
       border-radius: 999px;
-      font-size: 10.5px;
-    }
-
-    .last-comment-box {
-      margin-top: 9px;
-      background: linear-gradient(135deg, #faf5ff, #f8fafc, #eef2ff);
-      border: 1px solid #d8b4fe;
-      border-radius: 14px;
-      padding: 8px 10px;
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
+      object-fit: cover;
+      border: 2px solid #e11d48;
+      background: #f8fafc;
       cursor: pointer;
-    }
-
-    .comment-accent {
-      width: 3px;
-      align-self: stretch;
-      border-radius: 999px;
-      background: linear-gradient(180deg, #9333ea, #ec4899, #2563eb);
       flex-shrink: 0;
     }
-
-    .last-comment-meta {
-      font-size: 11px;
-      font-weight: 700;
-      color: #475569;
+    .seller-meta {
+      flex: 1;
+      min-width: 0;
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
+      flex-wrap: wrap;
     }
-
-    .seller-tag {
-      background: #d1fae5;
-      color: #047857;
-      border: 1px solid #6ee7b7;
+    .seller-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .badge-only-img {
+      width: 18px;
+      height: 18px;
+      object-fit: contain;
       border-radius: 999px;
-      padding: 0 6px;
-      font-size: 9.5px;
-      font-weight: 700;
+      display: inline-block;
+      vertical-align: middle;
     }
-
-    .last-comment-body {
-      font-size: 12.5px;
-      color: #1e293b;
-      margin-top: 2px;
-      word-break: break-word;
+    .badge-only-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
     }
-
-    .fab-upload {
-      position: fixed;
-      bottom: 74px;
-      right: max(16px, calc(50% - 224px));
-      width: 50px;
-      height: 50px;
-      border-radius: 50%;
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      font-size: 24px;
+    .seller-pill {
+      display: inline-flex;
+      align-items: center;
+      background: #d1fae5;
+      border: 1px solid #6ee7b7;
+      color: #047857;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .follow-btn {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid #7dd3fc;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 12px;
       font-weight: 700;
-      box-shadow: 0 8px 20px rgba(48, 79, 254, 0.35);
       cursor: pointer;
-      z-index: 25;
+    }
+    .follow-btn.following {
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #ffffff;
+    }
+    .follow-btn.friends {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+      color: #059669;
+      cursor: default;
+    }
+
+    .post-banner-wrap {
+      width: 100%;
+      background: #0b1120;
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
+    }
+    .post-banner {
+      width: 100%;
+      max-height: 245px;
+      aspect-ratio: 16 / 9;
+      object-fit: contain;
+      display: block;
+      background: #0b1120;
     }
 
+    .video-btn-wrap {
+      padding: 10px 12px 4px;
+    }
+    .btn-video {
+      width: 100%;
+      height: 42px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #8e2de2, #fd1d1d);
+      color: #ffffff;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .post-title-box {
+      padding: 8px 12px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.45;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .info-grid-row {
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .info-col-right {
+      text-align: right;
+    }
+    .info-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+    }
+    .info-val-dark {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 2px;
+    }
+    .price-now {
+      font-size: 18px;
+      font-weight: 800;
+      color: #15803d;
+    }
+    .price-old {
+      font-size: 13px;
+      color: #94a3b8;
+      text-decoration: line-through;
+      margin-left: 6px;
+    }
+    .code-val {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #2563eb;
+      margin-top: 2px;
+      cursor: pointer;
+    }
+    .level-val {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #dc2626;
+      margin-top: 2px;
+    }
+    .status-row {
+      padding: 6px 12px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .status-badge-ok {
+      background: #2563eb;
+      color: #facc15;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .action-btns-row {
+      padding: 6px 12px 10px;
+      display: flex;
+      gap: 10px;
+    }
+    .btn-buy {
+      flex: 1;
+      height: 42px;
+      border: none;
+      border-radius: 12px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-support {
+      flex: 1;
+      height: 42px;
+      border: none;
+      border-radius: 12px;
+      background: #ea580c;
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-support.phone {
+      background: #15803d;
+    }
+    .like-counter-top {
+      padding: 4px 12px 2px;
+      text-align: right;
+      font-size: 11.5px;
+      color: #000000;
+    }
+    .engage-row {
+      padding: 6px 10px 8px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+    .engage-pill {
+      height: 38px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      user-select: none;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .engage-pill:active {
+      transform: scale(0.97);
+    }
+    .view-pill {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1d4ed8;
+    }
+    .comment-pill {
+      background: #f5f3ff;
+      border-color: #c4b5fd;
+      color: #6d28d9;
+    }
+    .count-bubble {
+      background: #7c3aed;
+      color: #ffffff;
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .like-pill {
+      background: #fff1f2;
+      border-color: #fda4af;
+      color: #be123c;
+    }
+    .like-pill.liked {
+      background: linear-gradient(90deg, #ff1e56, #e11d48, #9f1239);
+      border-color: #ffa8c5;
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(255, 42, 109, 0.55);
+    }
+    .last-comment-box {
+      margin: 0 12px 12px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 12px;
+      color: #475569;
+      cursor: pointer;
+    }
+    .last-comment-box.has-cmt {
+      background: linear-gradient(135deg, #faf5ff, #f8fafc, #eef2ff);
+      border-color: #d8b4fe;
+      color: #1e293b;
+    }
+    .empty-state {
+      background: #ffffff;
+      margin-top: 8px;
+      padding: 36px 16px;
+      text-align: center;
+      color: #334155;
+      font-size: 14px;
+      border-radius: 14px;
+    }
+
+    /* DYNAMIC BOTTOM NAVIGATION */
     .bottom-nav {
       position: fixed;
+      left: 0;
+      right: 0;
       bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
       width: 100%;
-      max-width: 480px;
+      max-width: 680px;
+      margin: 0 auto;
       height: 62px;
-      background: var(--surface);
-      border-top: 1.5px solid #eeeeee;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      background: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
       z-index: 30;
+      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.06);
     }
-
-    .nav-tab {
+    @media (min-width: 768px) {
+      .bottom-nav {
+        max-width: 1120px;
+        border-radius: 18px 18px 0 0;
+      }
+    }
+    .nav-item {
+      flex: 1 1 0;
+      min-width: 0;
+      border: none;
+      background: transparent;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      background: transparent;
-      border: none;
-      font-family: inherit;
+      gap: 2px;
       font-size: 11px;
-      font-weight: 700;
-      color: var(--text-muted);
+      font-weight: 600;
+      color: #475569;
       cursor: pointer;
     }
-
-    .nav-tab.active {
-      color: var(--primary);
+    .nav-item.active {
+      color: #2563eb;
+      font-weight: 800;
+    }
+    .nav-plus-slot {
+      flex: 0 0 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-center-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.28);
     }
 
-    .nav-tab img {
-      width: 22px;
-      height: 22px;
-      object-fit: contain;
-    }
-
-    .modal-backdrop {
+    /* MODAL / SHEET */
+    .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.72);
       display: none;
       align-items: flex-end;
       justify-content: center;
-      z-index: 50;
+      z-index: 60;
     }
-
-    .modal-backdrop.open {
+    @media (min-width: 768px) {
+      .modal-bg.open {
+        align-items: center;
+        padding: 18px;
+      }
+      .sheet-panel {
+        border-radius: 22px !important;
+      }
+    }
+    .modal-bg.open {
       display: flex;
     }
 
-    .modal-sheet {
+    /* সাসপেন্ড লক পপআপ */
+    .suspend-lock-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 250;
+    }
+    .suspend-lock-modal.open {
+      display: flex;
+    }
+    .suspend-lock-card {
       width: 100%;
-      max-width: 480px;
-      max-height: 82vh;
-      background: #fff;
+      max-width: 440px;
+      background: #ffffff;
+      border: 2px solid #dc2626;
+      border-radius: 22px;
+      padding: 20px 18px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+    .suspend-lock-icon {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 12px;
+      border-radius: 999px;
+      background: #fef2f2;
+      border: 1.5px solid #fca5a5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+    .suspend-lock-title {
+      margin: 0 0 8px;
+      font-size: 19px;
+      font-weight: 800;
+      color: #991b1b;
+    }
+    .suspend-lock-desc {
+      margin: 0 0 14px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #334155;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .btn-suspend-complaint {
+      width: 100%;
+      height: 46px;
+      border-radius: 12px;
+      border: none;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-suspend-logout {
+      width: 100%;
+      height: 46px;
+      border-radius: 12px;
+      border: 1.5px solid #dc2626;
+      background: #ffffff;
+      color: #dc2626;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .sheet-panel {
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      background: #f8fafc;
       border-radius: 24px 24px 0 0;
       padding: 16px;
+      overflow-y: auto;
+    }
+    .sheet-title {
+      margin: 0 0 10px;
+      font-size: 17px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .sheet-title.center {
+      text-align: center;
+    }
+    .up-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .up-card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 10px;
+    }
+    .sheet-input,
+    .sheet-select {
+      width: 100%;
+      height: 48px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 14px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    .sheet-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+    .limit-strip {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px 14px;
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
       gap: 10px;
-      overflow-y: auto;
+      margin-bottom: 12px;
     }
-
-    .comment-list-modal {
+    .limit-badge-box {
+      background: #ecfdf5;
+      color: #059669;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .chk-row {
       display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 45vh;
-      overflow-y: auto;
+      gap: 10px;
+      background: #f8fafc;
+      padding: 8px;
+      border-radius: 12px;
+      margin-bottom: 10px;
     }
-
-    .comment-row-item {
+    .chk-item {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #0f172a;
+      cursor: pointer;
+    }
+    .fee-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+    }
+    .policy-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 11px 12px;
+      max-height: 175px;
+      overflow-y: auto;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #1e293b;
+      margin-bottom: 12px;
+    }
+    .policy-box ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+    .policy-box li {
+      margin-bottom: 5px;
+    }
+    .cmt-list {
+      max-height: 320px;
+      overflow-y: auto;
+      margin-bottom: 10px;
+    }
+    .cmt-item {
       background: #f8fafc;
       border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 8px 10px;
-      display: flex;
-      gap: 8px;
-      align-items: flex-start;
+      border-radius: 14px;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
     }
-
-    .comment-row-item.is-reply {
-      margin-left: 22px;
+    .cmt-item.seller {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+    }
+    .cmt-item.reply {
+      margin-left: 24px;
       background: #f5f3ff;
       border-color: #ddd6fe;
     }
-
-    .comment-input-row {
+    .cmt-item.reply.seller {
+      background: #f2fdf9;
+      border-color: #a7f3d0;
+    }
+    .cmt-author {
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .cmt-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #6d28d9;
+    }
+    .cmt-actions span {
+      cursor: pointer;
+    }
+    .cmt-input-row {
       display: flex;
       gap: 8px;
     }
-
-    .comment-input-row input {
+    .cmt-input {
       flex: 1;
-      border: 1px solid #cbd5e1;
+      padding: 10px 12px;
       border-radius: 12px;
-      padding: 9px 12px;
-      font-family: inherit;
+      border: 1px solid #cbd5e1;
       font-size: 13px;
       outline: none;
     }
-
-    .send-comment-btn {
-      background: linear-gradient(90deg, #7c3aed, #4f46e5);
-      color: #fff;
-      border: none;
-      border-radius: 12px;
+    .cmt-send {
       padding: 0 14px;
+      border-radius: 12px;
+      border: none;
+      background: #7c3aed;
+      color: #ffffff;
       font-weight: 700;
-      font-family: inherit;
       cursor: pointer;
     }
-
-    .empty-state {
-      text-align: center;
-      padding: 36px 16px;
-      color: var(--text-muted);
+    .btn-close-sheet {
+      width: 100%;
+      margin-top: 10px;
+      padding: 11px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .auth-submit {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      background: #16a34a;
+      color: #ffffff;
+      font-weight: 700;
       font-size: 14px;
+      cursor: pointer;
     }
-
-    .toast-banner {
-      position: fixed;
-      top: 66px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #0f172a;
-      color: #fff;
-      padding: 8px 16px;
-      border-radius: var(--radius-pill);
-      font-size: 12.5px;
-      font-weight: 600;
-      z-index: 60;
-      display: none;
-      box-shadow: var(--shadow-md);
+    .profile-hero {
+      background: linear-gradient(135deg, #0f172a, #1e293b, #312e81);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 12px;
     }
-
-    .toast-banner.show {
-      display: block;
+    .stats-two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stat-box {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
     }
   </style>
 </head>
 <body>
-  <div class="toast-banner" id="toastBanner"></div>
+  <!-- FLOATING TOAST -->
+  <div id="floating-toast" class="floating-toast" role="alert" aria-live="polite"></div>
 
-  <div class="app-shell" id="linear1">
-    <header class="top-nav" id="Navigation_bg">
-      <button class="icon-btn" id="searchToggleBtn" title="সার্চ">
-        <img id="searchIconImg" src="assets/ic_se.png" alt="Search" onerror="this.style.display='none'" />
+  <!-- KAJMAF838 HOME SHELL -->
+  <div id="home-shell" class="app-shell">
+    <!-- লগইন না থাকলে / লগ আউট করা থাকলে উপরের লগইন/রেজিস্ট্রেশন ব্যানার -->
+    <div id="guest-login-bar" class="guest-login-bar">
+      <div class="guest-login-text">
+        আপনার অ্যাকাউন্ট লগইন করা নেই! কিনতে, চ্যাট করতে বা ওয়ালেট ব্যবহার করতে লগইন/রেজিস্ট্রেশন করুন।
+      </div>
+      <button id="guest-login-btn" type="button" class="guest-login-btn">
+        লগইন / রেজিস্টার
       </button>
-
-      <div class="brand-header" id="brandHeader">
-        <span class="brand-title">GameID Bazaar</span>
-        <span class="live-pill" id="liveChatBtn" title="লাইভ চ্যাট">
-          <span class="live-dot"></span>
-          <span>LIVE</span>
-        </span>
-      </div>
-
-      <div class="search-box-wrap" id="searchBoxWrap">
-        <input type="text" id="searchInput" placeholder="গেম UID লিখে খুঁজুন..." />
-      </div>
-    </header>
-
-    <div class="utility-bar">
-      <button class="chip-btn" id="hideBtn">
-        <img id="hideIconImg" src="assets/ic_kh.png" alt="Toggle Slider" onerror="this.style.display='none'" />
-        <span id="hideBtnText">স্লাইডার এবং নোটিশ লুকান</span>
-      </button>
-
-      <div style="display:flex;align-items:center;gap:6px;">
-        <button class="chip-btn" id="refreshFeedBtn">↻ রিফ্রেশ</button>
-        <span class="balance-badge" id="balanceBadge">ব্যালেন্স: ৳0</span>
-      </div>
     </div>
 
-    <section class="slider-body" id="slider_body">
-      <div class="slider-card" id="ViewPager">
-        <div class="slider-track" id="sliderTrack"></div>
-      </div>
-      <div class="dots-row" id="dotsRow"></div>
+    <div id="suspend-banner" class="suspend-banner">
+      🚫 আপনার অ্যাকাউন্টটি সাসপেন্ড করা হয়েছে। সব কার্যক্রম সাময়িকভাবে বন্ধ রাখা হয়েছে।
+    </div>
 
-      <div class="notice-bar" id="noticeBar">
-        <span class="notice-tag">নোটিশ</span>
-        <div class="marquee-box">
-          <span class="marquee-text" id="noticeText">নোটিশ লোড হচ্ছে...</span>
+    <div id="offline-bar" class="offline-bar">
+      📡 ইন্টারনেট সংযোগ বিচ্ছিন্ন। সংযোগ ফিরে এলে ডেটা স্বয়ংক্রিয়ভাবে আপডেট হবে।
+    </div>
+
+    <div id="maintenance-bar" class="maintenance-bar">
+      ⚠️ বর্তমানে সার্ভিস রক্ষণাবেক্ষণের কাজ চলছে। অনুগ্রহ করে কিছুক্ষণ পর চেষ্টা করুন।
+    </div>
+
+    <!-- Top Search Header -->
+    <div class="top-search-bar">
+      <input id="search-input" type="text" class="search-box" placeholder="অনুসন্ধান করুন" enterkeyhint="search" />
+      <button id="top-chat-btn" type="button" class="chat-header-btn" title="মেসেঞ্জার / চ্যাটলিস্ট">
+        <span>💬</span>
+        <span>চ্যাট</span>
+      </button>
+      <button id="refresh-btn" type="button" class="icon-btn">রিফ্রেশ</button>
+    </div>
+
+    <!-- HOME SECTION -->
+    <div id="home-section">
+      <!-- Hide / Show Slider & Notice -->
+      <div id="toggle-slider-btn" class="toggle-slider-row">
+        <span id="toggle-slider-text">স্লাইডার এবং নোটিশ লুকান</span>
+        <span>▾</span>
+      </div>
+
+      <!-- Slider + Notice -->
+      <div id="slider-body" class="slider-wrap">
+        <div id="slider-stage" class="slider-stage hidden">
+          <div id="home_slider_card" class="slider-card">
+            <div id="home_slider_track" class="slider-track"></div>
+          </div>
+          <div id="slider-dots" class="slider-dots"></div>
+        </div>
+
+        <div id="notice-strip" class="notice-strip hidden">
+          <span>📢</span>
+          <span id="notice-text"></span>
         </div>
       </div>
-    </section>
 
-    <main class="feed-list" id="feedList">
-      <div class="empty-state" id="loadingState">ডাটা লোড হচ্ছে...</div>
-    </main>
+      <!-- Posts Feed -->
+      <div id="posts-feed"></div>
+      <div id="empty-feed" class="empty-state hidden">কোনো পোস্ট পাওয়া যায় নি।</div>
+    </div>
 
-    <button class="fab-upload" id="uploadFab" title="আইডি আপলোড">+</button>
-
-    <nav class="bottom-nav" id="bottomNav">
-      <button class="nav-tab active" data-tab="home" id="navHome">
-        <img id="navHomeImg" src="assets/ic_ho.png" alt="হোম" onerror="this.style.display='none'" />
+    <!-- Bottom Navigation -->
+    <div id="bottom-nav" class="bottom-nav">
+      <button id="bnav-home" type="button" class="nav-item active">
+        <span>🏠</span>
         <span>হোম</span>
       </button>
-      <button class="nav-tab" data-tab="wallet" id="navWallet">
-        <img id="navWalletImg" src="assets/ic_bln.png" alt="ওয়ালেট" onerror="this.style.display='none'" />
-        <span>ওয়ালেট</span>
+      <button id="bnav-wallet" type="button" class="nav-item">
+        <span>💰</span>
+        <span>ওয়ালেট</span>
       </button>
-      <button class="nav-tab" data-tab="shop" id="navShop">
-        <img id="navShopImg" src="assets/ic_shp.png" alt="শপ" onerror="this.style.display='none'" />
+      <div id="bnav-plus-slot" class="nav-plus-slot hidden">
+        <button id="bnav-plus" type="button" class="nav-center-btn" title="আইডি আপলোড">+</button>
+      </div>
+      <button id="bnav-shop" type="button" class="nav-item">
+        <span>🛍️</span>
         <span>শপ</span>
       </button>
-      <button class="nav-tab" data-tab="menu" id="navMenu">
-        <img id="navMenuImg" src="assets/ic_acn.png" alt="মেনু" onerror="this.style.display='none'" />
-        <span>মেনু</span>
+      <button id="bnav-account" type="button" class="nav-item">
+        <span>👤</span>
+        <span>একাউন্ট</span>
       </button>
-    </nav>
+    </div>
   </div>
 
-  <div class="modal-backdrop" id="commentModal">
-    <div class="modal-sheet">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong id="commentModalTitle">কমেন্টসমূহ</strong>
-        <button class="chip-btn" id="closeCommentModal">✕ বন্ধ</button>
+  <!-- NON-REMOVABLE ACCOUNT SUSPENDED POPUP -->
+  <div id="suspend-lock-modal" class="suspend-lock-modal" aria-modal="true" role="dialog">
+    <div id="suspend-lock-card" class="suspend-lock-card">
+      <div class="suspend-lock-icon">🚫</div>
+      <h3 class="suspend-lock-title">আপনার অ্যাকাউন্ট সাসপেন্ডেড</h3>
+      <div class="suspend-lock-desc">
+        নিরাপত্তা বা নিয়মভঙ্গজনিত কারণে আপনার অ্যাকাউন্টটি সাসপেন্ড করা হয়েছে। এই অবস্থায় আপনি ওয়ালেট, শপ, কেনাকাটা, চ্যাট বা পোস্টের কোনো কার্যক্রম করতে পারবেন না।
+        <br /><br />
+        অ্যাকাউন্ট আনব্যান বা আপিলের জন্য নিচের <strong>অভিযোগ করুন</strong> বাটনে ক্লিক করুন অথবা <strong>লগ আউট</strong> করুন।
       </div>
-      <div id="replyIndicator" style="display:none;font-size:12px;color:#5b21b6;background:#ede9fe;padding:6px 10px;border-radius:10px;">
-        <span id="replyIndicatorText"></span>
-        <button id="cancelReplyBtn" style="margin-left:8px;border:none;background:none;color:#dc2626;font-weight:700;cursor:pointer;">বাতিল</button>
+      <button id="suspend-complaint-btn" type="button" class="btn-suspend-complaint">
+        <span>📝</span>
+        <span>অভিযোগ করুন</span>
+      </button>
+      <button id="suspend-logout-btn" type="button" class="btn-suspend-logout">
+        <span>🚪</span>
+        <span>লগ আউট</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- UPLOAD ID MODAL -->
+  <div id="upload-modal" class="modal-bg">
+    <div id="upload-sheet-panel" class="sheet-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 class="sheet-title" style="margin:0;">আইডি আপলোড</h3>
+        <span style="background:#eff6ff;color:#2563eb;font-size:11px;font-weight:700;padding:4px 10px;border-radius:8px;">আইডি আপলোড</span>
       </div>
-      <div class="comment-list-modal" id="commentModalList"></div>
-      <div class="comment-input-row">
-        <input type="text" id="commentInputField" placeholder="একটি কমেন্ট লিখুন..." />
-        <button class="send-comment-btn" id="sendCommentBtn">পাঠান</button>
+
+      <div id="post_limit_card" class="limit-strip">
+        <div>
+          <div style="font-size:14px;font-weight:700;color:#0f172a;">পোস্ট লিমিট</div>
+          <div id="post_limit_status" style="font-size:12px;color:#64748b;margin-top:2px;">অবশিষ্ট পোস্ট করার সুযোগ</div>
+        </div>
+        <div id="post_limit_badge" class="limit-badge-box">
+          <span id="post_limit_count">0</span> <span id="post_limit_unit">টি বাকি</span>
+        </div>
+      </div>
+
+      <div id="linear113_up" class="up-card hidden" style="padding:10px;text-align:center;">
+        <img id="imageview41" src="" alt="" style="width:100%;max-height:185px;object-fit:contain;border-radius:10px;background:#f1f5f9;" />
+      </div>
+
+      <div class="up-card">
+        <div class="up-card-title">মিডিয়া ও পোস্ট তথ্য</div>
+        <label class="sheet-label" for="thumnail">প্রোফাইল লিংক</label>
+        <input id="thumnail" type="text" class="sheet-input" placeholder="প্রোফাইল লিংক" />
+        <label class="sheet-label" for="link">ভিডিও লিংক</label>
+        <input id="link" type="text" class="sheet-input" placeholder="ভিডিও লিংক" />
+        <label class="sheet-label" for="title">টাইটেল</label>
+        <input id="title" type="text" class="sheet-input" placeholder="টাইটেল" style="margin-bottom:0;" />
+      </div>
+
+      <div class="up-card">
+        <div class="up-card-title">আইডি বিবরণ</div>
+        <label class="sheet-label" for="spinner1">গেম নাম</label>
+        <select id="spinner1" class="sheet-select">
+          <option value="গেম নাম সিলেক্ট করুন">গেম নাম সিলেক্ট করুন</option>
+          <option value="ফ্রী ফায়ার">ফ্রী ফায়ার</option>
+          <option value="পাবজি">পাবজি</option>
+        </select>
+        <label class="sheet-label" for="all_uid">আইডি কোড</label>
+        <input id="all_uid" type="number" class="sheet-input" placeholder="আইডি কোড" />
+        <label class="sheet-label" for="all_game_name">আইডি নাম</label>
+        <input id="all_game_name" type="text" class="sheet-input" placeholder="আইডি নাম" />
+        <label class="sheet-label" for="spinner2">অঞ্চল</label>
+        <select id="spinner2" class="sheet-select">
+          <option value="অঞ্চল সিলেক্ট করুন">অঞ্চল সিলেক্ট করুন</option>
+          <option value="বাংলাদেশ">বাংলাদেশ</option>
+        </select>
+        <label class="sheet-label" for="id_level">আইডি লেভেল</label>
+        <input id="id_level" type="number" class="sheet-input" placeholder="আইডি লেভেল" />
+        <label class="sheet-label" for="price">আইডি বিক্রয় মূল্য</label>
+        <input id="price" type="number" class="sheet-input" placeholder="আইডি বিক্রয় মূল্য" style="margin-bottom:0;" />
+      </div>
+
+      <div class="up-card">
+        <div class="up-card-title">যোগাযোগের মাধ্যম টিক চিহ্ন দিন।</div>
+        <div class="chk-row">
+          <label class="chk-item">
+            <input id="checkbox1" type="checkbox" />
+            <span>কল করুন</span>
+          </label>
+          <label class="chk-item">
+            <input id="checkbox2" type="checkbox" />
+            <span>চ্যাট করুন</span>
+          </label>
+        </div>
+        <div id="linear123" class="fee-box">
+          <span style="font-size:14px;color:#334155;">পোস্ট ফি</span>
+          <span id="postfee" style="font-size:16px;color:#d50000;">100 টাকা</span>
+        </div>
+      </div>
+
+      <button id="button1_up" type="button" class="auth-submit" style="background:#304ffe;height:52px;font-size:16px;">সাবমিট</button>
+      <button id="up-close-btn" type="button" class="btn-close-sheet">বন্ধ করুন</button>
+    </div>
+  </div>
+
+  <!-- RULES DIALOG MODAL -->
+  <div id="rules-modal" class="modal-bg">
+    <div class="sheet-panel">
+      <h3 class="sheet-title">গেম আইডি পোস্ট করার নিয়মাবলি</h3>
+      <div class="policy-box" style="max-height:none;">
+        <ul>
+          <li>প্রোফাইল স্ক্রিনশট postimages.org-এ আপলোড করে Direct Link দিন।</li>
+          <li>YouTube বা Google Drive-এ ভিডিও আপলোড করে লিংক দিন।</li>
+          <li>বাইন্ড ইমেইল ক্যান্সেল করে পোস্ট করুন, নাহলে পেমেন্ট লক থাকবে।</li>
+          <li>পোস্ট আপলোডের পর যাচাইয়ের জন্য GameID Bazaar কর্তৃপক্ষ আপনাকে কল করতে পারে। কলের মাধ্যমে অ্যাপ্রুভ হলে পোস্টটি সবাই দেখতে পারবে। অন্যথায় পোস্টটি বাতিল হয়ে যেতে পারে।</li>
+          <li>আইডির সঠিক তথ্য দিন ও অ্যাপের নিয়ম মেনে লেনদেন করুন।</li>
+        </ul>
+      </div>
+      <label class="chk-item" style="margin-bottom:12px;padding:6px 4px;">
+        <input id="dont-show-rules-chk" type="checkbox" />
+        <span>আর দেখাবেন না</span>
+      </label>
+      <div style="display:flex;gap:10px;">
+        <button id="rules-back-btn" type="button" class="btn-close-sheet" style="margin-top:0;flex:1;color:#d32f2f;">পিছনে ফিরুন</button>
+        <button id="rules-ok-btn" type="button" class="auth-submit" style="flex:1;background:#1b5e20;">ঠিক আছে</button>
       </div>
     </div>
   </div>
 
+  <!-- COMMENTS & REPLIES SHEET -->
+  <div id="cmt-modal" class="modal-bg">
+    <div class="sheet-panel">
+      <h3 id="cmt-sheet-title" class="sheet-title">কমেন্টসমূহ</h3>
+      <div id="cmt-mode-bar" class="hidden" style="background:#ede9fe;color:#5b21b6;padding:6px 10px;border-radius:10px;font-size:12px;font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;">
+        <span id="cmt-mode-text"></span>
+        <span id="cmt-mode-cancel" style="color:#dc2626;cursor:pointer;">বাতিল ✕</span>
+      </div>
+      <div id="cmt-list" class="cmt-list"></div>
+      <div class="cmt-input-row">
+        <input id="cmt-input" type="text" class="cmt-input" placeholder="একটি কমেন্ট লিখুন..." />
+        <button id="cmt-send-btn" type="button" class="cmt-send">পাঠান</button>
+      </div>
+      <button id="cmt-close-btn" type="button" class="btn-close-sheet">বন্ধ করুন</button>
+    </div>
+  </div>
+
+  <!-- SELLER PROFILE SHEET -->
+  <div id="profile-modal" class="modal-bg">
+    <div class="sheet-panel">
+      <div class="profile-hero">
+        <img id="p-avatar" src="profile_user.png" alt="" style="width:76px;height:76px;border-radius:999px;object-fit:cover;border:3px solid #fff;background:#1e293b;" />
+        <h3 id="p-name" style="margin:10px 0 4px;font-size:18px;">User</h3>
+        <span style="background:rgba(255,255,255,0.18);padding:3px 10px;border-radius:999px;font-size:10.5px;font-weight:700;">CREATOR PROFILE</span>
+      </div>
+      <div class="stats-two">
+        <div class="stat-box">
+          <div style="font-size:12px;color:#0369a1;font-weight:700;">ফলোয়ার্স</div>
+          <div id="p-followers" style="font-size:20px;font-weight:800;margin-top:4px;">0</div>
+        </div>
+        <div class="stat-box">
+          <div style="font-size:12px;color:#be123c;font-weight:700;">সর্বমোট লাইক</div>
+          <div id="p-likes" style="font-size:20px;font-weight:800;margin-top:4px;">0</div>
+        </div>
+      </div>
+      <button id="p-follow-btn" type="button" class="auth-submit" style="background:#16a34a;">ফলো</button>
+      <button id="p-close-btn" type="button" class="btn-close-sheet">বন্ধ করুন</button>
+    </div>
+  </div>
+
+  <!-- BUY CONFIRM MODAL -->
+  <div id="buy-modal" class="modal-bg">
+    <div class="sheet-panel">
+      <h3 class="sheet-title center">গেম আইডি কেনা ও রিফান্ড নীতিমালা</h3>
+
+      <div class="policy-box" style="max-height:none;">
+        <ul>
+          <li>সেলার রেসপন্স না করলে নির্ধারিত সময় শেষে অটো রিফান্ড পাবেন।</li>
+          <li>সময় শেষের ২৪ ঘণ্টায়ও রিফান্ড না পেলে সাপোর্টে যোগাযোগ করুন।</li>
+          <li>আইডি কেনার স্টেটমেন্ট ৩০ দিন পর অটো ডিলিট হয়ে যাবে।</li>
+        </ul>
+      </div>
+
+      <img id="buy-banner-img" src="profile_user.png" alt="" style="width:100%;height:185px;object-fit:contain;border-radius:14px;margin-bottom:12px;background:#0b1120;" />
+
+      <div style="display:flex;gap:10px;">
+        <button id="buy-cancel-btn" type="button" class="btn-close-sheet" style="margin-top:0;flex:1;">এখন নয়</button>
+        <button id="buy-confirm-btn" type="button" class="auth-submit" style="flex:1;">হ্যাঁ</button>
+      </div>
+      <div id="buy-status-msg" style="margin-top:8px;font-size:12px;font-weight:700;color:#b91c1c;text-align:center;"></div>
+    </div>
+  </div>
+
+  <!-- BACK BUTTON -> CLOSE / EXIT WINDOW & PREVIOUS TAB LOGIC -->
   <script>
-    // =========================================================
-    // firebase-config.js থেকে db ও auth অটো-ডিটেক্ট করার লজিক
-    // =========================================================
-    function initFirebaseFromExternalConfig() {
-      if (window.db && window.auth) {
-        return { db: window.db, auth: window.auth };
+    (function setupBackCloseHandler() {
+      try {
+        history.replaceState({ kajmafHomeRoot: true }, "", window.location.href);
+        history.pushState({ kajmafHomeTrap: true }, "", window.location.href);
+      } catch (_) {}
+
+      function closeOrLeaveCurrentWindow() {
+        try {
+          window.open("", "_self");
+          window.close();
+        } catch (_) {}
+
+        setTimeout(() => {
+          try {
+            if (!window.closed) {
+              if (window.history && window.history.length > 1) {
+                window.history.go(-(window.history.length - 1));
+              }
+              setTimeout(() => {
+                if (!window.closed) {
+                  window.location.replace("about:blank");
+                }
+              }, 140);
+            }
+          } catch (_) {
+            try { window.location.replace("about:blank"); } catch (__) {}
+          }
+        }, 60);
       }
 
-      const cfg =
-        window.firebaseConfig ||
-        window.FIREBASE_CONFIG ||
-        window.config ||
-        null;
+      window.addEventListener("popstate", () => {
+        closeOrLeaveCurrentWindow();
+      });
+    })();
+  </script>
 
-      if (cfg && typeof cfg === "object" && cfg.apiKey) {
-        if (!firebase.apps.length) {
-          firebase.initializeApp(cfg);
-        }
-        return {
-          db: firebase.database(),
-          auth: firebase.auth()
-        };
-      }
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signOut,
+      setPersistence,
+      browserLocalPersistence
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      onValue,
+      onChildAdded,
+      get,
+      update,
+      push,
+      set,
+      remove,
+      runTransaction,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-      if (firebase.apps.length) {
-        return {
-          db: firebase.database(),
-          auth: firebase.auth()
-        };
-      }
+    const floatingToastEl = document.getElementById("floating-toast");
+    let floatingToastTimer = null;
 
-      return { db: null, auth: null };
+    function showToast(msg, type = "error") {
+      if (!floatingToastEl) return;
+      floatingToastEl.textContent = String(msg || "");
+      floatingToastEl.classList.remove("success", "warning");
+      if (type === "success") floatingToastEl.classList.add("success");
+      else if (type === "warning") floatingToastEl.classList.add("warning");
+      floatingToastEl.classList.add("show");
+      clearTimeout(floatingToastTimer);
+      floatingToastTimer = setTimeout(() => {
+        floatingToastEl.classList.remove("show");
+      }, 2800);
     }
 
-    const { db, auth } = initFirebaseFromExternalConfig();
+    window.addEventListener("error", (ev) => {
+      console.warn("Runtime guarded:", ev && ev.message ? ev.message : ev);
+    });
+    window.addEventListener("unhandledrejection", (ev) => {
+      console.warn("Promise guarded:", ev && ev.reason ? ev.reason : ev);
+    });
 
-    let allPosts = [];
-    let sliderItems = [];
-    let currentSlideIndex = 0;
-    let sliderTimer = null;
+    const firebaseConfig = {
+      apiKey: "AIzaSyDUxNw-HNn-pIoCYx-hNhhp0OznFg02-2I",
+      authDomain: "gameid-bazaar.firebaseapp.com",
+      databaseURL: "https://gameid-bazaar-default-rtdb.firebaseio.com",
+      projectId: "gameid-bazaar",
+      storageBucket: "gameid-bazaar.firebasestorage.app",
+      messagingSenderId: "525280285138",
+      appId: "1:525280285138:web:447c25cd27cf3b9ba4380b",
+      measurementId: "G-TSBYFYXS8N"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+    const DEFAULT_USER_AVATAR = "profile_user.png";
+    const CREATOR_CACHE_KEY = "creator_status_v1";
+    const SUSPENDED_CACHE_KEY = "account_suspended_v1";
+    const LOGGED_OUT_FLAG_KEY = "user_logged_out_v1";
+    const POST_LIMIT_PREFS_KEY = "id_upload_prefs_v1";
+    const HOME_CACHE_KEY = "kjmaf_home_cache_v2";
+    const LAST_UID_KEY = "active_auth_uid_v1";
+    const LOCAL_LIKES_PREFIX = "kjmaf_liked_posts_v1_";
+
+    function resolveAvatar(url) {
+      const u = String(url || "").trim();
+      if (!u || u.toLowerCase() === "null" || u.toLowerCase() === "undefined" || u.toLowerCase() === "false") {
+        return DEFAULT_USER_AVATAR;
+      }
+      return u;
+    }
+
+    function extractSlidesList(raw) {
+      const nextSlides = [];
+      const pushIfValid = (item) => {
+        if (typeof item === "string") {
+          const u = item.trim();
+          if (u && u.toLowerCase() !== "null") nextSlides.push({ imgUrl: u, actUrl: "" });
+          return;
+        }
+        if (item && typeof item === "object") {
+          const imgUrl = String(
+            item["img url"] || item.img_url || item.image || item.img ||
+            item.photo || item.banner || item.thumbnail || item.url || item.link || ""
+          ).trim();
+          const actUrl = String(
+            item["activity url"] || item.activity_url || item.target_url ||
+            item.action_url || item.click_url || item.redirect || ""
+          ).trim();
+          if (imgUrl && imgUrl.toLowerCase() !== "null") {
+            nextSlides.push({ imgUrl, actUrl: actUrl !== imgUrl ? actUrl : "" });
+          } else {
+            Object.values(item).forEach((sub) => {
+              if (sub && typeof sub === "object") pushIfValid(sub);
+            });
+          }
+        }
+      };
+
+      if (Array.isArray(raw)) {
+        raw.forEach(pushIfValid);
+      } else if (raw && typeof raw === "object") {
+        Object.keys(raw).sort().forEach((k) => pushIfValid(raw[k]));
+      }
+      return nextSlides;
+    }
+
+    function getLastKnownUid() {
+      try { return String(localStorage.getItem(LAST_UID_KEY) || "").trim(); } catch (_) { return ""; }
+    }
+    function setLastKnownUid(uid) {
+      try {
+        if (uid) localStorage.setItem(LAST_UID_KEY, String(uid).trim());
+        else localStorage.removeItem(LAST_UID_KEY);
+      } catch (_) {}
+    }
+
+    function setLoggedOutFlag(val) {
+      try {
+        if (val) localStorage.setItem(LOGGED_OUT_FLAG_KEY, "1");
+        else localStorage.removeItem(LOGGED_OUT_FLAG_KEY);
+      } catch (_) {}
+    }
+    function isLoggedOutFlag() {
+      try { return localStorage.getItem(LOGGED_OUT_FLAG_KEY) === "1"; } catch (_) { return false; }
+    }
+
+    // --- LocalStorage Like Persistence Helpers ---
+    function getLocalLikeStorageKey(uid = "") {
+      const cleanUid = String(uid || currentUser?.uid || auth.currentUser?.uid || getLastKnownUid() || "guest").trim();
+      return `${LOCAL_LIKES_PREFIX}${cleanUid || "guest"}`;
+    }
+
+    function readLocalLikedSet(uid = "") {
+      try {
+        const raw = localStorage.getItem(getLocalLikeStorageKey(uid));
+        if (!raw) return new Set();
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          return new Set(parsed.map((k) => String(k || "").trim()).filter(Boolean));
+        }
+        if (parsed && typeof parsed === "object") {
+          return new Set(
+            Object.entries(parsed)
+              .filter(([, v]) => Boolean(v))
+              .map(([k]) => String(k || "").trim())
+              .filter(Boolean)
+          );
+        }
+      } catch (_) {}
+      return new Set();
+    }
+
+    function writeLocalLikedSet(likedSet, uid = "") {
+      try {
+        const arr = Array.from(likedSet || []).map((k) => String(k || "").trim()).filter(Boolean);
+        localStorage.setItem(getLocalLikeStorageKey(uid), JSON.stringify(arr));
+      } catch (_) {}
+    }
+
+    function setLocalPostLikedState(postKey, liked, uid = "") {
+      const cleanKey = String(postKey || "").trim();
+      if (!cleanKey) return;
+      const setObj = readLocalLikedSet(uid);
+      if (liked) {
+        setObj.add(cleanKey);
+      } else {
+        setObj.delete(cleanKey);
+      }
+      writeLocalLikedSet(setObj, uid);
+      if (!likedCache[cleanKey]) likedCache[cleanKey] = { likedByMe: Boolean(liked), synced: false, pendingUntil: 0 };
+      else likedCache[cleanKey].likedByMe = Boolean(liked);
+    }
+
+    function isPostLikedLocally(postKey, uid = "") {
+      const cleanKey = String(postKey || "").trim();
+      if (!cleanKey) return false;
+      if (likedCache[cleanKey] && typeof likedCache[cleanKey].likedByMe === "boolean") {
+        return likedCache[cleanKey].likedByMe;
+      }
+      const setObj = readLocalLikedSet(uid);
+      const val = setObj.has(cleanKey);
+      likedCache[cleanKey] = { likedByMe: val, synced: false, pendingUntil: 0 };
+      return val;
+    }
+
+    function hydrateLocalLikesForUid(uid = "") {
+      const setObj = readLocalLikedSet(uid);
+      setObj.forEach((pKey) => {
+        if (!likedCache[pKey]) {
+          likedCache[pKey] = { likedByMe: true, synced: false, pendingUntil: 0 };
+        } else if (likedCache[pKey].synced !== true) {
+          likedCache[pKey].likedByMe = true;
+        }
+      });
+    }
+
+    function saveCreatorCache(uid, isCreator) {
+      try {
+        const cur = JSON.parse(localStorage.getItem(CREATOR_CACHE_KEY) || "{}");
+        if (uid) {
+          cur[uid] = Boolean(isCreator);
+          localStorage.setItem(CREATOR_CACHE_KEY, JSON.stringify(cur));
+        }
+      } catch (_) {}
+    }
+    function getCachedCreator(uid) {
+      if (!uid) return false;
+      try {
+        const cur = JSON.parse(localStorage.getItem(CREATOR_CACHE_KEY) || "{}");
+        return Boolean(cur[uid]);
+      } catch (_) { return false; }
+    }
+
+    function saveSuspendedCache(uid, isSuspended) {
+      try {
+        const cur = JSON.parse(localStorage.getItem(SUSPENDED_CACHE_KEY) || "{}");
+        if (uid) {
+          cur[uid] = Boolean(isSuspended);
+          localStorage.setItem(SUSPENDED_CACHE_KEY, JSON.stringify(cur));
+        }
+      } catch (_) {}
+    }
+    function getCachedSuspended(uid) {
+      if (!uid) return false;
+      try {
+        const cur = JSON.parse(localStorage.getItem(SUSPENDED_CACHE_KEY) || "{}");
+        return Boolean(cur[uid]);
+      } catch (_) { return false; }
+    }
+
+    function getPostLimitPrefs() {
+      try { return JSON.parse(localStorage.getItem(POST_LIMIT_PREFS_KEY) || "{}"); } catch (_) { return {}; }
+    }
+    function savePostLimitPrefs(obj) {
+      try { localStorage.setItem(POST_LIMIT_PREFS_KEY, JSON.stringify(obj)); } catch (_) {}
+    }
+    function getHomeCache() {
+      try { return JSON.parse(localStorage.getItem(HOME_CACHE_KEY) || "{}"); } catch (_) { return {}; }
+    }
+    function saveHomeCache(partial) {
+      try {
+        const cur = getHomeCache();
+        localStorage.setItem(HOME_CACHE_KEY, JSON.stringify({ ...cur, ...partial }));
+      } catch (_) {}
+    }
+
+    let currentUser = null;
     let isSliderVisible = true;
-    let isSearchOpen = false;
-    let userBalance = 0;
-    let currentUid = "";
-    let badgeUrls = { red: "", green: "", blue: "" };
-    let usersMap = {};
-    let followingSet = new Set();
-    let likedSet = new Set(JSON.parse(localStorage.getItem("liked_posts_htm") || "[]"));
+    let myProfile = {
+      fullName: "ইউজার",
+      avatar: DEFAULT_USER_AVATAR,
+      badge: "",
+      balance: 0,
+      pendingBalance: 0,
+      totalBuy: 0,
+      postLimit: "0",
+      idPost: "0",
+      isCreator: false,
+      isSuspended: false,
+      buyerLock: "true",
+      chatLock: "true"
+    };
+
+    const guestLoginBar = document.getElementById("guest-login-bar");
+    const guestLoginBtn = document.getElementById("guest-login-btn");
+
+    function hasActiveLoginSession() {
+      if (isLoggedOutFlag()) return false;
+      if (currentUser && currentUser.uid) return true;
+      if (auth.currentUser && auth.currentUser.uid) return true;
+      if (getLastKnownUid()) return true;
+      return false;
+    }
+
+    function syncGuestLoginUi() {
+      if (myProfile.isSuspended) {
+        guestLoginBar.classList.remove("show");
+        return;
+      }
+      if (!hasActiveLoginSession()) {
+        guestLoginBar.classList.add("show");
+      } else {
+        guestLoginBar.classList.remove("show");
+      }
+    }
+
+    function goSplashPage() {
+      const splashUrl = new URL("splash.html", window.location.href).href;
+      window.location.replace(splashUrl);
+    }
+
+    function requireLoginOrPrompt(actionName = "এই কাজটি") {
+      if (myProfile.isSuspended) {
+        openSuspendLockModal();
+        showToast("আপনার অ্যাকাউন্টটি সাসপেন্ড করা হয়েছে।", "error");
+        return false;
+      }
+      if (!hasActiveLoginSession()) {
+        syncGuestLoginUi();
+        showToast(`আগে অ্যাকাউন্ট লগইন করুন (${actionName} করতে লগইন/রেজিস্ট্রেশন প্রয়োজন)।`, "error");
+        return false;
+      }
+      return true;
+    }
+
+    guestLoginBtn.addEventListener("click", () => {
+      goSplashPage();
+    });
+
+    function goPage(fileName, queryObj = null) {
+      if (myProfile.isSuspended) {
+        openSuspendLockModal();
+        showToast("আপনার অ্যাকাউন্ট সাসপেন্ডেড! কোনো পেজে যাওয়া যাবে না।", "error");
+        return;
+      }
+      if (!hasActiveLoginSession()) {
+        syncGuestLoginUi();
+        showToast("আগে অ্যাকাউন্ট লগইন করুন", "error");
+        return;
+      }
+      const targetUrl = new URL(fileName, window.location.href);
+      if (queryObj && typeof queryObj === "object") {
+        Object.entries(queryObj).forEach(([k, v]) => {
+          if (v !== undefined && v !== null && String(v) !== "") {
+            targetUrl.searchParams.set(k, String(v));
+          }
+        });
+      }
+      window.location.href = targetUrl.href;
+    }
+
+    function goComplaintPage() {
+      const actUid = getActiveOwnerUid();
+      const targetUrl = new URL("complaint.html", window.location.href);
+      if (actUid) {
+        targetUrl.searchParams.set("uid", actUid);
+      }
+      targetUrl.searchParams.set("reason", "account_suspended");
+      window.location.href = targetUrl.href;
+    }
+
+    const plusSlotEl = document.getElementById("bnav-plus-slot");
+    function setCreatorNavState(isCreator) {
+      myProfile.isCreator = Boolean(isCreator);
+      if (myProfile.isCreator && hasActiveLoginSession() && !myProfile.isSuspended) {
+        plusSlotEl.classList.remove("hidden");
+      } else {
+        plusSlotEl.classList.add("hidden");
+      }
+    }
+
+    let setON = "true";
+    let setKey = "6059977122";
+    let setBot = "8775193165:AAHBvqYtEmxCrI2PvkheHGp6ldVmExlPBqk";
+
+    function syncNotificationApiConfig(val) {
+      if (!val || typeof val !== "object") return;
+      if (val.active !== undefined && val.active !== null) setON = String(val.active).trim().toLowerCase();
+      if (val.Key !== undefined && val.Key !== null && String(val.Key).trim() !== "") setKey = String(val.Key).trim();
+      if (val.Bot !== undefined && val.Bot !== null && String(val.Bot).trim() !== "") setBot = String(val.Bot).trim();
+    }
+
+    async function _JakariyaNotification(botApiKey, userOrChatId, headingText, messageBody) {
+      if (String(setON).trim().toLowerCase() !== "true") return;
+      const token = String(botApiKey || "").trim();
+      const chatId = String(userOrChatId || "").trim();
+      if (!token || !chatId) return;
+      const fullText = headingText ? `${headingText}\n${messageBody || ""}` : String(messageBody || "");
+      const url = `https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage?chat_id=${encodeURIComponent(chatId)}&text=${encodeURIComponent(fullText)}`;
+      try { await fetch(url, { method: "GET", mode: "no-cors" }); } catch (_) {}
+      try { const beacon = new Image(); beacon.src = url; } catch (_) {}
+    }
+
+    let pfee = "100";
+    let pose = "0";
+    let day = "0";
+    let co = "0";
+    let stet = "";
+    let dis = "";
+    let isUploadCheckBusy = false;
+    let isPostUploadBusy = false;
+    let connect = "";
+    let pt0Value = "0";
+    let mnValue = "0";
+    let nkValue = "";
+    let pikValue = "";
+    let numValue = "";
+
+    function formatPostTime(d) {
+      const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mmm = months[d.getMonth()];
+      const yyyy = d.getFullYear();
+      let h = d.getHours();
+      const ampm = h >= 12 ? "PM" : "AM";
+      h = h % 12 || 12;
+      const hh = String(h).padStart(2, "0");
+      const mm = String(d.getMinutes()).padStart(2, "0");
+      const ss = String(d.getSeconds()).padStart(2, "0");
+      return `${dd}-${mmm}-${yyyy}  ${hh}:${mm}:${ss} ${ampm}`;
+    }
+
+    function computeExpireFromDayString(dayStr, baseDate = new Date()) {
+      const daysNum = Math.max(0, Math.floor(Number(String(dayStr || "0").trim()) || 0));
+      if (daysNum <= 0) {
+        return {
+          days: 0,
+          expireTimestamp: 0,
+          expireDateText: ""
+        };
+      }
+      const expMs = baseDate.getTime() + daysNum * 24 * 60 * 60 * 1000;
+      const expDate = new Date(expMs);
+      return {
+        days: daysNum,
+        expireTimestamp: expMs,
+        expireDateText: formatPostTime(expDate)
+      };
+    }
+
+    function applyTotalPostChildData(childKey, childVal) {
+      if (childKey !== "Total" || !childVal || typeof childVal !== "object") return;
+      if (childVal.id !== undefined && childVal.id !== null) pose = String(childVal.id).trim();
+      if (childVal.day !== undefined && childVal.day !== null) day = String(childVal.day).trim();
+      if (childVal["Post Fee"] !== undefined && childVal["Post Fee"] !== null) {
+        const feeStr = String(childVal["Post Fee"]).trim();
+        pfee = feeStr;
+        const feeBoxEl = document.getElementById("linear123");
+        const postFeeTv = document.getElementById("postfee");
+        if (feeBoxEl && postFeeTv) {
+          if (feeStr === "0") feeBoxEl.classList.add("hidden");
+          else {
+            feeBoxEl.classList.remove("hidden");
+            postFeeTv.textContent = `${feeStr} টাকা`;
+          }
+        }
+      }
+      refreshPostLimitUi();
+    }
+
+    function applyUploadIdDataChild(childKey, childVal) {
+      if (childKey !== "load" || !childVal || typeof childVal !== "object") return;
+      if (childVal.Status !== undefined && childVal.Status !== null) stet = String(childVal.Status).trim();
+      if (childVal.Discount !== undefined && childVal.Discount !== null) dis = String(childVal.Discount).trim();
+    }
+
+    function applyIdCountChild(childKey, childVal, uid) {
+      if (!uid || childKey !== uid || !childVal || typeof childVal !== "object") return;
+      if (childVal.id !== undefined && childVal.id !== null) co = String(childVal.id).trim();
+    }
+
+    function refreshPostLimitUi() {
+      const prefs = getPostLimitPrefs();
+      const isLoaded = Boolean(prefs.post_limit_loaded);
+      let rawLimit = String(myProfile.postLimit ?? prefs.current_post_limit ?? "0").trim();
+      if (!rawLimit) rawLimit = "0";
+
+      const countEl = document.getElementById("post_limit_count");
+      const unitEl = document.getElementById("post_limit_unit");
+      const statusEl = document.getElementById("post_limit_status");
+      const badgeEl = document.getElementById("post_limit_badge");
+      const feeEl = document.getElementById("postfee");
+      const feeBoxEl = document.getElementById("linear123");
+
+      const feeStr = String(pfee || "0").trim();
+      let feeNum = 0;
+      try { feeNum = Math.max(0, Math.floor(Number(feeStr) || 0)); } catch (_) { feeNum = 0; }
+      if (feeBoxEl && feeEl) {
+        if (feeStr === "0") feeBoxEl.classList.add("hidden");
+        else {
+          feeBoxEl.classList.remove("hidden");
+          feeEl.textContent = `${feeNum} টাকা`;
+        }
+      }
+
+      if (!isLoaded) {
+        countEl.textContent = "...";
+        unitEl.textContent = "লোড হচ্ছে";
+        statusEl.textContent = "পোস্ট লিমিট যাচাই করা হচ্ছে...";
+        badgeEl.style.background = "#f1f5f9";
+        return;
+      }
+
+      if (rawLimit.toLowerCase() === "limit_over" || rawLimit.toLowerCase() === "0_locked") {
+        countEl.textContent = "0";
+        unitEl.textContent = "টি বাকি";
+        statusEl.textContent = "আপনার পোস্ট লিমিট শেষ হয়ে গেছে";
+        countEl.style.color = "#dc2626";
+        statusEl.style.color = "#dc2626";
+        badgeEl.style.background = "#fef2f2";
+        return;
+      }
+
+      let limitVal = 0;
+      try { limitVal = Math.floor(Number(rawLimit) || 0); } catch (_) { limitVal = 0; }
+
+      if (limitVal <= 0) {
+        countEl.textContent = "∞";
+        unitEl.textContent = "আনলিমিটেড";
+        statusEl.textContent = "আপনি আনলিমিটেড পোস্ট করতে পারবেন";
+        countEl.style.color = "#2563eb";
+        badgeEl.style.background = "#eff6ff";
+      } else {
+        countEl.textContent = String(limitVal);
+        unitEl.textContent = "টি বাকি";
+        statusEl.textContent = `আপনি আর ${limitVal} টি পোস্ট করতে পারবেন`;
+        countEl.style.color = "#059669";
+        badgeEl.style.background = "#ecfdf5";
+      }
+    }
+
+    let postsRaw = [];
+    let sliderSlides = [];
+    let sliderIndex = 0;
+    let sliderTimer = null;
+    let listenersStarted = false;
+    let idCountUidListenerStarted = false;
+    let activeUserProfileUnsub = null;
+    let activeUserProfileUid = "";
+    let badgeAssets = { blue: "", red: "", green: "" };
+
+    const usersCache = {};
+    const commentsCache = {};
+    const likedCache = {};
+    const followingCache = new Set();
+    const friendsCache = new Set();
+    const attachedLikeListeners = new Set();
+    const attachedFollowListeners = new Set();
 
     let activeCommentPostKey = null;
-    let activeReplyTo = { id: "", name: "" };
+    let activeCommentSellerUid = "";
+    let replyToName = "";
+    let replyToId = "";
+    let editingCommentId = "";
+    let pendingBuyPost = null;
 
-    function showToast(msg) {
-      const el = document.getElementById("toastBanner");
-      el.textContent = msg;
-      el.classList.add("show");
-      clearTimeout(window._toastTimeout);
-      window._toastTimeout = setTimeout(() => el.classList.remove("show"), 2400);
+    const suspendBanner = document.getElementById("suspend-banner");
+    const suspendLockModal = document.getElementById("suspend-lock-modal");
+    const offlineBar = document.getElementById("offline-bar");
+    const maintenanceBar = document.getElementById("maintenance-bar");
+    const searchInput = document.getElementById("search-input");
+    const refreshBtn = document.getElementById("refresh-btn");
+    const topChatBtn = document.getElementById("top-chat-btn");
+    const toggleSliderBtn = document.getElementById("toggle-slider-btn");
+    const toggleSliderText = document.getElementById("toggle-slider-text");
+    const sliderBody = document.getElementById("slider-body");
+    const sliderStage = document.getElementById("slider-stage");
+    const homeSliderCard = document.getElementById("home_slider_card");
+    const homeSliderTrack = document.getElementById("home_slider_track");
+    const sliderDots = document.getElementById("slider-dots");
+    const noticeStrip = document.getElementById("notice-strip");
+    const noticeText = document.getElementById("notice-text");
+    const postsFeed = document.getElementById("posts-feed");
+    const emptyFeed = document.getElementById("empty-feed");
+
+    // --- Instant Suspension Popup ---
+    function openSuspendLockModal() {
+      myProfile.isSuspended = true;
+      suspendBanner.style.display = "block";
+      guestLoginBar.classList.remove("show");
+      suspendLockModal.classList.add("open");
+      setCreatorNavState(false);
+      document.getElementById("upload-modal")?.classList.remove("open");
+      document.getElementById("rules-modal")?.classList.remove("open");
+      document.getElementById("cmt-modal")?.classList.remove("open");
+      document.getElementById("profile-modal")?.classList.remove("open");
+      document.getElementById("buy-modal")?.classList.remove("open");
+    }
+
+    function applySuspensionEnforcement(suspended) {
+      const isSusp = Boolean(suspended);
+      myProfile.isSuspended = isSusp;
+      if (isSusp) {
+        openSuspendLockModal();
+      } else {
+        suspendBanner.style.display = "none";
+        suspendLockModal.classList.remove("open");
+        syncGuestLoginUi();
+      }
+    }
+
+    suspendLockModal.addEventListener("click", (e) => {
+      if (e.target === suspendLockModal && myProfile.isSuspended) {
+        e.preventDefault();
+        e.stopPropagation();
+        openSuspendLockModal();
+        showToast("সাসপেন্ড পপআপ বন্ধ করা যাবে না। অভিযোগ করুন অথবা লগ আউট করুন।", "error");
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && myProfile.isSuspended && suspendLockModal.classList.contains("open")) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+
+    // অভিযোগ করুন বাটন -> সরাসরি complaint.html পেজে পাঠাবে
+    document.getElementById("suspend-complaint-btn").addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      goComplaintPage();
+    });
+
+    document.getElementById("suspend-logout-btn").addEventListener("click", async () => {
+      const btn = document.getElementById("suspend-logout-btn");
+      btn.disabled = true;
+      btn.textContent = "লগ আউট হচ্ছে...";
+      const uidToClear = getActiveOwnerUid();
+      try {
+        await signOut(auth);
+      } catch (_) {}
+      setLastKnownUid("");
+      setLoggedOutFlag(true);
+      if (uidToClear) {
+        saveSuspendedCache(uidToClear, false);
+        saveCreatorCache(uidToClear, false);
+      }
+      try { localStorage.removeItem(POST_LIMIT_PREFS_KEY); } catch (_) {}
+      myProfile.isSuspended = false;
+      myProfile.isCreator = false;
+      setCreatorNavState(false);
+      suspendBanner.style.display = "none";
+      suspendLockModal.classList.remove("open");
+      goSplashPage();
+    });
+
+    (function hydrateFromCache() {
+      const lastUid = getLastKnownUid();
+      if (!isLoggedOutFlag() && lastUid) {
+        hydrateLocalLikesForUid(lastUid);
+        if (getCachedSuspended(lastUid)) {
+          applySuspensionEnforcement(true);
+        }
+        if (getCachedCreator(lastUid)) {
+          setCreatorNavState(true);
+        }
+      } else {
+        hydrateLocalLikesForUid("guest");
+      }
+      syncGuestLoginUi();
+
+      const cached = getHomeCache();
+      if (cached.users && typeof cached.users === "object") {
+        Object.entries(cached.users).forEach(([uId, uObj]) => {
+          if (uObj && typeof uObj === "object") usersCache[uId] = uObj;
+        });
+      }
+      if (Array.isArray(cached.following)) {
+        cached.following.forEach((uId) => followingCache.add(uId));
+      }
+      if (cached.comments && typeof cached.comments === "object") {
+        Object.entries(cached.comments).forEach(([pKey, list]) => {
+          if (Array.isArray(list)) commentsCache[pKey] = { listening: false, items: list };
+        });
+      }
+      if (cached.badges && typeof cached.badges === "object") {
+        badgeAssets = { ...badgeAssets, ...cached.badges };
+      }
+      if (Array.isArray(cached.slides) && cached.slides.length) {
+        sliderSlides = cached.slides;
+        renderSlider();
+      }
+      if (typeof cached.notice === "string" && cached.notice.trim()) {
+        noticeText.textContent = cached.notice.trim();
+        noticeStrip.classList.remove("hidden");
+      }
+      if (Array.isArray(cached.posts) && cached.posts.length) {
+        postsRaw = cached.posts;
+        renderPosts();
+      } else {
+        emptyFeed.classList.remove("hidden");
+      }
+    })();
+
+    function persistEngagementCache() {
+      const slimComments = {};
+      Object.entries(commentsCache).forEach(([k, v]) => {
+        if (v && Array.isArray(v.items) && v.items.length) {
+          slimComments[k] = v.items.slice(-20);
+        }
+      });
+      const slimUsers = {};
+      Object.entries(usersCache).forEach(([k, v]) => {
+        if (v && typeof v === "object") {
+          slimUsers[k] = {
+            name: v.name || "User",
+            avatar: v.avatar || DEFAULT_USER_AVATAR,
+            badge: v.badge || "",
+            followers: Number(v.followers || 0) || 0,
+            likes: Number(v.likes || 0) || 0
+          };
+        }
+      });
+      saveHomeCache({
+        users: slimUsers,
+        comments: slimComments,
+        following: Array.from(followingCache)
+      });
+    }
+
+    function updateNetworkStatus() {
+      offlineBar.style.display = navigator.onLine ? "none" : "block";
+    }
+    window.addEventListener("online", updateNetworkStatus);
+    window.addEventListener("offline", updateNetworkStatus);
+    updateNetworkStatus();
+
+    function parseBool(v) {
+      if (typeof v === "boolean") return v;
+      return String(v || "").trim().toLowerCase() === "true";
     }
 
     function formatCompact(num) {
@@ -938,563 +2039,1618 @@
       if (n >= 1e9) return (n / 1e9).toFixed(1).replace(/\.0$/, "") + "B";
       if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M";
       if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K";
-      return String(n);
+      return String(Math.floor(n));
     }
 
-    function resolveBadge(code) {
-      if (!code) return "";
-      const c = String(code).trim();
-      if (!c || c === "false" || c === "null") return "";
-      if (c.toLowerCase() === "red") return badgeUrls.red;
-      if (c.toLowerCase() === "green") return badgeUrls.green;
-      if (c.toLowerCase() === "blue") return badgeUrls.blue;
-      if (c.startsWith("http://") || c.startsWith("https://")) return c;
-      return "";
+    function getActiveOwnerUid() {
+      if (isLoggedOutFlag()) return "";
+      if (currentUser && currentUser.uid) return String(currentUser.uid).trim();
+      if (auth.currentUser && auth.currentUser.uid) return String(auth.currentUser.uid).trim();
+      return getLastKnownUid();
     }
 
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+    function isOwnPost(post) {
+      const ownerUid = getActiveOwnerUid();
+      const postUid = String(post?.Uid || "").trim();
+      if (ownerUid && postUid && postUid === ownerUid) return true;
+      const myNameNorm = String(myProfile.fullName || "").trim().toLowerCase();
+      const postUserNorm = String(post?.Nxuri_User_Name || "").trim().toLowerCase();
+      if (ownerUid && myNameNorm && postUserNorm && myNameNorm === postUserNorm) return true;
+      return false;
     }
 
-    function renderSlider() {
-      const track = document.getElementById("sliderTrack");
-      const dotsRow = document.getElementById("dotsRow");
-      track.innerHTML = "";
-      dotsRow.innerHTML = "";
+    function applySliderVisibilityState(visible) {
+      isSliderVisible = visible;
+      if (visible) {
+        toggleSliderText.textContent = "স্লাইডার এবং নোটিশ লুকান";
+        sliderBody.classList.remove("hidden");
+        sliderBody.classList.add("anim-hide");
+        requestAnimationFrame(() => { sliderBody.classList.remove("anim-hide"); });
+      } else {
+        toggleSliderText.textContent = "স্লাইডার এবং নোটিশ দেখুন";
+        sliderBody.classList.add("anim-hide");
+        setTimeout(() => {
+          if (!isSliderVisible) {
+            sliderBody.classList.add("hidden");
+            sliderBody.classList.remove("anim-hide");
+          }
+        }, 200);
+      }
+    }
 
-      if (!sliderItems.length) {
-        document.getElementById("ViewPager").style.display = "none";
-        return;
+    toggleSliderBtn.addEventListener("click", () => applySliderVisibilityState(!isSliderVisible));
+    searchInput.addEventListener("input", () => renderPosts());
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        renderPosts();
+        searchInput.blur();
+      }
+    });
+
+    topChatBtn.addEventListener("click", () => {
+      if (!requireLoginOrPrompt("চ্যাট করতে")) return;
+      goPage("chatlist.html");
+    });
+
+    refreshBtn.addEventListener("click", async () => {
+      updateNetworkStatus();
+      showToast("ডেটা রিফ্রেশ হচ্ছে...", "warning");
+      try {
+        const [sSnap, sAltSnap, nSnap, pSnap, bSnap, totSnap, notifSnap] = await Promise.all([
+          get(ref(db, "home_screen_slider")).catch(() => null),
+          get(ref(db, "Slider_Img")).catch(() => null),
+          get(ref(db, "Home_Notice")).catch(() => null),
+          get(ref(db, "Nxuri_Publish")).catch(() => null),
+          get(ref(db, "Verified_Badge_73")).catch(() => null),
+          get(ref(db, "Total_Post/Total")).catch(() => null),
+          get(ref(db, "notification/api")).catch(() => null)
+        ]);
+        if (sSnap && sSnap.exists()) applySliderRaw(sSnap.val());
+        else if (sAltSnap && sAltSnap.exists()) applySliderRaw(sAltSnap.val());
+        if (nSnap && nSnap.exists()) applyNoticeRaw(nSnap.val());
+        if (bSnap && bSnap.exists()) applyBadgeRaw(bSnap.val());
+        if (pSnap && pSnap.exists()) applyPostsRaw(pSnap.val());
+        if (totSnap && totSnap.exists()) applyTotalPostChildData("Total", totSnap.val());
+        if (notifSnap && notifSnap.exists()) syncNotificationApiConfig(notifSnap.val());
+
+        const actUid = getActiveOwnerUid();
+        if (actUid) {
+          hydrateLocalLikesForUid(actUid);
+          await loadMyProfile(actUid);
+          postsRaw.forEach((p) => {
+            if (p && p.key) attachPostLikeListener(p.key, actUid);
+          });
+        }
+      } catch (_) {}
+      renderPosts();
+    });
+
+    const uploadModal = document.getElementById("upload-modal");
+    const rulesModal = document.getElementById("rules-modal");
+    const upSubmitBtn = document.getElementById("button1_up");
+    const chk1 = document.getElementById("checkbox1");
+    const chk2 = document.getElementById("checkbox2");
+    const bannerInput = document.getElementById("thumnail");
+    const previewCard = document.getElementById("linear113_up");
+    const previewImg = document.getElementById("imageview41");
+
+    chk1.addEventListener("change", () => {
+      if (chk1.checked) { chk2.checked = false; connect = "phone"; }
+      else if (!chk2.checked) connect = "";
+    });
+    chk2.addEventListener("change", () => {
+      if (chk2.checked) { chk1.checked = false; connect = "chat"; }
+      else if (!chk1.checked) connect = "";
+    });
+
+    bannerInput.addEventListener("input", () => {
+      const u = bannerInput.value.trim();
+      if (u && (u.startsWith("http://") || u.startsWith("https://"))) {
+        previewImg.src = u;
+        previewCard.classList.remove("hidden");
+      } else {
+        previewImg.removeAttribute("src");
+        previewCard.classList.add("hidden");
+      }
+    });
+
+    function openRulesDialogIfNeeded() {
+      const prefs = getPostLimitPrefs();
+      if (!prefs.dont_show_rules_dialog) {
+        document.getElementById("dont-show-rules-chk").checked = false;
+        rulesModal.classList.add("open");
+      }
+    }
+
+    document.getElementById("rules-ok-btn").addEventListener("click", () => {
+      if (document.getElementById("dont-show-rules-chk").checked) {
+        savePostLimitPrefs({ ...getPostLimitPrefs(), dont_show_rules_dialog: true });
+      }
+      rulesModal.classList.remove("open");
+    });
+
+    document.getElementById("rules-back-btn").addEventListener("click", () => {
+      rulesModal.classList.remove("open");
+      uploadModal.classList.remove("open");
+    });
+
+    function openUploadModal() {
+      if (!requireLoginOrPrompt("পোস্ট করতে")) return;
+      if (!myProfile.isCreator) return showToast("শুধুমাত্র ক্রিয়েটর অ্যাকাউন্ট থেকে পোস্ট করা যাবে।", "error");
+      refreshPostLimitUi();
+      uploadModal.classList.add("open");
+      openRulesDialogIfNeeded();
+    }
+
+    document.getElementById("up-close-btn").addEventListener("click", () => uploadModal.classList.remove("open"));
+
+    upSubmitBtn.addEventListener("click", async () => {
+      if (!requireLoginOrPrompt("পোস্ট করতে")) return;
+      if (isUploadCheckBusy || isPostUploadBusy) return;
+
+      const thumnailVal = document.getElementById("thumnail").value.trim();
+      const linkVal = document.getElementById("link").value.trim();
+      const titleVal = document.getElementById("title").value.trim();
+      const topVal = document.getElementById("spinner1").value.trim();
+      const uidCodeVal = document.getElementById("all_uid").value.trim();
+      const gmNameVal = document.getElementById("all_game_name").value.trim();
+      const regionVal = document.getElementById("spinner2").value.trim();
+      const levelVal = document.getElementById("id_level").value.trim();
+      const priceVal = document.getElementById("price").value.trim();
+
+      let validationError = null;
+      if (!thumnailVal) validationError = "গেম আইডি প্রোফাইল লিংক দিন";
+      else if (!linkVal) validationError = "ভিডিও লিংক দিন।";
+      else if (!titleVal) validationError = "টাইটেল লিখুন।";
+      else if (!topVal || topVal === "গেম নাম সিলেক্ট করুন") validationError = "বিভাগ সিলেক্ট করুন";
+      else if (!uidCodeVal) validationError = "গেম আইডি লিখুন";
+      else if (!gmNameVal) validationError = "গেম আইডি নাম লিখুন";
+      else if (!regionVal || regionVal === "অঞ্চল সিলেক্ট করুন") validationError = "অঞ্চল সিলেক্ট করুন";
+      else if (!levelVal) validationError = "গেম আইডি লেভেল লিখুন";
+      else if (!priceVal) validationError = "গেম আইডি বিক্রয় মূল্য লিখুন";
+      else if (!chk1.checked && !chk2.checked) validationError = "যোগাযোগ মাধ্যম সিলেক্ট করুন";
+      else if (!navigator.onLine) validationError = "নেটওয়ার্ক সমস্যা হয়েছে।";
+
+      if (validationError) return showToast(validationError, "error");
+
+      const postLimitPrefsBtn = getPostLimitPrefs();
+      let savedLim = String(myProfile.postLimit ?? postLimitPrefsBtn.current_post_limit ?? "0").trim() || "0";
+
+      if (savedLim.toLowerCase() === "limit_over" || savedLim.toLowerCase() === "0_locked") {
+        document.getElementById("post_limit_count").textContent = "0";
+        document.getElementById("post_limit_status").textContent = "আপনার পোস্ট লিমিট শেষ হয়ে গেছে";
+        return showToast("আপনার পোস্ট লিমিট শেষ হয়ে গেছে", "error");
       }
 
-      document.getElementById("ViewPager").style.display = "block";
-      sliderItems.forEach((item, idx) => {
-        const slide = document.createElement("div");
-        slide.className = "slide-item";
-        const img = document.createElement("img");
-        img.src = item["img url"] || item.imgUrl || item.image || "";
-        img.alt = "Slider " + (idx + 1);
-        slide.appendChild(img);
+      const balSource = (mnValue && mnValue.trim() !== "") ? mnValue.trim() : String(myProfile.balance || 0);
+      const userBal = Number(balSource) || 0.0;
+      const feeVal = Number((pfee && pfee.trim() !== "") ? pfee.trim() : "0") || 0.0;
 
-        slide.addEventListener("click", () => {
-          const url = (item["activity url"] || item.url || "").trim();
-          if (url) window.open(url, "_blank");
+      if (userBal < feeVal) {
+        return showToast("আপনার অ্যাকাউন্টে পর্যাপ্ত পরিমাণ ব্যালেন্স নেই", "error");
+      }
+
+      isUploadCheckBusy = true;
+      isPostUploadBusy = true;
+      upSubmitBtn.disabled = true;
+      upSubmitBtn.textContent = "আপলোড হচ্ছে...";
+
+      const postFeeAmount = Math.max(0, Math.floor(feeVal));
+      const postLimitPrefsUp = getPostLimitPrefs();
+      const currentAuthUid = auth.currentUser ? auth.currentUser.uid : getActiveOwnerUid();
+      const userRef = ref(db, `ibasu customer app/${currentAuthUid}`);
+
+      try {
+        try { const s = await get(ref(db, "upload_id_data/load")); if (s.exists()) applyUploadIdDataChild("load", s.val()); } catch (_) {}
+        try { const s = await get(ref(db, "Total_Post/Total")); if (s.exists()) applyTotalPostChildData("Total", s.val()); } catch (_) {}
+        try { const s = await get(ref(db, `id_count/${currentAuthUid}`)); if (s.exists()) applyIdCountChild(currentAuthUid, s.val(), currentAuthUid); } catch (_) {}
+
+        const txResult = await runTransaction(userRef, (userData) => {
+          if (!userData || typeof userData !== "object") return;
+          const rawLimStr = userData["post limit"] != null ? String(userData["post limit"]).trim() : "";
+          if (rawLimStr.toLowerCase() === "limit_over" || rawLimStr.toLowerCase() === "0_locked") return;
+
+          const curLimit = rawLimStr !== "" ? Math.floor(Number(rawLimStr) || 0) : 0;
+          let currentWithraw = userData["Withraw Balance"] != null ? Math.floor(Number(String(userData["Withraw Balance"]).trim()) || 0) : 0;
+          if (currentWithraw < 0) currentWithraw = 0;
+          if (postFeeAmount > 0 && currentWithraw < postFeeAmount) return;
+
+          userData["Withraw Balance"] = String(Math.max(0, currentWithraw - postFeeAmount));
+
+          let currentIdPost = 0;
+          if (userData["ID Post"] != null) currentIdPost = Math.floor(Number(String(userData["ID Post"]).trim()) || 0);
+          else if (pt0Value && pt0Value.trim() !== "") currentIdPost = Math.floor(Number(pt0Value.trim()) || 0);
+          userData["ID Post"] = String(Math.max(0, currentIdPost) + 1);
+
+          if (curLimit > 0) {
+            const nextLimit = curLimit - 1;
+            userData["post limit"] = nextLimit <= 0 ? "limit_over" : String(nextLimit);
+          } else {
+            userData["post limit"] = "0";
+          }
+          return userData;
         });
 
-        track.appendChild(slide);
+        if (!txResult.committed) {
+          return showToast("পোস্ট ফি পর্যাপ্ত নেই বা নেটওয়ার্ক সমস্যা হয়েছে।", "error");
+        }
 
-        const dot = document.createElement("span");
-        dot.className = "dot" + (idx === currentSlideIndex ? " active" : "");
-        dot.addEventListener("click", () => {
-          currentSlideIndex = idx;
-          updateSlidePosition();
+        const updatedData = txResult.snapshot?.val() || {};
+        const updatedLimStr = updatedData["post limit"] != null ? (String(updatedData["post limit"]).trim() || "0") : "0";
+        myProfile.postLimit = updatedLimStr;
+        if (updatedData["Withraw Balance"] !== undefined) {
+          mnValue = String(updatedData["Withraw Balance"]).trim();
+          myProfile.balance = Number(mnValue) || 0;
+        }
+
+        savePostLimitPrefs({ ...postLimitPrefsUp, post_limit_loaded: true, current_post_limit: updatedLimStr });
+        refreshPostLimitUi();
+
+        const key = push(ref(db, "Nxuri_Publish")).key || String(Date.now());
+        const nowDate = new Date();
+        const postTimeFormatted = formatPostTime(nowDate);
+        const expMeta = computeExpireFromDayString(day, nowDate);
+        const activeConnect = chk1.checked ? "phone" : (chk2.checked ? "chat" : connect);
+
+        await update(ref(db, `Nxuri_Publish/${key}`), {
+          Nxuri_Profile_User: resolveAvatar(pikValue || myProfile.avatar),
+          Nxuri_Banner: thumnailVal,
+          Nxuri_Gm_Video: linkVal,
+          Nxuri_User_Name: nkValue || myProfile.fullName || "",
+          Nxuri_Id_Title: titleVal,
+          Nxuri_Gm_Catagory: topVal,
+          Nxuri_Gm_Name: gmNameVal,
+          Nxuri_Gm_Price: priceVal,
+          Nxuri_Gm_Uid: uidCodeVal,
+          Nxuri_Gm_Level: levelVal,
+          Nxuri_Gm_support: activeConnect,
+          Nxuri_Gm_phone: numValue || "",
+          Nxuri_Gm_region: regionVal,
+          Nxuri_Cat: topVal,
+          Nxuri_Status: stet !== undefined && stet !== null ? String(stet) : "",
+          Nxuri_Discount: dis !== undefined && dis !== null ? String(dis) : "",
+          Uid: currentAuthUid,
+          Key: key,
+          ky: key,
+          follower: "0",
+          like: "0",
+          following: "0",
+          view: "0",
+          "creator level": "0",
+          warning: "false",
+          day: String(day || "0"),
+          expireDate: expMeta.expireDateText,
+          expireTimestamp: expMeta.expireTimestamp,
+          "Post Time": postTimeFormatted
         });
-        dotsRow.appendChild(dot);
+
+        const coVal = (co && co.trim() !== "") ? Math.floor(Number(co.trim()) || 0) : 0;
+        const nextCoVal = Math.max(0, coVal) + 1;
+        co = String(nextCoVal);
+        await update(ref(db, `id_count/${currentAuthUid}`), { id: String(nextCoVal), Uid: currentAuthUid });
+
+        const poseVal = (pose && pose.trim() !== "") ? Math.floor(Number(pose.trim()) || 0) : 0;
+        const nextPoseVal = Math.max(0, poseVal) + 1;
+        pose = String(nextPoseVal);
+        await update(ref(db, "Total_Post/Total"), { id: String(nextPoseVal) });
+
+        if ("true" === String(setON).trim().toLowerCase()) {
+          await _JakariyaNotification(
+            setBot, setKey, "নতুন প্যাকেজ পোস্ট করেছেন",
+            `${nkValue || myProfile.fullName || ""} নতুন প্যাকেজ পোস্ট করেছেন। প্যাকেজ নাম ${titleVal} প্যাকেজের দাম ${priceVal} টাকা`
+          );
+        }
+
+        document.getElementById("thumnail").value = "";
+        document.getElementById("link").value = "";
+        document.getElementById("title").value = "";
+        document.getElementById("spinner1").value = "গেম নাম সিলেক্ট করুন";
+        document.getElementById("all_uid").value = "";
+        document.getElementById("all_game_name").value = "";
+        document.getElementById("spinner2").value = "অঞ্চল সিলেক্ট করুন";
+        document.getElementById("id_level").value = "";
+        document.getElementById("price").value = "";
+        chk1.checked = false;
+        chk2.checked = false;
+        connect = "";
+        previewCard.classList.add("hidden");
+
+        uploadModal.classList.remove("open");
+        showToast("পোস্ট সফলভাবে আপলোড হয়েছে!", "success");
+      } catch (err) {
+        showToast("পোস্ট আপলোডে সমস্যা হয়েছে: " + (err.message || "আবার চেষ্টা করুন।"), "error");
+      } finally {
+        isUploadCheckBusy = false;
+        isPostUploadBusy = false;
+        upSubmitBtn.disabled = false;
+        upSubmitBtn.textContent = "সাবমিট";
+      }
+    });
+
+    document.getElementById("bnav-home").addEventListener("click", () => {
+      if (myProfile.isSuspended) {
+        openSuspendLockModal();
+        return showToast("আপনার অ্যাকাউন্ট সাসপেন্ডেড!", "error");
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    document.getElementById("bnav-wallet").addEventListener("click", () => {
+      if (!requireLoginOrPrompt("ওয়ালেট দেখতে")) return;
+      goPage("wallet.html");
+    });
+    document.getElementById("bnav-plus").addEventListener("click", () => openUploadModal());
+    document.getElementById("bnav-shop").addEventListener("click", () => {
+      if (!requireLoginOrPrompt("শপ দেখতে")) return;
+      goPage("shop.html");
+    });
+    document.getElementById("bnav-account").addEventListener("click", () => {
+      if (!requireLoginOrPrompt("একাউন্ট দেখতে")) return;
+      goPage("menu.html");
+    });
+
+    startHomeListeners();
+
+    const initialOwnerUid = getActiveOwnerUid();
+    if (!isLoggedOutFlag() && initialOwnerUid) {
+      hydrateLocalLikesForUid(initialOwnerUid);
+      attachUserProfileRealtimeListener(initialOwnerUid);
+      attachUserFollowListener(initialOwnerUid);
+      postsRaw.forEach((p) => {
+        if (p && p.key) attachPostLikeListener(p.key, initialOwnerUid);
+      });
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      if (user) {
+        setLoggedOutFlag(false);
+        setLastKnownUid(user.uid);
+        hydrateLocalLikesForUid(user.uid);
+        syncGuestLoginUi();
+
+        if (getCachedSuspended(user.uid)) {
+          applySuspensionEnforcement(true);
+        }
+        if (getCachedCreator(user.uid)) {
+          setCreatorNavState(true);
+        }
+
+        const prefs = getPostLimitPrefs();
+        if (prefs.post_limit_loaded && prefs.current_post_limit) {
+          myProfile.postLimit = String(prefs.current_post_limit);
+        }
+        refreshPostLimitUi();
+        attachUserProfileRealtimeListener(user.uid);
+        await loadMyProfile(user.uid);
+        attachUserFollowListener(user.uid);
+        postsRaw.forEach((p) => {
+          if (p.key) attachPostLikeListener(p.key, user.uid);
+        });
+      } else {
+        if (!getLastKnownUid()) {
+          setCreatorNavState(false);
+          applySuspensionEnforcement(false);
+        }
+        syncGuestLoginUi();
+      }
+
+      const activeUid = getActiveOwnerUid();
+      if (activeUid && !idCountUidListenerStarted) {
+        idCountUidListenerStarted = true;
+        onChildAdded(ref(db, "id_count"), (snap) => applyIdCountChild(snap.key, snap.val(), activeUid));
+        onValue(ref(db, `id_count/${activeUid}`), (snap) => {
+          if (snap.exists()) applyIdCountChild(activeUid, snap.val(), activeUid);
+        });
+      }
+      renderPosts();
+    });
+
+    function attachUserProfileRealtimeListener(uid) {
+      const cleanUid = String(uid || "").trim();
+      if (!cleanUid || isLoggedOutFlag()) return;
+      if (activeUserProfileUid === cleanUid && typeof activeUserProfileUnsub === "function") return;
+      if (typeof activeUserProfileUnsub === "function") {
+        try { activeUserProfileUnsub(); } catch (_) {}
+      }
+      activeUserProfileUid = cleanUid;
+      activeUserProfileUnsub = onValue(ref(db, `ibasu customer app/${cleanUid}`), (snap) => {
+        if (snap.exists()) {
+          applyUserData(cleanUid, snap.val());
+          renderPosts();
+        }
+      }, () => {});
+    }
+
+    function attachUserFollowListener(uid) {
+      if (!uid || attachedFollowListeners.has(uid)) return;
+      attachedFollowListeners.add(uid);
+      onValue(ref(db, `ibasu customer app/${uid}/Following_Users`), (snap) => {
+        followingCache.clear();
+        if (snap.exists()) {
+          Object.keys(snap.val() || {}).forEach((k) => followingCache.add(k));
+        }
+        persistEngagementCache();
+        renderPosts();
+      });
+    }
+
+    function applyUserData(uid, d) {
+      if (!d || typeof d !== "object") return;
+      const fn = String(d["First Name"] || d["Frist Name"] || "").trim();
+      const ln = String(d["Last Name"] || "").trim();
+      const fullName = `${fn} ${ln}`.trim() || "User";
+      const avatar = resolveAvatar(d["Profile"]);
+      const badge = String(d["Verified Badge"] || "").trim();
+
+      const prev = usersCache[uid] || {};
+      usersCache[uid] = {
+        ...prev,
+        name: fullName || prev.name || "User",
+        avatar: avatar || prev.avatar || DEFAULT_USER_AVATAR,
+        badge: badge || prev.badge || "",
+        followers: d["Followers"] !== undefined ? (Number(d["Followers"]) || 0) : (prev.followers || 0),
+        likes: d["Likes"] !== undefined ? (Number(d["Likes"]) || 0) : (prev.likes || 0)
+      };
+
+      const ownerUid = getActiveOwnerUid();
+      if (ownerUid && uid === ownerUid) {
+        const hasCreatorKey = Object.prototype.hasOwnProperty.call(d, "Creator") || Object.prototype.hasOwnProperty.call(d, "creator");
+        const rawCreatorVal = Object.prototype.hasOwnProperty.call(d, "Creator") ? d["Creator"] : d["creator"];
+        const isCreator = hasCreatorKey ? parseBool(rawCreatorVal) : getCachedCreator(uid);
+        saveCreatorCache(uid, isCreator);
+
+        const hasSuspKey = Object.prototype.hasOwnProperty.call(d, "Suspension") || Object.prototype.hasOwnProperty.call(d, "suspension");
+        const rawSuspVal = Object.prototype.hasOwnProperty.call(d, "Suspension") ? d["Suspension"] : d["suspension"];
+        const isSuspended = hasSuspKey ? parseBool(rawSuspVal) : getCachedSuspended(uid);
+        saveSuspendedCache(uid, isSuspended);
+
+        const limStr = d["post limit"] != null ? String(d["post limit"]).trim() : "0";
+        const idPostStr = d["ID Post"] != null ? String(d["ID Post"]).trim() : "0";
+
+        let wBalRaw = d["Withraw Balance"];
+        if (wBalRaw === undefined || wBalRaw === null) wBalRaw = d["Withdraw Balance"];
+        const balStr = wBalRaw != null ? String(wBalRaw).trim() : "0";
+        const phoneStr = d["Number"] != null ? String(d["Number"]).trim() : "";
+
+        pt0Value = idPostStr;
+        mnValue = balStr;
+        nkValue = fullName;
+        pikValue = avatar;
+        numValue = phoneStr;
+
+        myProfile = {
+          fullName: fullName || (currentUser?.displayName || "ইউজার"),
+          avatar,
+          badge,
+          balance: Math.max(0, Math.floor(Number(balStr) || 0)),
+          pendingBalance: Math.max(0, Math.floor(Number(d["Balance"] || 0) || 0)),
+          totalBuy: Number(d["Total ID Buy"] || 0) || 0,
+          postLimit: limStr || "0",
+          idPost: idPostStr || "0",
+          isCreator,
+          isSuspended,
+          buyerLock: parseBool(d["Buyer Lock"]) ? "true" : "false",
+          chatLock: parseBool(d["Chat Lock"]) ? "true" : "false"
+        };
+
+        savePostLimitPrefs({ ...getPostLimitPrefs(), post_limit_loaded: true, current_post_limit: myProfile.postLimit });
+        refreshPostLimitUi();
+        applySuspensionEnforcement(isSuspended);
+        setCreatorNavState(isCreator);
+      }
+
+      persistEngagementCache();
+    }
+
+    async function loadMyProfile(uid) {
+      if (!uid || isLoggedOutFlag()) return;
+      try {
+        const snap = await get(ref(db, `ibasu customer app/${uid}`));
+        if (snap.exists()) applyUserData(uid, snap.val());
+        const fSnap = await get(ref(db, `ibasu customer app/${uid}/Following_Users`)).catch(() => null);
+        if (fSnap && fSnap.exists()) {
+          followingCache.clear();
+          Object.keys(fSnap.val() || {}).forEach((k) => followingCache.add(k));
+          persistEngagementCache();
+        }
+        const uplSnap = await get(ref(db, "upload_id_data/load")).catch(() => null);
+        if (uplSnap && uplSnap.exists()) applyUploadIdDataChild("load", uplSnap.val());
+        const totSnap = await get(ref(db, "Total_Post/Total")).catch(() => null);
+        if (totSnap && totSnap.exists()) applyTotalPostChildData("Total", totSnap.val());
+        const cntSnap = await get(ref(db, `id_count/${uid}`)).catch(() => null);
+        if (cntSnap && cntSnap.exists()) applyIdCountChild(uid, cntSnap.val(), uid);
+      } catch (e) {}
+    }
+
+    function applyNoticeRaw(val) {
+      let msg = "";
+      if (typeof val === "string") {
+        msg = val.trim();
+      } else if (val && typeof val === "object") {
+        const hm = val["Hm Notice"] || val.Hm_Notice || val;
+        if (typeof hm === "string") msg = hm.trim();
+        else if (hm && typeof hm === "object") {
+          msg = String(hm.Notice || hm.notice || hm.text || hm.message || hm["Adm Notice"] || "").trim();
+        }
+      }
+      saveHomeCache({ notice: msg });
+      if (!msg) {
+        noticeText.textContent = "";
+        noticeStrip.classList.add("hidden");
+      } else {
+        noticeText.textContent = msg;
+        noticeStrip.classList.remove("hidden");
+      }
+    }
+
+    function applySliderRaw(raw) {
+      const nextSlides = extractSlidesList(raw);
+      sliderSlides = nextSlides;
+      saveHomeCache({ slides: nextSlides });
+      renderSlider(sliderIndex);
+    }
+
+    function applyBadgeRaw(raw) {
+      const vBadge = raw && typeof raw === "object" ? (raw["V Badge"] || raw.V_Badge || raw) : null;
+      if (vBadge && typeof vBadge === "object") {
+        badgeAssets = {
+          blue: String(vBadge.blue || badgeAssets.blue || "").trim(),
+          red: String(vBadge.red || badgeAssets.red || "").trim(),
+          green: String(vBadge.green || badgeAssets.green || "").trim()
+        };
+        saveHomeCache({ badges: badgeAssets });
+      }
+    }
+
+    function applyPostsRaw(raw) {
+      const prevByKey = new Map();
+      if (Array.isArray(postsRaw)) {
+        postsRaw.forEach((item) => {
+          if (item && item.key) prevByKey.set(item.key, item);
+        });
+      }
+
+      const nextPosts = [];
+      const nowMs = Date.now();
+      if (raw && typeof raw === "object") {
+        Object.entries(raw).forEach(([key, val]) => {
+          if (val && typeof val === "object" && String(val.Nxuri_Status) === "true") {
+            const lc = likedCache[key];
+            const prevItem = prevByKey.get(key);
+            let mergedLike = String(Math.max(0, Number(val.like || 0) || 0));
+            if (lc && lc.pendingUntil && lc.pendingUntil > nowMs && prevItem && prevItem.like !== undefined) {
+              mergedLike = String(Math.max(0, Number(prevItem.like || 0) || 0));
+            }
+            nextPosts.push({ key, ...val, like: mergedLike });
+          }
+        });
+      }
+      nextPosts.reverse();
+      postsRaw = nextPosts;
+      saveHomeCache({ posts: nextPosts.slice(0, 20) });
+
+      const activeUid = getActiveOwnerUid();
+      if (activeUid) hydrateLocalLikesForUid(activeUid);
+      postsRaw.forEach((p) => {
+        if (!p || !p.key) return;
+        if (isOwnPost(p)) return;
+        if (p.Uid) fetchSellerInfo(String(p.Uid));
+        listenPostComments(p.key);
+        if (activeUid) attachPostLikeListener(p.key, activeUid);
+      });
+      renderPosts();
+    }
+
+    function startHomeListeners() {
+      if (listenersStarted) return;
+      listenersStarted = true;
+
+      Promise.all([
+        get(ref(db, "home_screen_slider")).catch(() => null),
+        get(ref(db, "Slider_Img")).catch(() => null),
+        get(ref(db, "Home_Notice")).catch(() => null),
+        get(ref(db, "Nxuri_Publish")).catch(() => null),
+        get(ref(db, "Verified_Badge_73")).catch(() => null),
+        get(ref(db, "Total_Post/Total")).catch(() => null),
+        get(ref(db, "notification/api")).catch(() => null)
+      ]).then(([s, sAlt, n, p, b, tot, notif]) => {
+        if (s && s.exists()) applySliderRaw(s.val());
+        else if (sAlt && sAlt.exists()) applySliderRaw(sAlt.val());
+        if (n && n.exists()) applyNoticeRaw(n.val());
+        if (b && b.exists()) applyBadgeRaw(b.val());
+        if (p && p.exists()) applyPostsRaw(p.val());
+        if (tot && tot.exists()) applyTotalPostChildData("Total", tot.val());
+        if (notif && notif.exists()) syncNotificationApiConfig(notif.val());
+      }).catch(() => {});
+
+      onChildAdded(ref(db, "Total_Post"), (snap) => applyTotalPostChildData(snap.key, snap.val()));
+      onValue(ref(db, "Total_Post/Total"), (snap) => {
+        if (snap.exists()) applyTotalPostChildData("Total", snap.val());
       });
 
-      updateSlidePosition();
-      restartSliderTimer();
+      onChildAdded(ref(db, "upload_id_data"), (snap) => applyUploadIdDataChild(snap.key, snap.val()));
+      onValue(ref(db, "upload_id_data/load"), (snap) => {
+        if (snap.exists()) applyUploadIdDataChild("load", snap.val());
+      });
+
+      onChildAdded(ref(db, "notification"), (snap) => {
+        if (snap.key === "api") syncNotificationApiConfig(snap.val());
+      });
+      onValue(ref(db, "notification/api"), (snap) => {
+        if (snap.exists()) syncNotificationApiConfig(snap.val());
+      });
+
+      onChildAdded(ref(db, "maintenance"), (snap) => {
+        if (snap.key === "men" && snap.val() && typeof snap.val() === "object") {
+          const isMaint = parseBool(snap.val().active);
+          maintenanceBar.style.display = isMaint ? "block" : "none";
+        }
+      });
+      onValue(ref(db, "maintenance"), (snap) => {
+        const v = snap.val();
+        if (v && typeof v === "object" && v.men && typeof v.men === "object") {
+          maintenanceBar.style.display = parseBool(v.men.active) ? "block" : "none";
+          return;
+        }
+        const active = v === true || String(v).toLowerCase() === "true" || String(v).toLowerCase() === "on";
+        maintenanceBar.style.display = active ? "block" : "none";
+      });
+
+      onValue(ref(db, "ibasu customer app"), (snap) => {
+        const raw = snap.val();
+        if (!raw || typeof raw !== "object") return;
+        Object.entries(raw).forEach(([uid, data]) => {
+          if (data && typeof data === "object") applyUserData(uid, data);
+        });
+        renderPosts();
+      });
+
+      onValue(ref(db, "Verified_Badge_73"), (snap) => {
+        const raw = snap.val();
+        if (raw && typeof raw === "object") {
+          applyBadgeRaw(raw);
+          renderPosts();
+        }
+      });
+
+      onValue(ref(db, "Home_Notice"), (snap) => {
+        applyNoticeRaw(snap.val());
+      });
+
+      onValue(ref(db, "home_screen_slider"), (snap) => {
+        if (snap.exists()) {
+          applySliderRaw(snap.val());
+        } else {
+          get(ref(db, "Slider_Img")).then((alt) => {
+            if (alt && alt.exists()) applySliderRaw(alt.val());
+          }).catch(() => {});
+        }
+      });
+
+      onValue(ref(db, "Nxuri_Publish"), (snap) => {
+        applyPostsRaw(snap.val());
+      });
     }
 
-    function updateSlidePosition() {
-      if (!sliderItems.length) return;
-      currentSlideIndex = ((currentSlideIndex % sliderItems.length) + sliderItems.length) % sliderItems.length;
-      document.getElementById("sliderTrack").style.transform = `translateX(-${currentSlideIndex * 100}%)`;
-      const dots = document.querySelectorAll("#dotsRow .dot");
-      dots.forEach((d, i) => d.classList.toggle("active", i === currentSlideIndex));
+    function hideSliderStage() {
+      if (sliderTimer) { clearInterval(sliderTimer); sliderTimer = null; }
+      homeSliderTrack.innerHTML = "";
+      homeSliderTrack.style.transform = "translateX(0%)";
+      sliderDots.innerHTML = "";
+      sliderStage.classList.add("hidden");
     }
 
-    function restartSliderTimer() {
-      clearInterval(sliderTimer);
-      if (sliderItems.length > 1) {
+    function syncHomeSliderVisuals(idx) {
+      if (!sliderSlides.length) return;
+      sliderIndex = ((idx % sliderSlides.length) + sliderSlides.length) % sliderSlides.length;
+      homeSliderTrack.style.transition = "transform 0.24s ease";
+      homeSliderTrack.style.transform = `translateX(-${sliderIndex * 100}%)`;
+      Array.from(sliderDots.children).forEach((dot, dIdx) => {
+        dot.classList.toggle("active", dIdx === sliderIndex);
+      });
+    }
+
+    (function bindHomeSliderSwipe() {
+      let startX = 0;
+      let startY = 0;
+      let isSwiping = false;
+      let didSwipe = false;
+
+      homeSliderCard.addEventListener("touchstart", (e) => {
+        if (!e.touches || !e.touches.length || sliderSlides.length <= 1) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        isSwiping = true;
+        didSwipe = false;
+        if (sliderTimer) { clearInterval(sliderTimer); sliderTimer = null; }
+        homeSliderTrack.style.transition = "none";
+      }, { passive: true });
+
+      homeSliderCard.addEventListener("touchmove", (e) => {
+        if (!isSwiping || !e.touches || !e.touches.length || !sliderSlides.length) return;
+        const dx = e.touches[0].clientX - startX;
+        const dy = e.touches[0].clientY - startY;
+        if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) {
+          didSwipe = true;
+          const cardW = homeSliderCard.clientWidth || 1;
+          const offsetPct = (dx / cardW) * 100;
+          homeSliderTrack.style.transform = `translateX(calc(-${sliderIndex * 100}% + ${offsetPct}%))`;
+        }
+      }, { passive: true });
+
+      homeSliderCard.addEventListener("touchend", (e) => {
+        if (!isSwiping) return;
+        isSwiping = false;
+        const endX = e.changedTouches && e.changedTouches.length ? e.changedTouches[0].clientX : startX;
+        const deltaX = endX - startX;
+        let nextIdx = sliderIndex;
+        if (Math.abs(deltaX) > 36 && sliderSlides.length > 1) {
+          didSwipe = true;
+          nextIdx = deltaX < 0 ? sliderIndex + 1 : sliderIndex - 1;
+          setTimeout(() => { didSwipe = false; }, 120);
+        }
+        syncHomeSliderVisuals(nextIdx);
+        if (sliderSlides.length > 1 && !sliderTimer) {
+          sliderTimer = setInterval(() => {
+            if (sliderSlides.length > 1) syncHomeSliderVisuals(sliderIndex + 1);
+          }, 3500);
+        }
+      }, { passive: true });
+
+      homeSliderTrack.addEventListener("click", (e) => {
+        if (didSwipe) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
+    })();
+
+    function renderSlider(targetIdx = sliderIndex) {
+      if (sliderTimer) { clearInterval(sliderTimer); sliderTimer = null; }
+      if (!Array.isArray(sliderSlides) || sliderSlides.length === 0) {
+        hideSliderStage();
+        return;
+      }
+      sliderStage.classList.remove("hidden");
+      sliderIndex = ((targetIdx % sliderSlides.length) + sliderSlides.length) % sliderSlides.length;
+
+      homeSliderTrack.innerHTML = "";
+      sliderSlides.forEach((slide) => {
+        const item = document.createElement("div");
+        item.className = "slider-slide-item";
+        const img = document.createElement("img");
+        img.src = slide.imgUrl;
+        img.alt = "Slider Banner";
+        img.onclick = () => {
+          if (myProfile.isSuspended) {
+            openSuspendLockModal();
+            return showToast("আপনার অ্যাকাউন্ট সাসপেন্ডেড!", "error");
+          }
+          if (slide.actUrl) window.open(slide.actUrl, "_blank", "noopener");
+        };
+        item.appendChild(img);
+        homeSliderTrack.appendChild(item);
+      });
+
+      sliderDots.innerHTML = "";
+      if (sliderSlides.length > 1) {
+        sliderSlides.forEach((_, idx) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "dot" + (idx === sliderIndex ? " active" : "");
+          b.addEventListener("click", () => {
+            syncHomeSliderVisuals(idx);
+            if (sliderTimer) {
+              clearInterval(sliderTimer);
+              sliderTimer = setInterval(() => {
+                if (sliderSlides.length > 1) syncHomeSliderVisuals(sliderIndex + 1);
+              }, 3500);
+            }
+          });
+          sliderDots.appendChild(b);
+        });
+      }
+
+      homeSliderTrack.style.transition = "none";
+      homeSliderTrack.style.transform = `translateX(-${sliderIndex * 100}%)`;
+
+      if (sliderSlides.length > 1) {
         sliderTimer = setInterval(() => {
-          currentSlideIndex = (currentSlideIndex + 1) % sliderItems.length;
-          updateSlidePosition();
+          if (sliderSlides.length > 1) syncHomeSliderVisuals(sliderIndex + 1);
         }, 3500);
       }
     }
 
-    function renderFeed(posts) {
-      const feedEl = document.getElementById("feedList");
-      feedEl.innerHTML = "";
+    function getBadgeHtml(badgeVal) {
+      const b = String(badgeVal || "").trim();
+      if (!b || b.toLowerCase() === "false") return "";
+      const lower = b.toLowerCase();
+      let imgUrl = "";
+      if (lower.includes("blue") && badgeAssets.blue) imgUrl = badgeAssets.blue;
+      else if (lower.includes("red") && badgeAssets.red) imgUrl = badgeAssets.red;
+      else if (lower.includes("green") && badgeAssets.green) imgUrl = badgeAssets.green;
+      else if (b.startsWith("http")) imgUrl = b;
+      if (imgUrl) {
+        return `<img class="badge-only-img" src="${esc(imgUrl)}" onerror="this.outerHTML='<span class=\\'badge-only-mark\\'>✓</span>'" alt="" />`;
+      }
+      return `<span class="badge-only-mark">✓</span>`;
+    }
 
-      if (!posts || !posts.length) {
-        feedEl.innerHTML = `<div class="empty-state">কোনো আইডি পোস্ট পাওয়া যায় নি।</div>`;
+    function fetchSellerInfo(sellerUid) {
+      if (!sellerUid) return;
+      if (!usersCache[sellerUid]) {
+        usersCache[sellerUid] = { name: "User", avatar: DEFAULT_USER_AVATAR, badge: "true", followers: 0, likes: 0 };
+      }
+      get(ref(db, `ibasu customer app/${sellerUid}`)).then((snap) => {
+        if (!snap.exists()) return;
+        applyUserData(sellerUid, snap.val());
+        renderPosts();
+      }).catch(() => {});
+    }
+
+    function listenPostComments(postKey) {
+      if (!postKey) return;
+      if (!commentsCache[postKey]) {
+        commentsCache[postKey] = { listening: true, items: [] };
+      } else if (commentsCache[postKey].listening) {
         return;
+      } else {
+        commentsCache[postKey].listening = true;
       }
 
-      posts.forEach((item) => {
-        const postKey = item.Key || "";
-        const sellerUid = String(item.Uid || "").trim();
-        const sellerInfo = usersMap[sellerUid] || {};
+      onValue(ref(db, `Nxuri_Publish/${postKey}/comments`), (snap) => {
+        const list = [];
+        if (snap.exists()) {
+          snap.forEach((child) => {
+            const v = child.val();
+            if (v && String(v.comment || "").trim()) list.push({ id: child.key, ...v });
+          });
+        }
+        commentsCache[postKey].items = list;
+        persistEngagementCache();
+        if (activeCommentPostKey === postKey) renderCommentSheetList();
+        renderPosts();
+      }, () => {});
+    }
 
-        const sellerName =
-          ((sellerInfo["First Name"] || sellerInfo["Frist Name"] || "") + " " + (sellerInfo["Last Name"] || "")).trim() ||
-          item.Nxuri_User_Name ||
-          "সেলার";
+    function attachPostLikeListener(postKey, uid) {
+      if (!postKey || !uid || isLoggedOutFlag()) return;
+      hydrateLocalLikesForUid(uid);
+      const listenerId = `${postKey}_${uid}`;
+      if (attachedLikeListeners.has(listenerId)) return;
+      attachedLikeListeners.add(listenerId);
+      if (!likedCache[postKey]) {
+        likedCache[postKey] = { likedByMe: isPostLikedLocally(postKey, uid), synced: false, pendingUntil: 0 };
+      }
 
-        const sellerAvatar = sellerInfo["Profile"] || item.Nxuri_Profile_User || "assets/profile_user.png";
-        const badgeSrc = resolveBadge(sellerInfo["Verified Badge"] || "");
+      onValue(ref(db, `post_likes/${postKey}/${uid}`), (snap) => {
+        const nowMs = Date.now();
+        if (likedCache[postKey] && likedCache[postKey].pendingUntil && likedCache[postKey].pendingUntil > nowMs) {
+          return;
+        }
+        const serverLiked = snap.exists() && snap.val() === true;
+        const localLiked = isPostLikedLocally(postKey, uid);
+        const effectiveLiked = snap.exists() ? serverLiked : localLiked;
+        likedCache[postKey] = {
+          ...(likedCache[postKey] || {}),
+          likedByMe: effectiveLiked,
+          synced: true
+        };
+        setLocalPostLikedState(postKey, effectiveLiked, uid);
+        renderPosts();
+      }, () => {});
+    }
 
-        const rawPrice = Number(item.Nxuri_Gm_Price) || 0;
-        const rawDiscount = Math.max(0, Math.min(rawPrice, Number(item.Nxuri_Discount) || 0));
-        const finalPrice = Math.max(0, rawPrice - rawDiscount);
+    function buildPostCardInnerHtml(p) {
+      const sellerUid = String(p.Uid || "").trim();
+      const cachedSeller = usersCache[sellerUid];
+      const sellerName = (cachedSeller && cachedSeller.name) || p.Nxuri_User_Name || "User";
+      const sellerAvatar = resolveAvatar((cachedSeller && cachedSeller.avatar) || p.Nxuri_Profile_User);
+      const sellerBadge = (cachedSeller && cachedSeller.badge) || "true";
 
-        const likeCount = Number(item.like) || 0;
-        const viewCount = Number(item.view) || 0;
-        const isLiked = likedSet.has(postKey);
+      const rawPrice = Number(p.Nxuri_Gm_Price || 0) || 0;
+      const rawDisc = Math.max(0, Math.min(rawPrice, Number(p.Nxuri_Discount || 0) || 0));
+      const finalAmount = Math.max(0, Math.floor(rawPrice - rawDisc));
+      const viewCount = Number(p.view || 0) || 0;
+      const likeCount = Math.max(0, Number(p.like || 0) || 0);
+      const cmtItems = commentsCache[p.key]?.items || [];
+      const lastCmt = cmtItems.length ? cmtItems[cmtItems.length - 1] : null;
+      const activeUid = getActiveOwnerUid();
+      const likedByMe = isPostLikedLocally(p.key, activeUid);
+      const isFollowing = followingCache.has(sellerUid);
+      const isFriends = friendsCache.has(sellerUid) && isFollowing;
+      const supportType = String(p.Nxuri_Gm_support || "chat");
+      const showFollowBtn = Boolean(sellerUid && (!activeUid || sellerUid !== activeUid));
 
-        const commentsObj = item.comments && typeof item.comments === "object" ? item.comments : {};
-        const commentArray = Object.values(commentsObj).filter(c => c && String(c.comment || "").trim() !== "");
-        const lastComment = commentArray.length ? commentArray[commentArray.length - 1] : null;
-        const isLastSeller = lastComment && sellerUid && String(lastComment.uid || "").trim() === sellerUid;
+      const lastCmtReplyPrefix = lastCmt && String(lastCmt.replyToName || "").trim()
+        ? `@${esc(String(lastCmt.replyToName).trim())} — ` : "";
 
-        const isFollowing = followingSet.has(sellerUid);
-        const supportType = String(item.Nxuri_Gm_support || "chat").trim();
-
-        const card = document.createElement("article");
-        card.className = "post-card";
-        card.innerHTML = `
-          <div class="post-header">
-            <div class="seller-info">
-              <img class="avatar-img" src="${sellerAvatar}" alt="Profile" onerror="this.src='assets/profile_user.png'" />
-              <div class="seller-name-wrap">
-                <span class="seller-name">${escapeHtml(sellerName)}</span>
-                ${badgeSrc ? `<img class="badge-icon" src="${badgeSrc}" alt="Verified" />` : ""}
-              </div>
-            </div>
-            ${sellerUid && sellerUid !== currentUid ? `
-              <button class="follow-btn ${isFollowing ? "following" : ""}" data-seller="${escapeHtml(sellerUid)}">
-                ${isFollowing ? "ফলোয়িং" : "+ ফলো"}
+      return `
+        <div class="post-header">
+          <img class="avatar-circle" src="${esc(sellerAvatar)}" onerror="this.onerror=null;this.src='${DEFAULT_USER_AVATAR}'" alt="" />
+          <div class="seller-meta">
+            <span class="seller-name">${esc(sellerName)}</span>
+            ${getBadgeHtml(sellerBadge)}
+            ${showFollowBtn ? `
+              <button type="button" class="follow-btn ${isFriends ? "friends" : isFollowing ? "following" : ""}">
+                ${isFriends ? "ফ্রেন্ডস" : isFollowing ? "ফলোয়িং" : "+ ফলো"}
               </button>
             ` : ""}
           </div>
+        </div>
 
-          <div class="banner-wrap">
-            <img src="${item.Nxuri_Banner || ""}" alt="Banner" onerror="this.style.display='none'" />
-            <span class="status-pill">ভেরিফায়েড</span>
+        ${p.Nxuri_Banner ? `
+          <div class="post-banner-wrap">
+            <img class="post-banner" src="${esc(String(p.Nxuri_Banner))}" alt="" />
           </div>
+        ` : ""}
 
-          <h3 class="post-title">${escapeHtml(item.Nxuri_Id_Title || "গেম আইডি")}</h3>
+        <div class="video-btn-wrap">
+          <button type="button" class="btn-video">ভিডিও দেখুন</button>
+        </div>
 
-          <div class="specs-grid">
-            <div class="spec-item"><strong>ক্যাটাগরি:</strong> ${escapeHtml(item.Nxuri_Gm_Catagory || "-")}</div>
-            <div class="spec-item"><strong>আইডি নাম:</strong> ${escapeHtml(item.Nxuri_Gm_Name || "-")}</div>
-            <div class="spec-item">
-              <strong>UID:</strong>
-              <span class="uid-copy" data-uid="${escapeHtml(item.Nxuri_Gm_Uid || "")}">${escapeHtml(item.Nxuri_Gm_Uid || "-")}</span>
-            </div>
-            <div class="spec-item"><strong>লেভেল / রিজিয়ন:</strong> ${escapeHtml((item.Nxuri_Gm_Level || "0") + "+")} (${escapeHtml(item.Nxuri_Gm_region || "-")})</div>
+        <div class="post-title-box">${esc(String(p.Nxuri_Id_Title || "আইডি পোস্ট"))}</div>
+
+        <div class="info-grid-row">
+          <div>
+            <div class="info-label">গেম নাম</div>
+            <div class="info-val-dark">${esc(String(p.Nxuri_Gm_Catagory || ""))}</div>
           </div>
-
-          <div class="price-row">
-            <span class="price-now">৳${finalPrice}</span>
-            ${rawDiscount > 0 ? `<span class="price-old">৳${rawPrice}</span>` : ""}
+          <div class="info-col-right">
+            <div class="info-label">আইডি নাম</div>
+            <div class="info-val-dark">${esc(String(p.Nxuri_Gm_Name || ""))}</div>
           </div>
+        </div>
 
-          <div class="action-btns">
-            <button class="btn-action btn-video" data-video="${escapeHtml(item.Nxuri_Gm_Video || "")}">ভিডিও দেখুন</button>
-            <button class="btn-action btn-buy" data-key="${escapeHtml(postKey)}" data-price="${finalPrice}">কিনুন (${finalPrice} টাকা)</button>
-            <button class="btn-action ${supportType === "phone" ? "btn-support-phone" : "btn-support-chat"}" data-support="${escapeHtml(supportType)}" data-phone="${escapeHtml(item.Nxuri_Gm_phone || "")}">
-              ${supportType === "phone" ? "কল করুন" : "চ্যাট করুন"}
-            </button>
-          </div>
-
-          <div class="engagement-row">
-            <div class="like-group">
-              <button class="like-btn ${isLiked ? "liked" : ""}" data-key="${escapeHtml(postKey)}">
-                ${isLiked ? "লাইকড ★" : "লাইক"}
-              </button>
-              <span class="like-count-text">${formatCompact(likeCount)} লাইক পেয়েছে</span>
-            </div>
-
-            <div class="meta-pills">
-              <span class="view-pill">${formatCompact(viewCount)} ভিউ</span>
-              <button class="comment-btn" data-key="${escapeHtml(postKey)}">
-                <span>কমেন্ট</span>
-                <span class="comment-count-badge">${formatCompact(commentArray.length)}</span>
-              </button>
+        <div class="info-grid-row">
+          <div>
+            <div class="info-label">আইডি বিক্রয় মূল্য</div>
+            <div style="margin-top:2px;">
+              <span class="price-now">৳${finalAmount}</span>
+              ${rawDisc > 0 ? `<span class="price-old">৳${Math.floor(rawPrice)}</span>` : ""}
             </div>
           </div>
+          <div class="info-col-right">
+            <div class="info-label">আইডি কোড</div>
+            <div class="code-val">${esc(String(p.Nxuri_Gm_Uid || ""))}</div>
+          </div>
+        </div>
 
-          <div class="last-comment-box" data-key="${escapeHtml(postKey)}">
-            <div class="comment-accent"></div>
-            <div style="flex:1;min-width:0;">
-              ${lastComment ? `
-                <div class="last-comment-meta">
-                  <span>${escapeHtml(lastComment.userName || "ইউজার")}</span>
-                  ${isLastSeller ? `<span class="seller-tag">সেলার</span>` : ""}
-                  <span>• সর্বশেষ কমেন্ট</span>
-                </div>
-                <div class="last-comment-body">
-                  ${lastComment.replyToName ? `<strong>@${escapeHtml(lastComment.replyToName)} — </strong>` : ""}${escapeHtml(lastComment.comment || "")}
-                </div>
-              ` : `
-                <div class="last-comment-body" style="color:#64748b;">কোনো কমেন্ট পাওয়া যায় নি।</div>
-              `}
-            </div>
+        <div class="info-grid-row">
+          <div>
+            <div class="info-label">অঞ্চল</div>
+            <div class="info-val-dark">${esc(String(p.Nxuri_Gm_region || ""))}</div>
+          </div>
+          <div class="info-col-right">
+            <div class="info-label">লেভেল</div>
+            <div class="level-val">${esc(String(p.Nxuri_Gm_Level || "0"))}+</div>
+          </div>
+        </div>
+
+        <div class="status-row">
+          <span class="info-label" style="font-size:13px;color:#475569;">পোস্ট স্ট্যাটাস</span>
+          <span class="status-badge-ok">যাচাইকৃত ★</span>
+        </div>
+
+        <div class="action-btns-row">
+          <button type="button" class="btn-buy">কিনুন (${finalAmount} টাকা)</button>
+          <button type="button" class="btn-support ${supportType === "phone" ? "phone" : ""}">
+            ${supportType === "phone" ? "কল করুন" : "চ্যাট করুন"}
+          </button>
+        </div>
+
+        <div class="like-counter-top">${formatCompact(likeCount)} লাইক পেয়েছে</div>
+
+        <div class="engage-row">
+          <div class="engage-pill view-pill">
+            <span>👁️</span>
+            <span>${formatCompact(viewCount)} ভিউ</span>
+          </div>
+          <div class="engage-pill comment-pill">
+            <span>💬</span>
+            <span>কমেন্ট</span>
+            <span class="count-bubble">${formatCompact(cmtItems.length)}</span>
+          </div>
+          <div class="engage-pill like-pill ${likedByMe ? "liked" : ""}">
+            <span>${likedByMe ? "❤️" : "👍"}</span>
+            <span>${likedByMe ? "লাইকড ★" : "লাইক"}</span>
+          </div>
+        </div>
+
+        <div class="last-comment-box ${lastCmt ? "has-cmt" : ""}">
+          ${lastCmt
+            ? `<strong>${esc(String(lastCmt.userName || "ইউজার"))}:</strong> ${lastCmtReplyPrefix}${esc(String(lastCmt.comment || ""))}`
+            : "কোনো কমেন্ট পাওয়া যায় নি।"}
+        </div>
+      `;
+    }
+
+    function bindPostCardEvents(card, p, finalAmount, sellerName, sellerUid, isFriends, supportType) {
+      card.querySelector(".avatar-circle")?.addEventListener("click", () => {
+        if (!requireLoginOrPrompt("প্রোফাইল দেখতে")) return;
+        if (sellerUid) openSellerProfile(sellerUid, sellerName);
+      });
+
+      const followBtnEl = card.querySelector(".follow-btn");
+      if (followBtnEl && sellerUid) {
+        followBtnEl.addEventListener("click", async () => {
+          if (!requireLoginOrPrompt("ফলো করতে")) return;
+          const actUid = getActiveOwnerUid();
+          if (isFriends) return;
+          const willFollow = !followingCache.has(sellerUid);
+          if (willFollow) {
+            followingCache.add(sellerUid);
+            persistEngagementCache();
+            renderPosts();
+            await update(ref(db, `ibasu customer app/${actUid}/Following_Users/${sellerUid}`), {
+              Uid: sellerUid, following: true, time: Date.now()
+            }).catch(() => {});
+            await set(ref(db, `user_follows/${actUid}/following/${sellerUid}`), true).catch(() => {});
+            await set(ref(db, `user_follows/${sellerUid}/followers/${actUid}`), true).catch(() => {});
+          } else {
+            followingCache.delete(sellerUid);
+            persistEngagementCache();
+            renderPosts();
+            await remove(ref(db, `ibasu customer app/${actUid}/Following_Users/${sellerUid}`)).catch(() => {});
+            await remove(ref(db, `user_follows/${actUid}/following/${sellerUid}`)).catch(() => {});
+            await remove(ref(db, `user_follows/${sellerUid}/followers/${actUid}`)).catch(() => {});
+          }
+        });
+      }
+
+      card.querySelector(".btn-video")?.addEventListener("click", () => {
+        if (!requireLoginOrPrompt("ভিডিও দেখতে")) return;
+        const vidUrl = String(p.Nxuri_Gm_Video || "").trim();
+        if (vidUrl) window.open(vidUrl, "_blank", "noopener");
+        else showToast("ভিডিও লিংক পাওয়া যায় নি", "error");
+      });
+
+      card.querySelector(".code-val")?.addEventListener("click", async () => {
+        if (!requireLoginOrPrompt("আইডি কোড কপি করতে")) return;
+        const codeTxt = String(p.Nxuri_Gm_Uid || "");
+        try { await navigator.clipboard.writeText(codeTxt); } catch (e) {}
+        showToast("আইডি কোড কপি হয়েছে", "success");
+      });
+
+      card.querySelector(".btn-buy")?.addEventListener("click", () => {
+        if (!requireLoginOrPrompt("আইডি কিনতে")) return;
+        if (isOwnPost(p)) return showToast("আপনি নিজের পোস্ট কিনতে পারবেন না।", "error");
+        openBuyModal(p, finalAmount, sellerName);
+      });
+
+      card.querySelector(".btn-support")?.addEventListener("click", async () => {
+        if (!requireLoginOrPrompt("চ্যাট বা কল করতে")) return;
+        const actUid = getActiveOwnerUid();
+        if (myProfile.chatLock !== "true") return showToast("সিস্টেম ব্লক", "error");
+        if (supportType === "phone") {
+          const ph = String(p.Nxuri_Gm_phone || "").trim();
+          if (ph) window.location.href = `tel:${ph}`;
+          else showToast("যোগাযোগ নাম্বার পাওয়া যায় নি", "error");
+        } else {
+          const pair = `${actUid}_${sellerUid}`;
+          const msgKey = push(ref(db, "messege")).key;
+          if (msgKey) {
+            try {
+              await update(ref(db, `messege/${msgKey}`), {
+                id: actUid,
+                user: sellerUid,
+                chatPair: pair,
+                sms: `হাই, ${sellerName} আমি আপনার গেম আইডি সম্পর্কে জানতে চাচ্ছি।`,
+                time: new Date().toLocaleTimeString(),
+                timestamp: serverTimestamp(),
+                seen: "false",
+                read: "false"
+              });
+            } catch (_) {}
+          }
+          goPage("chat.html", {
+            user_id: sellerUid,
+            chatUserId: sellerUid,
+            seller_uid: sellerUid,
+            seller_name: sellerName,
+            post_key: p.key || "",
+            post_title: String(p.Nxuri_Id_Title || ""),
+            chatPair: pair
+          });
+        }
+      });
+
+      // --- Reliable Like / Unlike with Firebase Sync & Refresh Persistence ---
+      card.querySelector(".like-pill")?.addEventListener("click", async () => {
+        if (!requireLoginOrPrompt("লাইক দিতে")) return;
+        const actUid = getActiveOwnerUid();
+        if (!p.key || !actUid) return;
+
+        if (likedCache[p.key]?.inFlight) return;
+        if (!likedCache[p.key]) likedCache[p.key] = { likedByMe: false, synced: false, pendingUntil: 0, inFlight: false };
+        likedCache[p.key].inFlight = true;
+        likedCache[p.key].pendingUntil = Date.now() + 2500;
+
+        const wasLiked = isPostLikedLocally(p.key, actUid);
+        const willLike = !wasLiked;
+
+        let baseCount = 0;
+        try {
+          const curSnap = await get(ref(db, `Nxuri_Publish/${p.key}/like`));
+          if (curSnap.exists() && curSnap.val() !== null && curSnap.val() !== "") {
+            baseCount = Math.max(0, Math.floor(Number(curSnap.val()) || 0));
+          } else {
+            baseCount = Math.max(0, Math.floor(Number(p.like || 0) || 0));
+          }
+        } catch (_) {
+          baseCount = Math.max(0, Math.floor(Number(p.like || 0) || 0));
+        }
+
+        const nextCount = willLike ? baseCount + 1 : Math.max(0, baseCount - 1);
+
+        setLocalPostLikedState(p.key, willLike, actUid);
+        p.like = String(nextCount);
+        const rawIdx = postsRaw.findIndex((item) => item && item.key === p.key);
+        if (rawIdx !== -1) postsRaw[rawIdx].like = String(nextCount);
+        renderPosts();
+
+        try {
+          await set(ref(db, `post_likes/${p.key}/${actUid}`), willLike ? true : null);
+          await set(ref(db, `Nxuri_Publish/${p.key}/like`), String(nextCount));
+
+          if (sellerUid) {
+            try {
+              const sSnap = await get(ref(db, `ibasu customer app/${sellerUid}/Likes`));
+              const sCur = sSnap.exists() && sSnap.val() !== null ? Math.max(0, Math.floor(Number(sSnap.val()) || 0)) : 0;
+              const sNext = willLike ? sCur + 1 : Math.max(0, sCur - 1);
+              await set(ref(db, `ibasu customer app/${sellerUid}/Likes`), String(sNext));
+            } catch (_) {}
+          }
+        } catch (_) {
+          await update(ref(db, `Nxuri_Publish/${p.key}`), { like: String(nextCount) }).catch(() => {});
+        } finally {
+          if (likedCache[p.key]) {
+            likedCache[p.key].inFlight = false;
+            likedCache[p.key].pendingUntil = 0;
+            likedCache[p.key].synced = true;
+          }
+        }
+      });
+
+      const openCmt = () => {
+        if (!requireLoginOrPrompt("কমেন্ট দেখতে বা করতে")) return;
+        openCommentSheet(p.key, String(p.Nxuri_Id_Title || "কমেন্টসমূহ"), sellerUid);
+      };
+      card.querySelector(".comment-pill")?.addEventListener("click", openCmt);
+      card.querySelector(".last-comment-box")?.addEventListener("click", openCmt);
+    }
+
+    function renderPosts() {
+      try {
+        const q = String(searchInput?.value || "").trim().toLowerCase();
+        const safeList = Array.isArray(postsRaw) ? postsRaw : [];
+        const filtered = safeList.filter((p) => {
+          if (!p || typeof p !== "object") return false;
+          if (isOwnPost(p)) return false;
+          if (!q) return true;
+          try {
+            return JSON.stringify(p).toLowerCase().includes(q);
+          } catch (_) {
+            return String(p.Nxuri_Id_Title || "").toLowerCase().includes(q);
+          }
+        });
+
+        if (!filtered.length) {
+          postsFeed.innerHTML = "";
+          emptyFeed.classList.remove("hidden");
+          return;
+        }
+        emptyFeed.classList.add("hidden");
+
+        const existingMap = new Map();
+        Array.from(postsFeed.children).forEach((el) => {
+          if (el.dataset && el.dataset.postKey) existingMap.set(el.dataset.postKey, el);
+        });
+
+        const activeKeys = new Set(filtered.map((p) => p.key));
+        existingMap.forEach((el, k) => {
+          if (!activeKeys.has(k)) el.remove();
+        });
+
+        filtered.forEach((p, idx) => {
+          const sellerUid = String(p.Uid || "").trim();
+          const cachedSeller = usersCache[sellerUid];
+          const sellerName = (cachedSeller && cachedSeller.name) || p.Nxuri_User_Name || "User";
+          const rawPrice = Number(p.Nxuri_Gm_Price || 0) || 0;
+          const rawDisc = Math.max(0, Math.min(rawPrice, Number(p.Nxuri_Discount || 0) || 0));
+          const finalAmount = Math.max(0, Math.floor(rawPrice - rawDisc));
+          const isFollowing = followingCache.has(sellerUid);
+          const isFriends = friendsCache.has(sellerUid) && isFollowing;
+          const supportType = String(p.Nxuri_Gm_support || "chat");
+
+          const nextHtml = buildPostCardInnerHtml(p);
+          let card = existingMap.get(p.key);
+          if (!card) {
+            card = document.createElement("div");
+            card.className = "post-card";
+            card.dataset.postKey = p.key;
+            card.innerHTML = nextHtml;
+            bindPostCardEvents(card, p, finalAmount, sellerName, sellerUid, isFriends, supportType);
+          } else if (card.dataset.renderedSig !== nextHtml) {
+            card.innerHTML = nextHtml;
+            bindPostCardEvents(card, p, finalAmount, sellerName, sellerUid, isFriends, supportType);
+          }
+          card.dataset.renderedSig = nextHtml;
+
+          const currentAtIdx = postsFeed.children[idx];
+          if (currentAtIdx !== card) {
+            postsFeed.insertBefore(card, currentAtIdx || null);
+          }
+        });
+      } catch (err) {
+        console.warn("renderPosts guarded:", err);
+      }
+    }
+
+    // --- Comments, Reply Threading, Edit & Instant Delete ---
+    const cmtModal = document.getElementById("cmt-modal");
+    const cmtList = document.getElementById("cmt-list");
+    const cmtInput = document.getElementById("cmt-input");
+    const cmtSendBtn = document.getElementById("cmt-send-btn");
+    const cmtModeBar = document.getElementById("cmt-mode-bar");
+    const cmtModeText = document.getElementById("cmt-mode-text");
+
+    function resetCmtMode() {
+      replyToName = "";
+      replyToId = "";
+      editingCommentId = "";
+      cmtModeBar.classList.add("hidden");
+      cmtInput.placeholder = "একটি কমেন্ট লিখুন...";
+      cmtSendBtn.textContent = "পাঠান";
+    }
+
+    function openCommentSheet(postKey, title, sellerUid = "") {
+      if (!requireLoginOrPrompt("কমেন্ট দেখতে")) return;
+      activeCommentPostKey = postKey;
+      activeCommentSellerUid = String(sellerUid || "").trim();
+      listenPostComments(postKey);
+      document.getElementById("cmt-sheet-title").textContent = title;
+      resetCmtMode();
+      cmtInput.value = "";
+      renderCommentSheetList();
+      cmtModal.classList.add("open");
+    }
+
+    function buildThreadedComments(rawItems) {
+      const allIds = new Set(rawItems.map((it) => String(it.id)));
+      const repliesByParent = new Map();
+      const topLevel = [];
+
+      rawItems.forEach((it) => {
+        const rId = String(it.replyToId || "").trim();
+        if (rId && allIds.has(rId)) {
+          if (!repliesByParent.has(rId)) repliesByParent.set(rId, []);
+          repliesByParent.get(rId).push(it);
+        } else {
+          topLevel.push(it);
+        }
+      });
+
+      const ordered = [];
+      const added = new Set();
+
+      topLevel.forEach((parent) => {
+        const pId = String(parent.id);
+        ordered.push({ ...parent, _isReply: false });
+        added.add(pId);
+        if (repliesByParent.has(pId)) {
+          repliesByParent.get(pId).forEach((rep) => {
+            const repId = String(rep.id);
+            if (!added.has(repId)) {
+              ordered.push({ ...rep, _isReply: true });
+              added.add(repId);
+            }
+          });
+        }
+      });
+
+      rawItems.forEach((it) => {
+        const cid = String(it.id);
+        if (!added.has(cid)) {
+          ordered.push({ ...it, _isReply: Boolean(String(it.replyToName || "").trim()) });
+          added.add(cid);
+        }
+      });
+
+      return ordered;
+    }
+
+    function renderCommentSheetList() {
+      const rawItems = commentsCache[activeCommentPostKey]?.items || [];
+      cmtList.innerHTML = "";
+      if (!rawItems.length) {
+        cmtList.innerHTML = '<div style="text-align:center;color:#64748b;padding:24px;">কোনো কমেন্ট পাওয়া যায় নি।</div>';
+        return;
+      }
+      const actUid = String(getActiveOwnerUid() || "").trim();
+      const threadedItems = buildThreadedComments(rawItems);
+
+      threadedItems.forEach((c) => {
+        const isReply = Boolean(c._isReply || String(c.replyToName || "").trim());
+        const cOwnerUid = String(c.uid || "").trim();
+        const isOwner = Boolean(actUid && cOwnerUid && cOwnerUid === actUid);
+        const isSeller = Boolean(activeCommentSellerUid && cOwnerUid && cOwnerUid === activeCommentSellerUid);
+        const cUserName = String(c.userName || "ইউজার");
+
+        const div = document.createElement("div");
+        div.className = "cmt-item" + (isReply ? " reply" : "") + (isSeller ? " seller" : "");
+        div.innerHTML = `
+          <div class="cmt-author">
+            <span>${esc(cUserName)}</span>
+            ${isSeller ? `<span class="seller-pill">সেলার</span>` : ""}
+            ${c.edited ? `<span style="font-size:10.5px;color:#64748b;font-weight:600;">• সম্পাদিত</span>` : ""}
+          </div>
+          ${c.replyToName ? `<div style="font-size:11px;color:#7c3aed;font-weight:700;margin-bottom:2px;">↪ @${esc(String(c.replyToName))}-এর রিপ্লাই</div>` : ""}
+          <div>${esc(String(c.comment || ""))}</div>
+          <div class="cmt-actions">
+            <span class="act-reply">রিপ্লাই</span>
+            ${isOwner ? `<span class="act-edit">এডিট</span><span class="act-del" style="color:#dc2626;">ডিলিট</span>` : ""}
           </div>
         `;
-
-        feedEl.appendChild(card);
-      });
-
-      bindCardEvents();
-    }
-
-    function bindCardEvents() {
-      document.querySelectorAll(".uid-copy").forEach(el => {
-        el.addEventListener("click", () => {
-          const val = el.dataset.uid;
-          if (!val) return;
-          navigator.clipboard?.writeText(val);
-          showToast("আইডি কোড কপি হয়েছে");
+        div.querySelector(".act-reply")?.addEventListener("click", () => {
+          if (!requireLoginOrPrompt("রিপ্লাই দিতে")) return;
+          editingCommentId = "";
+          replyToName = cUserName;
+          replyToId = String(c.id || "");
+          cmtModeBar.classList.remove("hidden");
+          cmtModeText.textContent = `${replyToName}-কে রিপ্লাই দিচ্ছেন`;
+          cmtInput.placeholder = `${replyToName}-এর রিপ্লাই লিখুন...`;
+          cmtSendBtn.textContent = "রিপ্লাই";
+          cmtInput.focus();
         });
-      });
+        if (isOwner) {
+          div.querySelector(".act-edit")?.addEventListener("click", () => {
+            if (!requireLoginOrPrompt("এডিট করতে")) return;
+            replyToName = "";
+            replyToId = "";
+            editingCommentId = String(c.id || "");
+            cmtModeBar.classList.remove("hidden");
+            cmtModeText.textContent = "কমেন্ট এডিট করছেন";
+            cmtInput.placeholder = "নতুন কমেন্ট লিখুন...";
+            cmtSendBtn.textContent = "আপডেট";
+            cmtInput.value = String(c.comment || "");
+            cmtInput.focus();
+          });
+          div.querySelector(".act-del")?.addEventListener("click", async () => {
+            if (!requireLoginOrPrompt("ডিলিট করতে")) return;
+            const targetId = String(c.id || "").trim();
+            const postKeyNow = String(activeCommentPostKey || "").trim();
+            if (!postKeyNow || !targetId) return;
 
-      document.querySelectorAll(".btn-video").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const url = (btn.dataset.video || "").trim();
-          if (!url) return showToast("ভিডিও লিংক পাওয়া যায় নি");
-          window.open(url, "_blank");
-        });
-      });
-
-      document.querySelectorAll(".btn-buy").forEach(btn => {
-        btn.addEventListener("click", async () => {
-          const price = Number(btn.dataset.price) || 0;
-          const postKey = btn.dataset.key;
-          if (!db) return showToast("Firebase ডাটাবেজ যুক্ত নেই");
-          if (userBalance < price) {
-            return showToast("আপনার অ্যাকাউন্টে পর্যাপ্ত পরিমাণ ব্যালেন্স নেই। আগে অ্যাডমানি করুন।");
-          }
-          if (!confirm(`৳${price} দিয়ে এই আইডিটি কিনতে চান?`)) return;
-
-          try {
-            await db.ref("Nxuri_Publish/" + postKey).remove();
-            if (currentUid) {
-              const nextBal = Math.max(0, userBalance - price);
-              await db.ref("ibasu customer app/" + currentUid).update({
-                "Withraw Balance": String(nextBal)
-              });
+            const backupItems = commentsCache[postKeyNow]?.items ? [...commentsCache[postKeyNow].items] : [];
+            if (commentsCache[postKeyNow]?.items) {
+              commentsCache[postKeyNow].items = commentsCache[postKeyNow].items.filter(
+                (item) => String(item.id) !== targetId
+              );
             }
-            showToast("আইডি সফলভাবে কেনা হয়েছে!");
-            loadAllData();
-          } catch (e) {
-            showToast("ক্রয় সম্পন্ন করা যায় নি।");
-          }
-        });
-      });
+            if (editingCommentId === targetId) {
+              cmtInput.value = "";
+              resetCmtMode();
+            }
+            renderCommentSheetList();
+            renderPosts();
+            persistEngagementCache();
+            showToast("কমেন্ট ডিলিট হয়েছে", "success");
 
-      document.querySelectorAll("[data-support]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          if (btn.dataset.support === "phone") {
-            const phone = (btn.dataset.phone || "").trim();
-            if (!phone) return showToast("যোগাযোগ নাম্বার পাওয়া যায় নি");
-            window.location.href = "tel:" + phone;
-          } else {
-            showToast("চ্যাট সিস্টেম চালু হচ্ছে...");
-          }
-        });
-      });
-
-      document.querySelectorAll(".follow-btn").forEach(btn => {
-        btn.addEventListener("click", async () => {
-          const sUid = btn.dataset.seller;
-          if (!sUid) return;
-          const willFollow = !followingSet.has(sUid);
-          if (willFollow) followingSet.add(sUid);
-          else followingSet.delete(sUid);
-
-          btn.classList.toggle("following", willFollow);
-          btn.textContent = willFollow ? "ফলোয়িং" : "+ ফলো";
-
-          if (db && currentUid) {
-            const ref = db.ref(`ibasu customer app/${currentUid}/Following_Users/${sUid}`);
-            if (willFollow) await ref.set({ Uid: sUid, following: true, time: Date.now() });
-            else await ref.remove();
-          }
-          showToast(willFollow ? "ফলো করা হয়েছে" : "আনফলো করা হয়েছে");
-        });
-      });
-
-      document.querySelectorAll(".like-btn").forEach(btn => {
-        btn.addEventListener("click", async () => {
-          const postKey = btn.dataset.key;
-          const target = allPosts.find(p => p.Key === postKey);
-          if (!target) return;
-
-          const willLike = !likedSet.has(postKey);
-          const curLikes = Number(target.like) || 0;
-          const nextLikes = willLike ? curLikes + 1 : Math.max(0, curLikes - 1);
-
-          if (willLike) likedSet.add(postKey);
-          else likedSet.delete(postKey);
-          localStorage.setItem("liked_posts_htm", JSON.stringify([...likedSet]));
-
-          target.like = String(nextLikes);
-          if (db && postKey) {
-            await db.ref(`Nxuri_Publish/${postKey}/like`).set(String(nextLikes));
-          }
-          renderFeed(getFilteredPosts());
-        });
-      });
-
-      document.querySelectorAll(".comment-btn, .last-comment-box").forEach(el => {
-        el.addEventListener("click", () => openCommentModal(el.dataset.key));
+            remove(ref(db, `Nxuri_Publish/${postKeyNow}/comments/${targetId}`)).catch(() => {
+              if (commentsCache[postKeyNow]) {
+                commentsCache[postKeyNow].items = backupItems;
+                renderCommentSheetList();
+                renderPosts();
+              }
+              showToast("কমেন্ট ডিলিট করতে সমস্যা হয়েছে", "error");
+            });
+          });
+        }
+        cmtList.appendChild(div);
       });
     }
 
-    function getFilteredPosts() {
-      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-      if (!q) return allPosts;
-      return allPosts.filter(p => String(p.Nxuri_Gm_Uid || "").toLowerCase().includes(q));
-    }
+    document.getElementById("cmt-mode-cancel").addEventListener("click", () => { cmtInput.value = ""; resetCmtMode(); });
+    document.getElementById("cmt-close-btn").addEventListener("click", () => cmtModal.classList.remove("open"));
 
-    function openCommentModal(postKey) {
-      activeCommentPostKey = postKey;
-      activeReplyTo = { id: "", name: "" };
-      document.getElementById("replyIndicator").style.display = "none";
-      document.getElementById("commentInputField").value = "";
-      renderCommentModalList();
-      document.getElementById("commentModal").classList.add("open");
-    }
-
-    function renderCommentModalList() {
-      const listEl = document.getElementById("commentModalList");
-      listEl.innerHTML = "";
-      const post = allPosts.find(p => p.Key === activeCommentPostKey);
-      const comments = post && post.comments ? Object.values(post.comments) : [];
-
-      if (!comments.length) {
-        listEl.innerHTML = `<div class="empty-state">কোনো কমেন্ট পাওয়া যায় নি।</div>`;
+    cmtSendBtn.addEventListener("click", async () => {
+      if (!requireLoginOrPrompt("কমেন্ট করতে")) return;
+      const actUid = String(getActiveOwnerUid() || "").trim();
+      if (!activeCommentPostKey || !actUid) return;
+      const txt = cmtInput.value.trim();
+      if (!txt) {
+        showToast("কিছু লিখুন", "warning");
         return;
       }
 
-      comments.forEach(c => {
-        const row = document.createElement("div");
-        row.className = "comment-row-item" + (c.replyToName ? " is-reply" : "");
-        row.innerHTML = `
-          <img class="avatar-img" style="width:32px;height:32px;" src="${c.userAvatar || "assets/profile_user.png"}" onerror="this.src='assets/profile_user.png'" />
-          <div style="flex:1;min-width:0;">
-            <div style="font-size:12px;font-weight:700;">${escapeHtml(c.userName || "ইউজার")}</div>
-            ${c.replyToName ? `<div style="font-size:10.5px;color:#7c3aed;font-weight:700;">↪ @${escapeHtml(c.replyToName)}</div>` : ""}
-            <div style="font-size:13px;margin-top:2px;">${escapeHtml(c.comment || "")}</div>
-            <button style="margin-top:4px;border:none;background:none;color:#6d28d9;font-size:11px;font-weight:700;cursor:pointer;padding:0;">রিপ্লাই</button>
-          </div>
-        `;
-        row.querySelector("button").addEventListener("click", () => {
-          activeReplyTo = { id: c.id || "", name: c.userName || "ইউজার" };
-          document.getElementById("replyIndicatorText").textContent = `${activeReplyTo.name}-কে রিপ্লাই দিচ্ছেন`;
-          document.getElementById("replyIndicator").style.display = "block";
-          document.getElementById("commentInputField").focus();
-        });
-        listEl.appendChild(row);
-      });
-    }
+      const postKeyNow = String(activeCommentPostKey).trim();
+      const cRef = ref(db, `Nxuri_Publish/${postKeyNow}/comments`);
+      const authorNameNow = (myProfile.fullName && myProfile.fullName !== "ইউজার")
+        ? myProfile.fullName
+        : (usersCache[actUid]?.name || currentUser?.displayName || "ইউজার");
+      const authorAvatarNow = resolveAvatar(myProfile.avatar || usersCache[actUid]?.avatar);
+      const authorBadgeNow = myProfile.badge || usersCache[actUid]?.badge || "";
 
-    document.getElementById("closeCommentModal").addEventListener("click", () => {
-      document.getElementById("commentModal").classList.remove("open");
-    });
+      if (editingCommentId) {
+        const targetEditId = String(editingCommentId).trim();
+        cmtInput.value = "";
+        resetCmtMode();
+        if (commentsCache[postKeyNow]?.items) {
+          commentsCache[postKeyNow].items = commentsCache[postKeyNow].items.map((item) =>
+            String(item.id) === targetEditId ? { ...item, comment: txt, edited: true } : item
+          );
+        }
+        renderCommentSheetList();
+        renderPosts();
+        persistEngagementCache();
+        showToast("কমেন্ট আপডেট হয়েছে", "success");
+        update(ref(db, `Nxuri_Publish/${postKeyNow}/comments/${targetEditId}`), {
+          comment: txt,
+          edited: true
+        }).catch(() => {});
+        return;
+      }
 
-    document.getElementById("cancelReplyBtn").addEventListener("click", () => {
-      activeReplyTo = { id: "", name: "" };
-      document.getElementById("replyIndicator").style.display = "none";
-    });
+      const newKey = push(cRef).key;
+      if (!newKey) return;
 
-    document.getElementById("sendCommentBtn").addEventListener("click", async () => {
-      const txt = (document.getElementById("commentInputField").value || "").trim();
-      if (!txt || !activeCommentPostKey) return;
+      const replyNameSnapshot = replyToName || "";
+      const replyIdSnapshot = replyToId || "";
 
-      const post = allPosts.find(p => p.Key === activeCommentPostKey);
-      if (!post) return;
-      if (!post.comments) post.comments = {};
-
-      const newId = "c_" + Date.now();
-      const newComment = {
-        id: newId,
-        uid: currentUid || "guest",
-        userName: usersMap[currentUid]?.["First Name"] || "ইউজার",
-        userAvatar: usersMap[currentUid]?.["Profile"] || "assets/profile_user.png",
+      const payload = {
+        id: newKey,
+        uid: actUid,
+        userName: authorNameNow,
+        userAvatar: authorAvatarNow,
+        userBadge: authorBadgeNow,
         comment: txt,
-        replyToId: activeReplyTo.id,
-        replyToName: activeReplyTo.name,
-        timestamp: Date.now()
+        replyToName: replyNameSnapshot,
+        replyToId: replyIdSnapshot,
+        edited: false,
+        timestamp: serverTimestamp()
       };
 
-      post.comments[newId] = newComment;
-      if (db) {
-        await db.ref(`Nxuri_Publish/${activeCommentPostKey}/comments/${newId}`).set(newComment);
-      }
+      cmtInput.value = "";
+      resetCmtMode();
 
-      document.getElementById("commentInputField").value = "";
-      activeReplyTo = { id: "", name: "" };
-      document.getElementById("replyIndicator").style.display = "none";
-      renderCommentModalList();
-      renderFeed(getFilteredPosts());
+      if (!commentsCache[postKeyNow]) commentsCache[postKeyNow] = { listening: true, items: [] };
+      commentsCache[postKeyNow].items.push({ ...payload, timestamp: Date.now() });
+      renderCommentSheetList();
+      renderPosts();
+      persistEngagementCache();
+      showToast(replyNameSnapshot ? "রিপ্লাই পাঠানো হয়েছে" : "কমেন্ট পাঠানো হয়েছে", "success");
+
+      set(ref(db, `Nxuri_Publish/${postKeyNow}/comments/${newKey}`), payload).catch(() => {});
     });
 
-    // Header & Controls
-    document.getElementById("searchToggleBtn").addEventListener("click", () => {
-      isSearchOpen = !isSearchOpen;
-      const box = document.getElementById("searchBoxWrap");
-      const brand = document.getElementById("brandHeader");
-      const icon = document.getElementById("searchIconImg");
-      const sliderSection = document.getElementById("slider_body");
-      const hideBtn = document.getElementById("hideBtn");
-
-      if (isSearchOpen) {
-        box.classList.add("active");
-        brand.style.display = "none";
-        icon.src = "assets/ic_unv.png";
-        sliderSection.classList.add("hidden-section");
-        hideBtn.style.visibility = "hidden";
-        document.getElementById("searchInput").focus();
+    const profileModal = document.getElementById("profile-modal");
+    let sheetTargetUid = "";
+    function openSellerProfile(uid, fallbackName) {
+      if (!requireLoginOrPrompt("প্রোফাইল দেখতে")) return;
+      sheetTargetUid = uid;
+      const info = usersCache[uid] || { name: fallbackName, avatar: DEFAULT_USER_AVATAR, followers: 0, likes: 0 };
+      document.getElementById("p-name").textContent = info.name || fallbackName;
+      const pAv = document.getElementById("p-avatar");
+      pAv.onerror = () => { pAv.onerror = null; pAv.src = DEFAULT_USER_AVATAR; };
+      pAv.src = resolveAvatar(info.avatar);
+      document.getElementById("p-followers").textContent = formatCompact(info.followers);
+      document.getElementById("p-likes").textContent = formatCompact(info.likes);
+      const pFollowBtn = document.getElementById("p-follow-btn");
+      const actUid = getActiveOwnerUid();
+      if (!actUid || actUid === uid) {
+        pFollowBtn.classList.add("hidden");
       } else {
-        box.classList.remove("active");
-        brand.style.display = "flex";
-        icon.src = "assets/ic_se.png";
-        document.getElementById("searchInput").value = "";
-        hideBtn.style.visibility = "visible";
-        if (isSliderVisible) sliderSection.classList.remove("hidden-section");
-        renderFeed(allPosts);
+        pFollowBtn.classList.remove("hidden");
+        pFollowBtn.textContent = followingCache.has(uid) ? "ফলোয়িং" : "ফলো";
       }
+      profileModal.classList.add("open");
+    }
+    document.getElementById("p-close-btn").addEventListener("click", () => profileModal.classList.remove("open"));
+    document.getElementById("p-follow-btn").addEventListener("click", async () => {
+      if (!requireLoginOrPrompt("ফলো করতে")) return;
+      const actUid = getActiveOwnerUid();
+      if (!sheetTargetUid) return;
+      const willFollow = !followingCache.has(sheetTargetUid);
+      if (willFollow) {
+        followingCache.add(sheetTargetUid);
+        await set(ref(db, `user_follows/${actUid}/following/${sheetTargetUid}`), true).catch(() => {});
+        await set(ref(db, `user_follows/${sheetTargetUid}/followers/${actUid}`), true).catch(() => {});
+      } else {
+        followingCache.delete(sheetTargetUid);
+        await remove(ref(db, `user_follows/${actUid}/following/${sheetTargetUid}`)).catch(() => {});
+        await remove(ref(db, `user_follows/${sheetTargetUid}/followers/${actUid}`)).catch(() => {});
+      }
+      persistEngagementCache();
+      document.getElementById("p-follow-btn").textContent = willFollow ? "ফলোয়িং" : "ফলো";
+      renderPosts();
     });
 
-    document.getElementById("searchInput").addEventListener("input", () => renderFeed(getFilteredPosts()));
-
-    document.getElementById("hideBtn").addEventListener("click", () => {
-      isSliderVisible = !isSliderVisible;
-      document.getElementById("slider_body").classList.toggle("hidden-section", !isSliderVisible);
-      document.getElementById("hideBtnText").textContent = isSliderVisible
-        ? "স্লাইডার এবং নোটিশ লুকান"
-        : "স্লাইডার এবং নোটিশ দেখুন";
-      document.getElementById("hideIconImg").src = isSliderVisible ? "assets/ic_kh.png" : "assets/ic_hj.png";
-    });
-
-    document.getElementById("refreshFeedBtn").addEventListener("click", () => {
-      loadAllData();
-      showToast("ফিড রিফ্রেশ হয়েছে");
-    });
-
-    document.getElementById("liveChatBtn").addEventListener("click", () => {
-      showToast("লাইভ চ্যাট চালু হচ্ছে...");
-    });
-
-    document.getElementById("uploadFab").addEventListener("click", () => {
-      showToast("আইডি আপলোড পেজে যাচ্ছেন...");
-    });
-
-    document.querySelectorAll(".nav-tab").forEach(tab => {
-      tab.addEventListener("click", () => {
-        document.querySelectorAll(".nav-tab").forEach(t => t.classList.remove("active"));
-        tab.classList.add("active");
-
-        const tName = tab.dataset.tab;
-        document.getElementById("navHomeImg").src = tName === "home" ? "assets/ic_ho.png" : "assets/ic_hom.png";
-        document.getElementById("navWalletImg").src = tName === "wallet" ? "assets/ic_abw.png" : "assets/ic_bln.png";
-        document.getElementById("navShopImg").src = tName === "shop" ? "assets/ic_shop.png" : "assets/ic_shp.png";
-        document.getElementById("navMenuImg").src = tName === "menu" ? "assets/ic_prf.png" : "assets/ic_acn.png";
-
-        if (tName === "wallet" && document.querySelector('link[href="wallet.html"]')) {
-          window.location.href = "wallet.html";
-        }
-      });
-    });
-
-    // =========================================================
-    // Firebase Realtime Database থেকে লাইভ ডাটা লোড
-    // =========================================================
-    async function loadAllData() {
-      if (!db) {
-        document.getElementById("loadingState").textContent = "firebase-config.js থেকে ডাটাবেজ পাওয়া যায় নি।";
+    const buyModal = document.getElementById("buy-modal");
+    const buyStatusMsg = document.getElementById("buy-status-msg");
+    function openBuyModal(post, amount, sellerName) {
+      if (!requireLoginOrPrompt("আইডি কিনতে")) return;
+      pendingBuyPost = { post, amount, sellerName };
+      buyStatusMsg.textContent = "";
+      const imgSrc = String(post.Nxuri_Banner || "").trim() || resolveAvatar(post.Nxuri_Profile_User);
+      const buyImg = document.getElementById("buy-banner-img");
+      buyImg.onerror = () => { buyImg.onerror = null; buyImg.src = DEFAULT_USER_AVATAR; };
+      buyImg.src = imgSrc;
+      buyImg.style.display = "block";
+      buyModal.classList.add("open");
+    }
+    document.getElementById("buy-cancel-btn").addEventListener("click", () => buyModal.classList.remove("open"));
+    document.getElementById("buy-confirm-btn").addEventListener("click", async () => {
+      if (!requireLoginOrPrompt("আইডি কিনতে")) {
+        buyModal.classList.remove("open");
         return;
       }
-
-      document.getElementById("loadingState")?.remove();
-
-      try {
-        if (auth && auth.currentUser) {
-          currentUid = auth.currentUser.uid;
-        }
-
-        const [sliderSnap, postsSnap, usersSnap, noticeSnap, badgeSnap] = await Promise.all([
-          db.ref("home_screen_slider").once("value"),
-          db.ref("Nxuri_Publish").once("value"),
-          db.ref("ibasu customer app").once("value"),
-          db.ref("Home_Notice/Hm Notice").once("value"),
-          db.ref("Verified_Badge_73/V Badge").once("value")
-        ]);
-
-        if (badgeSnap.exists()) {
-          const bVal = badgeSnap.val() || {};
-          badgeUrls.red = bVal.red || "";
-          badgeUrls.green = bVal.green || "";
-          badgeUrls.blue = bVal.blue || "";
-        }
-
-        if (usersSnap.exists()) {
-          usersMap = usersSnap.val() || {};
-          if (currentUid && usersMap[currentUid]) {
-            userBalance = Number(usersMap[currentUid]["Withraw Balance"]) || 0;
-            const fUsers = usersMap[currentUid]["Following_Users"] || {};
-            followingSet = new Set(Object.keys(fUsers));
-          }
-        }
-        document.getElementById("balanceBadge").textContent = `ব্যালেন্স: ৳${userBalance}`;
-
-        if (noticeSnap.exists()) {
-          const nVal = noticeSnap.val() || {};
-          const noticeBar = document.getElementById("noticeBar");
-          if (!nVal.Notice) {
-            noticeBar.style.display = "none";
-          } else {
-            noticeBar.style.display = "flex";
-            document.getElementById("noticeText").textContent = nVal.Notice;
-          }
-        }
-
-        sliderItems = [];
-        if (sliderSnap.exists()) {
-          sliderSnap.forEach(ch => {
-            if (ch.val()) sliderItems.push(ch.val());
-          });
-        }
-        renderSlider();
-
-        const followed = [];
-        const others = [];
-        if (postsSnap.exists()) {
-          postsSnap.forEach(ch => {
-            const p = ch.val();
-            if (!p || p.Nxuri_Status !== "true") return;
-            p.Key = p.Key || ch.key;
-            const owner = String(p.Uid || "").trim();
-            if (currentUid && owner && owner === currentUid) return;
-            if (owner && followingSet.has(owner)) followed.unshift(p);
-            else others.unshift(p);
-          });
-        }
-
-        allPosts = [...followed, ...others];
-        renderFeed(getFilteredPosts());
-      } catch (e) {
-        console.error("Data load error:", e);
-        document.getElementById("feedList").innerHTML = `<div class="empty-state">ডাটা লোড করতে সমস্যা হয়েছে।</div>`;
+      const actUid = getActiveOwnerUid();
+      if (!pendingBuyPost) return;
+      if (isOwnPost(pendingBuyPost.post)) {
+        buyStatusMsg.textContent = "নিজের পোস্ট কেনা যাবে না।";
+        return;
       }
-    }
+      if (myProfile.buyerLock !== "true") {
+        buyStatusMsg.textContent = "আপনি আইডি ক্রয় করতে পারবেন না।";
+        return;
+      }
+      const { post, amount, sellerName } = pendingBuyPost;
+      if (myProfile.balance < amount) {
+        buyStatusMsg.textContent = "পর্যাপ্ত ব্যালেন্স নেই। আগে অ্যাডমানি করুন।";
+        return;
+      }
+      const orderKey = push(ref(db, "Id_Buy_User_ibu")).key;
+      const newBal = Math.max(0, myProfile.balance - amount);
+      const newTotal = myProfile.totalBuy + 1;
+      const purchaseNow = new Date();
+      const postDayRaw = String(post.day || day || "0").trim();
+      const expMeta = computeExpireFromDayString(postDayRaw, purchaseNow);
 
-    if (auth) {
-      auth.onAuthStateChanged((user) => {
-        currentUid = user ? user.uid : "";
-        loadAllData();
-      });
-    } else {
-      loadAllData();
+      if (orderKey) {
+        await set(ref(db, `Id_Buy_User_ibu/${orderKey}`), {
+          "id Banner": String(post.Nxuri_Banner || ""),
+          "id Title": String(post.Nxuri_Id_Title || ""),
+          "id Category": String(post.Nxuri_Gm_Catagory || ""),
+          "id Name": String(post.Nxuri_Gm_Name || ""),
+          "id Price": String(amount),
+          "id Uid": String(post.Nxuri_Gm_Uid || ""),
+          "id Level": `${post.Nxuri_Gm_Level || "0"}+`,
+          "id Region": String(post.Nxuri_Gm_region || ""),
+          "uky": post.key,
+          "ky": orderKey,
+          "Status": "Pending",
+          "id Buyer": actUid,
+          "Uid": String(post.Uid || ""),
+          "day": String(expMeta.days),
+          "expireDate": expMeta.expireDateText,
+          "expireTimestamp": expMeta.expireTimestamp,
+          "Date": formatPostTime(purchaseNow)
+        }).catch(() => {});
+      }
+      await update(ref(db, `ibasu customer app/${actUid}`), {
+        "Withraw Balance": String(newBal),
+        "Total ID Buy": String(newTotal)
+      }).catch(() => {});
+      myProfile.balance = newBal;
+      myProfile.totalBuy = newTotal;
+
+      await _JakariyaNotification(
+        setBot, setKey, "নতুন আইডি অর্ডার হয়েছে",
+        `${myProfile.fullName} "${post.Nxuri_Id_Title || "আইডি"}" প্যাকেজ অর্ডার করেছেন। দাম ${amount} টাকা (সেলার: ${sellerName})। মেয়াদ: ${expMeta.days} দিন`
+      );
+
+      buyModal.classList.remove("open");
+      showToast(`${sellerName} গেম আইডি কেনা হয়েছে!`, "success");
+    });
+
+    function esc(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
   </script>
 </body>
