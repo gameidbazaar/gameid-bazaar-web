@@ -1750,7 +1750,7 @@
     }
 
     function goSplashPage() {
-      const splashUrl = new URL("splash.html", window.location.href).href;
+      const splashUrl = new URL("./SplashPage", window.location.href).href;
       window.location.href = splashUrl;
     }
 
@@ -1772,7 +1772,7 @@
       goSplashPage();
     });
 
-    function goPage(fileName, queryObj = null) {
+    function goPage(routeName, queryObj = null) {
       if (myProfile.isSuspended) {
         openSuspendLockModal();
         showToast("আপনার অ্যাকাউন্ট সাসপেন্ডেড! কোনো পেজে যাওয়া যাবে না।", "error");
@@ -1783,7 +1783,7 @@
         showToast("আগে অ্যাকাউন্ট লগইন করুন", "error");
         return;
       }
-      const targetUrl = new URL(fileName, window.location.href);
+      const targetUrl = new URL(routeName, window.location.href);
       if (queryObj && typeof queryObj === "object") {
         Object.entries(queryObj).forEach(([k, v]) => {
           if (v !== undefined && v !== null && String(v) !== "") {
@@ -1794,9 +1794,17 @@
       window.location.href = targetUrl.href;
     }
 
+    function goChatListPage() {
+      goPage("./ChatList");
+    }
+
+    function goChatPage(queryObj = null) {
+      goPage("./ChatPage", queryObj);
+    }
+
     function goComplaintPage() {
       const actUid = getActiveOwnerUid();
-      const targetUrl = new URL("complaint.html", window.location.href);
+      const targetUrl = new URL("./ComplaintPage", window.location.href);
       if (actUid) {
         targetUrl.searchParams.set("uid", actUid);
       }
@@ -2313,7 +2321,7 @@
 
     topChatBtn.addEventListener("click", () => {
       if (!requireLoginOrPrompt("চ্যাট করতে")) return;
-      goPage("chatlist.html");
+      goChatListPage();
     });
 
     async function _loadPublishData(rawPublishOverride = null) {
@@ -2700,16 +2708,16 @@
     });
     document.getElementById("bnav-wallet").addEventListener("click", () => {
       if (!requireLoginOrPrompt("ওয়ালেট দেখতে")) return;
-      goPage("wallet.html");
+      goPage("./WalletPage");
     });
     document.getElementById("bnav-plus").addEventListener("click", () => openUploadModal());
     document.getElementById("bnav-shop").addEventListener("click", () => {
       if (!requireLoginOrPrompt("শপ দেখতে")) return;
-      goPage("shop.html");
+      goPage("./ShopPage");
     });
     document.getElementById("bnav-account").addEventListener("click", () => {
       if (!requireLoginOrPrompt("একাউন্ট দেখতে")) return;
-      goPage("menu.html");
+      goPage("./MenuPage");
     });
 
     startHomeListeners();
@@ -3675,7 +3683,7 @@
             await update(ref(db, `chat_messege/${inboxKey}`), msgPayload).catch(() => {});
           }
 
-          goPage("chatlist.html", {
+          goChatPage({
             user_id: sellerUid,
             chatUserId: sellerUid,
             seller_uid: sellerUid,
