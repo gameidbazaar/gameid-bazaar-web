@@ -2829,7 +2829,7 @@
         Object.entries(raw).forEach(([key, val]) => {
           if (val && typeof val === "object" && String(val.Nxuri_Status) === "true") {
             const postOwnerUid = String(val.Uid || "").trim();
-            if (actUid && postOwnerUid && actUid === postOwnerUid) continue;
+            if (actUid && postOwnerUid && actUid === postOwnerUid) return;
 
             const resolvedKey = String(val.Key || val.ky || key || "").trim();
             const lc = likedCache[resolvedKey];
@@ -3195,14 +3195,12 @@
           return;
         }
         const serverLiked = snap.exists() && snap.val() === true;
-        const localLiked = isPostLikedLocally(postKey, uid);
-        const effectiveLiked = snap.exists() ? serverLiked : localLiked;
         likedCache[postKey] = {
           ...(likedCache[postKey] || {}),
-          likedByMe: effectiveLiked,
+          likedByMe: serverLiked,
           synced: true
         };
-        setLocalPostLikedState(postKey, effectiveLiked, uid);
+        setLocalPostLikedState(postKey, serverLiked, uid);
         renderPosts();
       }, () => {});
     }
@@ -3481,24 +3479,12 @@
         if (likedCache[p.key]?.inFlight) return;
         if (!likedCache[p.key]) likedCache[p.key] = { likedByMe: false, synced: false, pendingUntil: 0, inFlight: false };
         likedCache[p.key].inFlight = true;
-        likedCache[p.key].pendingUntil = Date.now() + 2500;
 
         const wasLiked = isPostLikedLocally(p.key, actUid);
         const willLike = !wasLiked;
         const delta = willLike ? 1 : -1;
 
-        let baseCount = 0;
-        try {
-          const curSnap = await get(ref(db, `Nxuri_Publish/${p.key}/like`));
-          if (curSnap.exists() && curSnap.val() !== null && curSnap.val() !== "") {
-            baseCount = Math.max(0, Math.floor(Number(curSnap.val()) || 0));
-          } else {
-            baseCount = Math.max(0, Math.floor(Number(p.like || 0) || 0));
-          }
-        } catch (_) {
-          baseCount = Math.max(0, Math.floor(Number(p.like || 0) || 0));
-        }
-
+        let baseCount = Math.max(0, Math.floor(Number(p.like || 0) || 0));
         const nextCount = willLike ? baseCount + 1 : Math.max(0, baseCount - 1);
 
         setLocalPostLikedState(p.key, willLike, actUid);
@@ -3519,7 +3505,6 @@
         } finally {
           if (likedCache[p.key]) {
             likedCache[p.key].inFlight = false;
-            likedCache[p.key].pendingUntil = 0;
             likedCache[p.key].synced = true;
           }
         }
@@ -4000,7 +3985,7 @@
         ur["Total ID Buy"] = String(newTotal);
         await update(ref(db, `ibasu customer app/${actUid}`), { ...ur }).catch(() => {});
 
-        // কেনার পর Nxuri_Publish থেকে পোস্টটি ডিলিট করা
+        // পোস্ট সফলভাবে কেনা হলে ফায়ারবেস Nxuri_Publish থেকে ডিলিট করা
         const targetPostKey = String(post.key || post.Key || post.ky || "").trim();
         if (targetPostKey) {
           await remove(ref(db, `Nxuri_Publish/${targetPostKey}`)).catch(() => {});
