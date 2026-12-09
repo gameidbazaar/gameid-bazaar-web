@@ -619,7 +619,7 @@
           if (window.history.length > 1) {
             window.history.back();
           } else {
-            window.location.replace(new URL("../SplashPage", window.location.href).href);
+            window.location.replace(new URL("../splash", window.location.href).href);
           }
         });
       }
@@ -634,7 +634,7 @@
 
       if (registerBtn) {
         registerBtn.addEventListener("click", function () {
-          goRoute("../RegisterPage");
+          goRoute("../register");
         });
       }
 
@@ -996,7 +996,7 @@
 
     netCancel.addEventListener("click", () => {
       netModal.classList.remove("open");
-      window.location.replace(new URL("../SplashPage", window.location.href).href);
+      window.location.replace(new URL("../splash", window.location.href).href);
     });
 
     netRetry.addEventListener("click", () => {
@@ -1222,9 +1222,9 @@
       setCustomLoading(false);
       showToast("লগইন সফল হয়েছে!");
       if (hasPinLock) {
-        window.location.replace(new URL("../PinPage", window.location.href).href);
+        window.location.replace(new URL("../pin", window.location.href).href);
       } else {
-        window.location.replace(new URL("../HomePage", window.location.href).href);
+        window.location.replace(new URL("../home", window.location.href).href);
       }
     });
   </script>
