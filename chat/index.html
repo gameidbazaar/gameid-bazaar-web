@@ -71,7 +71,7 @@
       user-select: none;
     }
 
-    /* linear_dp_box + dps + status_dots */
+    /* linear_dp_box + dps */
     .dp-box {
       width: 58px;
       height: 58px;
@@ -89,18 +89,6 @@
       object-fit: cover;
       border: 2px solid #ffffff;
       background: #ffffff;
-      display: block;
-    }
-    .status-dot {
-      position: absolute;
-      right: 1px;
-      bottom: 1px;
-      width: 15px;
-      height: 15px;
-      border-radius: 999px;
-      object-fit: cover;
-      border: 1.5px solid #ffffff;
-      background: #00c853;
       display: block;
     }
 
@@ -384,13 +372,6 @@
           onerror="this.onerror=null;this.src='../profile_user.png';"
           alt="Profile"
         />
-        <img
-          id="status_dots"
-          class="status-dot hidden"
-          src="./assets/ic_on.png"
-          onerror="this.onerror=null;this.src='../ic_on.png';"
-          alt=""
-        />
       </div>
 
       <!-- linear12 -->
@@ -462,7 +443,6 @@
       orderByChild,
       onChildAdded,
       onChildChanged,
-      onValue,
       update,
       push,
       serverTimestamp
@@ -526,7 +506,6 @@
     const chatScreenEl = document.getElementById("chat-screen");
     const backEl = document.getElementById("back");
     const dpsEl = document.getElementById("dps");
-    const statusDotsEl = document.getElementById("status_dots");
     const nameEl = document.getElementById("name");
     const verifiedEl = document.getElementById("verified");
     const userStatusEl = document.getElementById("user_status");
@@ -790,7 +769,6 @@
         ? itemMap.timestamp
         : (Number(itemMap.timestamp) || prev.timestamp || Date.now());
 
-      // Preserve existing seen="true" if local/server already marked it seen
       const prevSeen = String(prev.seen ?? "false").toLowerCase() === "true";
       const nextSeen = itemMap.seen !== undefined
         ? (String(itemMap.seen).toLowerCase() === "true" || prevSeen)
@@ -833,7 +811,6 @@
         const avatarSrc = resolveAvatarUrl(itemMap.Profile);
 
         if (senderId === currentUid) {
-          // তুমি পাঠিয়েছো (Right side - AdminBg)
           const row = document.createElement("div");
           row.id = "AdminBg";
           row.className = "msg-right-wrap";
@@ -857,7 +834,6 @@
           `;
           recyclerview1El.appendChild(row);
         } else {
-          // তুমি পেয়েছো (Left side - AmarBg)
           const row = document.createElement("div");
           row.id = "AmarBg";
           row.className = "msg-left-wrap";
@@ -879,7 +855,6 @@
           `;
           recyclerview1El.appendChild(row);
 
-          // রিসিভার হিসেবে মেসেজ দেখলে seen ও read true করে দাও
           if (msgKey && !markedSeenKeys.has(msgKey) && !isSeen) {
             markedSeenKeys.add(msgKey);
             const updateSeen = { seen: "true", read: "true" };
@@ -911,21 +886,16 @@
         if (status === "online") {
           userStatusEl.textContent = status;
           userStatusEl.style.color = "#00c853";
-          statusDotsEl.style.background = "#00c853";
-          statusDotsEl.classList.remove("hidden");
           userStatusEl.classList.remove("hidden");
           lastSeenEl.classList.add("hidden");
         } else if (status === "offline") {
           userStatusEl.textContent = status;
           userStatusEl.style.color = "#ff5252";
-          statusDotsEl.style.background = "#ff5252";
-          statusDotsEl.classList.remove("hidden");
           userStatusEl.classList.remove("hidden");
           lastSeenEl.classList.add("hidden");
         } else if (status) {
           userStatusEl.textContent = status;
           userStatusEl.style.color = "#ffeb3b";
-          statusDotsEl.classList.add("hidden");
           userStatusEl.classList.remove("hidden");
           lastSeenEl.classList.add("hidden");
         }
@@ -940,8 +910,6 @@
         if (status === "typing...") {
           userStatusEl.textContent = status;
           userStatusEl.style.color = "#ffeb3b";
-          statusDotsEl.style.background = "#00c853";
-          statusDotsEl.classList.remove("hidden");
           userStatusEl.classList.remove("hidden");
           lastSeenEl.classList.add("hidden");
         }
