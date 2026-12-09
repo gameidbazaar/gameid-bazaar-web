@@ -49,6 +49,9 @@
       padding: 6px 10px;
       border-bottom: 1px solid #eeeeee;
       gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
     }
     .brand-img {
       width: 180px;
@@ -86,7 +89,56 @@
       overflow-y: auto;
     }
 
-    /* Message item card (matches messege XML + onBindCustomView) */
+    /* Skeleton Loader */
+    .skeleton-list {
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .skeleton-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #ffffff;
+      border: 1.5px solid #f1f5f9;
+      border-radius: 20px;
+      padding: 10px 12px;
+    }
+    .skel-circle {
+      width: 60px;
+      height: 60px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      flex-shrink: 0;
+      animation: pulseSkel 1.2s infinite ease-in-out;
+    }
+    .skel-lines {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .skel-line-lg {
+      width: 48%;
+      height: 14px;
+      border-radius: 8px;
+      background: #e2e8f0;
+      animation: pulseSkel 1.2s infinite ease-in-out;
+    }
+    .skel-line-sm {
+      width: 78%;
+      height: 12px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      animation: pulseSkel 1.2s infinite ease-in-out;
+    }
+    @keyframes pulseSkel {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+
+    /* Message item card */
     .chat-card {
       display: flex;
       align-items: center;
@@ -99,6 +151,10 @@
       cursor: pointer;
       transition: transform 0.12s ease, background 0.15s ease;
     }
+    .chat-card.has-unread {
+      background: #f8faff;
+      border-color: #dbeafe;
+    }
     .chat-card:active {
       transform: scale(0.99);
       background: #f8fafc;
@@ -110,7 +166,7 @@
       height: 60px;
       margin: 3px;
       border-radius: 80px;
-      background: #9e9e9e;
+      background: #e2e8f0;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -178,14 +234,16 @@
     }
     .last-msg {
       font-size: 12px;
-      color: #000000;
+      font-weight: 400;
+      color: #334155;
       padding-left: 2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .last-msg.unread-bold {
-      font-weight: 700;
+      font-weight: 800;
+      color: #0f172a;
     }
     .time-box {
       flex: 1;
@@ -198,10 +256,14 @@
       color: #212121;
       white-space: nowrap;
     }
+    .chat-time.unread-time {
+      font-weight: 700;
+      color: #1d4ed8;
+    }
 
-    /* empty state (matches chatlist XML) */
+    /* empty state */
     .empty-box {
-      padding: 24px 8px;
+      padding: 28px 12px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -256,6 +318,30 @@
     <!-- swipeRefreshLayout + linear112 -->
     <div id="swipeRefreshLayout" class="scroll-area">
       <div id="linear112">
+        <div id="skeleton-loader" class="skeleton-list">
+          <div class="skeleton-card">
+            <div class="skel-circle"></div>
+            <div class="skel-lines">
+              <div class="skel-line-lg"></div>
+              <div class="skel-line-sm"></div>
+            </div>
+          </div>
+          <div class="skeleton-card">
+            <div class="skel-circle"></div>
+            <div class="skel-lines">
+              <div class="skel-line-lg"></div>
+              <div class="skel-line-sm"></div>
+            </div>
+          </div>
+          <div class="skeleton-card">
+            <div class="skel-circle"></div>
+            <div class="skel-lines">
+              <div class="skel-line-lg"></div>
+              <div class="skel-line-sm"></div>
+            </div>
+          </div>
+        </div>
+
         <div id="listview1"></div>
 
         <div id="empty" class="empty-box hidden">
@@ -313,17 +399,23 @@
       setPersistence(auth, browserSessionPersistence).catch(() => {});
     });
 
-    const DEFAULT_PROFILE = "../profile_user.png";
+    // Screenshot verified path: chatlist/assets/profile_user.png
+    const DEFAULT_PROFILE = "./assets/profile_user.png";
     const LOGGED_OUT_FLAG_KEY = "user_logged_out_v1";
     const LAST_UID_KEY = "gameid_bazaar_last_uid";
     const LEGACY_UID_KEY = "active_auth_uid_v1";
-    const CHATLIST_CACHE_PREFIX = "gameid_bazaar_chatlist_cache_v1_";
+    const CHATLIST_CACHE_PREFIX = "gameid_bazaar_chatlist_cache_v2_";
+    const VERIFIED_BADGE_ASSET_CACHE = "gameid_bazaar_chatlist_badge_assets_v1";
 
-    // Maps & variables matching Android code
+    // Maps & state
     const vb = new Map();
     const pik = new Map();
     const fn = new Map();
     const ln = new Map();
+
+    // Live Firebase verification trackers (prevent tampered local cache from showing fake badges)
+    let firebaseBadgeConfigLoaded = false;
+    const firebaseVerifiedUserBadges = new Map();
 
     let bl = "";
     let rd = "";
@@ -334,12 +426,24 @@
     let chatListenersStarted = false;
     let isRedirectingSplash = false;
     let authCheckSettled = false;
+    let initialChatFetchDone = false;
     let emptyCheckTimer = null;
 
+    const skeletonEl = document.getElementById("skeleton-loader");
     const listview1El = document.getElementById("listview1");
     const emptyEl = document.getElementById("empty");
     const refreshBtn = document.getElementById("refresh-btn");
     const homeBtn = document.getElementById("linear114");
+
+    function resolveAvatarUrl(rawPic) {
+      const cleaned = String(rawPic ?? "").trim();
+      if (!cleaned) return DEFAULT_PROFILE;
+      const lower = cleaned.toLowerCase();
+      if (lower === "null" || lower === "undefined" || lower === "none" || lower === "false") {
+        return DEFAULT_PROFILE;
+      }
+      return cleaned;
+    }
 
     function isLoggedOutFlag() {
       try {
@@ -378,13 +482,67 @@
       window.location.replace(new URL("../splash", window.location.href).href);
     }
 
+    function clearAllAccountCaches(exceptUid = "") {
+      try {
+        const keepKey = exceptUid ? getCacheStorageKey(exceptUid) : "";
+        const toRemove = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (!k) continue;
+          if (k.startsWith("gameid_bazaar_chatlist_cache_") && k !== keepKey) {
+            toRemove.push(k);
+          }
+        }
+        toRemove.forEach((k) => localStorage.removeItem(k));
+      } catch (_) {}
+    }
+
+    function resetMemoryStateForAccountSwitch(nextUid) {
+      currentUid = String(nextUid || "").trim();
+      vb.clear();
+      pik.clear();
+      fn.clear();
+      ln.clear();
+      firebaseVerifiedUserBadges.clear();
+      listmap_chat = [];
+      initialChatFetchDone = false;
+      authCheckSettled = false;
+      listview1El.innerHTML = "";
+      emptyEl.classList.add("hidden");
+      skeletonEl.classList.remove("hidden");
+    }
+
     function getCacheStorageKey(uid) {
       return `${CHATLIST_CACHE_PREFIX}${String(uid || "").trim()}`;
     }
 
+    function saveBadgeAssetsCache() {
+      if (!firebaseBadgeConfigLoaded) return;
+      try {
+        localStorage.setItem(VERIFIED_BADGE_ASSET_CACHE, JSON.stringify({
+          verifiedFromFirebase: true,
+          bl,
+          rd,
+          gr
+        }));
+      } catch (_) {}
+    }
+
+    function loadBadgeAssetsCache() {
+      try {
+        const raw = localStorage.getItem(VERIFIED_BADGE_ASSET_CACHE);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!parsed || parsed.verifiedFromFirebase !== true) return;
+        bl = String(parsed.bl || "").trim();
+        rd = String(parsed.rd || "").trim();
+        gr = String(parsed.gr || "").trim();
+      } catch (_) {}
+    }
+
     function saveChatCache(uid) {
       const cleanUid = String(uid || currentUid || "").trim();
-      if (!cleanUid) return;
+      if (!cleanUid || isLoggedOutFlag()) return;
       try {
         const usersObj = {};
         const allUserIds = new Set([...vb.keys(), ...pik.keys(), ...fn.keys(), ...ln.keys()]);
@@ -398,29 +556,26 @@
         });
 
         const payload = {
-          chats: Array.isArray(listmap_chat) ? listmap_chat.slice(0, 60) : [],
+          ownerUid: cleanUid,
+          chats: Array.isArray(listmap_chat) ? listmap_chat.slice(0, 80) : [],
           users: usersObj,
-          badges: { bl, rd, gr },
           updatedAt: Date.now()
         };
         localStorage.setItem(getCacheStorageKey(cleanUid), JSON.stringify(payload));
+        saveBadgeAssetsCache();
       } catch (_) {}
     }
 
     function loadChatCache(uid) {
       const cleanUid = String(uid || currentUid || "").trim();
-      if (!cleanUid) return false;
+      if (!cleanUid || isLoggedOutFlag()) return false;
+      loadBadgeAssetsCache();
       try {
         const raw = localStorage.getItem(getCacheStorageKey(cleanUid));
         if (!raw) return false;
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed !== "object") return false;
-
-        if (parsed.badges && typeof parsed.badges === "object") {
-          bl = String(parsed.badges.bl || bl || "");
-          rd = String(parsed.badges.rd || rd || "");
-          gr = String(parsed.badges.gr || gr || "");
-        }
+        if (String(parsed.ownerUid || "").trim() !== cleanUid) return false;
 
         if (parsed.users && typeof parsed.users === "object") {
           Object.entries(parsed.users).forEach(([uId, uData]) => {
@@ -441,41 +596,59 @@
     }
 
     if (isLoggedOutFlag() || !getLastKnownUid()) {
+      clearAllAccountCaches("");
       goSplashPage();
     } else {
-      currentUid = getLastKnownUid();
-      loadChatCache(currentUid);
+      const bootUid = getLastKnownUid();
+      clearAllAccountCaches(bootUid);
+      currentUid = bootUid;
+      const hadCache = loadChatCache(currentUid);
+      if (hadCache) {
+        skeletonEl.classList.add("hidden");
+        renderListview();
+      }
     }
 
     homeBtn.addEventListener("click", () => {
       window.location.href = new URL("../home", window.location.href).href;
     });
 
-    function _updateEmpty() {
-      const hasVisible = listmap_chat.some((item) => {
+    function hasAnyUserChat() {
+      if (!currentUid) return false;
+      return listmap_chat.some((item) => {
         if (!item || typeof item !== "object") return false;
         const senderUid = item.id !== undefined && item.id !== null ? String(item.id) : "";
         const receiverUid = item.user !== undefined && item.user !== null ? String(item.user) : "";
-        return Boolean(currentUid) && (currentUid === senderUid || currentUid === receiverUid);
+        return currentUid === senderUid || currentUid === receiverUid;
       });
+    }
+
+    function _updateEmpty() {
+      const hasVisible = hasAnyUserChat();
 
       if (hasVisible) {
         if (emptyCheckTimer) {
           clearTimeout(emptyCheckTimer);
           emptyCheckTimer = null;
         }
+        skeletonEl.classList.add("hidden");
         emptyEl.classList.add("hidden");
         return;
       }
 
-      // Firebase থেকে ডেটা আসার সময় যেন হঠাৎ Empty বক্স ফ্ল্যাশ না করে
-      if (!authCheckSettled && !emptyCheckTimer) {
-        emptyCheckTimer = setTimeout(() => {
-          emptyCheckTimer = null;
-          _updateEmpty();
-        }, 700);
+      if (!authCheckSettled || !initialChatFetchDone) {
+        skeletonEl.classList.remove("hidden");
+        emptyEl.classList.add("hidden");
+        if (!emptyCheckTimer) {
+          emptyCheckTimer = setTimeout(() => {
+            emptyCheckTimer = null;
+            _updateEmpty();
+          }, 900);
+        }
         return;
       }
+
+      skeletonEl.classList.add("hidden");
       emptyEl.classList.remove("hidden");
     }
 
@@ -487,6 +660,55 @@
         .replace(/"/g, "&quot;");
     }
 
+    function isUnreadIncomingMessage(item, activeUid) {
+      if (!item || typeof item !== "object" || !activeUid) return false;
+      const senderUid = Object.prototype.hasOwnProperty.call(item, "id") && item.id != null
+        ? String(item.id).trim()
+        : "";
+      const receiverUid = Object.prototype.hasOwnProperty.call(item, "user") && item.user != null
+        ? String(item.user).trim()
+        : "";
+
+      // If I sent the message, it must stay normal text
+      if (senderUid && senderUid === activeUid) {
+        return false;
+      }
+
+      // If the other user sent the message to me, keep bold until read/seen
+      const isToMe = !receiverUid || receiverUid === activeUid;
+      if (!isToMe) return false;
+
+      const isRead = Object.prototype.hasOwnProperty.call(item, "read") && String(item.read).trim().toLowerCase() === "true";
+      const isSeen = Object.prototype.hasOwnProperty.call(item, "seen") && String(item.seen).trim().toLowerCase() === "true";
+      return !(isRead || isSeen);
+    }
+
+    function resolveVerifiedBadgeHtml(targetUid) {
+      const cleanTarget = String(targetUid || "").trim();
+      if (!cleanTarget) return "";
+
+      // Must be verified against Firebase user record & Firebase badge config
+      if (!firebaseBadgeConfigLoaded) return "";
+      if (!firebaseVerifiedUserBadges.has(cleanTarget)) return "";
+
+      const status = String(firebaseVerifiedUserBadges.get(cleanTarget) || "").trim().toLowerCase();
+      if (!status || status === "false" || status === "null" || status === "none" || status === "0") {
+        return "";
+      }
+
+      let badgeUrl = "";
+      if (status === "red") badgeUrl = String(rd || "").trim();
+      else if (status === "green") badgeUrl = String(gr || "").trim();
+      else if (status === "blue") badgeUrl = String(bl || "").trim();
+      else if (status.startsWith("http://") || status.startsWith("https://")) {
+        const allowedUrls = [bl, rd, gr].map((u) => String(u || "").trim()).filter(Boolean);
+        if (allowedUrls.includes(status)) badgeUrl = status;
+      }
+
+      if (!badgeUrl) return "";
+      return `<img class="verify-img" src="${esc(badgeUrl)}" onerror="this.style.display='none'" alt="" />`;
+    }
+
     function applyUserChild(_childKey, _childValue) {
       if (!_childValue || typeof _childValue !== "object") return;
       const uidVal = _childValue.Uid !== undefined && _childValue.Uid !== null
@@ -494,9 +716,28 @@
         : String(_childKey || "").trim();
       if (!uidVal) return;
 
-      if (Object.prototype.hasOwnProperty.call(_childValue, "Verified Badge")) {
-        vb.set(uidVal, String(_childValue["Verified Badge"] ?? ""));
+      const hasBadgeField =
+        Object.prototype.hasOwnProperty.call(_childValue, "Verified Badge") ||
+        Object.prototype.hasOwnProperty.call(_childValue, "verified_badge") ||
+        Object.prototype.hasOwnProperty.call(_childValue, "badge");
+
+      if (hasBadgeField) {
+        const rawBadge = String(
+          _childValue["Verified Badge"] ?? _childValue["verified_badge"] ?? _childValue["badge"] ?? ""
+        ).trim();
+        const lowerB = rawBadge.toLowerCase();
+        if (rawBadge && lowerB !== "false" && lowerB !== "null" && lowerB !== "none" && lowerB !== "0") {
+          firebaseVerifiedUserBadges.set(uidVal, rawBadge);
+          vb.set(uidVal, rawBadge);
+        } else {
+          firebaseVerifiedUserBadges.delete(uidVal);
+          vb.set(uidVal, "");
+        }
+      } else {
+        firebaseVerifiedUserBadges.delete(uidVal);
+        vb.set(uidVal, "");
       }
+
       if (Object.prototype.hasOwnProperty.call(_childValue, "Profile")) {
         pik.set(uidVal, String(_childValue["Profile"] ?? ""));
       }
@@ -513,9 +754,11 @@
 
     function applyBadgeChild(_childKey, _childValue) {
       if (_childKey === "V Badge" && _childValue && typeof _childValue === "object") {
-        bl = _childValue.blue !== undefined && _childValue.blue !== null ? String(_childValue.blue) : "";
-        rd = _childValue.red !== undefined && _childValue.red !== null ? String(_childValue.red) : "";
-        gr = _childValue.green !== undefined && _childValue.green !== null ? String(_childValue.green) : "";
+        firebaseBadgeConfigLoaded = true;
+        bl = _childValue.blue !== undefined && _childValue.blue !== null ? String(_childValue.blue).trim() : "";
+        rd = _childValue.red !== undefined && _childValue.red !== null ? String(_childValue.red).trim() : "";
+        gr = _childValue.green !== undefined && _childValue.green !== null ? String(_childValue.green).trim() : "";
+        saveBadgeAssetsCache();
         saveChatCache(currentUid);
         renderListview();
       }
@@ -556,8 +799,9 @@
         listmap_chat.splice(existingIndex, 1);
       }
 
-      // 🔝 new data on top
+      // New data on top
       listmap_chat.unshift(_childValue);
+      initialChatFetchDone = true;
       saveChatCache(currentUid);
       renderListview();
       _updateEmpty();
@@ -585,6 +829,8 @@
         return;
       }
 
+      let renderedCount = 0;
+
       listmap_chat.forEach((item) => {
         if (!item || typeof item !== "object") return;
 
@@ -595,30 +841,21 @@
           return;
         }
 
+        renderedCount += 1;
         const targetKey = currentUid === id ? user : id;
-        const rawPic = pik.has(targetKey) ? String(pik.get(targetKey) || "").trim() : "";
-        const avatarSrc = rawPic && rawPic.toLowerCase() !== "null" ? rawPic : DEFAULT_PROFILE;
+        const rawPic = pik.has(targetKey) ? pik.get(targetKey) : "";
+        const avatarSrc = resolveAvatarUrl(rawPic);
 
         const fullName = (fn.has(targetKey) && ln.has(targetKey))
           ? `${String(fn.get(targetKey) || "").trim()} ${String(ln.get(targetKey) || "").trim()}`.trim() || "Unknown User"
           : "Unknown User";
 
-        let verifyHtml = "";
-        if (vb.has(targetKey)) {
-          const status = String(vb.get(targetKey) || "").trim();
-          if (status && status !== "false") {
-            const url = status === "red" ? rd : status === "green" ? gr : status === "blue" ? bl : "";
-            if (url) {
-              verifyHtml = `<img class="verify-img" src="${esc(url)}" onerror="this.style.display='none'" alt="" />`;
-            }
-          }
-        }
+        const verifyHtml = resolveVerifiedBadgeHtml(targetKey);
 
         const lastMessage = Object.prototype.hasOwnProperty.call(item, "sms") && item.sms != null
           ? String(item.sms)
           : "";
-        const isReceiver = currentUid === user;
-        const isRead = Object.prototype.hasOwnProperty.call(item, "read") && String(item.read) === "true";
+        const isUnread = isUnreadIncomingMessage(item, currentUid);
         const timeStr = Object.prototype.hasOwnProperty.call(item, "time") && item.time != null
           ? String(item.time)
           : "";
@@ -628,7 +865,7 @@
 
         const card = document.createElement("div");
         card.id = "linear1";
-        card.className = "chat-card";
+        card.className = `chat-card ${isUnread ? "has-unread" : ""}`;
         card.innerHTML = `
           <div id="cardview1" class="avatar-ring">
             <img
@@ -646,10 +883,10 @@
             </div>
             <div id="linear3" class="msg-row">
               <div id="linear6" class="msg-box">
-                <div id="text_message" class="last-msg ${isReceiver && !isRead ? "unread-bold" : ""}">${esc(lastMessage)}</div>
+                <div id="text_message" class="last-msg ${isUnread ? "unread-bold" : ""}">${esc(lastMessage)}</div>
               </div>
               <div id="linear5" class="time-box">
-                <div id="text_time" class="chat-time">${esc(timeStr)}</div>
+                <div id="text_time" class="chat-time ${isUnread ? "unread-time" : ""}">${esc(timeStr)}</div>
               </div>
             </div>
           </div>
@@ -668,7 +905,12 @@
         listview1El.appendChild(card);
       });
 
-      _updateEmpty();
+      if (renderedCount > 0) {
+        skeletonEl.classList.add("hidden");
+        emptyEl.classList.add("hidden");
+      } else {
+        _updateEmpty();
+      }
     }
 
     async function refreshChatListSingleEvent() {
@@ -676,30 +918,46 @@
       refreshBtn.classList.add("spinning");
       refreshBtn.textContent = "লোড হচ্ছে...";
       try {
-        const snap = await get(query(ref(db, "chat_messege"), orderByChild("timestamp")));
-        listmap_chat = [];
-        snap.forEach((child) => {
-          const val = child.val();
-          if (val && typeof val === "object" && Object.prototype.hasOwnProperty.call(val, "keydata") && val.keydata != null) {
-            const senderUid = val.id !== undefined && val.id !== null ? String(val.id) : "";
-            const receiverUid = val.user !== undefined && val.user !== null ? String(val.user) : "";
-            if (currentUid !== senderUid && currentUid !== receiverUid) return;
+        const [badgeSnap, usersSnap, snap] = await Promise.all([
+          get(ref(db, "Verified_Badge_73")).catch(() => null),
+          get(ref(db, "ibasu customer app")).catch(() => null),
+          get(query(ref(db, "chat_messege"), orderByChild("timestamp"))).catch(() => null)
+        ]);
 
-            const keyData = String(val.keydata);
-            const existingIndex = listmap_chat.findIndex(
-              (m) => m && Object.prototype.hasOwnProperty.call(m, "keydata") && String(m.keydata) === keyData
-            );
-            if (existingIndex !== -1) {
-              listmap_chat.splice(existingIndex, 1);
+        if (badgeSnap && badgeSnap.exists()) {
+          badgeSnap.forEach((child) => applyBadgeChild(child.key, child.val()));
+        }
+        if (usersSnap && usersSnap.exists()) {
+          usersSnap.forEach((child) => applyUserChild(child.key, child.val()));
+        }
+
+        if (snap && snap.exists()) {
+          listmap_chat = [];
+          snap.forEach((child) => {
+            const val = child.val();
+            if (val && typeof val === "object" && Object.prototype.hasOwnProperty.call(val, "keydata") && val.keydata != null) {
+              const senderUid = val.id !== undefined && val.id !== null ? String(val.id) : "";
+              const receiverUid = val.user !== undefined && val.user !== null ? String(val.user) : "";
+              if (currentUid !== senderUid && currentUid !== receiverUid) return;
+
+              const keyData = String(val.keydata);
+              const existingIndex = listmap_chat.findIndex(
+                (m) => m && Object.prototype.hasOwnProperty.call(m, "keydata") && String(m.keydata) === keyData
+              );
+              if (existingIndex !== -1) {
+                listmap_chat.splice(existingIndex, 1);
+              }
+              listmap_chat.unshift(val);
             }
-            listmap_chat.unshift(val);
-          }
-        });
+          });
+        }
+        initialChatFetchDone = true;
         saveChatCache(currentUid);
         renderListview();
       } catch (e) {
         console.warn("Refresh failed:", e);
       } finally {
+        initialChatFetchDone = true;
         refreshBtn.classList.remove("spinning");
         refreshBtn.textContent = "রিফ্রেশ";
         _updateEmpty();
@@ -712,13 +970,56 @@
       if (chatListenersStarted) return;
       chatListenersStarted = true;
 
-      // ibasu customer app onChildAdded
+      // Load live badge & user verification data first so verified badges & avatars are accurate
+      Promise.all([
+        get(ref(db, "Verified_Badge_73")).catch(() => null),
+        get(ref(db, "ibasu customer app")).catch(() => null),
+        get(query(ref(db, "chat_messege"), orderByChild("timestamp"))).catch(() => null)
+      ]).then(([badgeSnap, usersSnap, chatSnap]) => {
+        if (badgeSnap && badgeSnap.exists()) {
+          badgeSnap.forEach((child) => applyBadgeChild(child.key, child.val()));
+        }
+        if (usersSnap && usersSnap.exists()) {
+          usersSnap.forEach((child) => applyUserChild(child.key, child.val()));
+        }
+        if (chatSnap && chatSnap.exists()) {
+          const freshList = [];
+          chatSnap.forEach((child) => {
+            const val = child.val();
+            if (!val || typeof val !== "object") return;
+            const senderUid = Object.prototype.hasOwnProperty.call(val, "id") && val.id != null ? String(val.id) : "";
+            const receiverUid = Object.prototype.hasOwnProperty.call(val, "user") && val.user != null ? String(val.user) : "";
+            if (currentUid !== senderUid && currentUid !== receiverUid) return;
+            if (!Object.prototype.hasOwnProperty.call(val, "keydata") || val.keydata == null) return;
+            const kData = String(val.keydata);
+            const idx = freshList.findIndex((m) => String(m.keydata) === kData);
+            if (idx !== -1) freshList.splice(idx, 1);
+            freshList.unshift(val);
+          });
+          listmap_chat = freshList;
+          saveChatCache(currentUid);
+        }
+        initialChatFetchDone = true;
+        renderListview();
+        _updateEmpty();
+      }).catch(() => {
+        initialChatFetchDone = true;
+        _updateEmpty();
+      });
+
+      // ibasu customer app listeners
       onChildAdded(ref(db, "ibasu customer app"), (snap) => {
         applyUserChild(snap.key, snap.val());
       });
+      onChildChanged(ref(db, "ibasu customer app"), (snap) => {
+        applyUserChild(snap.key, snap.val());
+      });
 
-      // Verified_Badge_73 onChildAdded
+      // Verified_Badge_73 listeners
       onChildAdded(ref(db, "Verified_Badge_73"), (snap) => {
+        applyBadgeChild(snap.key, snap.val());
+      });
+      onChildChanged(ref(db, "Verified_Badge_73"), (snap) => {
         applyBadgeChild(snap.key, snap.val());
       });
 
@@ -743,19 +1044,35 @@
       }
 
       if (user && user.uid) {
-        currentUid = String(user.uid).trim();
+        const nextUid = String(user.uid).trim();
+        const prevUid = getLastKnownUid();
+        if (prevUid && prevUid !== nextUid) {
+          clearAllAccountCaches(nextUid);
+          resetMemoryStateForAccountSwitch(nextUid);
+        } else {
+          currentUid = nextUid;
+        }
         setLastKnownUid(currentUid);
-        loadChatCache(currentUid);
+        const hasCached = loadChatCache(currentUid);
+        if (hasCached) {
+          skeletonEl.classList.add("hidden");
+          renderListview();
+        }
         startRealtimeListeners();
         renderListview();
       } else {
         if (isLoggedOutFlag() || !getLastKnownUid()) {
           currentUid = "";
+          clearAllAccountCaches("");
           goSplashPage();
           return;
         }
         currentUid = getLastKnownUid();
-        loadChatCache(currentUid);
+        const hasCached = loadChatCache(currentUid);
+        if (hasCached) {
+          skeletonEl.classList.add("hidden");
+          renderListview();
+        }
         startRealtimeListeners();
         renderListview();
       }
