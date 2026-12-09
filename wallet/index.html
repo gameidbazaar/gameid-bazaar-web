@@ -1161,19 +1161,23 @@
       background: #fee2e2;
       box-shadow: inset 0 2px 8px rgba(185, 28, 28, 0.25), 0 0 0 3px rgba(239, 68, 68, 0.25);
     }
-    .btn-suspend-appeal {
+    .btn-suspend-whatsapp {
       height: 44px;
       border-radius: 40px;
       border: none;
-      background: #304ffe;
+      background: #16a34a;
       color: #ffffff;
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
-    .btn-suspend-appeal:active {
-      background: #1d4ed8;
-      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.3), 0 0 0 3px rgba(59, 130, 246, 0.35);
+    .btn-suspend-whatsapp:active {
+      background: #15803d;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.3), 0 0 0 3px rgba(34, 197, 94, 0.35);
     }
 
     /* 4-COL BOTTOM NAVIGATION ON WALLET */
@@ -1651,10 +1655,13 @@
     <div class="suspend-sheet">
       <div class="suspend-icon">🚫</div>
       <div class="suspend-title">অ্যাকাউন্ট সাসপেন্ড করা হয়েছে</div>
-      <div class="suspend-desc">নিরাপত্তা বা নিয়মভঙ্গের কারণে আপনার অ্যাকাউন্ট সাময়িকভাবে স্থগিত করা হয়েছে। আপনি আবেদন করতে পারেন অথবা অ্যাপ থেকে বের হতে পারেন।</div>
+      <div class="suspend-desc">নিরাপত্তা বা নিয়মভঙ্গের কারণে আপনার অ্যাকাউন্ট সাময়িকভাবে স্থগিত করা হয়েছে। আপনি হোয়াটসঅ্যাপ সাপোর্টে যোগাযোগ করতে পারেন অথবা বাতিল করতে পারেন।</div>
       <div class="suspend-actions">
         <button id="suspend-cancel-btn" type="button" class="btn-suspend-cancel">বাতিল করুন</button>
-        <button id="suspend-appeal-btn" type="button" class="btn-suspend-appeal">আবেদন করুন</button>
+        <button id="suspend-whatsapp-btn" type="button" class="btn-suspend-whatsapp">
+          <span>💬</span>
+          <span>WhatsApp</span>
+        </button>
       </div>
     </div>
   </div>
@@ -2612,23 +2619,9 @@
       return `https://wa.me/${encodeURIComponent(val)}`;
     }
 
-    const supportSheetModal = document.getElementById("support-sheet-modal");
-    const noticeSheetModal = document.getElementById("notice-sheet-modal");
-
-    supportSheetModal?.addEventListener("click", (e) => {
-      if (e.target === supportSheetModal) supportSheetModal.classList.add("hidden");
-    });
-    noticeSheetModal?.addEventListener("click", (e) => {
-      if (e.target === noticeSheetModal) noticeSheetModal.classList.add("hidden");
-    });
-
-    document.getElementById("L_sup")?.addEventListener("click", () => {
-      supportSheetModal?.classList.remove("hidden");
-    });
-
-    document.getElementById("wcall")?.addEventListener("click", () => {
+    function openWhatsAppSupportLink(offlineLabel = "হোয়াটসঅ্যাপ ওপেন করতে") {
       if (!hasActiveNetworkConnection()) {
-        showToast("নেটওয়ার্ক সংযোগ নেই! হোয়াটসঅ্যাপ ওপেন করতে ইন্টারনেট চালু করুন।", "error");
+        showToast(`নেটওয়ার্ক সংযোগ নেই! ${offlineLabel} ইন্টারনেট চালু করুন।`, "error");
         return;
       }
       const cleanHelp = String(help || "").trim();
@@ -2644,6 +2637,24 @@
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
+    }
+
+    const supportSheetModal = document.getElementById("support-sheet-modal");
+    const noticeSheetModal = document.getElementById("notice-sheet-modal");
+
+    supportSheetModal?.addEventListener("click", (e) => {
+      if (e.target === supportSheetModal) supportSheetModal.classList.add("hidden");
+    });
+    noticeSheetModal?.addEventListener("click", (e) => {
+      if (e.target === noticeSheetModal) noticeSheetModal.classList.add("hidden");
+    });
+
+    document.getElementById("L_sup")?.addEventListener("click", () => {
+      supportSheetModal?.classList.remove("hidden");
+    });
+
+    document.getElementById("wcall")?.addEventListener("click", () => {
+      openWhatsAppSupportLink("হোয়াটসঅ্যাপ ওপেন করতে");
     });
 
     document.getElementById("pcall")?.addEventListener("click", () => {
@@ -3113,10 +3124,8 @@
       closeSuspendModal();
       forceLogoutToLogin("অ্যাকাউন্ট সাসপেন্ড থাকায় সেশন বন্ধ করা হয়েছে।");
     });
-    document.getElementById("suspend-appeal-btn")?.addEventListener("click", () => {
-      if (!ensureOnlineForNavigation("আবেদন পেজে")) return;
-      closeSuspendModal();
-      goPage("../complain", "আবেদন পেজে");
+    document.getElementById("suspend-whatsapp-btn")?.addEventListener("click", () => {
+      openWhatsAppSupportLink("হোয়াটসঅ্যাপ সাপোর্টে যেতে");
     });
 
     async function ensureFreshUserLockState() {
