@@ -6,7 +6,10 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <title>GameID Bazaar — Login</title>
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
     html, body {
       margin: 0;
       padding: 0;
@@ -14,6 +17,13 @@
       background: #F8FAFC;
       color: #0F172A;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    }
+
+    button:focus,
+    [role="button"]:focus,
+    a:focus,
+    input:focus {
+      outline: none;
     }
 
     .login-shell {
@@ -24,56 +34,65 @@
       background: #FFFFFF;
       display: flex;
       flex-direction: column;
+      overflow-x: hidden;
     }
 
     #linear2 {
       width: 100%;
-      padding: 8px;
+      padding: 10px 12px;
       background: #FFFFFF;
       border-bottom: 1px solid #E2E8F0;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       z-index: 10;
     }
 
     .back-btn {
       width: 38px;
       height: 38px;
-      margin-left: 10px;
-      border: 1px solid #E2E8F0;
-      border-radius: 11px;
-      background: #FFFFFF;
+      flex-shrink: 0;
+      border: 1.5px solid #E2E8F0;
+      border-radius: 12px;
+      background: #F8FAFC;
       color: #0F172A;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       padding: 0;
-      transition: background-color 0.15s ease, transform 0.12s ease, border-color 0.15s ease;
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
     }
     .back-btn:hover {
-      background: #F1F5F9;
-      border-color: #CBD5E1;
+      background: #FFF1F6;
+      border-color: #F472B6;
+      color: #DB004B;
     }
     .back-btn:active {
-      transform: scale(0.95);
-      background: #E2E8F0;
+      transform: scale(0.94);
+      background: #F50057;
+      border-color: #9D174D;
+      color: #FFFFFF;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.28);
     }
 
     .top-brand-chip {
-      margin-right: 12px;
       font-size: 12px;
       font-weight: 700;
       color: #F50057;
       background: #FFF1F6;
-      padding: 5px 11px;
+      border: 1px solid #FBCFE8;
+      padding: 5px 12px;
       border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     #vscroll1 {
       flex: 1 1 auto;
       width: 100%;
+      min-width: 0;
       display: flex;
       flex-direction: column;
     }
@@ -81,6 +100,7 @@
     #linear1 {
       flex: 1 1 auto;
       width: 100%;
+      min-width: 0;
       padding: 20px 16px 28px 16px;
       background: linear-gradient(180deg, #FFFFFF 0%, #FDF4F8 55%, #F8FAFC 100%);
       display: flex;
@@ -92,7 +112,7 @@
     }
 
     #textview1 {
-      margin: 4px 12px 24px 12px;
+      margin: 4px 0 22px 0;
       text-align: center;
       font-size: 13px;
       font-weight: 600;
@@ -101,11 +121,13 @@
       background: #FFF5F5;
       border: 1px solid #FECACA;
       padding: 11px 13px;
-      border-radius: 12px;
+      border-radius: 14px;
     }
 
     .field-group {
-      margin: 0 12px 14px 12px;
+      width: 100%;
+      min-width: 0;
+      margin: 0 0 14px 0;
       display: flex;
       flex-direction: column;
     }
@@ -115,25 +137,33 @@
       display: flex;
       align-items: center;
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
       min-height: 52px;
       border: 1.5px solid #CBD5E1;
-      border-radius: 12px;
+      border-radius: 14px;
       background: #FFFFFF;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      overflow: hidden;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
     }
 
     .input-box:focus-within {
-      border-color: #1A73E8;
-      box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.14);
+      border-color: #F50057;
+      background: #FFFDFE;
+      box-shadow: 0 4px 14px rgba(245, 0, 87, 0.1);
     }
 
     .input-box.has-error {
       border-color: #D50000 !important;
-      box-shadow: 0 0 0 3px rgba(213, 0, 0, 0.12);
+      background: #FFFBFB;
+      box-shadow: 0 4px 12px rgba(213, 0, 0, 0.1);
     }
 
     .input-box input {
+      flex: 1 1 auto;
       width: 100%;
+      min-width: 0;
+      max-width: 100%;
       height: 50px;
       padding: 12px 14px;
       border: none;
@@ -148,18 +178,27 @@
     }
 
     .toggle-pass-btn {
+      flex-shrink: 0;
       border: none;
-      background: transparent;
+      border-left: 1px solid #F1F5F9;
+      background: #F8FAFC;
       color: #475569;
       font-size: 12px;
       font-weight: 700;
-      padding: 0 12px;
-      height: 100%;
+      padding: 0 14px;
+      height: 50px;
       cursor: pointer;
       white-space: nowrap;
+      transition: background-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
     }
     .toggle-pass-btn:hover {
-      color: #0F172A;
+      background: #FFF1F6;
+      color: #DB004B;
+    }
+    .toggle-pass-btn:active {
+      background: #FCE7F3;
+      color: #9D174D;
+      transform: scale(0.96);
     }
 
     .error-msg {
@@ -178,39 +217,59 @@
     .forgot-row {
       display: flex;
       justify-content: flex-end;
-      margin: 2px 12px 0 12px;
+      margin: 2px 0 0 0;
     }
 
     #forgot_password {
-      padding: 5px;
+      padding: 6px 10px;
       border: none;
+      border-radius: 999px;
       background: transparent;
       font-size: 13px;
       font-weight: 700;
       color: #F50057;
       cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
     }
     #forgot_password:hover {
-      text-decoration: underline;
+      background: #FFF1F6;
+      color: #BE123C;
+    }
+    #forgot_password:active {
+      background: #FCE7F3;
+      color: #881337;
+      transform: scale(0.96);
     }
 
     #button1 {
-      width: calc(100% - 24px);
+      width: 100%;
       height: 52px;
-      margin: 24px 12px 0 12px;
-      border: none;
-      border-radius: 40px;
-      background: linear-gradient(135deg, #F50057 0%, #DB004B 100%);
+      margin: 22px 0 0 0;
+      border: 2px solid #FF4D8D;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #F50057 0%, #C51162 100%);
       color: #FFFFFF;
       font-size: 16px;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 6px 16px rgba(245, 0, 87, 0.28);
-      transition: transform 0.12s ease, background 0.15s ease;
+      box-shadow: 0 6px 16px rgba(245, 0, 87, 0.25);
+      transition: transform 0.1s ease, background 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, filter 0.15s ease;
     }
-    #button1:hover { background: linear-gradient(135deg, #E00050 0%, #B80040 100%); }
-    #button1:active { transform: scale(0.98); }
-    #button1:disabled { opacity: 0.65; cursor: not-allowed; }
+    #button1:hover:not(:disabled) {
+      background: linear-gradient(135deg, #FF1766 0%, #AD1457 100%);
+      box-shadow: 0 8px 20px rgba(245, 0, 87, 0.34);
+    }
+    #button1:active:not(:disabled) {
+      transform: scale(0.97);
+      background: linear-gradient(135deg, #9D174D 0%, #831843 100%);
+      border-color: #FDE047;
+      box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.35), 0 4px 12px rgba(157, 23, 77, 0.35);
+      filter: brightness(0.95);
+    }
+    #button1:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
 
     #linear3 {
       margin-top: 20px;
@@ -218,7 +277,7 @@
       align-items: center;
       justify-content: center;
       flex-wrap: wrap;
-      gap: 4px;
+      gap: 6px;
     }
 
     #textview2 {
@@ -229,14 +288,24 @@
 
     #textview3 {
       border: none;
-      background: transparent;
-      padding: 2px 4px;
+      border-radius: 10px;
+      background: #FFF1F6;
+      padding: 5px 10px;
       font-size: 14px;
       font-weight: 700;
-      color: #304FFE;
+      color: #DB004B;
       cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.14s ease, color 0.14s ease;
     }
-    #textview3:hover { text-decoration: underline; }
+    #textview3:hover {
+      background: #FCE7F3;
+      color: #9D174D;
+    }
+    #textview3:active {
+      transform: scale(0.96);
+      background: #FBCFE8;
+      color: #831843;
+    }
 
     .loading-backdrop {
       position: fixed;
@@ -301,7 +370,7 @@
       align-self: center;
       max-width: 420px;
       margin: 16px;
-      border-radius: 36px;
+      border-radius: 24px;
       padding: 24px 20px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
     }
@@ -327,17 +396,21 @@
 
     .modal-input {
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
       height: 48px;
       padding: 10px 14px;
       border: 1.5px solid #CBD5E1;
-      border-radius: 12px;
+      border-radius: 14px;
       font-size: 14.5px;
       color: #0F172A;
+      background: #FFFFFF;
       outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
     .modal-input:focus {
-      border-color: #1A73E8;
-      box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.14);
+      border-color: #F50057;
+      box-shadow: 0 4px 12px rgba(245, 0, 87, 0.12);
     }
     .modal-input.has-error {
       border-color: #D50000;
@@ -351,40 +424,67 @@
     .btn-outline-red {
       flex: 1;
       height: 44px;
-      border-radius: 40px;
-      border: 2px solid #FF0000;
+      border-radius: 14px;
+      border: 2px solid #EF4444;
       background: #FFFFFF;
-      color: #FF0000;
+      color: #DC2626;
       font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .btn-outline-red:hover {
+      background: #FEF2F2;
+    }
+    .btn-outline-red:active {
+      transform: scale(0.96);
+      background: #DC2626;
+      color: #FFFFFF;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.28);
     }
 
     .btn-solid-red {
       flex: 1;
       height: 44px;
-      border-radius: 40px;
-      border: none;
-      background: #FF0000;
+      border-radius: 14px;
+      border: 2px solid #FCA5A5;
+      background: linear-gradient(135deg, #EF4444 0%, #B91C1C 100%);
       color: #FFFFFF;
       font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.24);
+      transition: transform 0.1s ease, background 0.14s ease, box-shadow 0.14s ease;
+    }
+    .btn-solid-red:hover {
+      background: linear-gradient(135deg, #F87171 0%, #991B1B 100%);
+    }
+    .btn-solid-red:active {
+      transform: scale(0.96);
+      background: linear-gradient(135deg, #991B1B 0%, #7F1D1D 100%);
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.35);
     }
 
     .btn-solid-pink {
       flex: 1;
       height: 44px;
-      border-radius: 40px;
-      border: none;
-      background: #F50057;
+      border-radius: 14px;
+      border: 2px solid #FF4D8D;
+      background: linear-gradient(135deg, #F50057 0%, #C51162 100%);
       color: #FFFFFF;
       font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
+      box-shadow: 0 4px 12px rgba(245, 0, 87, 0.25);
+      transition: transform 0.1s ease, background 0.14s ease, box-shadow 0.14s ease;
     }
     .btn-solid-pink:hover {
-      background: #C51162;
+      background: linear-gradient(135deg, #FF1766 0%, #AD1457 100%);
+    }
+    .btn-solid-pink:active {
+      transform: scale(0.96);
+      background: linear-gradient(135deg, #9D174D 0%, #831843 100%);
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.35);
     }
 
     .toast-bar {
@@ -392,10 +492,11 @@
       left: 50%;
       bottom: 24px;
       transform: translateX(-50%) translateY(20px);
-      background: #1e293b;
+      background: #0F172A;
       color: #FFFFFF;
       padding: 10px 18px;
-      border-radius: 999px;
+      border-radius: 14px;
+      border-left: 4px solid #F50057;
       font-size: 13px;
       font-weight: 600;
       opacity: 0;
@@ -404,6 +505,7 @@
       z-index: 90;
       max-width: 90%;
       text-align: center;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28);
     }
     .toast-bar.show {
       opacity: 1;
