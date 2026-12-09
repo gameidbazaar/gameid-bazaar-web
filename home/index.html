@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GameID Bazaar — Home</title>
+  <title>GameID Bazaar — Kajmaf838 Home</title>
   <script>
     (function () {
       try {
@@ -29,6 +29,7 @@
   <style>
     * {
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
     }
     body {
       margin: 0;
@@ -43,6 +44,42 @@
     }
     .hidden {
       display: none !important;
+    }
+
+    /* ROUNDED RIPPLE EFFECT FOR ALL BUTTONS & PILLS (NO SQUARE SHADOW) */
+    .ripple-host {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .ripple-host:focus,
+    .ripple-host:focus-visible {
+      outline: none;
+      box-shadow: none;
+    }
+    .ripple-wave {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      background: rgba(255, 255, 255, 0.45);
+      pointer-events: none;
+      z-index: 1;
+      animation: roundRippleSpread 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .ripple-wave.dark-wave {
+      background: rgba(37, 99, 235, 0.24);
+    }
+    @keyframes roundRippleSpread {
+      0% {
+        transform: scale(0);
+        opacity: 0.85;
+      }
+      100% {
+        transform: scale(2.8);
+        opacity: 0;
+      }
     }
 
     /* FLOATING TOAST */
@@ -156,7 +193,7 @@
     .search-box {
       flex: 1;
       padding: 8px 12px;
-      border-radius: 10px;
+      border-radius: 999px;
       border: 1px solid #cbd5e1;
       background: #f8fafc;
       color: #0f172a;
@@ -165,8 +202,8 @@
       min-width: 0;
     }
     .icon-btn {
-      padding: 8px 10px;
-      border-radius: 10px;
+      padding: 8px 12px;
+      border-radius: 999px;
       border: 1px solid #e2e8f0;
       background: #f8fafc;
       color: #0f172a;
@@ -180,8 +217,8 @@
       gap: 4px;
     }
     .chat-header-btn {
-      padding: 8px 10px;
-      border-radius: 10px;
+      padding: 8px 12px;
+      border-radius: 999px;
       border: 1px solid #bfdbfe;
       background: #eff6ff;
       color: #1d4ed8;
@@ -347,7 +384,7 @@
       border-radius: 999px;
     }
     .follow-btn {
-      padding: 5px 11px;
+      padding: 5px 12px;
       border-radius: 999px;
       border: 1px solid #7dd3fc;
       background: #e0f2fe;
@@ -392,12 +429,15 @@
       width: 100%;
       height: 42px;
       border: none;
-      border-radius: 12px;
+      border-radius: 999px;
       background: linear-gradient(90deg, #8e2de2, #fd1d1d);
       color: #ffffff;
       font-size: 14.5px;
       font-weight: 700;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .post-title-box {
       padding: 8px 12px;
@@ -476,23 +516,29 @@
       flex: 1;
       height: 42px;
       border: none;
-      border-radius: 12px;
+      border-radius: 999px;
       background: #304ffe;
       color: #ffffff;
       font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .btn-support {
       flex: 1;
       height: 42px;
       border: none;
-      border-radius: 12px;
+      border-radius: 999px;
       background: #e65100;
       color: #ffffff;
       font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .btn-support.phone {
       background: #1b5e20;
@@ -512,7 +558,7 @@
     }
     .engage-pill {
       height: 38px;
-      border-radius: 14px;
+      border-radius: 999px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -522,10 +568,11 @@
       cursor: pointer;
       border: 1px solid transparent;
       user-select: none;
-      transition: transform 0.12s ease, box-shadow 0.18s ease, background 0.18s ease;
+      overflow: hidden;
+      transition: transform 0.14s ease, box-shadow 0.2s ease, background 0.2s ease;
     }
     .engage-pill:active {
-      transform: scale(0.96);
+      transform: scale(0.95);
     }
     .view-pill {
       background: linear-gradient(90deg, #eff6ff, #dbeafe);
@@ -553,12 +600,12 @@
       background: linear-gradient(90deg, #ff1e56, #e11d48, #9f1239);
       border-color: #ffa8c5;
       color: #ffffff;
-      box-shadow: 0 0 14px rgba(255, 42, 109, 0.55);
+      box-shadow: 0 0 12px rgba(255, 42, 109, 0.45);
     }
     .last-comment-box {
       margin: 0 12px 12px;
-      padding: 8px 10px;
-      border-radius: 14px;
+      padding: 8px 12px;
+      border-radius: 16px;
       background: #f8fafc;
       border: 1px solid #e2e8f0;
       font-size: 12px;
@@ -643,6 +690,8 @@
       flex: 1 1 0;
       min-width: 0;
       border: none;
+      border-radius: 999px;
+      margin: 4px 2px;
       background: transparent;
       display: flex;
       flex-direction: column;
@@ -759,7 +808,7 @@
     .btn-suspend-complaint {
       width: 100%;
       height: 46px;
-      border-radius: 12px;
+      border-radius: 999px;
       border: none;
       background: #2563eb;
       color: #ffffff;
@@ -775,7 +824,7 @@
     .btn-suspend-logout {
       width: 100%;
       height: 46px;
-      border-radius: 12px;
+      border-radius: 999px;
       border: 1.5px solid #dc2626;
       background: #ffffff;
       color: #dc2626;
@@ -854,7 +903,7 @@
       background: #ecfdf5;
       color: #059669;
       padding: 7px 12px;
-      border-radius: 10px;
+      border-radius: 999px;
       font-weight: 800;
       font-size: 13px;
       white-space: nowrap;
@@ -961,15 +1010,15 @@
     }
     .cmt-input {
       flex: 1;
-      padding: 10px 12px;
-      border-radius: 12px;
+      padding: 10px 14px;
+      border-radius: 999px;
       border: 1px solid #cbd5e1;
       font-size: 13px;
       outline: none;
     }
     .cmt-send {
-      padding: 0 14px;
-      border-radius: 12px;
+      padding: 0 16px;
+      border-radius: 999px;
       border: none;
       background: linear-gradient(90deg, #7c3aed, #4f46e5);
       color: #ffffff;
@@ -980,7 +1029,7 @@
       width: 100%;
       margin-top: 10px;
       padding: 11px;
-      border-radius: 12px;
+      border-radius: 999px;
       border: 1px solid #cbd5e1;
       background: #ffffff;
       color: #0f172a;
@@ -990,13 +1039,16 @@
     .auth-submit {
       width: 100%;
       padding: 12px;
-      border-radius: 12px;
+      border-radius: 999px;
       border: none;
       background: #16a34a;
       color: #ffffff;
       font-weight: 700;
       font-size: 14px;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .profile-hero {
       background: linear-gradient(135deg, #0f172a, #1e293b, #312e81);
@@ -1042,17 +1094,17 @@
     <!-- Top Search Header -->
     <div class="top-search-bar">
       <input id="search-input" type="text" class="search-box" placeholder="অনুসন্ধান করুন" enterkeyhint="search" />
-      <button id="top-chat-btn" type="button" class="chat-header-btn" title="চ্যাট লিস্ট">
+      <button id="top-chat-btn" type="button" class="chat-header-btn ripple-host" title="চ্যাট লিস্ট">
         <span>💬</span>
         <span>চ্যাট</span>
       </button>
-      <button id="refresh-btn" type="button" class="icon-btn">রিফ্রেশ</button>
+      <button id="refresh-btn" type="button" class="icon-btn ripple-host">রিফ্রেশ</button>
     </div>
 
     <!-- HOME SECTION -->
     <div id="home-section">
       <!-- Hide / Show Slider & Notice -->
-      <div id="toggle-slider-btn" class="toggle-slider-row">
+      <div id="toggle-slider-btn" class="toggle-slider-row ripple-host">
         <span id="toggle-slider-text">স্লাইডার এবং নোটিশ লুকান</span>
         <span>▾</span>
       </div>
@@ -1079,22 +1131,22 @@
 
     <!-- Bottom Navigation -->
     <div id="bottom-nav" class="bottom-nav">
-      <button id="bnav-home" type="button" class="nav-item active">
+      <button id="bnav-home" type="button" class="nav-item ripple-host active">
         <span>🏠</span>
         <span>হোম</span>
       </button>
-      <button id="bnav-wallet" type="button" class="nav-item">
+      <button id="bnav-wallet" type="button" class="nav-item ripple-host">
         <span>💰</span>
         <span>ওয়ালেট</span>
       </button>
       <div id="bnav-plus-slot" class="nav-plus-slot hidden">
-        <button id="bnav-plus" type="button" class="nav-center-btn" title="আইডি আপলোড">+</button>
+        <button id="bnav-plus" type="button" class="nav-center-btn ripple-host" title="আইডি আপলোড">+</button>
       </div>
-      <button id="bnav-shop" type="button" class="nav-item">
+      <button id="bnav-shop" type="button" class="nav-item ripple-host">
         <span>🛍️</span>
         <span>শপ</span>
       </button>
-      <button id="bnav-account" type="button" class="nav-item">
+      <button id="bnav-account" type="button" class="nav-item ripple-host">
         <span>👤</span>
         <span>একাউন্ট</span>
       </button>
@@ -1111,11 +1163,11 @@
         <br /><br />
         অ্যাকাউন্ট আনব্যান বা আপিলের জন্য নিচের <strong>অভিযোগ করুন</strong> বাটনে ক্লিক করুন অথবা <strong>লগ আউট</strong> করুন।
       </div>
-      <button id="suspend-complaint-btn" type="button" class="btn-suspend-complaint">
+      <button id="suspend-complaint-btn" type="button" class="btn-suspend-complaint ripple-host">
         <span>📝</span>
         <span>অভিযোগ করুন</span>
       </button>
-      <button id="suspend-logout-btn" type="button" class="btn-suspend-logout">
+      <button id="suspend-logout-btn" type="button" class="btn-suspend-logout ripple-host">
         <span>🚪</span>
         <span>লগ আউট</span>
       </button>
@@ -1127,7 +1179,7 @@
     <div id="upload-sheet-panel" class="sheet-panel">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <h3 class="sheet-title" style="margin:0;">আইডি আপলোড</h3>
-        <span style="background:#eff6ff;color:#2563eb;font-size:11px;font-weight:700;padding:4px 10px;border-radius:8px;">আইডি আপলোড</span>
+        <span style="background:#eff6ff;color:#2563eb;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;">আইডি আপলোড</span>
       </div>
 
       <div id="post_limit_card" class="limit-strip">
@@ -1195,8 +1247,8 @@
         </div>
       </div>
 
-      <button id="button1_up" type="button" class="auth-submit" style="background:#304ffe;height:52px;font-size:16px;">সাবমিট</button>
-      <button id="up-close-btn" type="button" class="btn-close-sheet">বন্ধ করুন</button>
+      <button id="button1_up" type="button" class="auth-submit ripple-host" style="background:#304ffe;height:52px;font-size:16px;">সাবমিট</button>
+      <button id="up-close-btn" type="button" class="btn-close-sheet ripple-host">বন্ধ করুন</button>
     </div>
   </div>
 
@@ -1218,8 +1270,8 @@
         <span>আর দেখাবেন না</span>
       </label>
       <div style="display:flex;gap:10px;">
-        <button id="rules-back-btn" type="button" class="btn-close-sheet" style="margin-top:0;flex:1;color:#d32f2f;">পিছনে ফিরুন</button>
-        <button id="rules-ok-btn" type="button" class="auth-submit" style="flex:1;background:#1b5e20;">ঠিক আছে</button>
+        <button id="rules-back-btn" type="button" class="btn-close-sheet ripple-host" style="margin-top:0;flex:1;color:#d32f2f;">পিছনে ফিরুন</button>
+        <button id="rules-ok-btn" type="button" class="auth-submit ripple-host" style="flex:1;background:#1b5e20;">ঠিক আছে</button>
       </div>
     </div>
   </div>
@@ -1238,9 +1290,9 @@
       <div id="cmt-list" class="cmt-list"></div>
       <div class="cmt-input-row">
         <input id="cmt-input" type="text" class="cmt-input" placeholder="একটি কমেন্ট লিখুন..." />
-        <button id="cmt-send-btn" type="button" class="cmt-send">পাঠান</button>
+        <button id="cmt-send-btn" type="button" class="cmt-send ripple-host">পাঠান</button>
       </div>
-      <button id="cmt-close-btn" type="button" class="btn-close-sheet">বন্ধ করুন</button>
+      <button id="cmt-close-btn" type="button" class="btn-close-sheet ripple-host">বন্ধ করুন</button>
     </div>
   </div>
 
@@ -1267,8 +1319,8 @@
           <div id="p-likes-exact" style="font-size:10.5px;color:#64748b;margin-top:2px;">মোট: 0</div>
         </div>
       </div>
-      <button id="p-follow-btn" type="button" class="auth-submit" style="background:#16a34a;">ফলো</button>
-      <button id="p-close-btn" type="button" class="btn-close-sheet">বন্ধ করুন</button>
+      <button id="p-follow-btn" type="button" class="auth-submit ripple-host" style="background:#16a34a;">ফলো</button>
+      <button id="p-close-btn" type="button" class="btn-close-sheet ripple-host">বন্ধ করুন</button>
     </div>
   </div>
 
@@ -1288,8 +1340,8 @@
       <img id="buy-banner-img" src="./assets/profile_user.png" alt="" style="width:100%;height:185px;object-fit:contain;border-radius:14px;margin-bottom:12px;background:#0b1120;" />
 
       <div style="display:flex;gap:10px;">
-        <button id="buy-cancel-btn" type="button" class="btn-close-sheet" style="margin-top:0;flex:1;border-color:#dc2626;color:#dc2626;">এখন নয়</button>
-        <button id="buy-confirm-btn" type="button" class="auth-submit" style="flex:1;background:#1b5e20;">হ্যাঁ</button>
+        <button id="buy-cancel-btn" type="button" class="btn-close-sheet ripple-host" style="margin-top:0;flex:1;border-color:#dc2626;color:#dc2626;">এখন নয়</button>
+        <button id="buy-confirm-btn" type="button" class="auth-submit ripple-host" style="flex:1;background:#1b5e20;">হ্যাঁ</button>
       </div>
       <div id="buy-status-msg" style="margin-top:8px;font-size:12px;font-weight:700;color:#b91c1c;text-align:center;"></div>
     </div>
@@ -1319,6 +1371,39 @@
       runTransaction,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    /* ROUNDED RIPPLE DISPATCHER (NO SQUARE SHADOW) */
+    document.addEventListener("pointerdown", (e) => {
+      const host = e.target.closest(".ripple-host");
+      if (!host) return;
+      const rect = host.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const size = Math.max(rect.width, rect.height);
+      const x = (e.clientX || rect.left + rect.width / 2) - rect.left - size / 2;
+      const y = (e.clientY || rect.top + rect.height / 2) - rect.top - size / 2;
+
+      const wave = document.createElement("span");
+      wave.className = "ripple-wave" + (
+        host.classList.contains("icon-btn") ||
+        host.classList.contains("chat-header-btn") ||
+        host.classList.contains("follow-btn") ||
+        host.classList.contains("nav-item") ||
+        host.classList.contains("btn-close-sheet") ||
+        host.classList.contains("toggle-slider-row") ||
+        host.classList.contains("view-pill") ||
+        host.classList.contains("comment-pill") ||
+        (host.classList.contains("like-pill") && !host.classList.contains("liked"))
+          ? " dark-wave"
+          : ""
+      );
+      wave.style.width = `${size}px`;
+      wave.style.height = `${size}px`;
+      wave.style.left = `${x}px`;
+      wave.style.top = `${y}px`;
+      host.appendChild(wave);
+      wave.addEventListener("animationend", () => wave.remove(), { once: true });
+      setTimeout(() => { if (wave.parentNode) wave.remove(); }, 650);
+    }, { passive: true });
 
     const floatingToastEl = document.getElementById("floating-toast");
     let floatingToastTimer = null;
@@ -1452,9 +1537,6 @@
     let presenceConnectedListenerBound = false;
     let isPageLeaving = false;
 
-    /* =========================================================================
-       1. REALTIME ONLINE / OFFLINE PRESENCE SYSTEM (EXIT / BROWSER CLOSE / NET OFF)
-       ========================================================================= */
     function setupUserRealtimePresence(uid) {
       const cleanUid = String(uid || "").trim();
       if (!cleanUid || isLoggedOutFlag()) return;
@@ -1539,7 +1621,6 @@
       } catch (_) {}
     }
 
-    // পেজ বা ব্রাউজার থেকে বের হলে অফলাইন আপডেট
     window.addEventListener("pagehide", () => {
       isPageLeaving = true;
       markUserOfflineImmediately("pagehide");
@@ -1552,7 +1633,6 @@
 
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden") {
-        // ব্যাকগ্রাউন্ডে গেলে বা অ্যাপ সুইচ করলে অফলাইন হবে
         markUserOfflineImmediately("hidden");
       } else if (document.visibilityState === "visible") {
         isPageLeaving = false;
@@ -1823,9 +1903,7 @@
       return uid;
     }
 
-    /* =========================================================================
-       2. FIXED LIKE STATE ENGINE (NO DOUBLE/TRIPLE CLICK BUG)
-       ========================================================================= */
+    /* SINGLE-CLICK LIKE STATE ENGINE */
     function getLocalLikeStorageKey(uid = "") {
       const cleanUid = String(uid || getScopedUid()).trim();
       return cleanUid ? `${LOCAL_LIKES_PREFIX}${cleanUid}` : "";
@@ -1904,7 +1982,7 @@
           likedByMe: Boolean(liked),
           synced: Boolean(synced),
           inFlight: false,
-          lastActionAt: Date.now()
+          lastActionAt: 0
         };
       } else {
         likedCache[cleanKey].likedByMe = Boolean(liked);
@@ -1936,11 +2014,16 @@
     }
 
     function updatePostLikeDomDirectly(postKey, isLiked, likeCount) {
-      const card = postsFeed.querySelector(`.post-card[data-post-key="${CSS.escape(postKey)}"]`);
+      const cleanKey = String(postKey || "").trim();
+      if (!cleanKey) return;
+      const card = Array.from(postsFeed.querySelectorAll(".post-card")).find(
+        (el) => el.dataset && el.dataset.postKey === cleanKey
+      );
       if (!card) return;
+      const safeCount = Math.max(0, Math.floor(Number(likeCount || 0) || 0));
       const topCounter = card.querySelector(".like-counter-top");
       if (topCounter) {
-        topCounter.textContent = `${formatCompact(likeCount)} লাইক পেয়েছে`;
+        topCounter.textContent = `${formatCompact(safeCount)} লাইক পেয়েছে`;
       }
       const likeBtn = card.querySelector(".like-pill");
       if (likeBtn) {
@@ -2022,7 +2105,6 @@
       } catch (_) { return false; }
     }
 
-    /* --- FIREBASE VERIFIED BADGE SYNC & STRICT VERIFICATION --- */
     let firebaseBadgeVerified = false;
     const firebaseVerifiedUserBadges = {};
 
@@ -2373,7 +2455,6 @@
     const postsFeed = document.getElementById("posts-feed");
     const emptyFeed = document.getElementById("empty-feed");
 
-    // লগইন ছাড়া প্রবেশ চেক
     if (isLoggedOutFlag() || !getLastKnownUid() || !getCurrentLocalDeviceId()) {
       purgeAccountLocalData();
       goSplashPage();
@@ -2398,8 +2479,8 @@
             <div class="skeleton-box" style="width:100%;height:185px;margin-bottom:10px;"></div>
             <div class="skeleton-box" style="width:70%;height:16px;margin:0 auto 10px;"></div>
             <div style="display:flex;gap:8px;">
-              <div class="skeleton-box" style="flex:1;height:40px;"></div>
-              <div class="skeleton-box" style="flex:1;height:40px;"></div>
+              <div class="skeleton-box" style="flex:1;height:40px;border-radius:999px;"></div>
+              <div class="skeleton-box" style="flex:1;height:40px;border-radius:999px;"></div>
             </div>
           </div>
         `;
@@ -2614,7 +2695,6 @@
       if (!isLoggedOutFlag() && lastUid && getCurrentLocalDeviceId()) {
         hydrateCacheForAccount(lastUid);
         setupUserRealtimePresence(lastUid);
-        // পেজ লোডের সাথে সাথেই ফায়ারবেস থেকে স্লাইডার ও পোস্ট দ্রুত ফেচ শুরু
         startHomeListeners();
         attachUserProfileRealtimeListener(lastUid);
         loadMyProfile(lastUid);
@@ -2743,6 +2823,55 @@
       goPage("../chatlist");
     });
 
+    function mergePostsList(rawData, actUid) {
+      if (!rawData || typeof rawData !== "object") return [];
+      const followedPosts = [];
+      const otherPosts = [];
+      const localCountsMap = readLocalLikeCountsMap(actUid);
+
+      Object.entries(rawData).forEach(([key, val]) => {
+        if (!val || typeof val !== "object") return;
+        if (String(val.Nxuri_Status) !== "true") return;
+
+        const postOwnerUid = String(val.Uid || "").trim();
+        if (actUid && postOwnerUid && actUid === postOwnerUid) return;
+
+        const resolvedKey = String(val.Key || val.ky || key || "").trim();
+        if (!resolvedKey) return;
+
+        const existingInRaw = postsRaw.find((item) => item && String(item.key || "") === resolvedKey);
+        const entryState = likedCache[resolvedKey];
+        const isLockedByLikeAction = Boolean(
+          entryState && (entryState.inFlight || (Date.now() - (entryState.lastActionAt || 0) < 2500))
+        );
+
+        let likeCountVal = Math.max(0, Math.floor(Number(val.like || 0) || 0));
+        if (isLockedByLikeAction && existingInRaw) {
+          likeCountVal = Math.max(0, Math.floor(Number(existingInRaw.like || 0) || 0));
+        } else if (typeof localCountsMap[resolvedKey] === "number" && !entryState?.synced) {
+          likeCountVal = Math.max(likeCountVal, Math.floor(Number(localCountsMap[resolvedKey]) || 0));
+        } else {
+          saveLocalLikeCount(resolvedKey, likeCountVal, actUid);
+        }
+
+        const itemObj = {
+          ...(existingInRaw || {}),
+          ...val,
+          key: resolvedKey,
+          Key: resolvedKey,
+          like: String(likeCountVal)
+        };
+
+        if (actUid && postOwnerUid && (followingSellerUids.has(postOwnerUid) || followingCache.has(postOwnerUid))) {
+          followedPosts.unshift(itemObj);
+        } else {
+          otherPosts.unshift(itemObj);
+        }
+      });
+
+      return [...followedPosts, ...otherPosts];
+    }
+
     async function _loadPublishData(rawPublishOverride = null) {
       const actUid = getActiveOwnerUid();
       if (!actUid) return;
@@ -2771,57 +2900,10 @@
           if (pSnap && pSnap.exists()) rawData = pSnap.val();
         } catch (_) {}
       }
-      if (!rawData || typeof rawData !== "object") {
-        postsRaw = [];
-        renderPosts();
-        return;
-      }
 
-      const followedPosts = [];
-      const otherPosts = [];
-      const localCountsMap = readLocalLikeCountsMap(actUid);
-
-      const entries = Object.entries(rawData);
-      for (let i = entries.length - 1; i >= 0; i--) {
-        const [key, val] = entries[i];
-        if (!val || typeof val !== "object") continue;
-        if (String(val.Nxuri_Status) !== "true") continue;
-
-        const postOwnerUid = String(val.Uid || "").trim();
-        if (actUid && postOwnerUid && actUid === postOwnerUid) continue;
-
-        const resolvedKey = String(val.Key || val.ky || key || "").trim();
-        const existingInRaw = postsRaw.find((item) => item && item.key === resolvedKey);
-        const entryState = likedCache[resolvedKey];
-        const isLockedByLikeAction = Boolean(
-          entryState && (entryState.inFlight || (Date.now() - (entryState.lastActionAt || 0) < 2500))
-        );
-
-        let likeCountVal = Math.max(0, Math.floor(Number(val.like || 0) || 0));
-        if (isLockedByLikeAction && existingInRaw) {
-          likeCountVal = Math.max(0, Math.floor(Number(existingInRaw.like || 0) || 0));
-        } else {
-          saveLocalLikeCount(resolvedKey, likeCountVal, actUid);
-        }
-
-        const itemObj = {
-          key: resolvedKey,
-          ...val,
-          Key: resolvedKey,
-          like: String(likeCountVal)
-        };
-
-        if (actUid && postOwnerUid && followingSellerUids.has(postOwnerUid)) {
-          followedPosts.push(itemObj);
-        } else {
-          otherPosts.push(itemObj);
-        }
-      }
-
-      const orderedPosts = [...followedPosts, ...otherPosts];
-      postsRaw = orderedPosts;
+      postsRaw = mergePostsList(rawData, actUid);
       saveHomeCache({
-        posts: orderedPosts.slice(0, 20),
+        posts: postsRaw.slice(0, 20),
         following: Array.from(followingCache),
         friends: Array.from(friendsCache)
       }, actUid);
@@ -2872,7 +2954,6 @@
           checkedMutualPeers.clear();
           hydrateLocalLikesForUid(actUid);
           await loadMyProfile(actUid);
-          attachedLikeListeners.clear();
         }
         await _loadPublishData(pSnap && pSnap.exists() ? pSnap.val() : null);
       } catch (_) {}
@@ -2992,7 +3073,6 @@
       const userRef = ref(db, `ibasu customer app/${currentAuthUid}`);
 
       try {
-        // ফায়ারবেস থেকে লেটেস্ট ইউজার ডাটা ও পোস্ট ফি চেক (পুরনো লোকাল ডাটা মডিফাই প্রতিরোধ)
         const [uplSnap, totSnap, cntSnap, freshUserSnap] = await Promise.all([
           get(ref(db, "upload_id_data/load")).catch(() => null),
           get(ref(db, "Total_Post/Total")).catch(() => null),
@@ -3182,7 +3262,6 @@
       goPage("../menu");
     });
 
-    // Strict Auth Check & Session Verification
     onAuthStateChanged(auth, async (user) => {
       authConfirmedByFirebase = true;
       if (user && user.uid) {
@@ -3212,7 +3291,6 @@
           if (p.Uid) checkMutualFriendsStatus(String(p.Uid), user.uid);
         });
       } else {
-        // লগইন ছাড়া সরাসরি পেজ সার্চ করে আসলে বা সেশন না থাকলে স্প্ল্যাশ পেজে রিডাইরেক্ট
         currentUser = null;
         markUserOfflineImmediately("no_auth");
         purgeAccountLocalData();
@@ -3251,7 +3329,6 @@
           applyUserData(cleanUid, val);
           renderPosts();
         } else if (authConfirmedByFirebase && currentUser && currentUser.uid === cleanUid) {
-          // ডাটাবেসে ইউজার রেকর্ড ডিলিট বা মডিফাই হয়ে মুছে গেলে লগআউট
           purgeAccountLocalData(cleanUid);
           setLoggedOutFlag(true);
           setLastKnownUid("");
@@ -3353,7 +3430,6 @@
 
       const ownerUid = getActiveOwnerUid();
       if (ownerUid && cleanUid === ownerUid) {
-        // সবসময় ফায়ারবেস ডাটাবেসের আসল ভ্যালু দিয়ে পুরনো লোকাল ডাটা ওভাররাইট করা হচ্ছে
         const hasCreatorKey = Object.prototype.hasOwnProperty.call(d, "Creator") || Object.prototype.hasOwnProperty.call(d, "creator");
         const rawCreatorVal = Object.prototype.hasOwnProperty.call(d, "Creator") ? d["Creator"] : d["creator"];
         const isCreator = hasCreatorKey ? parseBool(rawCreatorVal) : false;
@@ -3522,40 +3598,7 @@
       const actUid = getActiveOwnerUid();
       if (!actUid) return;
 
-      const followedPosts = [];
-      const otherPosts = [];
-
-      if (raw && typeof raw === "object") {
-        Object.entries(raw).forEach(([key, val]) => {
-          if (val && typeof val === "object" && String(val.Nxuri_Status) === "true") {
-            const postOwnerUid = String(val.Uid || "").trim();
-            if (actUid && postOwnerUid && actUid === postOwnerUid) return;
-
-            const resolvedKey = String(val.Key || val.ky || key || "").trim();
-            const existingInRaw = postsRaw.find((item) => item && item.key === resolvedKey);
-            const entryState = likedCache[resolvedKey];
-            const isLockedByLikeAction = Boolean(
-              entryState && (entryState.inFlight || (Date.now() - (entryState.lastActionAt || 0) < 2500))
-            );
-
-            let likeCountVal = Math.max(0, Math.floor(Number(val.like || 0) || 0));
-            if (isLockedByLikeAction && existingInRaw) {
-              likeCountVal = Math.max(0, Math.floor(Number(existingInRaw.like || 0) || 0));
-            } else {
-              saveLocalLikeCount(resolvedKey, likeCountVal, actUid);
-            }
-
-            const itemObj = { key: resolvedKey, ...val, Key: resolvedKey, like: String(likeCountVal) };
-            if (actUid && postOwnerUid && (followingSellerUids.has(postOwnerUid) || followingCache.has(postOwnerUid))) {
-              followedPosts.unshift(itemObj);
-            } else {
-              otherPosts.unshift(itemObj);
-            }
-          }
-        });
-      }
-
-      const nextPosts = [...followedPosts, ...otherPosts];
+      const nextPosts = mergePostsList(raw, actUid);
       postsRaw = nextPosts;
       saveHomeCache({ posts: nextPosts.slice(0, 20) }, actUid);
 
@@ -3578,7 +3621,6 @@
       if (listenersStarted || !hasActiveLoginSession()) return;
       listenersStarted = true;
 
-      // ফাস্ট প্যারালাল ইনিশিয়াল ফেচ (স্লাইডার, নোটিশ, পোস্ট, ব্যাজ)
       if (!initialFastFetchDone) {
         initialFastFetchDone = true;
         get(ref(db, "home_screen_slider")).then((s) => {
@@ -4004,7 +4046,6 @@
       onValue(ref(db, `post_likes/${cleanKey}/${cleanUid}`), (snap) => {
         const entry = likedCache[cleanKey];
         if (!entry) return;
-        // ইউজার মাত্র ক্লিক করলে ইন-ফ্লাইট বা ২.৫ সেকেন্ডের মধ্যে পুরনো স্ন্যাপশট দিয়ে বাটন উল্টে দেওয়া যাবে না
         if (entry.inFlight || (Date.now() - (entry.lastActionAt || 0) < 2500)) return;
         const serverLiked = snap.exists() && snap.val() === true;
         const prevLiked = Boolean(entry.likedByMe);
@@ -4071,7 +4112,7 @@
             <span class="seller-name">${esc(sellerName)}</span>
             ${getBadgeHtml(sellerBadge, sellerUid)}
             ${showFollowBtn ? `
-              <button type="button" class="follow-btn ${isFriends ? "friends" : isFollowing ? "following" : ""}">
+              <button type="button" class="follow-btn ripple-host ${isFriends ? "friends" : isFollowing ? "following" : ""}">
                 ${isFriends ? "ফ্রেন্ডস" : isFollowing ? "ফলোয়িং" : "+ ফলো"}
               </button>
             ` : ""}
@@ -4085,7 +4126,7 @@
         ` : ""}
 
         <div class="video-btn-wrap">
-          <button type="button" class="btn-video">ভিডিও দেখুন</button>
+          <button type="button" class="btn-video ripple-host">ভিডিও দেখুন</button>
         </div>
 
         <div class="post-title-box">${esc(String(p.Nxuri_Id_Title || "আইডি পোস্ট"))}</div>
@@ -4134,9 +4175,9 @@
         </div>
 
         <div class="action-btns-row">
-          <button type="button" class="btn-buy">কিনুন (${finalAmount} টাকা)</button>
+          <button type="button" class="btn-buy ripple-host">কিনুন (${finalAmount} টাকা)</button>
           ${supportType === "phone" || supportType === "chat" ? `
-            <button type="button" class="btn-support ${supportType === "phone" ? "phone" : ""}">
+            <button type="button" class="btn-support ripple-host ${supportType === "phone" ? "phone" : ""}">
               ${supportType === "phone" ? "কল করুন" : "চ্যাট করুন"}
             </button>
           ` : ""}
@@ -4145,22 +4186,22 @@
         <div class="like-counter-top">${formatCompact(likeCount)} লাইক পেয়েছে</div>
 
         <div class="engage-row">
-          <div class="engage-pill view-pill">
+          <div class="engage-pill view-pill ripple-host">
             <span>👁️</span>
             <span>${formatCompact(viewCount)} ভিউ</span>
           </div>
-          <div class="engage-pill comment-pill">
+          <div class="engage-pill comment-pill ripple-host">
             <span>💬</span>
             <span>কমেন্ট</span>
             <span class="count-bubble">${formatCompact(cmtItems.length)}</span>
           </div>
-          <div class="engage-pill like-pill ${likedByMe ? "liked" : ""}" data-like-btn="${esc(p.key)}">
+          <div class="engage-pill like-pill ripple-host ${likedByMe ? "liked" : ""}" data-like-btn="${esc(p.key)}">
             <span>${likedByMe ? "❤️" : "👍"}</span>
             <span>${likedByMe ? "লাইকড ★" : "লাইক"}</span>
           </div>
         </div>
 
-        <div class="last-comment-box ${lastCmt ? "has-cmt" : ""}">
+        <div class="last-comment-box ripple-host ${lastCmt ? "has-cmt" : ""}">
           ${lastCmt ? `
             <div class="last-comment-header-row">
               <img class="last-comment-av" loading="lazy" src="${esc(resolveAvatar(lastCmt.userAvatar))}" onerror="this.onerror=null;this.src='${DEFAULT_USER_AVATAR}'" alt="" />
@@ -4347,7 +4388,7 @@
         }
       });
 
-      // ১ ক্লিকেই পারফেক্ট লাইক ও আনলাইক (ডাবল/ট্রিপল ক্লিক ফিক্স)
+      // ১ ক্লিকেই লাইক ও আনলাইক (ডাবল/ট্রিপল ক্লিক সম্পূর্ণ ফিক্স)
       card.querySelector(".like-pill")?.addEventListener("click", async (ev) => {
         ev.preventDefault();
         ev.stopPropagation();
@@ -4356,30 +4397,21 @@
         const postKey = String(p.key || "").trim();
         if (!postKey || !actUid) return;
 
-        if (!likedCache[postKey]) {
-          likedCache[postKey] = {
-            likedByMe: isPostLikedLocally(postKey, actUid),
-            synced: true,
-            inFlight: false,
-            lastActionAt: 0
-          };
-        }
-        if (likedCache[postKey].inFlight) return;
-        likedCache[postKey].inFlight = true;
-        likedCache[postKey].lastActionAt = Date.now();
-
-        const rawIdx = postsRaw.findIndex((item) => item && item.key === postKey);
-        const currentPost = rawIdx !== -1 ? postsRaw[rawIdx] : p;
-        const wasLiked = Boolean(likedCache[postKey].likedByMe);
-        const willLike = !wasLiked;
+        const currentLikedState = isPostLikedLocally(postKey, actUid);
+        const willLike = !currentLikedState;
         const delta = willLike ? 1 : -1;
 
+        const rawIdx = postsRaw.findIndex((item) => item && String(item.key || "") === postKey);
+        const currentPost = rawIdx !== -1 ? postsRaw[rawIdx] : p;
         const baseCount = Math.max(0, Math.floor(Number(currentPost.like || 0) || 0));
         const optimisticCount = willLike ? baseCount + 1 : Math.max(0, baseCount - 1);
 
-        // তাৎক্ষণিক স্টেট ও DOM আপডেট (কার্ড রিবিল্ড না করে)
-        likedCache[postKey].likedByMe = willLike;
-        likedCache[postKey].synced = true;
+        likedCache[postKey] = {
+          likedByMe: willLike,
+          synced: true,
+          inFlight: true,
+          lastActionAt: Date.now()
+        };
         setLocalPostLikedState(postKey, willLike, actUid, true);
         saveLocalLikeCount(postKey, optimisticCount, actUid);
         currentPost.like = String(optimisticCount);
@@ -4407,12 +4439,17 @@
             await adjustStringCountTransaction(ref(db, `ibasu customer app/${sellerUid}/Likes`), delta);
           }
         } catch (err) {
-          likedCache[postKey].likedByMe = wasLiked;
-          setLocalPostLikedState(postKey, wasLiked, actUid, true);
+          likedCache[postKey] = {
+            likedByMe: currentLikedState,
+            synced: true,
+            inFlight: false,
+            lastActionAt: Date.now()
+          };
+          setLocalPostLikedState(postKey, currentLikedState, actUid, true);
           saveLocalLikeCount(postKey, baseCount, actUid);
           currentPost.like = String(baseCount);
           p.like = String(baseCount);
-          updatePostLikeDomDirectly(postKey, wasLiked, baseCount);
+          updatePostLikeDomDirectly(postKey, currentLikedState, baseCount);
           showToast("লাইক আপডেট করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।", "error");
         } finally {
           if (likedCache[postKey]) {
@@ -4456,13 +4493,15 @@
         const existingMap = new Map();
         Array.from(postsFeed.children).forEach((el) => {
           if (el.dataset && el.dataset.postKey) existingMap.set(el.dataset.postKey, el);
-          else el.remove(); // স্কেলিটন লোডার রিমুভ
+          else el.remove();
         });
 
         const activeKeys = new Set(filtered.map((p) => p.key));
         existingMap.forEach((el, k) => {
           if (!activeKeys.has(k)) el.remove();
         });
+
+        const actUidNow = getActiveOwnerUid();
 
         filtered.forEach((p, idx) => {
           const sellerUid = String(p.Uid || "").trim();
@@ -4477,17 +4516,27 @@
 
           const nextHtml = buildPostCardInnerHtml(p);
           let card = existingMap.get(p.key);
+          const likeEntry = likedCache[p.key];
+          const isLikeBusyOrRecent = Boolean(
+            likeEntry && (likeEntry.inFlight || (Date.now() - (likeEntry.lastActionAt || 0) < 2500))
+          );
+
           if (!card) {
             card = document.createElement("div");
             card.className = "post-card";
             card.dataset.postKey = p.key;
             card.innerHTML = nextHtml;
             bindPostCardEvents(card, p, finalAmount, sellerName, sellerUid, isFriends, supportType);
+            card.dataset.renderedSig = nextHtml;
           } else if (card.dataset.renderedSig !== nextHtml) {
-            card.innerHTML = nextHtml;
-            bindPostCardEvents(card, p, finalAmount, sellerName, sellerUid, isFriends, supportType);
+            if (isLikeBusyOrRecent) {
+              updatePostLikeDomDirectly(p.key, isPostLikedLocally(p.key, actUidNow), Number(p.like || 0) || 0);
+            } else {
+              card.innerHTML = nextHtml;
+              bindPostCardEvents(card, p, finalAmount, sellerName, sellerUid, isFriends, supportType);
+              card.dataset.renderedSig = nextHtml;
+            }
           }
-          card.dataset.renderedSig = nextHtml;
 
           const currentAtIdx = postsFeed.children[idx];
           if (currentAtIdx !== card) {
@@ -4909,7 +4958,6 @@
           return;
         }
 
-        // ফায়ারবেস থেকে আসল ব্যালেন্স ও লক স্ট্যাটাস যাচাই (পুরনো লোকাল ডাটা মডিফাই প্রতিরোধ)
         const freshBuyerSnap = await get(ref(db, `ibasu customer app/${actUid}`)).catch(() => null);
         if (!freshBuyerSnap || !freshBuyerSnap.exists()) {
           buyStatusMsg.textContent = "ইউজারের তথ্য যাচাই করা যায়নি।";
