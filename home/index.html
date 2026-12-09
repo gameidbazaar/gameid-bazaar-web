@@ -99,7 +99,7 @@
       font-weight: 700;
       line-height: 1.45;
       box-shadow: 0 12px 28px rgba(15, 23, 42, 0.35);
-      z-index: 300;
+      z-index: 450;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
@@ -753,85 +753,74 @@
       display: flex;
     }
 
-    .suspend-lock-modal {
+    /* ACCOUNT SUSPENDED MODAL (FROM WALLET HTML) */
+    .suspend-modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.92);
-      backdrop-filter: blur(4px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 250;
-    }
-    .suspend-lock-modal.open {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(3px);
+      z-index: 320;
       display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
     }
-    .suspend-lock-card {
+    @media (min-width: 640px) {
+      .suspend-modal-backdrop {
+        align-items: center;
+      }
+    }
+    .suspend-sheet {
       width: 100%;
       max-width: 440px;
       background: #ffffff;
-      border: 2px solid #dc2626;
-      border-radius: 22px;
+      border-radius: 20px;
       padding: 20px 18px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
       text-align: center;
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.35);
     }
-    .suspend-lock-icon {
-      width: 58px;
-      height: 58px;
-      margin: 0 auto 12px;
-      border-radius: 999px;
-      background: #fef2f2;
-      border: 1.5px solid #fca5a5;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 28px;
+    .suspend-icon {
+      font-size: 40px;
+      margin-bottom: 8px;
     }
-    .suspend-lock-title {
-      margin: 0 0 8px;
-      font-size: 19px;
+    .suspend-title {
+      font-size: 17px;
       font-weight: 800;
-      color: #991b1b;
+      color: #b91c1c;
+      margin-bottom: 6px;
     }
-    .suspend-lock-desc {
-      margin: 0 0 14px;
-      font-size: 13px;
-      line-height: 1.55;
+    .suspend-desc {
+      font-size: 13.5px;
+      font-weight: 600;
       color: #334155;
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      border-radius: 14px;
-      padding: 12px;
+      line-height: 1.5;
+      margin-bottom: 16px;
     }
-    .btn-suspend-complaint {
-      width: 100%;
-      height: 46px;
-      border-radius: 999px;
+    .suspend-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn-suspend-cancel {
+      height: 44px;
+      border-radius: 40px;
+      border: 2px solid #ff0000;
+      background: #ffffff;
+      color: #b91c1c;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-suspend-whatsapp {
+      height: 44px;
+      border-radius: 40px;
       border: none;
-      background: #2563eb;
+      background: #16a34a;
       color: #ffffff;
       font-size: 14px;
-      font-weight: 800;
+      font-weight: 700;
       cursor: pointer;
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-    .btn-suspend-logout {
-      width: 100%;
-      height: 46px;
-      border-radius: 999px;
-      border: 1.5px solid #dc2626;
-      background: #ffffff;
-      color: #dc2626;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
@@ -1153,24 +1142,19 @@
     </div>
   </div>
 
-  <!-- NON-REMOVABLE ACCOUNT SUSPENDED POPUP -->
-  <div id="suspend-lock-modal" class="suspend-lock-modal" aria-modal="true" role="dialog">
-    <div id="suspend-lock-card" class="suspend-lock-card">
-      <div class="suspend-lock-icon">🚫</div>
-      <h3 class="suspend-lock-title">আপনার অ্যাকাউন্ট সাসপেন্ডেড</h3>
-      <div class="suspend-lock-desc">
-        নিরাপত্তা বা নিয়মভঙ্গজনিত কারণে আপনার অ্যাকাউন্টটি সাসপেন্ড করা হয়েছে। এই অবস্থায় আপনি ওয়ালেট, শপ, কেনাকাটা, চ্যাট বা পোস্টের কোনো কার্যক্রম করতে পারবেন না।
-        <br /><br />
-        অ্যাকাউন্ট আনব্যান বা আপিলের জন্য নিচের <strong>অভিযোগ করুন</strong> বাটনে ক্লিক করুন অথবা <strong>লগ আউট</strong> করুন।
+  <!-- ACCOUNT SUSPENDED MODAL (SAME AS WALLET HTML) -->
+  <div id="suspend-modal" class="suspend-modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="suspend-sheet">
+      <div class="suspend-icon">🚫</div>
+      <div class="suspend-title">অ্যাকাউন্ট সাসপেন্ড করা হয়েছে</div>
+      <div class="suspend-desc">নিরাপত্তা বা নিয়মভঙ্গের কারণে আপনার অ্যাকাউন্ট সাময়িকভাবে স্থগিত করা হয়েছে। আপনি হোয়াটসঅ্যাপ সাপোর্টে যোগাযোগ করতে পারেন অথবা অ্যাকাউন্ট থেকে লগ আউট করতে পারেন।</div>
+      <div class="suspend-actions">
+        <button id="suspend-cancel-btn" type="button" class="btn-suspend-cancel ripple-host">লগ আউট করুন</button>
+        <button id="suspend-whatsapp-btn" type="button" class="btn-suspend-whatsapp ripple-host">
+          <span>💬</span>
+          <span>WhatsApp</span>
+        </button>
       </div>
-      <button id="suspend-complaint-btn" type="button" class="btn-suspend-complaint ripple-host">
-        <span>📝</span>
-        <span>অভিযোগ করুন</span>
-      </button>
-      <button id="suspend-logout-btn" type="button" class="btn-suspend-logout ripple-host">
-        <span>🚪</span>
-        <span>লগ আউট</span>
-      </button>
     </div>
   </div>
 
@@ -2208,7 +2192,7 @@
       }
 
       if (myProfile.isSuspended || getCachedSuspended(uid)) {
-        openSuspendLockModal();
+        openSuspendModal();
         showToast("আপনার অ্যাকাউন্টটি সাসপেন্ড করা হয়েছে।", "error");
         return false;
       }
@@ -2223,7 +2207,7 @@
             applyUserData(uid, userData);
 
             if (myProfile.isSuspended) {
-              openSuspendLockModal();
+              openSuspendModal();
               showToast("আপনার অ্যাকাউন্টটি সাসপেন্ড করা হয়েছে।", "error");
               return false;
             }
@@ -2244,7 +2228,7 @@
     function requireLoginOrPrompt(actionName = "এই কাজটি") {
       const uid = getActiveOwnerUid();
       if (myProfile.isSuspended || (uid && getCachedSuspended(uid))) {
-        openSuspendLockModal();
+        openSuspendModal();
         showToast("আপনার অ্যাকাউন্টটি সাসপেন্ড করা হয়েছে।", "error");
         return false;
       }
@@ -2276,7 +2260,7 @@
     function goPage(folderOrPath, queryObj = null) {
       const uid = getActiveOwnerUid();
       if (myProfile.isSuspended || (uid && getCachedSuspended(uid))) {
-        openSuspendLockModal();
+        openSuspendModal();
         showToast("আপনার অ্যাকাউন্ট সাসপেন্ডেড! কোনো পেজে যাওয়া যাবে না।", "error");
         return;
       }
@@ -2296,14 +2280,37 @@
       window.location.href = targetUrl.href;
     }
 
-    function goComplaintPage() {
-      const actUid = getActiveOwnerUid();
-      const targetUrl = new URL("../complaint", window.location.href);
-      if (actUid) {
-        targetUrl.searchParams.set("uid", actUid);
+    function buildWhatsAppLaunchUrl(rawHelp) {
+      const val = String(rawHelp || "").trim();
+      if (!val) return "";
+      if (/^https?:\/\//i.test(val) || /^whatsapp:\/\//i.test(val)) {
+        return val;
       }
-      targetUrl.searchParams.set("reason", "account_suspended");
-      window.location.href = targetUrl.href;
+      const digitsOnly = val.replace(/\D/g, "");
+      if (digitsOnly.length >= 6) {
+        return `https://wa.me/${digitsOnly}`;
+      }
+      return `https://wa.me/${encodeURIComponent(val)}`;
+    }
+
+    function openWhatsAppSupportLink(offlineLabel = "হোয়াটসঅ্যাপ ওপেন করতে") {
+      if (!navigator.onLine) {
+        showToast(`নেটওয়ার্ক সংযোগ নেই! ${offlineLabel} ইন্টারনেট চালু করুন।`, "error");
+        return;
+      }
+      const cleanHelp = String(help || "").trim();
+      if (!cleanHelp) {
+        showToast("কোনো চ্যাট আইডি পাওয়া যায়নি।", "error");
+        return;
+      }
+      const targetUrl = buildWhatsAppLaunchUrl(cleanHelp);
+      const a = document.createElement("a");
+      a.href = targetUrl;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
     }
 
     const plusSlotEl = document.getElementById("bnav-plus-slot");
@@ -2500,7 +2507,9 @@
     let pendingBuyPost = null;
 
     const suspendBanner = document.getElementById("suspend-banner");
-    const suspendLockModal = document.getElementById("suspend-lock-modal");
+    const suspendModal = document.getElementById("suspend-modal");
+    const suspendCancelBtn = document.getElementById("suspend-cancel-btn");
+    const suspendWhatsappBtn = document.getElementById("suspend-whatsapp-btn");
     const offlineBar = document.getElementById("offline-bar");
     const maintenanceBar = document.getElementById("maintenance-bar");
     const searchInput = document.getElementById("search-input");
@@ -2614,10 +2623,10 @@
       }).catch(() => {});
     }
 
-    function openSuspendLockModal() {
+    function openSuspendModal() {
       myProfile.isSuspended = true;
       suspendBanner.style.display = "block";
-      suspendLockModal.classList.add("open");
+      suspendModal?.classList.remove("hidden");
       setCreatorNavState(false);
       document.getElementById("upload-modal")?.classList.remove("open");
       document.getElementById("rules-modal")?.classList.remove("open");
@@ -2630,38 +2639,30 @@
       const isSusp = Boolean(suspended);
       myProfile.isSuspended = isSusp;
       if (isSusp) {
-        openSuspendLockModal();
+        openSuspendModal();
       } else {
         suspendBanner.style.display = "none";
-        suspendLockModal.classList.remove("open");
+        suspendModal?.classList.add("hidden");
       }
     }
 
-    suspendLockModal.addEventListener("click", (e) => {
-      if (e.target === suspendLockModal && myProfile.isSuspended) {
-        e.preventDefault();
-        e.stopPropagation();
-        openSuspendLockModal();
-        showToast("সাসপেন্ড পপআপ বন্ধ করা যাবে না। অভিযোগ করুন অথবা লগ আউট করুন।", "error");
+    suspendModal?.addEventListener("click", (e) => {
+      if (e.target === suspendModal) {
+        suspendModal.classList.add("hidden");
       }
     });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && myProfile.isSuspended && suspendLockModal.classList.contains("open")) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-    }, true);
 
-    document.getElementById("suspend-complaint-btn").addEventListener("click", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      goComplaintPage();
+    suspendWhatsappBtn?.addEventListener("click", () => {
+      openWhatsAppSupportLink("হোয়াটসঅ্যাপ ওপেন করতে");
     });
 
-    document.getElementById("suspend-logout-btn").addEventListener("click", async () => {
-      const btn = document.getElementById("suspend-logout-btn");
-      btn.disabled = true;
-      btn.textContent = "লগ আউট হচ্ছে...";
+    suspendCancelBtn?.addEventListener("click", async () => {
+      if (!navigator.onLine) {
+        showToast("নেটওয়ার্ক সংযোগ নেই! লগ আউট করতে ইন্টারনেট চালু করুন।", "error");
+        return;
+      }
+      suspendCancelBtn.disabled = true;
+      suspendCancelBtn.textContent = "লগ আউট হচ্ছে...";
       const uidToClear = getActiveOwnerUid();
       markUserOfflineImmediately("logout");
       purgeAccountLocalData(uidToClear);
@@ -2678,7 +2679,7 @@
       myProfile.isCreator = false;
       setCreatorNavState(false);
       suspendBanner.style.display = "none";
-      suspendLockModal.classList.remove("open");
+      suspendModal?.classList.add("hidden");
       goSplashPage();
     });
 
@@ -3159,7 +3160,7 @@
         applyUserData(currentAuthUid, serverUserObj);
 
         if (myProfile.isSuspended) {
-          openSuspendLockModal();
+          openSuspendModal();
           return;
         }
         if (!myProfile.isCreator) {
@@ -3312,7 +3313,7 @@
 
     document.getElementById("bnav-home").addEventListener("click", () => {
       if (myProfile.isSuspended) {
-        openSuspendLockModal();
+        openSuspendModal();
         return showToast("আপনার অ্যাকাউন্ট সাসপেন্ডেড!", "error");
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -3925,7 +3926,7 @@
         if (idx === 0) img.setAttribute("fetchpriority", "high");
         img.onclick = () => {
           if (myProfile.isSuspended) {
-            openSuspendLockModal();
+            openSuspendModal();
             return showToast("আপনার অ্যাকাউন্ট সাসপেন্ডেড!", "error");
           }
           if (slide.actUrl) window.open(slide.actUrl, "_blank", "noopener");
@@ -5020,7 +5021,7 @@
 
       if (myProfile.isSuspended || getCachedSuspended(actUid)) {
         buyModal.classList.remove("open");
-        openSuspendLockModal();
+        openSuspendModal();
         return;
       }
 
@@ -5060,7 +5061,7 @@
 
         if (myProfile.isSuspended) {
           buyModal.classList.remove("open");
-          openSuspendLockModal();
+          openSuspendModal();
           return;
         }
 
