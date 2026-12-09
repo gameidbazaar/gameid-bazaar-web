@@ -304,7 +304,7 @@
       margin-top: 8px;
     }
 
-    /* WITHDRAW POPUP MODAL (Android Withdraw XML + onCreate design) */
+    /* WITHDRAW POPUP MODAL */
     .withdraw-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -568,7 +568,7 @@
       cursor: pointer;
     }
 
-    /* 4-COL BOTTOM NAVIGATION ON WALLET (NO + BUTTON) */
+    /* 4-COL BOTTOM NAVIGATION ON WALLET */
     .bottom-nav {
       position: fixed;
       left: 0;
@@ -682,7 +682,7 @@
       </div>
     </div>
 
-    <!-- 4-Item Bottom Navigation (হোম, ওয়ালেট, শপ, একাউন্ট) -->
+    <!-- 4-Item Bottom Navigation -->
     <div id="bottom-nav" class="bottom-nav">
       <button id="bnav-home" type="button" class="nav-item">
         <span>🏠</span>
@@ -703,7 +703,7 @@
     </div>
   </div>
 
-  <!-- WITHDRAW POPUP MODAL (No separate HTML page needed) -->
+  <!-- WITHDRAW POPUP MODAL -->
   <div id="withdraw-modal" class="withdraw-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="w-textview13">
     <div class="withdraw-modal-card">
       <div id="w-linear1" class="w-topbar">
@@ -728,9 +728,9 @@
           </div>
           <div id="w-amount-error" class="w-field-error hidden"></div>
 
-          <label for="w-edittext2" id="w-textview2" class="w-label">পার্সোনাল নাম্বার লিখুন। যে নাম্বারে টাকা উত্তোলন করবেন।</label>
+          <label for="w-edittext2" id="w-textview2" class="w-label">পার্সোনাল নাম্বার লিখুন। যে নাম্বারে টাকা উত্তোলন করবেন (সর্বোচ্চ ১১ ডিজিট)।</label>
           <div id="w-linear115" class="w-input-wrap">
-            <input id="w-edittext2" type="tel" inputmode="tel" maxlength="15" class="w-input" placeholder="01XXXXXXXXX" />
+            <input id="w-edittext2" type="tel" inputmode="numeric" maxlength="11" pattern="[0-9]*" class="w-input" placeholder="01XXXXXXXXX" />
           </div>
           <div id="w-number-error" class="w-field-error hidden"></div>
 
@@ -896,6 +896,7 @@
       setLastKnownUid("");
       try {
         localStorage.removeItem(WALLET_CACHE_KEY);
+        localStorage.removeItem(WALLET_LOCK_PREFS_KEY);
         sessionStorage.clear();
       } catch (_) {}
 
@@ -936,20 +937,6 @@
       }, 2800);
     }
 
-    // Wallet & Withdraw state variables (mapped from Android Java & Firebase DBs)
-    let setadm = "true";
-    let setWth = "true";
-    let setADL = "true";
-    let setWDL = "true";
-    let setWbl = "0";
-    let setWith = "0";
-    let setON = "false";
-    let setKey = "";
-    let setBot = "";
-    let userFirstName = "ব্যবহারকারী";
-    let isAccountSuspended = false;
-    let currentWithdrawLockUntil = 0;
-
     function getWalletCache() {
       try { return JSON.parse(localStorage.getItem(WALLET_CACHE_KEY) || "{}"); } catch (_) { return {}; }
     }
@@ -960,7 +947,31 @@
       } catch (_) {}
     }
 
+    function getWalletLockPrefs() {
+      try { return JSON.parse(localStorage.getItem(WALLET_LOCK_PREFS_KEY) || "{}"); } catch (_) { return {}; }
+    }
+    function saveWalletLockPrefs(obj) {
+      try { localStorage.setItem(WALLET_LOCK_PREFS_KEY, JSON.stringify(obj)); } catch (_) {}
+    }
+
+    // Wallet & Withdraw state variables
     const cachedW = getWalletCache();
+    const cachedLock = getWalletLockPrefs();
+
+    let setadm = "true";
+    let setWth = "true";
+    let setADL = "true";
+    let setWDL = cachedLock.withdraw_locked === true ? "false" : "true";
+    let setWbl = String(cachedW.balance || "0");
+    let setWith = String(cachedW.minWithdraw || "0");
+    let setON = "false";
+    let setKey = "";
+    let setBot = "";
+    let userFirstName = cachedW.firstName || "ব্যবহারকারী";
+    let isAccountSuspended = false;
+    let isUserStateSynced = false;
+    let currentWithdrawLockUntil = Number(cachedLock.withdraw_lock_until || 0) || 0;
+
     let currentPendingShown = Math.max(0, Math.floor(Number(cachedW.pending || 0) || 0));
     let currentWithdrawShown = Math.max(0, Math.floor(Number(cachedW.balance || 0) || 0));
     let isFirstPendingLoad = true;
@@ -975,11 +986,30 @@
     let walletSlideTimer = null;
     let walletListenersStarted = false;
 
-    function getWalletLockPrefs() {
-      try { return JSON.parse(localStorage.getItem(WALLET_LOCK_PREFS_KEY) || "{}"); } catch (_) { return {}; }
+    function parseBool(v) {
+      if (typeof v === "boolean") return v;
+      return String(v || "").trim().toLowerCase() === "true";
     }
-    function saveWalletLockPrefs(obj) {
-      try { localStorage.setItem(WALLET_LOCK_PREFS_KEY, JSON.stringify(obj)); } catch (_) {}
+
+    function formatLockRemainingMessage(lockUntilMillis) {
+      const nowMillis = Date.now();
+      if (lockUntilMillis > nowMillis) {
+        const remSec = Math.floor((lockUntilMillis - nowMillis) / 1000);
+        const days = Math.floor(remSec / 86400);
+        const hours = Math.floor((remSec % 86400) / 3600);
+        const minutes = Math.floor((remSec % 3600) / 60);
+        const seconds = remSec % 60;
+        return `🔒 উত্তোলন লক সক্রিয়! আপনি আরও ${days} দিন ${hours} ঘণ্টা ${minutes} মিনিট ${seconds} সেকেন্ড পর উত্তোলন করতে পারবেন।`;
+      }
+      return "🛡️ নিরাপত্তাজনিত কারণে আপনার অ্যাকাউন্টে উত্তোলন লক রয়েছে। আপনি এখন উত্তোলন করতে পারবেন না।";
+    }
+
+    function isWithdrawCurrentlyLocked() {
+      const nowMillis = Date.now();
+      if (currentWithdrawLockUntil > nowMillis) {
+        return true;
+      }
+      return "false" === String(setWDL || "").trim().toLowerCase();
     }
 
     function getMeterColor(val) {
@@ -1133,11 +1163,6 @@
       lockCountdownInterval = setInterval(tick, 1000);
     }
 
-    function parseBool(v) {
-      if (typeof v === "boolean") return v;
-      return String(v || "").trim().toLowerCase() === "true";
-    }
-
     // Withdraw Popup Modal controls
     const withdrawModalEl = document.getElementById("withdraw-modal");
     const wAmountInput = document.getElementById("w-edittext1");
@@ -1148,6 +1173,14 @@
     const wProgressEl = document.getElementById("w-progressbar1");
     const wAmountErr = document.getElementById("w-amount-error");
     const wNumberErr = document.getElementById("w-number-error");
+
+    // Enforce max 11 digits on phone number input (no more than 11 digits can be typed)
+    wNumberInput?.addEventListener("input", () => {
+      const digitsOnly = String(wNumberInput.value || "").replace(/\D/g, "").slice(0, 11);
+      if (wNumberInput.value !== digitsOnly) {
+        wNumberInput.value = digitsOnly;
+      }
+    });
 
     let isWithdrawRequestBusy = false;
     let isCashOutBusy = false;
@@ -1175,6 +1208,10 @@
       if (!verifySessionOrLogout("উত্তোলন")) return;
       if (isAccountSuspended) {
         openSuspendModal();
+        return;
+      }
+      if (isWithdrawCurrentlyLocked()) {
+        showToast(formatLockRemainingMessage(currentWithdrawLockUntil), "warning");
         return;
       }
       clearWithdrawFieldErrors();
@@ -1216,55 +1253,65 @@
       goPage("../complain");
     });
 
-    // Withdraw Button ("উত্তোলন করুন") -> checks locks/service & opens Withdraw Popup Modal
-    document.getElementById("button1").addEventListener("click", () => {
+    // Helper to ensure fresh user state before checking locks on button click
+    async function ensureFreshUserLockState() {
+      if (!auth.currentUser || !auth.currentUser.uid) return;
+      try {
+        const snap = await get(ref(db, `ibasu customer app/${auth.currentUser.uid}`));
+        if (snap.exists()) {
+          applyWalletUserData(auth.currentUser.uid, snap.val());
+        }
+      } catch (_) {}
+    }
+
+    // Withdraw Button ("উত্তোলন করুন") -> strictly blocks if locked even after refresh
+    document.getElementById("button1").addEventListener("click", async () => {
       if (!verifySessionOrLogout("উত্তোলন")) return;
+
+      if (!isUserStateSynced) {
+        await ensureFreshUserLockState();
+      }
+
       if (isAccountSuspended) {
         openSuspendModal();
         return;
       }
 
-      const wthStatus = (setWth || "true").trim();
-      const wdlStatus = (setWDL || "true").trim();
+      const wthStatus = String(setWth || "true").trim().toLowerCase();
+      if (wthStatus !== "true") {
+        showToast("⚙️ উত্তোলন সার্ভিসটি সাময়িকভাবে বন্ধ রয়েছে। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।", "warning");
+        return;
+      }
 
-      if ("true" === wthStatus.toLowerCase()) {
-        if ("true" === wdlStatus.toLowerCase()) {
-          openWithdrawModal();
-        } else {
-          let lockUntilMillis = 0;
+      if (isWithdrawCurrentlyLocked()) {
+        let lockUntilMillis = currentWithdrawLockUntil;
+        if (!lockUntilMillis) {
           try {
             const rawUntil = getWalletLockPrefs().withdraw_lock_until || "0";
-            if (String(rawUntil).trim() !== "") lockUntilMillis = Number(String(rawUntil).trim()) || 0;
-          } catch (_) { lockUntilMillis = 0; }
-
-          if (currentWithdrawLockUntil > 0) lockUntilMillis = currentWithdrawLockUntil;
-
-          const nowMillis = Date.now();
-          if (lockUntilMillis > nowMillis) {
-            const remSec = Math.floor((lockUntilMillis - nowMillis) / 1000);
-            const days = Math.floor(remSec / 86400);
-            const hours = Math.floor((remSec % 86400) / 3600);
-            const minutes = Math.floor((remSec % 3600) / 60);
-            const seconds = remSec % 60;
-            showToast(`🔒 উত্তোলন লক সক্রিয়! আপনি আরও ${days} দিন ${hours} ঘণ্টা ${minutes} মিনিট ${seconds} সেকেন্ড পর উত্তোলন করতে পারবেন।`, "warning");
-          } else {
-            showToast("🛡️ নিরাপত্তাজনিত কারণে আপনার অ্যাকাউন্টে উত্তোলন লক রয়েছে। আপনি এখন উত্তোলন করতে পারবেন না।", "error");
+            lockUntilMillis = Number(String(rawUntil).trim()) || 0;
+          } catch (_) {
+            lockUntilMillis = 0;
           }
         }
-      } else {
-        showToast("⚙️ উত্তোলন সার্ভিসটি সাময়িকভাবে বন্ধ রয়েছে। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।", "warning");
+        showToast(formatLockRemainingMessage(lockUntilMillis), "warning");
+        return;
       }
+
+      openWithdrawModal();
     });
 
     // Add Money Button ("টাকা যোগ করুন")
-    document.getElementById("button2").addEventListener("click", () => {
+    document.getElementById("button2").addEventListener("click", async () => {
       if (!verifySessionOrLogout("টাকা যোগ")) return;
+      if (!isUserStateSynced) {
+        await ensureFreshUserLockState();
+      }
       if (isAccountSuspended) {
         openSuspendModal();
         return;
       }
-      if (String(setadm || "").trim() === "true") {
-        if (String(setADL || "").trim() === "true") {
+      if (String(setadm || "").trim().toLowerCase() === "true") {
+        if (String(setADL || "").trim().toLowerCase() === "true") {
           showToast("টাকা যোগ করার প্যানেল প্রস্তুত আছে।", "success");
         } else {
           showToast("🛡️ নিরাপত্তাজনিত কারণে আপনার অ্যাকাউন্টে অ্যাডমানি লক রয়েছে। আপনি এখন অ্যাডমানি করতে পারবেন না।", "error");
@@ -1274,7 +1321,7 @@
       }
     });
 
-    // Submit Button ("পাঠান") inside Withdraw Popup Modal
+    // Telegram Notification helper
     async function sendTelegramWithdrawNotice(botToken, chatId, titleText, bodyText) {
       if (!botToken || !chatId) return;
       try {
@@ -1290,19 +1337,20 @@
       } catch (_) {}
     }
 
+    // Unified "পাঠান" Button + Firebase Transaction Submit (No RequestNetwork network block bug)
     wSubmitBtn?.addEventListener("click", async () => {
       if (!verifySessionOrLogout("উত্তোলন রিকোয়েস্ট")) return;
-      if (isAccountSuspended) {
-        openSuspendModal();
-        return;
-      }
       if (isWithdrawRequestBusy || isCashOutBusy) return;
 
       clearWithdrawFieldErrors();
 
-      const amountRaw = (wAmountInput?.value || "").trim();
-      const numberRaw = (wNumberInput?.value || "").trim();
-      const paymentMethod = (wMethodSelect?.value || "").trim();
+      const amountRaw = String(wAmountInput?.value || "").trim();
+      const numberRaw = String(wNumberInput?.value || "").replace(/\D/g, "").slice(0, 11).trim();
+      const paymentMethod = String(wMethodSelect?.value || "").trim();
+
+      if (wNumberInput && wNumberInput.value !== numberRaw) {
+        wNumberInput.value = numberRaw;
+      }
 
       if (!amountRaw) {
         if (wAmountErr) {
@@ -1322,13 +1370,22 @@
         return;
       }
 
+      if (numberRaw.length > 11) {
+        if (wNumberErr) {
+          wNumberErr.textContent = "নাম্বার ১১ ডিজিটের বেশি হতে পারবে না";
+          wNumberErr.classList.remove("hidden");
+        }
+        wNumberInput?.focus();
+        return;
+      }
+
       if (!paymentMethod) {
         showToast("পেমেন্ট মেথড সিলেক্ট করুন", "error");
         return;
       }
 
       if (!navigator.onLine) {
-        showToast("নেটওয়ার্ক সমস্যা হয়েছে।", "error");
+        showToast("নেটওয়ার্ক সমস্যা হয়েছে। নেট সংযোগ চালু করে আবার চেষ্টা করুন।", "error");
         return;
       }
 
@@ -1360,8 +1417,13 @@
         return;
       }
 
-      if ("true" !== String(setWth || "").trim()) {
+      if ("true" !== String(setWth || "").trim().toLowerCase()) {
         showToast("উত্তোলন সার্ভিস এখন বন্ধ আছে।", "error");
+        return;
+      }
+
+      if (isWithdrawCurrentlyLocked() || isAccountSuspended) {
+        showToast("আপনার অ্যাকাউন্টে উত্তোলন লক সক্রিয় রয়েছে।", "warning");
         return;
       }
 
@@ -1372,15 +1434,14 @@
       if (wSubmitBtn) wSubmitBtn.disabled = true;
 
       try {
-        const connSnap = await get(ref(db, ".info/connected"));
-        const isOnline = connSnap.val() === true;
-        if (!navigator.onLine || !isOnline || !auth.currentUser) {
+        const currentUser = auth.currentUser;
+        if (!currentUser || !currentUser.uid) {
           resetWithdrawSubmittingState();
-          showToast("নেটওয়ার্ক সংযোগ বিচ্ছিন্ন! আবার চেষ্টা করুন।", "error");
+          showToast("আগে লগইন করুন।", "error");
           return;
         }
 
-        const currentUserUid = auth.currentUser.uid;
+        const currentUserUid = currentUser.uid;
         const cashOutAmount = Math.floor(reqAmount);
         const walletRef = ref(db, `ibasu customer app/${currentUserUid}`);
 
@@ -1389,8 +1450,17 @@
             return walletData;
           }
           if (parseBool(walletData["Suspension"])) {
-            return walletData;
+            return;
           }
+          const wdlFlag = walletData["Withdraw Lock"];
+          if (wdlFlag !== undefined && !parseBool(wdlFlag)) {
+            return;
+          }
+          const lockUntil = Number(walletData["Withdraw Lock Until"] || 0) || 0;
+          if (lockUntil > Date.now()) {
+            return;
+          }
+
           let currentWithraw = 0;
           const wObj = walletData["Withraw Balance"];
           if (wObj != null) {
@@ -1399,7 +1469,7 @@
           }
           if (currentWithraw < 0) currentWithraw = 0;
           if (currentWithraw < cashOutAmount) {
-            return; // abort transaction
+            return;
           }
           const nextWithraw = Math.max(0, currentWithraw - cashOutAmount);
           walletData["Withraw Balance"] = String(nextWithraw);
@@ -1408,13 +1478,11 @@
 
         if (!txResult.committed || !txResult.snapshot.exists()) {
           resetWithdrawSubmittingState();
-          showToast("পর্যাপ্ত ব্যালেন্স নেই বা নেটওয়ার্ক সমস্যা হয়েছে।", "error");
+          showToast("পর্যাপ্ত ব্যালেন্স নেই বা উত্তোলন লক সক্রিয় রয়েছে।", "error");
           return;
         }
 
-        const outListRef = ref(db, "user_money_out");
-        const historyListRef = ref(db, "user_history");
-        const newOutRef = push(outListRef);
+        const newOutRef = push(ref(db, "user_money_out"));
         const recordKey = newOutRef.key || String(Date.now());
 
         const nowDate = new Date();
@@ -1446,7 +1514,7 @@
           update(ref(db, `user_history/${recordKey}`), payload)
         ]);
 
-        if ("true" === String(setON || "").trim()) {
+        if ("true" === String(setON || "").trim().toLowerCase()) {
           await sendTelegramWithdrawNotice(
             setBot,
             setKey,
@@ -1464,7 +1532,7 @@
         showToast("আপনার উত্তোলন রিকোয়েস্ট সফলভাবে জমা হয়েছে।", "success");
       } catch (_) {
         resetWithdrawSubmittingState();
-        showToast("নেটওয়ার্ক সমস্যা হয়েছে।", "error");
+        showToast("সাবমিট করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।", "error");
       }
     });
 
@@ -1492,6 +1560,7 @@
 
     function applyWalletUserData(uid, d) {
       if (!d || typeof d !== "object") return;
+      isUserStateSynced = true;
 
       const suspended = parseBool(d["Suspension"]);
       isAccountSuspended = suspended;
@@ -1518,7 +1587,8 @@
       saveWalletCache({
         pending: targetPending,
         balance: targetWithdraw,
-        isCreator
+        isCreator,
+        firstName: userFirstName
       });
 
       animateValue(currentPendingShown, targetPending, true);
@@ -1539,7 +1609,6 @@
       setADL = adlVal ? "true" : "false";
 
       const wdlVal = parseBool(d["Withdraw Lock"]);
-      setWDL = wdlVal ? "true" : "false";
 
       let lockUntilMillis = 0;
       try {
@@ -1547,8 +1616,6 @@
           lockUntilMillis = Number(String(d["Withdraw Lock Until"]).trim()) || 0;
         }
       } catch (_) { lockUntilMillis = 0; }
-      currentWithdrawLockUntil = lockUntilMillis;
-      saveWalletLockPrefs({ withdraw_lock_until: String(lockUntilMillis) });
 
       stopLockCountdown();
       const lockBannerEl = document.getElementById("withdraw_lock_banner");
@@ -1557,16 +1624,28 @@
       if (lockUntilMillis > 0 && nowMillis >= lockUntilMillis) {
         setWDL = "true";
         currentWithdrawLockUntil = 0;
-        saveWalletLockPrefs({ withdraw_lock_until: "0" });
+        saveWalletLockPrefs({ withdraw_locked: false, withdraw_lock_until: 0 });
         if (lockBannerEl) lockBannerEl.classList.add("hidden");
         update(ref(db, `ibasu customer app/${uid}`), {
           "Withdraw Lock": "true",
           "Withdraw Lock Until": "0"
         }).catch(() => {});
-      } else if (!wdlVal && lockUntilMillis > nowMillis) {
+      } else if (!wdlVal || lockUntilMillis > nowMillis) {
         setWDL = "false";
-        startLockCountdown(lockUntilMillis);
+        currentWithdrawLockUntil = lockUntilMillis;
+        saveWalletLockPrefs({ withdraw_locked: true, withdraw_lock_until: lockUntilMillis });
+        closeWithdrawModal();
+        if (lockUntilMillis > nowMillis) {
+          startLockCountdown(lockUntilMillis);
+        } else if (lockBannerEl) {
+          lockBannerEl.classList.remove("hidden");
+          const cdEl = document.getElementById("withdraw_lock_countdown");
+          if (cdEl) cdEl.textContent = "🛡️ উত্তোলন লক সক্রিয় রয়েছে";
+        }
       } else {
+        setWDL = "true";
+        currentWithdrawLockUntil = 0;
+        saveWalletLockPrefs({ withdraw_locked: false, withdraw_lock_until: 0 });
         if (lockBannerEl) lockBannerEl.classList.add("hidden");
       }
     }
@@ -1576,6 +1655,7 @@
       const mDeposit = val["Mdeposit"] || val.Mdeposit || val;
       if (mDeposit && typeof mDeposit === "object" && mDeposit.Withraw != null) {
         setWith = String(mDeposit.Withraw).trim();
+        saveWalletCache({ minWithdraw: setWith });
         refreshWithdrawHeroText();
       }
     }
@@ -1902,6 +1982,4 @@
     });
   </script>
 </body>
-</html>
-/body>
 </html>
