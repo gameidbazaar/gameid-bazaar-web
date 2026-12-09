@@ -272,9 +272,19 @@
       height: 180px;
       border-radius: 12px;
       overflow: hidden;
-      background: #0f172a;
+      background: linear-gradient(110deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+      background-size: 200% 100%;
+      animation: sliderShimmer 1.2s infinite linear;
       touch-action: pan-y;
       user-select: none;
+    }
+    .wallet-vp-box.loaded {
+      animation: none;
+      background: #f8fafc;
+    }
+    @keyframes sliderShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
     }
     .wallet-track {
       display: flex;
@@ -288,6 +298,7 @@
       width: 100%;
       height: 180px;
       position: relative;
+      background: #f1f5f9;
     }
     .wallet-slide-item img {
       width: 100%;
@@ -814,30 +825,53 @@
       console.warn("Wallet promise guarded:", ev && ev.reason ? ev.reason : ev);
     });
 
+    function normalizeImageUrl(rawUrl) {
+      let u = String(rawUrl || "").trim();
+      if (!u || u.toLowerCase() === "null" || u.toLowerCase() === "undefined") return "";
+      if (u.startsWith("//")) u = "https:" + u;
+      return u;
+    }
+
     function extractSlidesList(raw) {
       const nextSlides = [];
+      const seen = new Set();
+
+      const addSlide = (imgRaw, actRaw = "") => {
+        const imgUrl = normalizeImageUrl(imgRaw);
+        const actUrl = normalizeImageUrl(actRaw);
+        if (!imgUrl || seen.has(imgUrl)) return;
+        seen.add(imgUrl);
+        nextSlides.push({
+          imgUrl,
+          actUrl: actUrl && actUrl !== imgUrl ? actUrl : ""
+        });
+      };
+
       const pushIfValid = (item) => {
+        if (item == null) return;
         if (typeof item === "string") {
-          const u = item.trim();
-          if (u && u.toLowerCase() !== "null") nextSlides.push({ imgUrl: u, actUrl: "" });
+          addSlide(item, "");
           return;
         }
-        if (item && typeof item === "object") {
-          const imgUrl = String(
-            item["img url"] || item.img_url || item.image || item.img ||
-            item.photo || item.banner || item.thumbnail || item.url || item.link || ""
-          ).trim();
-          const actUrl = String(
-            item["activity url"] || item.activity_url || item.target_url ||
-            item.action_url || item.click_url || item.redirect || ""
-          ).trim();
-          if (imgUrl && imgUrl.toLowerCase() !== "null") {
-            nextSlides.push({ imgUrl, actUrl: actUrl !== imgUrl ? actUrl : "" });
-          } else {
-            Object.values(item).forEach((sub) => {
-              if (sub && typeof sub === "object") pushIfValid(sub);
-            });
+        if (typeof item === "object") {
+          const imgCandidate =
+            item["img url"] ?? item.img_url ?? item.imgUrl ?? item.image ??
+            item.img ?? item.photo ?? item.banner ?? item.thumbnail ?? item.url ?? item.link ?? "";
+          const actCandidate =
+            item["activity url"] ?? item.activity_url ?? item.activityUrl ??
+            item.target_url ?? item.action_url ?? item.click_url ?? item.redirect ?? "";
+
+          if (typeof imgCandidate === "string" && imgCandidate.trim()) {
+            addSlide(imgCandidate, typeof actCandidate === "string" ? actCandidate : "");
           }
+
+          Object.values(item).forEach((sub) => {
+            if (typeof sub === "string" && /^https?:\/\//i.test(sub.trim())) {
+              addSlide(sub, "");
+            } else if (sub && typeof sub === "object") {
+              pushIfValid(sub);
+            }
+          });
         }
       };
 
@@ -895,8 +929,12 @@
       setLoggedOutFlag(true);
       setLastKnownUid("");
       try {
+        const curCache = getWalletCache();
         localStorage.removeItem(WALLET_CACHE_KEY);
         localStorage.removeItem(WALLET_LOCK_PREFS_KEY);
+        if (Array.isArray(curCache.slides) && curCache.slides.length) {
+          saveWalletCache({ slides: curCache.slides });
+        }
         sessionStorage.clear();
       } catch (_) {}
 
@@ -954,7 +992,6 @@
       try { localStorage.setItem(WALLET_LOCK_PREFS_KEY, JSON.stringify(obj)); } catch (_) {}
     }
 
-    // Wallet & Withdraw state variables
     const cachedW = getWalletCache();
     const cachedLock = getWalletLockPrefs();
 
@@ -1080,7 +1117,6 @@
       document.getElementById("textview40").textContent = cachedW.notice.trim();
       document.getElementById("linear109")?.classList.remove("hidden");
     }
-    if (walletSlides.length) renderWalletSlider();
 
     function animateValue(fromVal, toVal, isPending) {
       if (isPending && pendingAnimRaf) cancelAnimationFrame(pendingAnimRaf);
@@ -1163,7 +1199,6 @@
       lockCountdownInterval = setInterval(tick, 1000);
     }
 
-    // Withdraw Popup Modal controls
     const withdrawModalEl = document.getElementById("withdraw-modal");
     const wAmountInput = document.getElementById("w-edittext1");
     const wNumberInput = document.getElementById("w-edittext2");
@@ -1174,7 +1209,6 @@
     const wAmountErr = document.getElementById("w-amount-error");
     const wNumberErr = document.getElementById("w-number-error");
 
-    // Enforce max 11 digits on phone number input (no more than 11 digits can be typed)
     wNumberInput?.addEventListener("input", () => {
       const digitsOnly = String(wNumberInput.value || "").replace(/\D/g, "").slice(0, 11);
       if (wNumberInput.value !== digitsOnly) {
@@ -1236,7 +1270,6 @@
       }
     });
 
-    // Suspend Modal controls
     const suspendModalEl = document.getElementById("suspend-modal");
     function openSuspendModal() {
       if (suspendModalEl) suspendModalEl.classList.remove("hidden");
@@ -1253,7 +1286,6 @@
       goPage("../complain");
     });
 
-    // Helper to ensure fresh user state before checking locks on button click
     async function ensureFreshUserLockState() {
       if (!auth.currentUser || !auth.currentUser.uid) return;
       try {
@@ -1264,7 +1296,6 @@
       } catch (_) {}
     }
 
-    // Withdraw Button ("উত্তোলন করুন") -> strictly blocks if locked even after refresh
     document.getElementById("button1").addEventListener("click", async () => {
       if (!verifySessionOrLogout("উত্তোলন")) return;
 
@@ -1300,7 +1331,6 @@
       openWithdrawModal();
     });
 
-    // Add Money Button ("টাকা যোগ করুন")
     document.getElementById("button2").addEventListener("click", async () => {
       if (!verifySessionOrLogout("টাকা যোগ")) return;
       if (!isUserStateSynced) {
@@ -1321,7 +1351,6 @@
       }
     });
 
-    // Telegram Notification helper
     async function sendTelegramWithdrawNotice(botToken, chatId, titleText, bodyText) {
       if (!botToken || !chatId) return;
       try {
@@ -1337,7 +1366,6 @@
       } catch (_) {}
     }
 
-    // Unified "পাঠান" Button + Firebase Transaction Submit (No RequestNetwork network block bug)
     wSubmitBtn?.addEventListener("click", async () => {
       if (!verifySessionOrLogout("উত্তোলন রিকোয়েস্ট")) return;
       if (isWithdrawRequestBusy || isCashOutBusy) return;
@@ -1536,7 +1564,6 @@
       }
     });
 
-    // Bottom Navigation & Top Back Button
     document.getElementById("wallet-back-home-btn").addEventListener("click", () => {
       if (!verifySessionOrLogout("হোম পেজ")) return;
       goPage("../home");
@@ -1687,11 +1714,25 @@
       }
     }
 
+    function preloadSliderImages(slides) {
+      if (!Array.isArray(slides)) return;
+      slides.forEach((s) => {
+        if (s && s.imgUrl) {
+          const pre = new Image();
+          pre.decoding = "async";
+          pre.src = s.imgUrl;
+        }
+      });
+    }
+
     function applyWalletSlidesRaw(raw) {
       const nextSlides = extractSlidesList(raw);
-      walletSlides = nextSlides;
       if (nextSlides.length) {
+        walletSlides = nextSlides;
         saveWalletCache({ slides: nextSlides });
+        preloadSliderImages(nextSlides);
+      } else {
+        walletSlides = [];
       }
       renderWalletSlider(walletSlideIndex);
     }
@@ -1700,28 +1741,45 @@
       if (walletListenersStarted) return;
       walletListenersStarted = true;
 
-      Promise.all([
-        get(ref(db, "service_active/Service")),
-        get(ref(db, "Home_Notice")),
+      // Fast parallel initial fetch for slider & wallet configs
+      Promise.allSettled([
         get(ref(db, "Slider_Img")),
         get(ref(db, "home_screen_slider")),
+        get(ref(db, "service_active/Service")),
+        get(ref(db, "Home_Notice")),
         get(ref(db, "minimum_deposit_trx")),
         get(ref(db, "notification"))
-      ]).then(([srvSnap, nSnap, sSnap, hsSnap, mnSnap, apiSnap]) => {
-        if (srvSnap.exists() && typeof srvSnap.val() === "object") {
-          if (srvSnap.val().AddMoney != null) setadm = String(srvSnap.val().AddMoney).trim();
-          if (srvSnap.val().Withraw != null) setWth = String(srvSnap.val().Withraw).trim();
-        }
-        if (nSnap.exists()) applyWalletNotice(nSnap.val());
-        if (hsSnap.exists()) {
-          fallbackHomeSlides = extractSlidesList(hsSnap.val());
-        }
-        if (sSnap.exists()) applyWalletSlidesRaw(sSnap.val());
-        else if (fallbackHomeSlides.length) renderWalletSlider(walletSlideIndex);
+      ]).then((results) => {
+        const [sRes, hsRes, srvRes, nRes, mnRes, apiRes] = results;
 
-        if (mnSnap.exists()) applyMinWithdrawConfig(mnSnap.val());
-        if (apiSnap.exists()) applyNotificationConfig(apiSnap.val());
-      }).catch(() => {});
+        if (hsRes.status === "fulfilled" && hsRes.value && hsRes.value.exists()) {
+          fallbackHomeSlides = extractSlidesList(hsRes.value.val());
+          preloadSliderImages(fallbackHomeSlides);
+        }
+
+        if (sRes.status === "fulfilled" && sRes.value && sRes.value.exists()) {
+          applyWalletSlidesRaw(sRes.value.val());
+        } else if (fallbackHomeSlides.length) {
+          renderWalletSlider(walletSlideIndex);
+        } else if (!walletSlides.length) {
+          renderWalletSlider(0);
+        }
+
+        if (srvRes.status === "fulfilled" && srvRes.value && srvRes.value.exists() && typeof srvRes.value.val() === "object") {
+          const sv = srvRes.value.val();
+          if (sv.AddMoney != null) setadm = String(sv.AddMoney).trim();
+          if (sv.Withraw != null) setWth = String(sv.Withraw).trim();
+        }
+        if (nRes.status === "fulfilled" && nRes.value && nRes.value.exists()) {
+          applyWalletNotice(nRes.value.val());
+        }
+        if (mnRes.status === "fulfilled" && mnRes.value && mnRes.value.exists()) {
+          applyMinWithdrawConfig(mnRes.value.val());
+        }
+        if (apiRes.status === "fulfilled" && apiRes.value && apiRes.value.exists()) {
+          applyNotificationConfig(apiRes.value.val());
+        }
+      });
 
       const preUid = !isLoggedOutFlag() ? getLastKnownUid() : "";
       if (preUid) {
@@ -1729,6 +1787,20 @@
           if (uSnap.exists()) applyWalletUserData(preUid, uSnap.val());
         }).catch(() => {});
       }
+
+      onValue(ref(db, "Slider_Img"), (snap) => {
+        applyWalletSlidesRaw(snap.val());
+      }, () => {
+        if (walletSlides.length || fallbackHomeSlides.length) renderWalletSlider(walletSlideIndex);
+      });
+
+      onValue(ref(db, "home_screen_slider"), (snap) => {
+        fallbackHomeSlides = extractSlidesList(snap.val());
+        preloadSliderImages(fallbackHomeSlides);
+        if (!walletSlides.length) {
+          renderWalletSlider(walletSlideIndex);
+        }
+      });
 
       onChildAdded(ref(db, "service_active"), (snap) => {
         if (snap.key && snap.key.trim() === "Service" && snap.val() && typeof snap.val() === "object") {
@@ -1762,17 +1834,6 @@
       });
       onValue(ref(db, "Home_Notice"), (snap) => {
         if (snap.exists()) applyWalletNotice(snap.val());
-      });
-
-      onValue(ref(db, "Slider_Img"), (snap) => {
-        applyWalletSlidesRaw(snap.val());
-      });
-
-      onValue(ref(db, "home_screen_slider"), (snap) => {
-        fallbackHomeSlides = extractSlidesList(snap.val());
-        if (!walletSlides.length && fallbackHomeSlides.length) {
-          renderWalletSlider(walletSlideIndex);
-        }
       });
     }
 
@@ -1862,6 +1923,7 @@
         walletSlideTimer = null;
       }
       const box = document.getElementById("linear119");
+      const vpBox = document.getElementById("ViewPager");
       const trackEl = document.getElementById("wallet_slider_track");
       const indEl = document.getElementById("recyclerview1");
       if (!box || !trackEl || !indEl) return;
@@ -1873,24 +1935,50 @@
         box.classList.add("hidden");
         return;
       }
+
       box.classList.remove("hidden");
       walletSlideIndex = ((targetIdx % activeSlides.length) + activeSlides.length) % activeSlides.length;
 
       trackEl.innerHTML = "";
-      activeSlides.forEach((slide) => {
+      let loadedCount = 0;
+
+      activeSlides.forEach((slide, slideIdx) => {
         const item = document.createElement("div");
         item.className = "wallet-slide-item";
+
         const img = document.createElement("img");
         img.src = slide.imgUrl;
-        img.alt = "Wallet Slider";
+        img.alt = `Slider ${slideIdx + 1}`;
         img.loading = "eager";
-        img.decoding = "async";
+        img.decoding = "sync";
+
+        img.onload = () => {
+          loadedCount += 1;
+          if (vpBox) vpBox.classList.add("loaded");
+        };
+
+        img.onerror = () => {
+          img.style.display = "none";
+          const fallbackLabel = document.createElement("div");
+          fallbackLabel.style.cssText =
+            "width:100%;height:180px;display:flex;align-items:center;justify-content:center;background:#e2e8f0;color:#334155;font-size:13px;font-weight:700;padding:12px;text-align:center;";
+          fallbackLabel.textContent = "ছবি লোড করা যাচ্ছে না";
+          item.appendChild(fallbackLabel);
+          if (vpBox && loadedCount === 0) vpBox.classList.add("loaded");
+        };
+
         img.onclick = () => {
           if (slide.actUrl) window.open(slide.actUrl, "_blank", "noopener");
         };
+
         item.appendChild(img);
         trackEl.appendChild(item);
       });
+
+      // Safety fallback so placeholder never stays dark/shimmering forever
+      setTimeout(() => {
+        if (vpBox) vpBox.classList.add("loaded");
+      }, 1500);
 
       indEl.innerHTML = "";
       if (activeSlides.length > 1) {
@@ -1921,7 +2009,12 @@
       }
     }
 
+    // Start listeners & render cached slides immediately on script load
     startWalletListeners();
+    if (walletSlides.length) {
+      preloadSliderImages(walletSlides);
+      renderWalletSlider(0);
+    }
 
     // Strict Auth & Session Security Guard on Wallet
     let attachedUidListener = null;
