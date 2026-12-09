@@ -36,7 +36,7 @@
       font-weight: 700;
       line-height: 1.45;
       box-shadow: 0 12px 28px rgba(15, 23, 42, 0.35);
-      z-index: 300;
+      z-index: 420;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
@@ -447,7 +447,7 @@
       border-radius: 40px;
       background: linear-gradient(90deg, #8E2DE2, #FD1D1D);
       color: #FFFFFF;
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 4px 12px rgba(253, 29, 29, 0.22);
@@ -455,7 +455,7 @@
     }
     .item-video-btn:active {
       transform: scale(0.98);
-      filter: brightness(0.92);
+      background: linear-gradient(90deg, #6A1B9A, #B71C1C);
     }
 
     /* FRAME / LOTTIE / LOGIN CREDENTIALS */
@@ -541,10 +541,156 @@
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 3px 10px rgba(27, 94, 32, 0.25);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .item-action-btn:active {
+      transform: scale(0.98);
+      background: #43A047;
     }
     .item-action-btn:disabled {
       opacity: 0.6;
       cursor: not-allowed;
+    }
+
+    /* IN-PAGE LOGIN & PAYMENT TERMS DIALOG POPUP */
+    .confirm-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      z-index: 350;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .confirm-modal-backdrop.open {
+      display: flex;
+    }
+    .confirm-modal-card {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border: 2px solid #E0E0E0;
+      border-radius: 14px;
+      padding: 18px 16px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.35);
+      animation: modalPopIn 0.2s ease-out;
+    }
+    @keyframes modalPopIn {
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .modal-heading {
+      margin: 0 0 8px;
+      font-size: 19px;
+      font-weight: 800;
+      color: #E91E63;
+      text-align: center;
+    }
+    .modal-sub-banner {
+      background: #EEF2FF;
+      color: #1E3A8A;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+    .modal-order-summary {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .modal-summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-rule-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+    .modal-rule-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      font-size: 12px;
+      color: #1E293B;
+      line-height: 1.5;
+    }
+    .modal-rule-bullet {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.25;
+      flex-shrink: 0;
+    }
+    .modal-agree-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px;
+      background: #F8FAFC;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 14px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #0F172A;
+      line-height: 1.5;
+    }
+    .modal-agree-box input {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: #2563EB;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .modal-btn-confirm {
+      width: 100%;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 40px;
+      background: #304FFE;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(48, 79, 254, 0.3);
+      margin-bottom: 8px;
+    }
+    .modal-btn-confirm:active {
+      background: #1A237E;
+    }
+    .modal-btn-confirm:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .modal-btn-close {
+      width: 100%;
+      padding: 10px 16px;
+      border: 1px solid #CBD5E1;
+      border-radius: 40px;
+      background: #F1F5F9;
+      color: #0F172A;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .modal-btn-close:active {
+      background: #E2E8F0;
     }
 
     /* BOTTOM NAVIGATION (#Navigation_bg) */
@@ -602,7 +748,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      z-index: 260;
+      z-index: 400;
     }
     .loading-overlay.show {
       display: flex;
@@ -622,6 +768,60 @@
   <div id="floating-toast" class="floating-toast" role="alert" aria-live="polite"></div>
   <div id="custom-loading" class="loading-overlay">
     <div class="loading-box">লোড হচ্ছে...</div>
+  </div>
+
+  <!-- IN-PAGE LOGIN & PAYMENT CONFIRMATION POPUP -->
+  <div id="login-confirm-modal" class="confirm-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title-el">
+    <div class="confirm-modal-card">
+      <h2 id="modal-title-el" class="modal-heading">লগইন এবং পেমেন্ট শর্তাবলী</h2>
+      <div id="modal-seller-banner" class="modal-sub-banner">আপনি GameID লগইন সফল হয়েছে জানান।</div>
+
+      <div class="modal-order-summary">
+        <div class="modal-summary-row">
+          <span style="font-weight:700;color:#334155;">আইডি:</span>
+          <span id="modal-order-title" style="font-weight:700;color:#0F172A;text-align:right;">-</span>
+        </div>
+        <div class="modal-summary-row">
+          <span style="font-weight:700;color:#334155;">সেলার:</span>
+          <span id="modal-seller-name" style="font-weight:700;color:#0F172A;text-align:right;">-</span>
+        </div>
+        <div class="modal-summary-row">
+          <span style="font-weight:700;color:#334155;">পেমেন্ট পরিমাণ:</span>
+          <span id="modal-order-price" style="font-weight:800;color:#1B5E20;text-align:right;">৳0</span>
+        </div>
+      </div>
+
+      <div class="modal-rule-list">
+        <div class="modal-rule-item">
+          <span class="modal-rule-bullet" style="color:#16A34A;">•</span>
+          <span>অ্যাকাউন্টের সম্পূর্ণ অ্যাক্সেস ও লগইন নিশ্চিত করার পরই «লগইন সফল হয়েছে» বাটনে ট্যাপ করুন।</span>
+        </div>
+        <div class="modal-rule-item">
+          <span class="modal-rule-bullet" style="color:#DC2626;">•</span>
+          <span>অ্যাকাউন্ট বুঝে না পেয়েই «লগইন সফল হয়েছে» বাটনে চাপ দিলে সেলার পেমেন্ট উত্তোলন করতে পারেন; সেক্ষেত্রে কর্তৃপক্ষ দায়ী থাকবে না।</span>
+        </div>
+        <div class="modal-rule-item">
+          <span class="modal-rule-bullet" style="color:#DC2626;">•</span>
+          <span>অ্যাকাউন্ট হাতে পাওয়ার পর ২৪ ঘণ্টার মধ্যে কনফার্মেশন না দিলে স্বয়ংক্রিয়ভাবে পেমেন্ট সেলারের অ্যাকাউন্টে রিলিজ হবে এবং রিফান্ড প্রযোজ্য হবে না।</span>
+        </div>
+        <div class="modal-rule-item">
+          <span class="modal-rule-bullet" style="color:#0284C7;">•</span>
+          <span>অ্যাকাউন্টের তথ্যে কোনো অসংগতি বা ভুল তথ্য পেলে দেরি না করে দ্রুত আমাদের সাপোর্ট টিমের সাথে যোগাযোগ করুন।</span>
+        </div>
+        <div class="modal-rule-item">
+          <span class="modal-rule-bullet" style="color:#D97706;">•</span>
+          <span>«লগইন সফল হয়েছে» কনফার্ম করার পর লেনদেন চূড়ান্ত হিসেবে গণ্য হবে; পরবর্তীতে আর কোনো রিফান্ড অনুরোধ গ্রহণ করা হবে না।</span>
+        </div>
+      </div>
+
+      <label class="modal-agree-box" for="modal-agree-checkbox">
+        <input type="checkbox" id="modal-agree-checkbox" />
+        <span>উপরোক্ত সকল শর্তাবলী ও নির্দেশনা আমি মনোযোগসহকারে পড়েছি এবং সম্মত আছি।</span>
+      </label>
+
+      <button id="modal-confirm-btn" type="button" class="modal-btn-confirm">লগইন সফল হয়েছে</button>
+      <button id="modal-close-btn" type="button" class="modal-btn-close">বন্ধ করুন</button>
+    </div>
   </div>
 
   <!-- SHOP ACTIVITY MAIN CONTAINER -->
@@ -754,12 +954,24 @@
     let ordersChildAddedUnsub = null;
     let ordersListenerUid = "";
 
+    let pendingModalOrder = null;
+    let isConfirmPaymentBusy = false;
+
     const floatingToastEl = document.getElementById("floating-toast");
     const customLoadingEl = document.getElementById("custom-loading");
     const listview1 = document.getElementById("listview1");
     const emptyEl = document.getElementById("empty");
     const pullRefreshIndicator = document.getElementById("pull-refresh-indicator");
     const pullRefreshText = document.getElementById("pull-refresh-text");
+
+    const confirmModalEl = document.getElementById("login-confirm-modal");
+    const modalSellerBannerEl = document.getElementById("modal-seller-banner");
+    const modalOrderTitleEl = document.getElementById("modal-order-title");
+    const modalSellerNameEl = document.getElementById("modal-seller-name");
+    const modalOrderPriceEl = document.getElementById("modal-order-price");
+    const modalAgreeCheckboxEl = document.getElementById("modal-agree-checkbox");
+    const modalConfirmBtnEl = document.getElementById("modal-confirm-btn");
+    const modalCloseBtnEl = document.getElementById("modal-close-btn");
 
     function isLoggedOutSession() {
       try {
@@ -1231,6 +1443,209 @@
       }
     }
 
+    /* --- IN-PAGE CONFIRMATION POPUP & SELLER BALANCE UPDATE --- */
+    function closeConfirmModal() {
+      if (isConfirmPaymentBusy) return;
+      confirmModalEl.classList.remove("open");
+      pendingModalOrder = null;
+      modalAgreeCheckboxEl.checked = false;
+    }
+
+    function openConfirmModalForOrder(itemMap) {
+      const sellerUid = itemMap["Uid"] != null ? String(itemMap["Uid"]).trim() : "";
+      const orderKy = itemMap["ky"] != null ? String(itemMap["ky"]).trim() : "";
+      const priceRaw = itemMap["id Price"] != null ? String(itemMap["id Price"]).trim() : "0";
+      const hkey = itemMap["Hkey"] != null ? String(itemMap["Hkey"]).trim() : "";
+      const titleText = itemMap["id Title"] != null ? String(itemMap["id Title"]).trim() : "GameID";
+
+      const fN = Nkm[sellerUid] ? String(Nkm[sellerUid]).trim() : "";
+      const lN = Km[sellerUid] ? String(Km[sellerUid]).trim() : "";
+      const sellerFullName = `${fN} ${lN}`.trim() || "Seller";
+
+      pendingModalOrder = {
+        Uid: sellerUid,
+        ky: orderKy,
+        Price: priceRaw,
+        Hkey: hkey,
+        Title: titleText,
+        SellerName: sellerFullName
+      };
+
+      modalSellerBannerEl.textContent = `আপনি ${sellerFullName} এর GameID লগইন সফল হয়েছে জানান।`;
+      modalOrderTitleEl.textContent = titleText || "-";
+      modalSellerNameEl.textContent = sellerFullName;
+      modalOrderPriceEl.textContent = `৳${priceRaw || "0"}`;
+      modalAgreeCheckboxEl.checked = false;
+      modalConfirmBtnEl.disabled = false;
+      confirmModalEl.classList.add("open");
+    }
+
+    modalCloseBtnEl.addEventListener("click", () => {
+      closeConfirmModal();
+    });
+
+    confirmModalEl.addEventListener("click", (e) => {
+      if (e.target === confirmModalEl) {
+        closeConfirmModal();
+      }
+    });
+
+    modalConfirmBtnEl.addEventListener("click", async () => {
+      if (isConfirmPaymentBusy || !pendingModalOrder) return;
+
+      if (!modalAgreeCheckboxEl.checked) {
+        showCustomToast("সম্মতি দিন।", "warning");
+        return;
+      }
+
+      if (!isConnectedNow()) {
+        showCustomToast("নেটওয়ার্ক সমস্যা হয়েছে", "error");
+        return;
+      }
+
+      const activeUid = getActiveShopUid();
+      if (!activeUid) {
+        showCustomToast("লগইন তথ্য খুঁজে পাওয়া যায়নি।", "error");
+        return;
+      }
+
+      const { Uid: sellerUid, ky: orderKy, Price: priceStr, Hkey: hkey } = pendingModalOrder;
+      const sendAmount = Math.floor(parseFloat(String(priceStr || "0")));
+
+      if (!orderKy || !sellerUid || Number.isNaN(sendAmount) || sendAmount <= 0) {
+        showCustomToast("অর্ডার তথ্য সঠিক নয়।", "error");
+        return;
+      }
+
+      isConfirmPaymentBusy = true;
+      modalConfirmBtnEl.disabled = true;
+      _Custom_Loading(true);
+
+      try {
+        const orderRef = ref(db, `Id_Buy_User_ibu/${orderKy}`);
+        let alreadySent = false;
+        let orderMissing = false;
+
+        const orderTx = await runTransaction(orderRef, (currOrder) => {
+          if (!currOrder || typeof currOrder !== "object") {
+            orderMissing = true;
+            return;
+          }
+          const currStatus = currOrder.Status != null ? String(currOrder.Status).trim() : "";
+          if (currStatus === "Money Send") {
+            alreadySent = true;
+            return;
+          }
+          currOrder.Status = "Money Send";
+          currOrder["Money Send Time"] = formatDisplayDateTime(new Date());
+          return currOrder;
+        });
+
+        if (!orderTx || !orderTx.committed) {
+          if (alreadySent) {
+            showCustomToast("ইতিমধ্যে জানানো হয়েছে", "warning");
+          } else if (orderMissing) {
+            showCustomToast("অর্ডার তথ্য খুঁজে পাওয়া যায়নি।", "error");
+          } else {
+            showCustomToast("অর্ডার আপডেট করা যায়নি! আবার চেষ্টা করুন।", "error");
+          }
+          return;
+        }
+
+        const sellerRef = ref(db, `ibasu customer app/${sellerUid}`);
+        let insufficientBalance = false;
+        let sellerMissing = false;
+
+        const walletTx = await runTransaction(sellerRef, (currWallet) => {
+          if (!currWallet || typeof currWallet !== "object") {
+            sellerMissing = true;
+            return;
+          }
+
+          let bal = 0;
+          let wBal = 0;
+
+          if (currWallet.Balance != null) {
+            const parsedB = parseFloat(String(currWallet.Balance));
+            bal = Number.isNaN(parsedB) ? 0 : Math.floor(parsedB);
+          }
+          if (currWallet["Withraw Balance"] != null) {
+            const parsedW = parseFloat(String(currWallet["Withraw Balance"]));
+            wBal = Number.isNaN(parsedW) ? 0 : Math.floor(parsedW);
+          }
+
+          if (bal < 0) bal = 0;
+          if (wBal < 0) wBal = 0;
+
+          if (bal < sendAmount) {
+            insufficientBalance = true;
+            return;
+          }
+
+          currWallet.Balance = String(Math.max(0, bal - sendAmount));
+          currWallet["Withraw Balance"] = String(Math.max(0, wBal + sendAmount));
+          return currWallet;
+        });
+
+        if (!walletTx || !walletTx.committed) {
+          try {
+            await update(orderRef, { Status: "Complete" });
+          } catch (_) {}
+          if (insufficientBalance) {
+            showCustomToast("সেলারের ব্যালেন্স পর্যাপ্ত নয়!", "error");
+          } else if (sellerMissing) {
+            showCustomToast("সেলার অ্যাকাউন্ট খুঁজে পাওয়া যায়নি।", "error");
+          } else {
+            showCustomToast("ব্যালেন্স আপডেট করা যায়নি! আবার চেষ্টা করুন।", "error");
+          }
+          return;
+        }
+
+        const nowFormatted = formatDisplayDateTime(new Date());
+        const buyerFirst = Nkm[activeUid] ? String(Nkm[activeUid]).trim() : "";
+        const buyerLast = Km[activeUid] ? String(Km[activeUid]).trim() : "";
+        const buyerFullName = `${buyerFirst} ${buyerLast}`.trim();
+
+        const sellerFirst = Nkm[sellerUid] ? String(Nkm[sellerUid]).trim() : "";
+        const sellerLast = Km[sellerUid] ? String(Km[sellerUid]).trim() : "";
+        const sellerFullName = `${sellerFirst} ${sellerLast}`.trim();
+
+        const histRef = ref(db, "user_history");
+        const newHistKey = push(histRef).key;
+        if (newHistKey) {
+          await update(ref(db, `user_history/${newHistKey}`), {
+            Hold: "Join",
+            Number: sellerUid,
+            TrxId: sellerFullName,
+            username: buyerFullName,
+            Amount: String(sendAmount),
+            Status: "Complete",
+            date: nowFormatted,
+            Uid: activeUid,
+            Key: newHistKey
+          });
+        }
+
+        if (hkey) {
+          await update(ref(db, `user_history/${hkey}`), {
+            Status: "Complete",
+            date: nowFormatted
+          });
+        }
+
+        isConfirmPaymentBusy = false;
+        closeConfirmModal();
+        showCustomToast("পেমেন্ট সফলভাবে সম্পন্ন হয়েছে!", "success");
+        await loadUserOrders(activeUid, false);
+      } catch (_) {
+        showCustomToast("নেটওয়ার্ক সমস্যা হয়েছে", "error");
+      } finally {
+        isConfirmPaymentBusy = false;
+        modalConfirmBtnEl.disabled = false;
+        _Custom_Loading(false);
+      }
+    });
+
     function renderOrdersList() {
       clearActiveCountdowns();
       listview1.innerHTML = "";
@@ -1268,14 +1683,14 @@
       const orderKy = itemMap["ky"] != null ? String(itemMap["ky"]).trim() : "";
 
       let isExpired30Days = false;
-      const thirtyDaysMillis = 30 * 24 * 60 * 60 * 1000;
+      const thirtyDaysMillis = 30L * 24L * 60L * 60L * 1000L;
       const nowCurrentMillis = Date.now();
 
       const dateStr = itemMap["Date"] != null ? String(itemMap["Date"]).trim() : "";
       const officeTimeStr = itemMap["Office Time"] != null ? String(itemMap["Office Time"]).trim() : "";
       const createdMillis = parseCreatedMillis(dateStr, officeTimeStr);
 
-      if (createdMillis > 0 && createdMillis <= nowCurrentMillis && (nowCurrentMillis - createdMillis) >= thirtyDaysMillis) {
+      if (createdMillis > 0L && (nowCurrentMillis - createdMillis) >= thirtyDaysMillis) {
         isExpired30Days = true;
       }
 
@@ -1687,13 +2102,18 @@
         log_account.textContent = idAccountVal;
       }
 
-      button4.addEventListener("click", async () => {
-        if (isBuyerActionBusy[0]) return;
+      button4.addEventListener("click", () => {
+        if (isBuyerActionBusy[0]) {
+          return;
+        }
+
         const st = itemMap["Status"] != null ? String(itemMap["Status"]).trim() : "";
+
         if (st === "Money Send") {
           showCustomToast("ইতিমধ্যে জানানো হয়েছে", "warning");
           return;
         }
+
         if (!isConnectedNow()) {
           showCustomToast("নেটওয়ার্ক সমস্যা হয়েছে", "error");
           return;
@@ -1703,19 +2123,11 @@
         button4.disabled = true;
         _Custom_Loading(true);
 
-        try {
-          const params = new URLSearchParams({
-            Uid: itemMap["Uid"] != null ? String(itemMap["Uid"]) : "",
-            ky: itemMap["ky"] != null ? String(itemMap["ky"]) : "",
-            Price: itemMap["id Price"] != null ? String(itemMap["id Price"]) : "",
-            Hkey: itemMap["Hkey"] != null ? String(itemMap["Hkey"]) : ""
-          });
-          window.location.href = new URL(`../send?${params.toString()}`, window.location.href).href;
-        } finally {
-          isBuyerActionBusy[0] = false;
-          button4.disabled = false;
-          _Custom_Loading(false);
-        }
+        openConfirmModalForOrder(itemMap);
+
+        isBuyerActionBusy[0] = false;
+        button4.disabled = false;
+        _Custom_Loading(false);
       });
 
       const singleBuyerId = itemMap["id Buyer"] != null ? String(itemMap["id Buyer"]).trim() : "";
@@ -1869,7 +2281,7 @@
             log_linear.style.opacity = "1";
             log_linear.style.transform = "scale(1)";
           });
-        }, 220);
+        }, 250);
       });
 
       log_linear.addEventListener("click", (ev) => {
@@ -1889,7 +2301,7 @@
             design.style.opacity = "1";
             design.style.transform = "scale(1)";
           });
-        }, 220);
+        }, 250);
       });
 
       return card;
