@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GameID Bazaar — Chat</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: system-ui, -apple-system, Arial, sans-serif;
+      background: #e2e8f0;
+      color: #000000;
+    }
+    .hidden {
+      display: none !important;
+    }
+
+    /* Main vertical screen matching XML */
+    .chat-screen {
+      width: 100%;
+      max-width: 680px;
+      height: 100vh;
+      margin: 0 auto;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    @media (min-width: 768px) {
+      body {
+        padding: 14px;
+      }
+      .chat-screen {
+        height: calc(100vh - 28px);
+        border-radius: 18px;
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+      }
+    }
+
+    /* linear_head_top */
+    .head-top {
+      background: #007ba7;
+      padding: 4px 6px 6px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .back-btn {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 700;
+      user-select: none;
+    }
+
+    /* linear_dp_box + dps + status_dots */
+    .dp-box {
+      width: 61px;
+      height: 60px;
+      margin-left: 5px;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .dp-img {
+      width: 55px;
+      height: 55px;
+      border-radius: 999px;
+      object-fit: cover;
+      padding: 3px;
+      background: #ffffff;
+      display: block;
+    }
+    .status-dot {
+      position: absolute;
+      right: 3px;
+      bottom: 1px;
+      width: 15px;
+      height: 15px;
+      border-radius: 999px;
+      object-fit: cover;
+      padding: 1px;
+      background: transparent;
+      display: block;
+    }
+
+    /* linear12 */
+    .header-meta {
+      flex: 1;
+      min-width: 0;
+      margin-right: 10px;
+      padding: 4px 2px 2px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* linear16: name + verified */
+    .name-row {
+      margin-left: 5px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+    .peer-name {
+      margin-left: 8px;
+      margin-right: 4px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #000000;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .verified-img {
+      width: 15px;
+      height: 15px;
+      object-fit: cover;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    /* linearF: user_status + lastSeen */
+    .status-row {
+      height: 20px;
+      padding-left: 15px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .user-status {
+      margin-left: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffeb3b;
+      white-space: nowrap;
+    }
+    .last-seen {
+      font-size: 11px;
+      font-weight: 700;
+      color: #eeeeee;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .settings-btn {
+      width: 40px;
+      height: 40px;
+      margin-right: 8px;
+      padding: 3px;
+      object-fit: contain;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 18px;
+      user-select: none;
+    }
+
+    /* main_bg + recyclerview1 */
+    .main-bg {
+      flex: 1;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      position: relative;
+    }
+    .messages-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 8px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      scrollbar-width: none;
+    }
+    .messages-list::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Receiver bubble (AmarBg - left) */
+    .msg-left-wrap {
+      align-self: flex-start;
+      max-width: calc(100% - 42px);
+      margin: 5px 40px 5px 2px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
+      padding: 4px 6px;
+      display: flex;
+      flex-direction: column;
+    }
+    .bubble-top-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .bubble-avatar {
+      width: 25px;
+      height: 25px;
+      margin: 5px;
+      border-radius: 999px;
+      object-fit: cover;
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+    .msg-text-left {
+      flex: 1;
+      margin: 5px 10px 5px 2px;
+      font-size: 14px;
+      color: #000000;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+    .bubble-bottom-left {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding-right: 10px;
+      padding-bottom: 5px;
+    }
+    .msg-time-left {
+      font-size: 11px;
+      color: #000000;
+    }
+
+    /* Sender bubble (AdminBg - right) */
+    .msg-right-wrap {
+      align-self: flex-end;
+      max-width: calc(100% - 42px);
+      margin: 5px 2px 5px 40px;
+      background: #009688;
+      border-radius: 20px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
+      padding: 4px 6px;
+      display: flex;
+      flex-direction: column;
+    }
+    .bubble-top-right {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .msg-text-right {
+      flex: 1;
+      margin: 5px 2px 5px 10px;
+      font-size: 14px;
+      color: #e0f2f1;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+    .bubble-bottom-right {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-left: 10px;
+      padding-right: 4px;
+      padding-bottom: 4px;
+    }
+    .msg-time-right {
+      font-size: 11px;
+      color: #e0f2f1;
+    }
+    .seen-icon {
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #e0f2f1;
+    }
+    .seen-icon img {
+      width: 20px;
+      height: 20px;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Bottom input bar (only message input + send button) */
+    .linear-message {
+      background: #f5f5f5;
+      border-top: 1px solid #e2e8f0;
+      flex-shrink: 0;
+    }
+    .message-input-bar {
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .message-input {
+      flex: 1;
+      min-width: 0;
+      max-height: 100px;
+      margin-left: 4px;
+      margin-right: 4px;
+      padding: 12px 10px;
+      border: none;
+      background: transparent;
+      font-size: 14px;
+      color: #000000;
+      outline: none;
+      resize: none;
+      font-family: inherit;
+    }
+    .message-input::placeholder {
+      color: #607d8b;
+    }
+    .send-btn {
+      width: 48px;
+      height: 48px;
+      margin-right: 4px;
+      padding: 5px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #007ba7;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .send-btn img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-screen">
+    <!-- linear_head_top -->
+    <div id="linear_head_top" class="head-top">
+      <div id="back" class="back-btn" title="পিছনে যান">
+        <img
+          src="../ic_chevron_left_white.png"
+          onerror="this.remove(); this.parentElement.textContent='‹';"
+          style="width:24px;height:24px;object-fit:contain;"
+          alt="Back"
+        />
+      </div>
+
+      <!-- linear_dp_box -->
+      <div id="linear_dp_box" class="dp-box">
+        <img
+          id="dps"
+          class="dp-img"
+          src="../profile_user.png"
+          onerror="this.onerror=null;this.src='../profile_user.png';"
+          alt="Profile"
+        />
+        <img
+          id="status_dots"
+          class="status-dot hidden"
+          src=""
+          alt=""
+        />
+      </div>
+
+      <!-- linear12 -->
+      <div id="linear12" class="header-meta">
+        <div id="linear16" class="name-row">
+          <div id="name" class="peer-name">Loading...</div>
+          <img
+            id="verified"
+            class="verified-img hidden"
+            src=""
+            alt=""
+          />
+        </div>
+        <div id="linearF" class="status-row">
+          <span id="user_status" class="user-status hidden"></span>
+          <span id="lastSeen" class="last-seen hidden"></span>
+        </div>
+      </div>
+
+      <div id="settings" class="settings-btn" title="সেটিংস">
+        <img
+          src="../settings.png"
+          onerror="this.remove(); this.parentElement.textContent='⋮';"
+          style="width:26px;height:26px;object-fit:contain;"
+          alt="Settings"
+        />
+      </div>
+    </div>
+
+    <!-- main_bg -->
+    <div id="main_bg" class="main-bg">
+      <div id="recyclerview1" class="messages-list"></div>
+    </div>
+
+    <!-- linear_message: only message input + send button -->
+    <div id="linear_message" class="linear-message">
+      <div id="message_body_in_message" class="message-input-bar">
+        <textarea
+          id="message"
+          rows="1"
+          class="message-input"
+          placeholder="বার্তা লিখুন"
+        ></textarea>
+        <button id="send" type="button" class="send-btn" title="পাঠান">
+          <img
+            src="../ic_send_black.png"
+            onerror="this.remove(); this.parentElement.textContent='➤';"
+            alt="Send"
+          />
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      setPersistence,
+      browserLocalPersistence,
+      browserSessionPersistence
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      onChildAdded,
+      onChildChanged,
+      onValue,
+      update,
+      push,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDUxNw-HNn-pIoCYx-hNhhp0OznFg02-2I",
+      authDomain: "gameid-bazaar.firebaseapp.com",
+      databaseURL: "https://gameid-bazaar-default-rtdb.firebaseio.com",
+      projectId: "gameid-bazaar",
+      storageBucket: "gameid-bazaar.firebasestorage.app",
+      messagingSenderId: "525280285138",
+      appId: "1:525280285138:web:447c25cd27cf3b9ba4380b",
+      measurementId: "G-TSBYFYXS8N"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    setPersistence(auth, browserLocalPersistence).catch(() => {
+      setPersistence(auth, browserSessionPersistence).catch(() => {});
+    });
+
+    const DEFAULT_PROFILE = "../profile_user.png";
+    const LOGGED_OUT_FLAG_KEY = "user_logged_out_v1";
+    const LAST_UID_KEY = "gameid_bazaar_last_uid";
+    const LEGACY_UID_KEY = "active_auth_uid_v1";
+    const CHAT_CACHE_PREFIX = "gameid_bazaar_chat_thread_v1_";
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramChatUserId = String(urlParams.get("chatUserId") || urlParams.get("seller_uid") || "").trim();
+    const paramUserId = String(urlParams.get("user_id") || "").trim();
+    const paramId = String(urlParams.get("id") || "").trim();
+    const paramKey = String(urlParams.get("key") || urlParams.get("keydata") || "").trim();
+    const paramConversationKey = String(urlParams.get("conversationKey") || urlParams.get("chatPair") || "").trim();
+
+    let currentUid = "";
+    let chatUserId = paramChatUserId;
+    let bdg = "";
+    let pro = "";
+    let fn = "";
+    let ln = "";
+    let bl = "";
+    let rd = "";
+    let gr = "";
+    let lastSeenTimer = null;
+    let listenersStarted = false;
+    let isRedirectingSplash = false;
+    const seenListenerKeys = new Set();
+    let cht = [];
+
+    const mainRef = ref(db, "messege");
+    const inboxRef = ref(db, "chat_messege");
+    const usersRef = ref(db, "ibasu customer app");
+    const badgeRef = ref(db, "Verified_Badge_73");
+
+    const backEl = document.getElementById("back");
+    const dpsEl = document.getElementById("dps");
+    const statusDotsEl = document.getElementById("status_dots");
+    const nameEl = document.getElementById("name");
+    const verifiedEl = document.getElementById("verified");
+    const userStatusEl = document.getElementById("user_status");
+    const lastSeenEl = document.getElementById("lastSeen");
+    const recyclerview1El = document.getElementById("recyclerview1");
+    const messageInput = document.getElementById("message");
+    const sendBtn = document.getElementById("send");
+
+    function isLoggedOutFlag() {
+      try {
+        return localStorage.getItem(LOGGED_OUT_FLAG_KEY) === "1";
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function getLastKnownUid() {
+      try {
+        return String(
+          localStorage.getItem(LAST_UID_KEY) || localStorage.getItem(LEGACY_UID_KEY) || ""
+        ).trim();
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function setLastKnownUid(uid) {
+      try {
+        const clean = String(uid || "").trim();
+        if (clean) {
+          localStorage.setItem(LAST_UID_KEY, clean);
+          localStorage.setItem(LEGACY_UID_KEY, clean);
+        } else {
+          localStorage.removeItem(LAST_UID_KEY);
+          localStorage.removeItem(LEGACY_UID_KEY);
+        }
+      } catch (_) {}
+    }
+
+    function goSplashPage() {
+      if (isRedirectingSplash) return;
+      isRedirectingSplash = true;
+      window.location.replace(new URL("../splash", window.location.href).href);
+    }
+
+    function resolvePeerId(meUid) {
+      if (chatUserId) return chatUserId;
+      if (paramUserId && paramUserId !== meUid) return paramUserId;
+      if (paramId && paramId !== meUid) return paramId;
+      if (paramConversationKey && paramConversationKey.includes("_")) {
+        const parts = paramConversationKey.split("_");
+        const p1 = String(parts[0] || "").trim();
+        const p2 = String(parts[1] || "").trim();
+        if (meUid && p1 === meUid) return p2;
+        if (meUid && p2 === meUid) return p1;
+        return p2 || p1;
+      }
+      return paramUserId || paramId || "";
+    }
+
+    function getThreadCacheKey() {
+      const pairKey = paramConversationKey || (currentUid && chatUserId ? `${currentUid}_${chatUserId}` : paramKey || "default");
+      return `${CHAT_CACHE_PREFIX}${currentUid || "u"}_${pairKey}`;
+    }
+
+    function saveThreadCache() {
+      if (!currentUid) return;
+      try {
+        localStorage.setItem(
+          getThreadCacheKey(),
+          JSON.stringify({
+            messages: cht.slice(-80),
+            peerName: nameEl.textContent || "",
+            peerDp: dpsEl.src || DEFAULT_PROFILE,
+            bdg,
+            badges: { bl, rd, gr },
+            myProfile: { fn, ln, pro }
+          })
+        );
+      } catch (_) {}
+    }
+
+    function loadThreadCache() {
+      if (!currentUid) return;
+      try {
+        const raw = localStorage.getItem(getThreadCacheKey());
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return;
+        if (parsed.badges) {
+          bl = parsed.badges.bl || bl;
+          rd = parsed.badges.rd || rd;
+          gr = parsed.badges.gr || gr;
+        }
+        if (parsed.bdg) bdg = parsed.bdg;
+        if (parsed.myProfile) {
+          fn = parsed.myProfile.fn || fn;
+          ln = parsed.myProfile.ln || ln;
+          pro = parsed.myProfile.pro || pro;
+        }
+        if (parsed.peerName) nameEl.textContent = parsed.peerName;
+        if (parsed.peerDp) dpsEl.src = parsed.peerDp;
+        if (Array.isArray(parsed.messages) && parsed.messages.length) {
+          cht = parsed.messages;
+        }
+        applyBadgeToHeader();
+        renderMessages();
+      } catch (_) {}
+    }
+
+    function formatLastSeenDate(d) {
+      const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mmm = months[d.getMonth()];
+      const yyyy = d.getFullYear();
+      let h = d.getHours();
+      const ampm = h >= 12 ? "PM" : "AM";
+      h = h % 12 || 12;
+      const hh = String(h).padStart(2, "0");
+      const mm = String(d.getMinutes()).padStart(2, "0");
+      return `${dd}-${mmm}-${yyyy}  ${hh}:${mm} ${ampm}`;
+    }
+
+    function formatShortTime(d) {
+      let h = d.getHours();
+      const ampm = h >= 12 ? "PM" : "AM";
+      h = h % 12 || 12;
+      const hh = String(h).padStart(2, "0");
+      const mm = String(d.getMinutes()).padStart(2, "0");
+      return `${hh}:${mm} ${ampm}`;
+    }
+
+    function applyBadgeToHeader() {
+      if (!bdg || bdg === "false") {
+        verifiedEl.classList.add("hidden");
+        verifiedEl.removeAttribute("src");
+        return;
+      }
+      const badgeUrl = bdg === "red" ? rd : bdg === "green" ? gr : bdg === "blue" ? bl : "";
+      if (badgeUrl) {
+        verifiedEl.src = badgeUrl;
+        verifiedEl.classList.remove("hidden");
+      } else {
+        verifiedEl.classList.add("hidden");
+      }
+    }
+
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function attachSenderSeenListener(msgKey) {
+      if (!msgKey || seenListenerKeys.has(msgKey)) return;
+      seenListenerKeys.add(msgKey);
+      onValue(ref(db, `messege/${msgKey}/seen`), (snap) => {
+        if (!snap.exists()) return;
+        const seenVal = String(snap.val()).toLowerCase() === "true";
+        if (seenVal) {
+          let changed = false;
+          cht = cht.map((m) => {
+            if (m && String(m.key || "") === msgKey && String(m.seen).toLowerCase() !== "true") {
+              changed = true;
+              return { ...m, seen: "true" };
+            }
+            return m;
+          });
+          if (changed) {
+            saveThreadCache();
+            renderMessages();
+          }
+        }
+      });
+    }
+
+    function upsertMessageItem(itemMap) {
+      if (!itemMap || typeof itemMap !== "object") return;
+      const msgKey = itemMap.key !== undefined && itemMap.key !== null ? String(itemMap.key).trim() : "";
+      const idx = msgKey
+        ? cht.findIndex((m) => m && String(m.key || "").trim() === msgKey)
+        : -1;
+
+      if (idx !== -1) {
+        cht[idx] = { ...cht[idx], ...itemMap };
+      } else {
+        cht.push(itemMap);
+      }
+
+      if (msgKey) attachSenderSeenListener(msgKey);
+      saveThreadCache();
+      renderMessages();
+    }
+
+    function renderMessages() {
+      recyclerview1El.innerHTML = "";
+      if (!currentUid) return;
+
+      const filtered = cht.filter((itemMap) => {
+        if (!itemMap || typeof itemMap !== "object") return false;
+        const senderId = itemMap.id !== undefined && itemMap.id !== null ? String(itemMap.id).trim() : "";
+        const receiverId = itemMap.user !== undefined && itemMap.user !== null ? String(itemMap.user).trim() : "";
+        return (
+          (senderId === currentUid && receiverId === chatUserId) ||
+          (senderId === chatUserId && receiverId === currentUid)
+        );
+      });
+
+      filtered.forEach((itemMap) => {
+        const senderId = itemMap.id !== undefined && itemMap.id !== null ? String(itemMap.id).trim() : "";
+        const msgKey = itemMap.key !== undefined && itemMap.key !== null ? String(itemMap.key).trim() : "";
+        const smsText = itemMap.sms !== undefined && itemMap.sms !== null ? String(itemMap.sms) : "";
+        const timeText = itemMap.time !== undefined && itemMap.time !== null ? String(itemMap.time) : "";
+        const seenStatus = itemMap.seen !== undefined && itemMap.seen !== null ? String(itemMap.seen) : "false";
+        const isSeen = seenStatus.toLowerCase() === "true";
+
+        let profileUrl = itemMap.Profile !== undefined && itemMap.Profile !== null
+          ? String(itemMap.Profile).trim()
+          : "";
+        if (!profileUrl || profileUrl.toLowerCase() === "null") {
+          profileUrl = DEFAULT_PROFILE;
+        }
+
+        if (senderId === currentUid) {
+          // তুমি পাঠিয়েছো (Right side - AdminBg)
+          const row = document.createElement("div");
+          row.id = "AdminBg";
+          row.className = "msg-right-wrap";
+          row.innerHTML = `
+            <div id="linear3" class="bubble-top-right">
+              <div id="AdminTv2" class="msg-text-right">${esc(smsText)}</div>
+              <img
+                id="profile_admin"
+                class="bubble-avatar"
+                src="${esc(profileUrl)}"
+                onerror="this.onerror=null;this.src='${DEFAULT_PROFILE}';"
+                alt=""
+              />
+            </div>
+            <div id="linear4" class="bubble-bottom-right">
+              <span id="AdminTv3" class="msg-time-right">${esc(timeText)}</span>
+              <div id="linear5">
+                <span id="sent_admin" class="seen-icon">${isSeen ? "✓✓" : "✓"}</span>
+              </div>
+            </div>
+          `;
+          recyclerview1El.appendChild(row);
+        } else {
+          // তুমি পেয়েছো (Left side - AmarBg)
+          const row = document.createElement("div");
+          row.id = "AmarBg";
+          row.className = "msg-left-wrap";
+          row.innerHTML = `
+            <div id="linear2" class="bubble-top-left">
+              <img
+                id="profile_user"
+                class="bubble-avatar"
+                src="${esc(profileUrl)}"
+                onerror="this.onerror=null;this.src='${DEFAULT_PROFILE}';"
+                alt=""
+              />
+              <div id="AmarTv2" class="msg-text-left">${esc(smsText)}</div>
+            </div>
+            <div id="linear6" class="bubble-bottom-left">
+              <span id="AmarTv3" class="msg-time-left">${esc(timeText)}</span>
+              <div id="linear7"><img id="sent_user" class="hidden" alt="" /></div>
+            </div>
+          `;
+          recyclerview1El.appendChild(row);
+
+          // তুমি মেসেজ দেখলে seen ও read true করে দাও
+          if (msgKey) {
+            const updateSeen = { seen: "true", read: "true" };
+            update(ref(db, `messege/${msgKey}`), updateSeen).catch(() => {});
+            const inboxKey = paramKey || (currentUid && chatUserId ? `${currentUid}_${chatUserId}` : "");
+            if (inboxKey) {
+              update(ref(db, `chat_messege/${inboxKey}`), updateSeen).catch(() => {});
+            }
+          }
+        }
+      });
+
+      recyclerview1El.scrollTop = recyclerview1El.scrollHeight;
+    }
+
+    function applyUserChild(_childKey, _childValue) {
+      if (!_childValue || typeof _childValue !== "object") return;
+      const keyStr = String(_childKey || "").trim();
+
+      if (chatUserId && keyStr === chatUserId) {
+        const firstN = _childValue["Frist Name"] !== undefined ? String(_childValue["Frist Name"]) : "";
+        const lastN = _childValue["Last Name"] !== undefined ? String(_childValue["Last Name"]) : "";
+        nameEl.textContent = `${firstN} ${lastN}`.trim() || "User";
+
+        const status = _childValue.status !== undefined ? String(_childValue.status) : "";
+        if (status === "online") {
+          userStatusEl.textContent = status;
+          userStatusEl.style.color = "#00c853";
+          statusDotsEl.src = "../ic_on.png";
+          statusDotsEl.onerror = () => { statusDotsEl.style.background = "#00c853"; };
+          statusDotsEl.classList.remove("hidden");
+          userStatusEl.classList.remove("hidden");
+          lastSeenEl.classList.add("hidden");
+        } else if (status === "offline") {
+          userStatusEl.textContent = status;
+          userStatusEl.style.color = "#ff0000";
+          statusDotsEl.src = "../ic_of.png";
+          statusDotsEl.onerror = () => { statusDotsEl.style.background = "#ff0000"; };
+          statusDotsEl.classList.remove("hidden");
+          userStatusEl.classList.remove("hidden");
+          lastSeenEl.classList.add("hidden");
+        } else if (status) {
+          userStatusEl.textContent = status;
+          userStatusEl.style.color = "#000000";
+          statusDotsEl.classList.add("hidden");
+          userStatusEl.classList.remove("hidden");
+          lastSeenEl.classList.add("hidden");
+        }
+
+        if (lastSeenTimer) clearTimeout(lastSeenTimer);
+        lastSeenTimer = setTimeout(() => {
+          userStatusEl.classList.add("hidden");
+          lastSeenEl.classList.remove("hidden");
+          lastSeenEl.textContent = _childValue.last_seen !== undefined ? String(_childValue.last_seen) : "";
+        }, 3000);
+
+        if (status === "typing...") {
+          userStatusEl.textContent = status;
+          userStatusEl.style.color = "#ffeb3b";
+          statusDotsEl.src = "../ic_on.png";
+          statusDotsEl.classList.remove("hidden");
+          userStatusEl.classList.remove("hidden");
+          lastSeenEl.classList.add("hidden");
+        }
+
+        const profVal = _childValue.Profile !== undefined ? String(_childValue.Profile).trim() : "";
+        if (!profVal || profVal.toLowerCase() === "null") {
+          dpsEl.src = DEFAULT_PROFILE;
+        } else {
+          dpsEl.src = profVal;
+        }
+
+        bdg = _childValue["Verified Badge"] !== undefined ? String(_childValue["Verified Badge"]) : "false";
+        applyBadgeToHeader();
+        saveThreadCache();
+      }
+
+      if (currentUid && keyStr === currentUid) {
+        pro = _childValue.Profile !== undefined ? String(_childValue.Profile) : "";
+        fn = _childValue["Frist Name"] !== undefined ? String(_childValue["Frist Name"]) : "";
+        ln = _childValue["Last Name"] !== undefined ? String(_childValue["Last Name"]) : "";
+        saveThreadCache();
+      }
+    }
+
+    function applyBadgeChild(_childKey, _childValue) {
+      if (_childKey === "V Badge" && _childValue && typeof _childValue === "object") {
+        bl = _childValue.blue !== undefined ? String(_childValue.blue) : "";
+        rd = _childValue.red !== undefined ? String(_childValue.red) : "";
+        gr = _childValue.green !== undefined ? String(_childValue.green) : "";
+        applyBadgeToHeader();
+        saveThreadCache();
+      }
+    }
+
+    // Typing status listener on message input
+    let typingTimeout = null;
+    let isTyping = false;
+
+    messageInput.addEventListener("input", () => {
+      if (!currentUid) return;
+      if (typingTimeout) clearTimeout(typingTimeout);
+      const trimmed = messageInput.value.trim();
+
+      if (trimmed.length > 0) {
+        if (!isTyping) {
+          isTyping = true;
+          update(ref(db, `ibasu customer app/${currentUid}`), { status: "typing..." }).catch(() => {});
+        }
+        typingTimeout = setTimeout(() => {
+          isTyping = false;
+          update(ref(db, `ibasu customer app/${currentUid}`), {
+            status: "online",
+            last_seen: formatLastSeenDate(new Date())
+          }).catch(() => {});
+        }, 1500);
+      } else {
+        isTyping = false;
+        update(ref(db, `ibasu customer app/${currentUid}`), {
+          status: "online",
+          last_seen: formatLastSeenDate(new Date())
+        }).catch(() => {});
+      }
+    });
+
+    // Send message handler
+    async function sendChatMessage() {
+      if (!currentUid) return;
+      const textVal = messageInput.value.trim();
+      if (!textVal) return;
+
+      const now = new Date();
+      const msgKey = push(mainRef).key;
+      if (!msgKey) return;
+
+      const resolvedUser = paramUserId === currentUid ? (paramId || chatUserId) : (chatUserId || paramUserId);
+      const inboxTargetKey = paramKey || (currentUid && resolvedUser ? `${currentUid}_${resolvedUser}` : "");
+
+      const mapPayload = {
+        "Frist Name": fn,
+        "Last Name": ln,
+        "Profile": pro,
+        read: "false",
+        seen: "false",
+        time: formatShortTime(now),
+        timestamp: serverTimestamp(),
+        sms: messageInput.value,
+        user: resolvedUser,
+        id: currentUid,
+        key: msgKey
+      };
+
+      await update(ref(db, `messege/${msgKey}`), mapPayload).catch(() => {});
+
+      if (inboxTargetKey) {
+        const inboxPayload = {
+          ...mapPayload,
+          keydata: inboxTargetKey
+        };
+        await update(ref(db, `chat_messege/${inboxTargetKey}`), inboxPayload).catch(() => {});
+      }
+
+      upsertMessageItem({
+        ...mapPayload,
+        timestamp: Date.now()
+      });
+      messageInput.value = "";
+    }
+
+    sendBtn.addEventListener("click", sendChatMessage);
+    messageInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendChatMessage();
+      }
+    });
+
+    backEl.addEventListener("click", () => {
+      window.history.back();
+    });
+
+    function startChatListeners() {
+      if (listenersStarted) return;
+      listenersStarted = true;
+
+      onChildAdded(usersRef, (snap) => applyUserChild(snap.key, snap.val()));
+      onChildChanged(usersRef, (snap) => applyUserChild(snap.key, snap.val()));
+
+      onChildAdded(badgeRef, (snap) => applyBadgeChild(snap.key, snap.val()));
+      onChildChanged(badgeRef, (snap) => applyBadgeChild(snap.key, snap.val()));
+
+      onChildAdded(mainRef, (snap) => {
+        const v = snap.val();
+        if (v && typeof v === "object") upsertMessageItem(v);
+      });
+      onChildChanged(mainRef, (snap) => {
+        const v = snap.val();
+        if (v && typeof v === "object") upsertMessageItem(v);
+      });
+    }
+
+    if (isLoggedOutFlag() || !getLastKnownUid()) {
+      goSplashPage();
+    } else {
+      currentUid = getLastKnownUid();
+      chatUserId = resolvePeerId(currentUid);
+      loadThreadCache();
+      startChatListeners();
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (user && user.uid) {
+        currentUid = String(user.uid).trim();
+        setLastKnownUid(currentUid);
+        chatUserId = resolvePeerId(currentUid);
+        loadThreadCache();
+        startChatListeners();
+        renderMessages();
+      } else {
+        if (isLoggedOutFlag() || !getLastKnownUid()) {
+          currentUid = "";
+          goSplashPage();
+          return;
+        }
+        currentUid = getLastKnownUid();
+        chatUserId = resolvePeerId(currentUid);
+        loadThreadCache();
+        startChatListeners();
+        renderMessages();
+      }
+    });
+  </script>
+</body>
+</html>
