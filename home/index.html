@@ -87,38 +87,6 @@
       }
     }
 
-    /* GUEST / NOT LOGGED IN TOP BAR */
-    .guest-login-bar {
-      display: none;
-      background: linear-gradient(90deg, #1d4ed8, #2563eb);
-      color: #ffffff;
-      padding: 10px 12px;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      border-bottom: 1px solid #1e40af;
-    }
-    .guest-login-bar.show {
-      display: flex;
-    }
-    .guest-login-text {
-      font-size: 12.5px;
-      font-weight: 700;
-      line-height: 1.35;
-    }
-    .guest-login-btn {
-      padding: 7px 12px;
-      border-radius: 999px;
-      border: none;
-      background: #facc15;
-      color: #0f172a;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
     .suspend-banner {
       display: none;
       background: #7f1d1d;
@@ -1006,16 +974,6 @@
 
   <!-- KAJMAF838 HOME SHELL -->
   <div id="home-shell" class="app-shell">
-    <!-- লগইন না থাকলে / লগ আউট করা থাকলে উপরের লগইন/রেজিস্ট্রেশন ব্যানার -->
-    <div id="guest-login-bar" class="guest-login-bar">
-      <div class="guest-login-text">
-        আপনার অ্যাকাউন্ট লগইন করা নেই! কিনতে, চ্যাট করতে বা ওয়ালেট ব্যবহার করতে লগইন/রেজিস্ট্রেশন করুন।
-      </div>
-      <button id="guest-login-btn" type="button" class="guest-login-btn">
-        লগইন / রেজিস্টার
-      </button>
-    </div>
-
     <div id="suspend-banner" class="suspend-banner">
       🚫 আপনার অ্যাকাউন্টটি সাসপেন্ড করা হয়েছে। সব কার্যক্রম সাময়িকভাবে বন্ধ রাখা হয়েছে।
     </div>
@@ -1031,7 +989,7 @@
     <!-- Top Search Header -->
     <div class="top-search-bar">
       <input id="search-input" type="text" class="search-box" placeholder="অনুসন্ধান করুন" enterkeyhint="search" />
-      <button id="top-chat-btn" type="button" class="chat-header-btn" title="মেসেঞ্জার / চ্যাটলিস্ট">
+      <button id="top-chat-btn" type="button" class="chat-header-btn" title="চ্যাট লিস্ট">
         <span>💬</span>
         <span>চ্যাট</span>
       </button>
@@ -1381,6 +1339,7 @@
     let numValue = "";
     let Device_Id = "";
     let isDeviceMismatchLogoutInProgress = false;
+    let isSplashRedirecting = false;
     let isManuallyHidden = false;
     let wasSliderVisibleBeforeSearch = true;
     let postion = 0;
@@ -1469,6 +1428,13 @@
       return "";
     }
 
+    function goSplashPage() {
+      if (isSplashRedirecting) return;
+      isSplashRedirecting = true;
+      const splashUrl = new URL("../splash", window.location.href).href;
+      window.location.replace(splashUrl);
+    }
+
     async function enforceDeviceIdMatchOrLogout(childKey, childValue) {
       if (!childValue || typeof childValue !== "object") return false;
       const authCurrentUser = auth.currentUser || currentUser;
@@ -1492,7 +1458,7 @@
         try {
           await signOut(auth);
         } catch (_) {}
-        goLoginPage();
+        goSplashPage();
         return true;
       }
 
@@ -1727,31 +1693,11 @@
       chatLock: "true"
     };
 
-    const guestLoginBar = document.getElementById("guest-login-bar");
-    const guestLoginBtn = document.getElementById("guest-login-btn");
-
     function hasActiveLoginSession() {
       if (currentUser && currentUser.uid) return true;
       if (auth.currentUser && auth.currentUser.uid) return true;
       if (!isLoggedOutFlag() && getLastKnownUid()) return true;
       return false;
-    }
-
-    function syncGuestLoginUi() {
-      if (myProfile.isSuspended) {
-        guestLoginBar.classList.remove("show");
-        return;
-      }
-      if (!hasActiveLoginSession()) {
-        guestLoginBar.classList.add("show");
-      } else {
-        guestLoginBar.classList.remove("show");
-      }
-    }
-
-    function goLoginPage() {
-      const loginUrl = new URL("../login", window.location.href).href;
-      window.location.href = loginUrl;
     }
 
     function requireLoginOrPrompt(actionName = "এই কাজটি") {
@@ -1761,16 +1707,11 @@
         return false;
       }
       if (!hasActiveLoginSession()) {
-        syncGuestLoginUi();
-        showToast(`আগে অ্যাকাউন্ট লগইন করুন (${actionName} করতে লগইন/রেজিস্ট্রেশন প্রয়োজন)।`, "error");
+        goSplashPage();
         return false;
       }
       return true;
     }
-
-    guestLoginBtn.addEventListener("click", () => {
-      goLoginPage();
-    });
 
     function goPage(folderOrPath, queryObj = null) {
       if (myProfile.isSuspended) {
@@ -1779,8 +1720,7 @@
         return;
       }
       if (!hasActiveLoginSession()) {
-        syncGuestLoginUi();
-        showToast("আগে অ্যাকাউন্ট লগইন করুন", "error");
+        goSplashPage();
         return;
       }
       const targetUrl = new URL(folderOrPath, window.location.href);
@@ -2023,6 +1963,11 @@
     const postsFeed = document.getElementById("posts-feed");
     const emptyFeed = document.getElementById("empty-feed");
 
+    // লগইন না থাকলে সরাসরি স্প্ল্যাশ পেজে পাঠিয়ে দেওয়া হবে
+    if (isLoggedOutFlag() || !getLastKnownUid()) {
+      goSplashPage();
+    }
+
     function hasTruthyFlag(snap) {
       if (!snap || !snap.exists()) return false;
       const val = snap.val();
@@ -2087,7 +2032,6 @@
     function openSuspendLockModal() {
       myProfile.isSuspended = true;
       suspendBanner.style.display = "block";
-      guestLoginBar.classList.remove("show");
       suspendLockModal.classList.add("open");
       setCreatorNavState(false);
       document.getElementById("upload-modal")?.classList.remove("open");
@@ -2105,7 +2049,6 @@
       } else {
         suspendBanner.style.display = "none";
         suspendLockModal.classList.remove("open");
-        syncGuestLoginUi();
       }
     }
 
@@ -2150,7 +2093,7 @@
       setCreatorNavState(false);
       suspendBanner.style.display = "none";
       suspendLockModal.classList.remove("open");
-      goLoginPage();
+      goSplashPage();
     });
 
     (function hydrateFromCache() {
@@ -2166,7 +2109,6 @@
       } else {
         hydrateLocalLikesForUid("guest");
       }
-      syncGuestLoginUi();
 
       const cached = getHomeCache();
       if (cached.users && typeof cached.users === "object") {
@@ -2311,8 +2253,9 @@
       }
     });
 
+    // উপরের ডান কোণায় রিফ্রেশের আগের বাটন: শুধু চ্যাট লিস্ট ওপেন করবে, কোনো মেসেজ পাঠাবে না
     topChatBtn.addEventListener("click", () => {
-      if (!requireLoginOrPrompt("চ্যাট করতে")) return;
+      if (!requireLoginOrPrompt("চ্যাট লিস্ট দেখতে")) return;
       goPage("../chatlist");
     });
 
@@ -2731,7 +2674,6 @@
         setLoggedOutFlag(false);
         setLastKnownUid(user.uid);
         hydrateLocalLikesForUid(user.uid);
-        syncGuestLoginUi();
 
         if (getCachedSuspended(user.uid)) {
           applySuspensionEnforcement(true);
@@ -2758,14 +2700,16 @@
           setLastKnownUid("");
           setCreatorNavState(false);
           applySuspensionEnforcement(false);
-        } else {
-          const fallbackUid = getLastKnownUid();
-          if (fallbackUid) {
-            attachUserProfileRealtimeListener(fallbackUid);
-            await loadMyProfile(fallbackUid);
-          }
+          goSplashPage();
+          return;
         }
-        syncGuestLoginUi();
+        const fallbackUid = getLastKnownUid();
+        if (!fallbackUid) {
+          goSplashPage();
+          return;
+        }
+        attachUserProfileRealtimeListener(fallbackUid);
+        await loadMyProfile(fallbackUid);
       }
 
       const activeUid = getActiveOwnerUid();
@@ -3619,6 +3563,7 @@
         openBuyModal(p, finalAmount, sellerName);
       });
 
+      // প্রোডাক্ট কার্ডের চ্যাট/কল বাটন: চ্যাট হলে প্রথম মেসেজ পাঠিয়ে ../chat (chat/index.html)-এ যাবে
       card.querySelector(".btn-support")?.addEventListener("click", async () => {
         if (!requireLoginOrPrompt("চ্যাট বা কল করতে")) return;
         const actUid = getActiveOwnerUid();
@@ -3651,6 +3596,7 @@
           const mainKey = push(ref(db, "messege")).key || "";
           const targetName = (Nkm[sellerUid] && String(Nkm[sellerUid]).trim()) || sellerName || "";
           const timeNowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          const initialMsgText = `হাই, ${targetName} আমি আপনার গেম আইডি সম্পর্কে জানতে চাচ্ছি।`;
 
           const msgPayload = {
             "Frist Name": fn || "",
@@ -3661,7 +3607,7 @@
             user: sellerUid,
             time: timeNowStr,
             timestamp: serverTimestamp(),
-            sms: `হাই, ${targetName} আমি আপনার গেম আইডি সম্পর্কে জানতে চাচ্ছি।`,
+            sms: initialMsgText,
             id: actUid,
             key: mainKey,
             keydata: inboxKey,
@@ -3675,7 +3621,7 @@
             await update(ref(db, `chat_messege/${inboxKey}`), msgPayload).catch(() => {});
           }
 
-          goPage("../chatlist", {
+          goPage("../chat", {
             user_id: sellerUid,
             chatUserId: sellerUid,
             seller_uid: sellerUid,
@@ -3684,7 +3630,8 @@
             post_title: String(p.Nxuri_Id_Title || ""),
             chatPair: pairPrimary,
             id: actUid,
-            key: inboxKey
+            key: inboxKey,
+            msg_key: mainKey
           });
         }
       });
