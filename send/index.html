@@ -337,7 +337,7 @@
   <!-- Auth Gate Curtain -->
   <div id="auth-gate-curtain">
     <div class="gate-spinner"></div>
-    <div class="gate-text">নিরাপদ সেশন যাচাই করা হচ্ছে...</div>
+    <div class="gate-text">লগইন স্ট্যাটাস যাচাই করা হচ্ছে...</div>
   </div>
 
   <!-- Loading Overlay -->
@@ -457,9 +457,8 @@
     const LEGACY_UID_KEY = "active_auth_uid_v1";
     const LOGGED_OUT_FLAG_KEY = "user_logged_out_v1";
 
-    let authReadyOnce = false;
-    let verifiedUserObj = null;
-    let isAuthenticatedAndVerified = false;
+    let authInitialized = false;
+    let currentAuthedUser = null;
     let isRedirectingToSplash = false;
     let dbListenersAttached = false;
 
@@ -501,12 +500,11 @@
     let toastTimeoutId = null;
 
     function _Custom_Loading(show) {
-      if (!isAuthenticatedAndVerified && show) return;
+      if (!currentAuthedUser && show) return;
       loadingOverlay.style.display = show ? "flex" : "none";
     }
 
     function showCustomToast(message, duration = 2000, variant = "normal") {
-      if (!isAuthenticatedAndVerified) return;
       toastTextEl.textContent = String(message || "");
       toastCard.classList.remove("error", "success");
       if (variant === "error") toastCard.classList.add("error");
@@ -555,14 +553,6 @@
       return `${dd}-${mmm}-${yyyy}  ${hh}:${mm} ${ampm}`;
     }
 
-    function getStoredUid() {
-      try {
-        return String(localStorage.getItem(LAST_UID_KEY) || localStorage.getItem(LEGACY_UID_KEY) || "").trim();
-      } catch (_) {
-        return "";
-      }
-    }
-
     function setStoredUid(uid) {
       try {
         const clean = String(uid || "").trim();
@@ -574,19 +564,10 @@
       } catch (_) {}
     }
 
-    function isLoggedOutFlagSet() {
-      try {
-        return localStorage.getItem(LOGGED_OUT_FLAG_KEY) === "1";
-      } catch (_) {
-        return false;
-      }
-    }
-
-    async function forceLogoutAndRedirectSplash() {
+    async function autoLogoutToSplash() {
       if (isRedirectingToSplash) return;
       isRedirectingToSplash = true;
-      isAuthenticatedAndVerified = false;
-      verifiedUserObj = null;
+      currentAuthedUser = null;
       isMoneySendProcessing[0] = false;
       _Custom_Loading(false);
 
@@ -609,40 +590,33 @@
       window.location.replace(targetUrl);
     }
 
-    function waitForAuthStateOnce() {
+    function waitForAuthUser() {
       return new Promise((resolve) => {
-        if (authReadyOnce) {
-          resolve(auth.currentUser || verifiedUserObj || null);
+        if (auth.currentUser && auth.currentUser.uid) {
+          resolve(auth.currentUser);
+          return;
+        }
+        if (currentAuthedUser && currentAuthedUser.uid) {
+          resolve(currentAuthedUser);
           return;
         }
         const unsub = onAuthStateChanged(auth, (u) => {
-          authReadyOnce = true;
           unsub();
           resolve(u || null);
         });
       });
     }
 
-    async function resolveActiveUser() {
+    async function ensureLoggedInOrLogout() {
       if (isRedirectingToSplash) return null;
-      if (isLoggedOutFlagSet()) {
-        await forceLogoutAndRedirectSplash();
+      const user = await waitForAuthUser();
+      if (!user || !user.uid) {
+        await autoLogoutToSplash();
         return null;
       }
-
-      let activeU = auth.currentUser || verifiedUserObj;
-      if (!activeU) {
-        activeU = await waitForAuthStateOnce();
-      }
-
-      if (!activeU || !activeU.uid) {
-        await forceLogoutAndRedirectSplash();
-        return null;
-      }
-
-      verifiedUserObj = activeU;
-      setStoredUid(activeU.uid);
-      return activeU;
+      currentAuthedUser = user;
+      setStoredUid(user.uid);
+      return user;
     }
 
     function initLottie(loopCount = 0) {
@@ -696,10 +670,10 @@
     }
 
     function handleUserChildData(_childKey, _childValue) {
-      if (!isAuthenticatedAndVerified || isRedirectingToSplash) return;
+      if (!currentAuthedUser || isRedirectingToSplash) return;
       if (!_childKey || !_childValue || typeof _childValue !== "object") return;
 
-      const currentAuthUid = (auth.currentUser || verifiedUserObj)?.uid || "";
+      const myUid = currentAuthedUser.uid;
 
       if (intentUid && _childKey === intentUid) {
         setBln = _childValue["Balance"] != null ? String(_childValue["Balance"]) : "0";
@@ -710,7 +684,7 @@
         set_nam = `${firstName} ${lastName}`.trim();
       }
 
-      if (currentAuthUid && _childKey === currentAuthUid) {
+      if (myUid && _childKey === myUid) {
         const firstName = _childValue["Frist Name"] != null ? String(_childValue["Frist Name"]) : "";
         const lastName = _childValue["Last Name"] != null ? String(_childValue["Last Name"]) : "";
         nm = `${firstName} ${lastName}`.trim();
@@ -718,11 +692,11 @@
     }
 
     function attachFirebaseListeners() {
-      if (dbListenersAttached || !isAuthenticatedAndVerified) return;
+      if (dbListenersAttached || !currentAuthedUser) return;
       dbListenersAttached = true;
 
       const usersRef = ref(db, "ibasu customer app");
-      const myUid = (auth.currentUser || verifiedUserObj)?.uid || "";
+      const myUid = currentAuthedUser.uid;
 
       if (intentUid) {
         get(ref(db, `ibasu customer app/${intentUid}`))
@@ -741,13 +715,13 @@
       }
 
       onChildAdded(query(usersRef, limitToLast(200)), (snapshot) => {
-        if (!isAuthenticatedAndVerified || isRedirectingToSplash) return;
+        if (!currentAuthedUser || isRedirectingToSplash) return;
         handleUserChildData(snapshot.key, snapshot.val());
       });
     }
 
     async function executeMoneySendTransaction() {
-      const activeUser = await resolveActiveUser();
+      const activeUser = await ensureLoggedInOrLogout();
       if (!activeUser) return;
 
       if (isMoneySendProcessing[0]) return;
@@ -786,7 +760,7 @@
         const connSnap = await get(ref(db, ".info/connected"));
         const isConnectedToFirebase = connSnap && connSnap.val() === true;
 
-        const stillUser = await resolveActiveUser();
+        const stillUser = await ensureLoggedInOrLogout();
         if (!stillUser) return;
 
         if (!navigator.onLine || !isConnectedToFirebase) {
@@ -913,7 +887,7 @@
     }
 
     async function onLoginSuccessButtonClick() {
-      const activeUser = await resolveActiveUser();
+      const activeUser = await ensureLoggedInOrLogout();
       if (!activeUser) return;
 
       if (isMoneySendProcessing[0]) return;
@@ -932,7 +906,7 @@
           const connSnap = await get(ref(db, ".info/connected"));
           const isConnected = connSnap && connSnap.val() === true;
 
-          const stillUser = await resolveActiveUser();
+          const stillUser = await ensureLoggedInOrLogout();
           if (!stillUser) return;
 
           if (!navigator.onLine || !isConnected) {
@@ -958,7 +932,7 @@
     }
 
     async function handleBackButtonClick() {
-      const activeUser = await resolveActiveUser();
+      const activeUser = await ensureLoggedInOrLogout();
       if (!activeUser) return;
 
       if (window.history.length > 1) {
@@ -985,30 +959,20 @@
     });
 
     onAuthStateChanged(auth, async (user) => {
-      authReadyOnce = true;
-
-      if (isLoggedOutFlagSet()) {
-        await forceLogoutAndRedirectSplash();
-        return;
-      }
-
       if (user && user.uid) {
-        verifiedUserObj = user;
+        authInitialized = true;
+        currentAuthedUser = user;
         setStoredUid(user.uid);
-        isAuthenticatedAndVerified = true;
         authCurtain.style.display = "none";
         applyOnCreateInitialState();
         attachFirebaseListeners();
-      } else if (!getStoredUid()) {
-        await forceLogoutAndRedirectSplash();
+      } else {
+        if (!authInitialized) {
+          authInitialized = true;
+        }
+        await autoLogoutToSplash();
       }
     });
-
-    (async () => {
-      if (isLoggedOutFlagSet() || !getStoredUid()) {
-        await forceLogoutAndRedirectSplash();
-      }
-    })();
   </script>
 </body>
 </html>
