@@ -790,7 +790,6 @@
       display: block;
       transition: transform 0.14s ease, filter 0.14s ease;
     }
-    /* Click shadow & color overlay across the full tile without exposing raw white edges */
     .pm-method-tile::after {
       content: "";
       position: absolute;
@@ -902,7 +901,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: rgba(0, 0, 0, 0.18);
+      background: rgba(15, 23, 42, 0.28);
       border-radius: 10px;
       padding: 8px 10px;
       margin: 6px 0 10px;
@@ -917,11 +916,17 @@
       background: #880e4f;
       cursor: pointer;
       white-space: nowrap;
+      min-width: 68px;
+      text-align: center;
     }
     .am-copy-btn:active {
       background: #f59e0b;
       color: #0f172a;
       box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.3), 0 0 0 3px rgba(251, 191, 36, 0.35);
+    }
+    .am-copy-btn.copied {
+      background: #059669 !important;
+      color: #ffffff !important;
     }
     .am-white-input {
       width: 100%;
@@ -985,6 +990,40 @@
       background: #f8fafc;
       border: 1.5px solid #e2e8f0;
       margin-top: 8px;
+    }
+
+    /* UPAY YELLOW CONTRAST FIX */
+    .am-gateway-box.upay-theme {
+      background: #fdd835;
+      color: #0f172a;
+    }
+    .am-gateway-box.upay-theme .am-step-line {
+      color: #0f172a;
+      border-bottom-color: rgba(15, 23, 42, 0.16);
+    }
+    .am-gateway-box.upay-theme .am-number-row {
+      background: #0f172a;
+      border: 1.5px solid #fef08a;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.18);
+    }
+    .am-gateway-box.upay-theme #am-man-recv-number {
+      color: #fef08a !important;
+      letter-spacing: 0.4px;
+    }
+    .am-gateway-box.upay-theme #am-man-amount-tv {
+      color: #0f172a !important;
+      background: rgba(255, 255, 255, 0.65);
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+    .am-gateway-box.upay-theme .am-step-line strong {
+      color: #0f172a !important;
+    }
+    .am-gateway-box.upay-theme .am-white-input {
+      border: 1.5px solid #0f172a;
+    }
+    .am-gateway-box.upay-theme .am-cancel-btn {
+      border: 1.5px solid #0f172a;
     }
 
     /* BOTTOM SHEET / POPUP CARDS (XML MATCH) */
@@ -1670,7 +1709,6 @@
       return true;
     }
 
-    // Resolve images from ./assets/<file> or wallet/assets/<file> with fallback to label/emoji
     function resolveAssetUrl(fileName) {
       const clean = String(fileName || "").trim().replace(/^\/+/, "");
       const inWalletPath = window.location.pathname.includes("/wallet");
@@ -1923,7 +1961,6 @@
       u: "01XXXXXXXX"
     };
 
-    // support_id/help -> WhatsApp & Support
     let help = "";
     let call = "";
 
@@ -1952,6 +1989,8 @@
     let walletSlideIndex = 0;
     let walletSlideTimer = null;
     let walletListenersStarted = false;
+
+    const copyResetTimers = new WeakMap();
 
     function parseBool(v) {
       if (typeof v === "boolean") return v;
@@ -2242,6 +2281,20 @@
     let isInstantConfirmBusy = false;
     let isManualVerifyBusy = false;
 
+    function resetCopyButtonsState() {
+      ["am-inst-copy-btn", "am-man-copy-btn"].forEach((id) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        const oldTimer = copyResetTimers.get(btn);
+        if (oldTimer) {
+          clearTimeout(oldTimer);
+          copyResetTimers.delete(btn);
+        }
+        btn.textContent = "Copy";
+        btn.classList.remove("copied");
+      });
+    }
+
     function resetAddMoneyBusyStates() {
       isNextStepBusy = false;
       isInstantConfirmBusy = false;
@@ -2311,6 +2364,7 @@
       clearAddMoneyTimers();
       clearAddMoneyErrors();
       resetAddMoneyBusyStates();
+      resetCopyButtonsState();
       refreshMinDepositText();
       selectedAddMoneyMethod = "";
       document.querySelectorAll(".pm-method-tile").forEach((c) => c.classList.remove("selected"));
@@ -2325,6 +2379,7 @@
 
     function closeAddMoneyModal() {
       clearAddMoneyTimers();
+      resetCopyButtonsState();
       addMoneyModalEl?.classList.add("hidden");
       resetAddMoneyBusyStates();
     }
@@ -2532,7 +2587,6 @@
       }
     });
 
-    // Build valid WhatsApp URL from support_id/help string
     function buildWhatsAppLaunchUrl(rawHelp) {
       const val = String(rawHelp || "").trim();
       if (!val) return "";
@@ -2546,7 +2600,6 @@
       return `https://wa.me/${encodeURIComponent(val)}`;
     }
 
-    // L_sup (support_id/help -> WhatsApp ACTION_VIEW & Support ACTION_DIAL) & L_qst Bottom Sheets
     const supportSheetModal = document.getElementById("support-sheet-modal");
     const noticeSheetModal = document.getElementById("notice-sheet-modal");
 
@@ -2611,37 +2664,47 @@
       const amtTvEl = document.getElementById("am-man-amount-tv");
       const copyBtn = document.getElementById("am-man-copy-btn");
 
+      resetCopyButtonsState();
       document.getElementById("am-man-form-box")?.classList.remove("hidden");
       document.getElementById("am-man-result-box")?.classList.add("hidden");
 
       if (amtTvEl) amtTvEl.textContent = `${currentAddMoneyAmountRaw} টাকা`;
       if (recvNumEl) recvNumEl.textContent = manualNumbers[typeCode] || "01XXXXXXXX";
 
+      if (boxEl) {
+        boxEl.classList.remove("upay-theme");
+        boxEl.style.color = "#ffffff";
+      }
+
       if (typeCode === "b") {
-        if (boxEl) { boxEl.style.background = "#cf2772"; boxEl.style.color = "#ffffff"; }
+        if (boxEl) boxEl.style.background = "#cf2772";
         if (badgeEl) badgeEl.textContent = "bKash Manual";
         if (copyBtn) copyBtn.style.background = "#880e4f";
         if (ussdLine) ussdLine.textContent = "● *247# ডায়াল করে আপনার BKASH মোবাইল মেনুতে যান অথবা BKASH অ্যাপে যান।";
         if (pinLine) pinLine.textContent = "● নিশ্চিত করতে এখন আপনার BKASH মোবাইল মেনু পিন লিখুন।";
         if (smsLine) smsLine.textContent = "● সবকিছু ঠিক থাকলে, আপনি BKASH থেকে একটি নিশ্চিতকরণ বার্তা পাবেন।";
       } else if (typeCode === "n") {
-        if (boxEl) { boxEl.style.background = "#c90008"; boxEl.style.color = "#ffffff"; }
+        if (boxEl) boxEl.style.background = "#c90008";
         if (badgeEl) badgeEl.textContent = "Nagad Manual";
         if (copyBtn) copyBtn.style.background = "#970007";
         if (ussdLine) ussdLine.textContent = "● *167# ডায়াল করে আপনার NAGAD মোবাইল মেনুতে যান অথবা NAGAD অ্যাপে যান।";
         if (pinLine) pinLine.textContent = "● নিশ্চিত করতে এখন আপনার NAGAD মোবাইল মেনু পিন লিখুন।";
         if (smsLine) smsLine.textContent = "● সবকিছু ঠিক থাকলে, আপনি NAGAD থেকে একটি নিশ্চিতকরণ বার্তা পাবেন।";
       } else if (typeCode === "r") {
-        if (boxEl) { boxEl.style.background = "#89288f"; boxEl.style.color = "#ffffff"; }
+        if (boxEl) boxEl.style.background = "#89288f";
         if (badgeEl) badgeEl.textContent = "Rocket Manual";
         if (copyBtn) copyBtn.style.background = "#671f6b";
         if (ussdLine) ussdLine.textContent = "● *322# ডায়াল করে আপনার ROCKET মোবাইল মেনুতে যান অথবা ROCKET অ্যাপে যান।";
         if (pinLine) pinLine.textContent = "● নিশ্চিত করতে এখন আপনার ROCKET মোবাইল মেনু পিন লিখুন।";
         if (smsLine) smsLine.textContent = "● সবকিছু ঠিক থাকলে, আপনি ROCKET থেকে একটি নিশ্চিতকরণ বার্তা পাবেন।";
       } else if (typeCode === "u") {
-        if (boxEl) { boxEl.style.background = "#fdd835"; boxEl.style.color = "#0f172a"; }
+        if (boxEl) {
+          boxEl.style.background = "#fdd835";
+          boxEl.style.color = "#0f172a";
+          boxEl.classList.add("upay-theme");
+        }
         if (badgeEl) badgeEl.textContent = "Upay Manual";
-        if (copyBtn) copyBtn.style.background = "#fbc02d";
+        if (copyBtn) copyBtn.style.background = "#0f172a";
         if (ussdLine) ussdLine.textContent = "● *168# ডায়াল করে আপনার UPAY মোবাইল মেনুতে যান অথবা UPAY অ্যাপে যান।";
         if (pinLine) pinLine.textContent = "● নিশ্চিত করতে এখন আপনার UPAY মোবাইল মেনু পিন লিখুন।";
         if (smsLine) smsLine.textContent = "● সবকিছু ঠিক থাকলে, আপনি UPAY থেকে একটি নিশ্চিতকরণ বার্তা পাবেন।";
@@ -2661,6 +2724,7 @@
       }
 
       if (selectedAddMoneyMethod === "Auto") {
+        resetCopyButtonsState();
         document.getElementById("am-inst-form-box")?.classList.remove("hidden");
         document.getElementById("am-inst-result-box")?.classList.add("hidden");
         const instNumEl = document.getElementById("am-inst-number");
@@ -2686,19 +2750,21 @@
     document.getElementById("am-inst-back-btn")?.addEventListener("click", () => {
       if (!isInstantConfirmBusy) {
         clearAddMoneyTimers();
+        resetCopyButtonsState();
         showAddMoneyStep("method");
       }
     });
     document.getElementById("am-man-back-btn")?.addEventListener("click", () => {
       if (!isManualVerifyBusy) {
         clearAddMoneyTimers();
+        resetCopyButtonsState();
         showAddMoneyStep("method");
       }
     });
 
-    async function copyTextToClipboard(txt, label = "নাম্বার কপি করা হয়েছে") {
+    async function copyNumberAndMarkCopied(txt, btnEl) {
       const val = String(txt || "").trim();
-      if (!val) return;
+      if (!val || !btnEl) return;
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(val);
@@ -2710,17 +2776,29 @@
           document.execCommand("copy");
           document.body.removeChild(ta);
         }
-        showToast(`${label}: ${val}`, "success");
-      } catch (_) {
-        showToast(`নাম্বার: ${val}`, "success");
-      }
+      } catch (_) {}
+
+      const prevTimer = copyResetTimers.get(btnEl);
+      if (prevTimer) clearTimeout(prevTimer);
+
+      btnEl.textContent = "কপিড";
+      btnEl.classList.add("copied");
+
+      const t = setTimeout(() => {
+        btnEl.textContent = "Copy";
+        btnEl.classList.remove("copied");
+        copyResetTimers.delete(btnEl);
+      }, 2000);
+      copyResetTimers.set(btnEl, t);
     }
 
-    document.getElementById("am-inst-copy-btn")?.addEventListener("click", () => {
-      copyTextToClipboard(document.getElementById("am-inst-number")?.textContent || autoPayNumber, "অটো পেমেন্ট নাম্বার কপি হয়েছে");
+    document.getElementById("am-inst-copy-btn")?.addEventListener("click", (e) => {
+      const numVal = document.getElementById("am-inst-number")?.textContent || autoPayNumber;
+      copyNumberAndMarkCopied(numVal, e.currentTarget);
     });
-    document.getElementById("am-man-copy-btn")?.addEventListener("click", () => {
-      copyTextToClipboard(document.getElementById("am-man-recv-number")?.textContent || "", "প্রাপক নাম্বার কপি হয়েছে");
+    document.getElementById("am-man-copy-btn")?.addEventListener("click", (e) => {
+      const numVal = document.getElementById("am-man-recv-number")?.textContent || "";
+      copyNumberAndMarkCopied(numVal, e.currentTarget);
     });
 
     function startAddMoneyCountdown(targetBoxId, targetTextId, prefixText, colorHex) {
@@ -2760,7 +2838,7 @@
       startAddMoneyCountdown("am-man-result-box", "am-man-result-text", "পেমেন্ট বাতিল করেছেন", "#d50000");
     });
 
-    // Instant AddMoney Confirm ("কনফার্ম")
+    // Instant AddMoney Confirm ("কনফার্ম") — no programmatic input focus / keyboard trigger
     document.getElementById("am-inst-confirm-btn")?.addEventListener("click", async () => {
       if (!verifySessionOrLogout("ইনস্ট্যান্ট অ্যাডমানি")) return;
       if (isInstantConfirmBusy) return;
@@ -2784,7 +2862,6 @@
 
       if (!inputTrx) {
         showToast("TRXID লিখুন", "error");
-        trxInputEl?.focus();
         return;
       }
 
@@ -2910,7 +2987,7 @@
       }
     });
 
-    // Manual AddMoney Verify ("ভেরিফাই")
+    // Manual AddMoney Verify ("ভেরিফাই") — no programmatic input focus / keyboard trigger
     document.getElementById("am-man-verify-btn")?.addEventListener("click", async () => {
       if (!verifySessionOrLogout("ম্যানুয়াল অ্যাডমানি")) return;
       if (isManualVerifyBusy) return;
@@ -2922,12 +2999,10 @@
 
       if (!payNumVal) {
         showToast("পেমেন্ট নাম্বার দিন", "error");
-        manNumInput?.focus();
         return;
       }
       if (!trxVal) {
         showToast("ট্রানজেকশন আইডি দিন", "error");
-        manTrxInput?.focus();
         return;
       }
       if (!hasActiveNetworkConnection()) {
@@ -3139,7 +3214,6 @@
           wAmountErr.textContent = "পরিমাণ লিখুন";
           wAmountErr.classList.remove("hidden");
         }
-        wAmountInput?.focus();
         return;
       }
 
@@ -3148,7 +3222,6 @@
           wNumberErr.textContent = "নাম্বার লিখুন";
           wNumberErr.classList.remove("hidden");
         }
-        wNumberInput?.focus();
         return;
       }
 
@@ -3157,7 +3230,6 @@
           wNumberErr.textContent = "নাম্বার ১১ ডিজিটের বেশি হতে পারবে না";
           wNumberErr.classList.remove("hidden");
         }
-        wNumberInput?.focus();
         return;
       }
 
