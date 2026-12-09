@@ -457,7 +457,6 @@
     const LEGACY_UID_KEY = "active_auth_uid_v1";
     const LOGGED_OUT_FLAG_KEY = "user_logged_out_v1";
 
-    let authInitialized = false;
     let currentAuthedUser = null;
     let isRedirectingToSplash = false;
     let dbListenersAttached = false;
@@ -650,7 +649,6 @@
     }
 
     function applyOnCreateInitialState() {
-      _Custom_Loading(true);
       initLottie(0);
       linear12.style.display = "none";
       lottieContainer.style.display = "none";
@@ -661,12 +659,7 @@
       textview1.textContent = "লগইন এবং পেমেন্ট শর্তাবলী";
       textview1.style.color = "#E91E63";
       document.getElementById("textview16").textContent = "পিছনে ফিরুন";
-
-      fetch("https://google.com/", { method: "GET", mode: "no-cors" })
-        .catch(() => {})
-        .finally(() => {
-          _Custom_Loading(false);
-        });
+      _Custom_Loading(false);
     }
 
     function handleUserChildData(_childKey, _childValue) {
@@ -720,17 +713,8 @@
       });
     }
 
-    async function executeMoneySendTransaction() {
-      const activeUser = await ensureLoggedInOrLogout();
-      if (!activeUser) return;
-
+    async function executeMoneySendTransaction(activeUser) {
       if (isMoneySendProcessing[0]) return;
-
-      if (!navigator.onLine) {
-        _Custom_Loading(false);
-        showCustomToast("নেটওয়ার্ক সমস্যা হয়েছে। নেট সংযোগ চালু করে আবার চেষ্টা করুন।", 2500, "error");
-        return;
-      }
 
       if (!intentKy || !intentUid) {
         _Custom_Loading(false);
@@ -757,21 +741,7 @@
       _Custom_Loading(true);
 
       try {
-        const connSnap = await get(ref(db, ".info/connected"));
-        const isConnectedToFirebase = connSnap && connSnap.val() === true;
-
-        const stillUser = await ensureLoggedInOrLogout();
-        if (!stillUser) return;
-
-        if (!navigator.onLine || !isConnectedToFirebase) {
-          isMoneySendProcessing[0] = false;
-          linear11.classList.remove("disabled");
-          _Custom_Loading(false);
-          showCustomToast("নেটওয়ার্ক সংযোগ বিচ্ছিন্ন! আবার চেষ্টা করুন।", 2000, "error");
-          return;
-        }
-
-        const currentBuyerAuthUid = stillUser.uid;
+        const currentBuyerAuthUid = activeUser.uid;
         const orderRef = ref(db, `Id_Buy_User_ibu/${intentKy}`);
 
         const orderTx = await runTransaction(orderRef, (orderData) => {
@@ -869,6 +839,7 @@
           hh = {};
         }
 
+        isMoneySendProcessing[0] = false;
         _Custom_Loading(false);
         linear12.style.display = "flex";
         linear11.style.display = "none";
@@ -892,43 +863,17 @@
 
       if (isMoneySendProcessing[0]) return;
 
-      if (checkbox1.checked) {
-        if (!navigator.onLine) {
-          showCustomToast("নেটওয়ার্ক সমস্যা হয়েছে।", 2000, "error");
-          return;
-        }
-
-        isMoneySendProcessing[0] = true;
-        linear11.classList.add("disabled");
-        _Custom_Loading(true);
-
-        try {
-          const connSnap = await get(ref(db, ".info/connected"));
-          const isConnected = connSnap && connSnap.val() === true;
-
-          const stillUser = await ensureLoggedInOrLogout();
-          if (!stillUser) return;
-
-          if (!navigator.onLine || !isConnected) {
-            isMoneySendProcessing[0] = false;
-            linear11.classList.remove("disabled");
-            _Custom_Loading(false);
-            showCustomToast("নেটওয়ার্ক সংযোগ বিচ্ছিন্ন! আবার চেষ্টা করুন।", 2000, "error");
-            return;
-          }
-
-          await fetch("https://google.com/", { method: "GET", mode: "no-cors" }).catch(() => {});
-          isMoneySendProcessing[0] = false;
-          await executeMoneySendTransaction();
-        } catch (_) {
-          isMoneySendProcessing[0] = false;
-          linear11.classList.remove("disabled");
-          _Custom_Loading(false);
-          showCustomToast("নেটওয়ার্ক সমস্যা হয়েছে।", 2000, "error");
-        }
-      } else {
+      if (!checkbox1.checked) {
         showCustomToast("সম্মতি দিন।", 2000, "normal");
+        return;
       }
+
+      if (navigator.onLine === false) {
+        showCustomToast("নেটওয়ার্ক সমস্যা হয়েছে।", 2000, "error");
+        return;
+      }
+
+      await executeMoneySendTransaction(activeUser);
     }
 
     async function handleBackButtonClick() {
@@ -960,16 +905,12 @@
 
     onAuthStateChanged(auth, async (user) => {
       if (user && user.uid) {
-        authInitialized = true;
         currentAuthedUser = user;
         setStoredUid(user.uid);
         authCurtain.style.display = "none";
         applyOnCreateInitialState();
         attachFirebaseListeners();
       } else {
-        if (!authInitialized) {
-          authInitialized = true;
-        }
         await autoLogoutToSplash();
       }
     });
