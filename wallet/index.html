@@ -556,61 +556,200 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .am-support-row {
+
+    /* PAYMENT METHOD STEP (XML DESIGN MATCH) */
+    .pm-xml-shell {
+      background: #e0f7fa;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #b2ebf2;
+    }
+    .pm-top-bar {
+      margin: 10px 12px 0;
+      padding: 6px 8px;
+      background: #ffffff;
+      border-radius: 8px;
       display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .pm-top-icon-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .pm-top-icon-btn img {
+      width: 26px;
+      height: 26px;
+      object-fit: cover;
+    }
+    .pm-progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e0f7fa;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .pm-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #00acc1;
+      transition: width 0.25s ease;
+    }
+    .pm-body-scroll {
+      padding: 14px 12px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .pm-logo-circle {
+      width: 80px;
+      height: 80px;
+      border-radius: 999px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+      margin-top: 6px;
+    }
+    .pm-logo-circle img {
+      width: 80px;
+      height: 80px;
+      object-fit: cover;
+      display: block;
+    }
+    .pm-app-title {
+      margin-top: 6px;
+      padding: 4px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #3f51b5;
+      text-align: center;
+    }
+    .pm-action-row {
+      display: flex;
+      align-items: center;
       justify-content: center;
       gap: 10px;
-      margin: 10px 0 12px;
+      margin-top: 6px;
     }
-    .am-support-btn {
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      color: #0f172a;
-      border-radius: 12px;
-      padding: 7px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .am-method-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 8px;
-    }
-    .am-method-card {
-      border: 2px solid #e2e8f0;
+    .pm-small-card {
+      width: 35px;
+      height: 35px;
+      padding: 1px;
       background: #ffffff;
-      border-radius: 12px;
-      padding: 10px 8px;
-      text-align: center;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
-      transition: all 0.15s ease;
+    }
+    .pm-small-card img {
+      width: 25px;
+      height: 25px;
+      object-fit: contain;
+      display: block;
+    }
+    .pm-banner-bar {
+      width: 100%;
+      max-width: 320px;
+      margin-top: 10px;
+      padding: 8px;
+      background: #3f51b5;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      border-radius: 4px;
+    }
+    .pm-grid-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 150px));
+      justify-content: center;
+      gap: 12px 20px;
+      margin-top: 10px;
+    }
+    .pm-method-tile {
+      width: 150px;
+      height: 70px;
+      padding: 4px;
+      background: #ffffff;
+      border: 2px solid transparent;
+      border-radius: 6px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 66px;
+      cursor: pointer;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
     }
-    .am-method-card:hover {
-      border-color: #94a3b8;
-    }
-    .am-method-card.selected {
+    .pm-method-tile.selected {
       border-color: #d50000;
       background: #fff5f5;
-      box-shadow: 0 4px 10px rgba(213, 0, 0, 0.12);
     }
-    .am-method-title {
-      font-size: 13.5px;
+    .pm-method-tile img {
+      max-width: 100%;
+      max-height: 58px;
+      object-fit: contain;
+      display: block;
+    }
+    .pm-fallback-label {
+      font-size: 13px;
       font-weight: 800;
       color: #0f172a;
+      text-align: center;
+      line-height: 1.25;
     }
-    .am-method-sub {
-      font-size: 11px;
+    .pm-fallback-sub {
+      font-size: 10.5px;
       font-weight: 700;
       color: #64748b;
-      margin-top: 2px;
     }
+    .pm-status-strip {
+      width: 100%;
+      padding: 8px;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .pm-status-text {
+      padding: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #000000;
+    }
+    .pm-bottom-pay-bar {
+      width: 100%;
+      padding: 8px;
+      background: #0d47a1;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: none;
+    }
+    .pm-bottom-pay-text {
+      padding: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      color: #ffffff;
+    }
+
+    /* GATEWAY BOXES */
     .am-gateway-box {
       border-radius: 14px;
       padding: 14px;
@@ -707,7 +846,7 @@
       margin-top: 8px;
     }
 
-    /* SUPPORT SHEET POPUP */
+    /* BOTTOM SHEET / POPUP CARDS (XML MATCH) */
     .support-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -723,28 +862,46 @@
         align-items: center;
       }
     }
-    .support-sheet {
+    .bs-outer-sheet {
       width: 100%;
-      max-width: 420px;
-      background: #ffffff;
+      max-width: 440px;
+      background: #f5f5f5;
       border-radius: 20px;
       padding: 16px;
-      box-shadow: 0 18px 38px rgba(15, 23, 42, 0.3);
+      box-shadow: 0 18px 38px rgba(15, 23, 42, 0.35);
     }
-    .support-choice-btn {
-      width: 100%;
-      padding: 12px 14px;
-      margin-top: 8px;
+    .bs-card {
+      background: #ffffff;
       border-radius: 12px;
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      color: #0f172a;
-      font-size: 13.5px;
+      padding: 16px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+    .bs-title {
+      font-size: 22px;
       font-weight: 700;
-      cursor: pointer;
+      color: #212121;
+      text-align: center;
+      margin: 0 0 14px;
+    }
+    .bs-divider {
+      height: 1px;
+      background: #eeeeee;
+      margin-bottom: 14px;
+    }
+    .bs-row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      padding: 10px 4px;
+      cursor: pointer;
+      border-radius: 10px;
+    }
+    .bs-row:hover {
+      background: #f8fafc;
+    }
+    .bs-row-static {
+      display: flex;
+      align-items: flex-start;
+      padding: 10px 4px;
     }
 
     /* SUSPEND MODAL */
@@ -1001,10 +1158,11 @@
     </div>
   </div>
 
-  <!-- ADD MONEY POPUP MODAL (STEP 1: AMOUNT -> STEP 2: PAYMENT METHOD -> STEP 3: AUTO / MANUAL GATEWAY) -->
+  <!-- ADD MONEY POPUP MODAL -->
   <div id="addmoney-modal" class="withdraw-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="am-modal-title">
     <div class="withdraw-modal-card">
-      <div class="w-topbar">
+      <!-- Top bar: visible on Amount & Method steps, hidden on Auto & Manual payment steps -->
+      <div id="am-modal-topbar" class="w-topbar">
         <div id="am-modal-title" class="w-brand-badge">
           <span>💰</span>
           <span>GameID Bazaar — টাকা যোগ করুন</span>
@@ -1024,20 +1182,20 @@
           <div class="w-form-card">
             <label for="am-amount-input" class="w-label">টাকার পরিমাণ</label>
             <div class="w-input-wrap">
-              <input id="am-amount-input" type="number" inputmode="decimal" min="1" step="any" class="w-input" placeholder="টাকার পরিমাণ" />
+              <input id="am-amount-input" type="number" inputmode="decimal" enterkeyhint="next" min="1" step="any" class="w-input" placeholder="টাকার পরিমাণ" />
             </div>
             <div id="am-amount-error" class="w-field-error hidden"></div>
 
             <div class="w-label">প্রস্তাবিত ব্যালেন্স:</div>
             <div id="am-preset-chips" class="am-chip-grid">
-              <button type="button" class="am-chip-btn" data-amt="50">50 টাকা</button>
-              <button type="button" class="am-chip-btn" data-amt="100">100 টাকা</button>
-              <button type="button" class="am-chip-btn" data-amt="200">200 টাকা</button>
-              <button type="button" class="am-chip-btn" data-amt="300">300 টাকা</button>
-              <button type="button" class="am-chip-btn" data-amt="500">500 টাকা</button>
-              <button type="button" class="am-chip-btn" data-amt="1000">1000 টাকা</button>
-              <button type="button" class="am-chip-btn" data-amt="1500">1500 টাকা</button>
-              <button type="button" class="am-chip-btn" data-amt="2000">2000 টাকা</button>
+              <button type="button" tabindex="-1" class="am-chip-btn" data-amt="50">50 টাকা</button>
+              <button type="button" tabindex="-1" class="am-chip-btn" data-amt="100">100 টাকা</button>
+              <button type="button" tabindex="-1" class="am-chip-btn" data-amt="200">200 টাকা</button>
+              <button type="button" tabindex="-1" class="am-chip-btn" data-amt="300">300 টাকা</button>
+              <button type="button" tabindex="-1" class="am-chip-btn" data-amt="500">500 টাকা</button>
+              <button type="button" tabindex="-1" class="am-chip-btn" data-amt="1000">1000 টাকা</button>
+              <button type="button" tabindex="-1" class="am-chip-btn" data-amt="1500">1500 টাকা</button>
+              <button type="button" tabindex="-1" class="am-chip-btn" data-amt="2000">2000 টাকা</button>
             </div>
 
             <button id="am-next-btn" type="button" class="w-submit-btn">
@@ -1047,54 +1205,103 @@
           </div>
         </div>
 
-        <!-- STEP 2: PAYMENT METHOD SELECTION -->
+        <!-- STEP 2: PAYMENT METHOD SELECTION (MATCHING PAYMENTACTIVITY XML DESIGN) -->
         <div id="am-step-method" class="hidden">
           <div class="am-step-bar">
             <button id="am-back-to-amount-btn" type="button" class="am-back-step-btn">← পরিমাণ বদলান</button>
             <div id="am-selected-amt-badge" style="font-size:13px;font-weight:800;color:#304ffe;">পরিমাণ: 0 টাকা</div>
           </div>
 
-          <div class="w-hero-box" style="margin-bottom:10px;padding:12px;">
-            <div style="font-size:16px;font-weight:800;color:#3f51b5;">GameID Bazaar</div>
-            <div class="am-support-row">
-              <button id="am-sup-btn" type="button" class="am-support-btn">🎧 সাপোর্ট</button>
-              <button id="am-qst-btn" type="button" class="am-support-btn">❓ তথ্য</button>
-              <button id="am-fdk-btn" type="button" class="am-support-btn">📝 কমপ্লেইন</button>
-            </div>
-            <div style="font-size:12.5px;font-weight:800;color:#ffffff;background:#3f51b5;padding:6px 14px;border-radius:999px;">মোবাইল ব্যাংকিং</div>
-          </div>
-
-          <div class="w-form-card">
-            <div class="am-method-grid">
-              <button id="am-m-auto" type="button" class="am-method-card" data-method="Auto">
-                <span class="am-method-title">⚡ বিকাশ ইনস্ট্যান্ট</span>
-                <span class="am-method-sub">Instant bKash (Auto)</span>
+          <div id="linear1" class="pm-xml-shell">
+            <div id="linear11" class="pm-top-bar">
+              <button id="imageview9" type="button" class="pm-top-icon-btn" title="হোম">
+                <img data-asset="ic_ho.png" alt="Home" />
               </button>
-              <button id="am-m-bkash" type="button" class="am-method-card" data-method="bKash">
-                <span class="am-method-title">📱 bKash</span>
-                <span class="am-method-sub">বিকাশ ম্যানুয়াল</span>
-              </button>
-              <button id="am-m-nagad" type="button" class="am-method-card" data-method="Nagad">
-                <span class="am-method-title">🟠 Nagad</span>
-                <span class="am-method-sub">নগদ ম্যানুয়াল</span>
-              </button>
-              <button id="am-m-rocket" type="button" class="am-method-card" data-method="Rocket">
-                <span class="am-method-title">🟣 Rocket</span>
-                <span class="am-method-sub">রকেট ম্যানুয়াল</span>
-              </button>
-              <button id="am-m-upay" type="button" class="am-method-card" data-method="Upay" style="grid-column: span 2;">
-                <span class="am-method-title">🟡 Upay</span>
-                <span class="am-method-sub">উপায় ম্যানুয়াল</span>
+              <button id="imageview10" type="button" class="pm-top-icon-btn" title="বন্ধ করুন">
+                <img data-asset="ic_close_black.png" alt="Close" />
               </button>
             </div>
 
-            <button id="am-pay-btn" type="button" class="w-submit-btn" style="background:#0d47a1;">
-              <span id="am-pay-btn-text">পেমেন্ট করুন 0 টাকা</span>
+            <div class="pm-progress-track">
+              <div id="progressbar1" class="pm-progress-fill"></div>
+            </div>
+
+            <div id="vscroll1" class="pm-body-scroll">
+              <div id="linear2" style="width:100%;display:flex;flex-direction:column;align-items:center;">
+                <div id="body" style="width:100%;display:flex;flex-direction:column;align-items:center;">
+                  <div id="linear3" style="margin-top:12px;display:flex;justify-content:center;">
+                    <div class="pm-logo-circle">
+                      <img id="circleimageview1" data-asset="logo.png" alt="GameID Bazaar" />
+                    </div>
+                  </div>
+
+                  <div id="textview1" class="pm-app-title">GameID Bazaar</div>
+
+                  <div id="linear9" class="pm-action-row">
+                    <button id="L_sup" type="button" class="pm-small-card" title="সাপোর্ট">
+                      <img id="imageview6" data-asset="ic_spa.png" alt="Support" />
+                    </button>
+                    <button id="L_qst" type="button" class="pm-small-card" title="নোটিশ">
+                      <img id="imageview7" data-asset="ic_qst.png" alt="Notice" />
+                    </button>
+                    <button id="L_fdk" type="button" class="pm-small-card" title="কমপ্লেইন">
+                      <img id="imageview8" data-asset="ic_fdk.png" alt="Feedback" />
+                    </button>
+                  </div>
+
+                  <div id="linear10" class="pm-banner-bar">
+                    <span id="textview2">মোবাইল ব্যাংকিং</span>
+                  </div>
+
+                  <div id="linear4" class="pm-grid-row">
+                    <button id="L_bk_in" type="button" class="pm-method-tile" data-method="Auto">
+                      <img id="imageview1" data-asset="ic_bkh.png" alt="বিকাশ ইনস্ট্যান্ট" />
+                      <span class="pm-fallback-label hidden">বিকাশ ইনস্ট্যান্ট</span>
+                      <span class="pm-fallback-sub hidden">Instant Auto</span>
+                    </button>
+                    <button id="L_bk" type="button" class="pm-method-tile" data-method="bKash">
+                      <img id="imageview2" data-asset="ic_bka.png" alt="bKash" />
+                      <span class="pm-fallback-label hidden">bKash</span>
+                      <span class="pm-fallback-sub hidden">বিকাশ ম্যানুয়াল</span>
+                    </button>
+                  </div>
+
+                  <div id="linear5" class="pm-grid-row">
+                    <button id="L_ng" type="button" class="pm-method-tile" data-method="Nagad">
+                      <img id="imageview3" data-asset="ic_nj.png" alt="Nagad" />
+                      <span class="pm-fallback-label hidden">Nagad</span>
+                      <span class="pm-fallback-sub hidden">নগদ ম্যানুয়াল</span>
+                    </button>
+                    <button id="L_rkt" type="button" class="pm-method-tile" data-method="Rocket">
+                      <img id="imageview4" data-asset="ic_jfi.png" alt="Rocket" />
+                      <span class="pm-fallback-label hidden">Rocket</span>
+                      <span class="pm-fallback-sub hidden">রকেট ম্যানুয়াল</span>
+                    </button>
+                  </div>
+
+                  <div id="linear6" class="pm-grid-row">
+                    <button id="L_up" type="button" class="pm-method-tile" data-method="Upay">
+                      <img id="imageview5" data-asset="ic_jdk.png" alt="Upay" />
+                      <span class="pm-fallback-label hidden">Upay</span>
+                      <span class="pm-fallback-sub hidden">উপায় ম্যানুয়াল</span>
+                    </button>
+                    <div id="linear8" style="width:150px;height:70px;"></div>
+                  </div>
+                </div>
+
+                <div id="linear30" class="pm-status-strip">
+                  <div id="textview76" class="pm-status-text"></div>
+                </div>
+              </div>
+            </div>
+
+            <button id="pay" type="button" class="pm-bottom-pay-bar">
+              <span id="textview3" class="pm-bottom-pay-text">পেমেন্ট করুন ১০০ টাকা</span>
             </button>
           </div>
         </div>
 
-        <!-- STEP 3A: INSTANT ADD MONEY (AUTO BKASH) -->
+        <!-- STEP 3A: INSTANT ADD MONEY (AUTO BKASH — NO "বন্ধ করুন" BUTTON) -->
         <div id="am-step-instant" class="hidden">
           <div class="am-step-bar">
             <button id="am-inst-back-btn" type="button" class="am-back-step-btn">← মেথড বদলান</button>
@@ -1139,7 +1346,7 @@
           </div>
         </div>
 
-        <!-- STEP 3B: MANUAL ADD MONEY (bKash / Nagad / Rocket / Upay) -->
+        <!-- STEP 3B: MANUAL ADD MONEY (NO "বন্ধ করুন" BUTTON) -->
         <div id="am-step-manual" class="hidden">
           <div class="am-step-bar">
             <button id="am-man-back-btn" type="button" class="am-back-step-btn">← মেথড বদলান</button>
@@ -1185,15 +1392,49 @@
     </div>
   </div>
 
-  <!-- PAYMENT SUPPORT SHEET MODAL -->
-  <div id="support-sheet-modal" class="support-modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="support-sheet">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-        <div id="sup-sheet-title" style="font-size:15px;font-weight:800;color:#0f172a;">সাপোর্ট ও তথ্য</div>
-        <button id="sup-sheet-close" type="button" class="w-close-btn">✕</button>
+  <!-- L_sup SUPPORT BOTTOM SHEET (R.layout.sid MATCH) -->
+  <div id="support-sheet-modal" class="support-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sup-sheet-title">
+    <div class="bs-outer-sheet">
+      <div class="bs-card" id="bg">
+        <div id="sup-sheet-title" class="bs-title">সাপোর্ট</div>
+        <div class="bs-divider"></div>
+
+        <div id="wcall" class="bs-row" role="button" tabindex="0">
+          <img id="i1" data-asset="ic_ap.png" alt="WhatsApp" style="width:32px;height:32px;object-fit:cover;flex-shrink:0;" />
+          <div id="t2" style="font-size:14px;color:#424242;margin-left:12px;line-height:1.45;">
+            যেকোনো সমস্যায় আমাদের হোয়াটসঅ্যাপে মেসেজ দিন।
+          </div>
+        </div>
+
+        <div id="pcall" class="bs-row" style="margin-top:10px;" role="button" tabindex="0">
+          <img id="i2" data-asset="ic_dl.png" alt="Helpline" style="width:32px;height:32px;object-fit:cover;flex-shrink:0;" />
+          <div id="t3" style="font-size:14px;color:#424242;margin-left:12px;line-height:1.45;">
+            আমাদের হেল্পলাইন ২৪/৭ ঘণ্টা সেবা দিয়ে থাকে।
+          </div>
+        </div>
       </div>
-      <div id="sup-sheet-desc" style="font-size:13px;color:#475569;line-height:1.45;margin-bottom:10px;"></div>
-      <div id="sup-sheet-actions"></div>
+    </div>
+  </div>
+
+  <!-- L_qst NOTICE BOTTOM SHEET (R.layout.fed MATCH) -->
+  <div id="notice-sheet-modal" class="support-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="not-sheet-title">
+    <div class="bs-outer-sheet">
+      <div class="bs-card">
+        <div id="not-sheet-title" class="bs-title">নোটিশ</div>
+        <div class="bs-divider"></div>
+
+        <div class="bs-row-static">
+          <div style="font-size:14px;font-weight:700;color:#424242;margin-left:12px;line-height:1.45;">
+            নিচের অপশন থেকে পেমেন্ট মেথড সিলেক্ট করুন। নাম্বারটি কপি করে নিয়ে সেন্ড মানি করুন। পেমেন্ট সফল হলে ট্রানজেকশন আইডি দিয়ে ভেরিফাই করুন।
+          </div>
+        </div>
+
+        <div class="bs-row-static" style="margin-top:10px;">
+          <div style="font-size:14px;font-weight:700;color:#d50000;margin-left:12px;line-height:1.45;">
+            সতর্কতা: যদি ভুলে রিচার্জ করে দেন তাহলে আর সেই টাকা রিফান্ড পাবেন না।
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1256,6 +1497,65 @@
     window.addEventListener("unhandledrejection", (ev) => {
       console.warn("Wallet promise guarded:", ev && ev.reason ? ev.reason : ev);
     });
+
+    // Resolve images from ./assets/<file> or wallet/assets/<file> with fallback to label/emoji
+    function resolveAssetUrl(fileName) {
+      const clean = String(fileName || "").trim().replace(/^\/+/, "");
+      const inWalletPath = window.location.pathname.includes("/wallet");
+      return inWalletPath ? `./assets/${clean}` : `../wallet/assets/${clean}`;
+    }
+
+    (function hydrateAssets() {
+      const emojiFallbackMap = {
+        "ic_ho.png": "🏠",
+        "ic_close_black.png": "✕",
+        "logo.png": "🎮",
+        "ic_spa.png": "🎧",
+        "ic_qst.png": "❓",
+        "ic_fdk.png": "📝",
+        "ic_ap.png": "💬",
+        "ic_dl.png": "📞"
+      };
+
+      document.querySelectorAll("img[data-asset]").forEach((img) => {
+        const assetFile = img.getAttribute("data-asset") || "";
+        const candidates = [
+          resolveAssetUrl(assetFile),
+          `./assets/${assetFile}`,
+          `wallet/assets/${assetFile}`,
+          `../wallet/assets/${assetFile}`
+        ];
+        let attempt = 0;
+
+        const onMissing = () => {
+          attempt++;
+          if (attempt < candidates.length) {
+            img.src = candidates[attempt];
+            return;
+          }
+          img.classList.add("hidden");
+          const parent = img.parentElement;
+          if (!parent) return;
+
+          const fbLabel = parent.querySelector(".pm-fallback-label");
+          const fbSub = parent.querySelector(".pm-fallback-sub");
+          if (fbLabel) fbLabel.classList.remove("hidden");
+          if (fbSub) fbSub.classList.remove("hidden");
+
+          if (!fbLabel && !parent.querySelector(".asset-emoji-fallback")) {
+            const span = document.createElement("span");
+            span.className = "asset-emoji-fallback";
+            span.textContent = emojiFallbackMap[assetFile] || "🔹";
+            span.style.fontSize = assetFile === "logo.png" ? "36px" : "18px";
+            span.style.lineHeight = "1";
+            parent.appendChild(span);
+          }
+        };
+
+        img.addEventListener("error", onMissing);
+        img.src = candidates[0];
+      });
+    })();
 
     function extractSlidesList(raw) {
       const nextSlides = [];
@@ -1445,8 +1745,8 @@
       u: "01XXXXXXXX"
     };
 
-    let supportHelpLink = "";
-    let supportCallLink = "";
+    let help = "";
+    let call = "";
 
     const instantTrxList = [];
     const instantAmountList = [];
@@ -1741,6 +2041,7 @@
 
     // ADD MONEY POPUP MODAL CONTROLS
     const addMoneyModalEl = document.getElementById("addmoney-modal");
+    const amModalTopbarEl = document.getElementById("am-modal-topbar");
     const amStepAmountEl = document.getElementById("am-step-amount");
     const amStepMethodEl = document.getElementById("am-step-method");
     const amStepInstantEl = document.getElementById("am-step-instant");
@@ -1752,8 +2053,10 @@
     const amNextText = document.getElementById("am-next-text");
     const amNextSpinner = document.getElementById("am-next-spinner");
 
-    const amPayBtn = document.getElementById("am-pay-btn");
-    const amPayBtnText = document.getElementById("am-pay-btn-text");
+    const pmPayBtn = document.getElementById("pay");
+    const pmPayTextEl = document.getElementById("textview3");
+    const pmStatusTextEl = document.getElementById("textview76");
+    const pmProgressFillEl = document.getElementById("progressbar1");
     const amSelectedAmtBadge = document.getElementById("am-selected-amt-badge");
 
     let isNextStepBusy = false;
@@ -1768,6 +2071,8 @@
       if (amNextSpinner) amNextSpinner.classList.add("hidden");
       if (amNextText) amNextText.textContent = "পরবর্তী";
       if (amNextBtn) amNextBtn.disabled = false;
+
+      if (pmProgressFillEl) pmProgressFillEl.style.width = "0%";
 
       document.getElementById("am-inst-confirm-spinner")?.classList.add("hidden");
       const instBtnTxt = document.getElementById("am-inst-confirm-text");
@@ -1787,6 +2092,13 @@
       amStepMethodEl?.classList.add("hidden");
       amStepInstantEl?.classList.add("hidden");
       amStepManualEl?.classList.add("hidden");
+
+      // Hide top "বন্ধ করুন" bar on Auto and Manual payment screens as requested
+      if (stepName === "instant" || stepName === "manual") {
+        amModalTopbarEl?.classList.add("hidden");
+      } else {
+        amModalTopbarEl?.classList.remove("hidden");
+      }
 
       if (stepName === "amount") amStepAmountEl?.classList.remove("hidden");
       else if (stepName === "method") amStepMethodEl?.classList.remove("hidden");
@@ -1819,7 +2131,8 @@
       resetAddMoneyBusyStates();
       refreshMinDepositText();
       selectedAddMoneyMethod = "";
-      document.querySelectorAll(".am-method-card").forEach((c) => c.classList.remove("selected"));
+      document.querySelectorAll(".pm-method-tile").forEach((c) => c.classList.remove("selected"));
+      if (pmStatusTextEl) pmStatusTextEl.textContent = "";
       document.getElementById("am-inst-form-box")?.classList.remove("hidden");
       document.getElementById("am-inst-result-box")?.classList.add("hidden");
       document.getElementById("am-man-form-box")?.classList.remove("hidden");
@@ -1846,12 +2159,17 @@
       }
     });
 
+    // Suggested balance chips: do NOT focus/open keyboard, just set value
     document.querySelectorAll("#am-preset-chips .am-chip-btn").forEach((chip) => {
-      chip.addEventListener("click", () => {
+      chip.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+      });
+      chip.addEventListener("click", (e) => {
+        e.preventDefault();
         const amt = chip.getAttribute("data-amt") || "";
         if (amAmountInput) {
           amAmountInput.value = amt;
-          amAmountInput.focus();
+          amAmountInput.blur();
         }
         clearAddMoneyErrors();
         highlightPresetChip(amt);
@@ -1907,7 +2225,7 @@
       });
     }
 
-    amNextBtn?.addEventListener("click", async () => {
+    async function proceedFromAmountToMethod() {
       if (!verifySessionOrLogout("টাকা যোগ")) return;
       if (isNextStepBusy) return;
 
@@ -1953,14 +2271,26 @@
           return;
         }
 
+        amAmountInput?.blur();
         currentAddMoneyAmountRaw = rawAmt;
         selectedAddMoneyMethod = "";
-        document.querySelectorAll(".am-method-card").forEach((c) => c.classList.remove("selected"));
+        document.querySelectorAll(".pm-method-tile").forEach((c) => c.classList.remove("selected"));
+        if (pmStatusTextEl) pmStatusTextEl.textContent = "";
         if (amSelectedAmtBadge) amSelectedAmtBadge.textContent = `পরিমাণ: ${currentAddMoneyAmountRaw} টাকা`;
-        if (amPayBtnText) amPayBtnText.textContent = `পেমেন্ট করুন ${currentAddMoneyAmountRaw} টাকা`;
+        if (pmPayTextEl) pmPayTextEl.textContent = `পেমেন্ট করুন ${currentAddMoneyAmountRaw} টাকা`;
         showAddMoneyStep("method");
       } else {
         showToast(`আপনি সর্বনিম্ন ${setDeposit} টাকা অ্যাড মানি করতে পারবেন।`, "error");
+      }
+    }
+
+    amNextBtn?.addEventListener("click", proceedFromAmountToMethod);
+
+    // Keyboard Next / Enter key on amount input moves directly to next step
+    amAmountInput?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        proceedFromAmountToMethod();
       }
     });
 
@@ -1968,120 +2298,115 @@
       if (!isNextStepBusy) showAddMoneyStep("amount");
     });
 
-    document.getElementById("am-m-auto")?.addEventListener("click", () => {
+    document.getElementById("imageview9")?.addEventListener("click", () => {
+      closeAddMoneyModal();
+      goPage("../home");
+    });
+    document.getElementById("imageview10")?.addEventListener("click", () => {
+      if (!isNextStepBusy && !isInstantConfirmBusy && !isManualVerifyBusy) {
+        closeAddMoneyModal();
+      }
+    });
+
+    document.getElementById("L_bk_in")?.addEventListener("click", () => {
       if (parseBool(setinb)) {
-        document.querySelectorAll(".am-method-card").forEach((c) => c.classList.remove("selected"));
-        document.getElementById("am-m-auto")?.classList.add("selected");
+        document.querySelectorAll(".pm-method-tile").forEach((c) => c.classList.remove("selected"));
+        document.getElementById("L_bk_in")?.classList.add("selected");
         selectedAddMoneyMethod = "Auto";
+        if (pmStatusTextEl) pmStatusTextEl.textContent = "";
       } else {
         showToast("বিকাশ ইনস্ট্যান্ট অ্যাডমানি এখন বন্ধ আছে।", "error");
       }
     });
 
-    document.getElementById("am-m-bkash")?.addEventListener("click", () => {
+    document.getElementById("L_bk")?.addEventListener("click", () => {
       if (parseBool(setbk)) {
-        document.querySelectorAll(".am-method-card").forEach((c) => c.classList.remove("selected"));
-        document.getElementById("am-m-bkash")?.classList.add("selected");
+        document.querySelectorAll(".pm-method-tile").forEach((c) => c.classList.remove("selected"));
+        document.getElementById("L_bk")?.classList.add("selected");
         selectedAddMoneyMethod = "bKash";
+        if (pmStatusTextEl) pmStatusTextEl.textContent = "";
       } else {
         showToast("বিকাশ অ্যাডমানি এখন বন্ধ আছে।", "error");
       }
     });
 
-    document.getElementById("am-m-nagad")?.addEventListener("click", () => {
+    document.getElementById("L_ng")?.addEventListener("click", () => {
       if (parseBool(setng)) {
-        document.querySelectorAll(".am-method-card").forEach((c) => c.classList.remove("selected"));
-        document.getElementById("am-m-nagad")?.classList.add("selected");
+        document.querySelectorAll(".pm-method-tile").forEach((c) => c.classList.remove("selected"));
+        document.getElementById("L_ng")?.classList.add("selected");
         selectedAddMoneyMethod = "Nagad";
+        if (pmStatusTextEl) pmStatusTextEl.textContent = "";
       } else {
         showToast("নগদ অ্যাডমানি এখন বন্ধ আছে।", "error");
       }
     });
 
-    document.getElementById("am-m-rocket")?.addEventListener("click", () => {
+    document.getElementById("L_rkt")?.addEventListener("click", () => {
       if (parseBool(setrk)) {
-        document.querySelectorAll(".am-method-card").forEach((c) => c.classList.remove("selected"));
-        document.getElementById("am-m-rocket")?.classList.add("selected");
+        document.querySelectorAll(".pm-method-tile").forEach((c) => c.classList.remove("selected"));
+        document.getElementById("L_rkt")?.classList.add("selected");
         selectedAddMoneyMethod = "Rocket";
+        if (pmStatusTextEl) pmStatusTextEl.textContent = "";
       } else {
         showToast("রকেট অ্যাডমানি এখন বন্ধ আছে।", "error");
       }
     });
 
-    document.getElementById("am-m-upay")?.addEventListener("click", () => {
+    document.getElementById("L_up")?.addEventListener("click", () => {
       if (parseBool(setup)) {
-        document.querySelectorAll(".am-method-card").forEach((c) => c.classList.remove("selected"));
-        document.getElementById("am-m-upay")?.classList.add("selected");
+        document.querySelectorAll(".pm-method-tile").forEach((c) => c.classList.remove("selected"));
+        document.getElementById("L_up")?.classList.add("selected");
         selectedAddMoneyMethod = "Upay";
+        if (pmStatusTextEl) pmStatusTextEl.textContent = "";
       } else {
         showToast("উপায় অ্যাডমানি এখন বন্ধ আছে।", "error");
       }
     });
 
+    // L_sup (support_id/help -> WhatsApp ACTION_VIEW & Support ACTION_DIAL) & L_qst Bottom Sheets
     const supportSheetModal = document.getElementById("support-sheet-modal");
-    const supSheetTitle = document.getElementById("sup-sheet-title");
-    const supSheetDesc = document.getElementById("sup-sheet-desc");
-    const supSheetActions = document.getElementById("sup-sheet-actions");
+    const noticeSheetModal = document.getElementById("notice-sheet-modal");
 
-    function closeSupportSheet() {
-      supportSheetModal?.classList.add("hidden");
-    }
-    document.getElementById("sup-sheet-close")?.addEventListener("click", closeSupportSheet);
     supportSheetModal?.addEventListener("click", (e) => {
-      if (e.target === supportSheetModal) closeSupportSheet();
+      if (e.target === supportSheetModal) supportSheetModal.classList.add("hidden");
+    });
+    noticeSheetModal?.addEventListener("click", (e) => {
+      if (e.target === noticeSheetModal) noticeSheetModal.classList.add("hidden");
     });
 
-    document.getElementById("am-sup-btn")?.addEventListener("click", () => {
-      if (!supSheetTitle || !supSheetDesc || !supSheetActions) return;
-      supSheetTitle.textContent = "📞 সাপোর্ট সেন্টার";
-      supSheetDesc.textContent = "পেমেন্ট সংক্রান্ত যেকোনো সহায়তায় হটলাইন বা লাইভ চ্যাটে যোগাযোগ করুন।";
-      supSheetActions.innerHTML = "";
-
-      const callBtn = document.createElement("button");
-      callBtn.type = "button";
-      callBtn.className = "support-choice-btn";
-      callBtn.innerHTML = `<span>☎️ হটলাইন কল</span><span>${supportCallLink || "নেই"}</span>`;
-      callBtn.addEventListener("click", () => {
-        if (!supportCallLink) {
-          showToast("কোনো হটলাইন নাম্বার পাওয়া যায়নি।", "error");
-          return;
-        }
-        const href = supportCallLink.startsWith("tel:") ? supportCallLink : `tel:${supportCallLink}`;
-        window.location.href = href;
-      });
-
-      const chatBtn = document.createElement("button");
-      chatBtn.type = "button";
-      chatBtn.className = "support-choice-btn";
-      chatBtn.innerHTML = `<span>💬 সাপোর্ট চ্যাট</span><span>${supportHelpLink ? "খুলুন" : "নেই"}</span>`;
-      chatBtn.addEventListener("click", () => {
-        if (!supportHelpLink) {
-          showToast("কোনো চ্যাট আইডি পাওয়া যায়নি।", "error");
-          return;
-        }
-        window.open(supportHelpLink, "_blank", "noopener");
-      });
-
-      supSheetActions.appendChild(callBtn);
-      supSheetActions.appendChild(chatBtn);
+    document.getElementById("L_sup")?.addEventListener("click", () => {
       supportSheetModal?.classList.remove("hidden");
     });
 
-    document.getElementById("am-qst-btn")?.addEventListener("click", () => {
-      if (!supSheetTitle || !supSheetDesc || !supSheetActions) return;
-      supSheetTitle.textContent = "❓ পেমেন্ট নির্দেশিকা";
-      supSheetDesc.textContent = "Send Money করার পর সঠিক Transaction ID দিন। মোবাইল রিচার্জ করলে টাকা যুক্ত বা ফেরত দেওয়া হবে না।";
-      supSheetActions.innerHTML = "";
-      supportSheetModal?.classList.remove("hidden");
+    document.getElementById("wcall")?.addEventListener("click", () => {
+      const cleanHelp = String(help || "").trim();
+      if (cleanHelp === "") {
+        showToast("কোনো চ্যাট আইডি পাওয়া যায়নি।", "error");
+      } else {
+        window.open(cleanHelp, "_blank", "noopener,noreferrer");
+      }
     });
 
-    document.getElementById("am-fdk-btn")?.addEventListener("click", () => {
-      closeSupportSheet();
+    document.getElementById("pcall")?.addEventListener("click", () => {
+      const cleanCall = String(call || "").trim();
+      if (cleanCall === "") {
+        showToast("কোনো হটলাইন নাম্বার পাওয়া যায়নি।", "error");
+      } else {
+        const dialHref = cleanCall.startsWith("tel:") ? cleanCall : `tel:${cleanCall}`;
+        window.location.href = dialHref;
+      }
+    });
+
+    document.getElementById("L_qst")?.addEventListener("click", () => {
+      noticeSheetModal?.classList.remove("hidden");
+    });
+
+    document.getElementById("L_fdk")?.addEventListener("click", () => {
       closeAddMoneyModal();
       goPage("../complain");
     });
 
-    function setupManualGatewayView(typeCode, payLabel) {
+    function setupManualGatewayView(typeCode) {
       const boxEl = document.getElementById("am-man-form-box");
       const badgeEl = document.getElementById("am-man-badge");
       const ussdLine = document.getElementById("am-man-ussd-line");
@@ -2129,7 +2454,7 @@
       showAddMoneyStep("manual");
     }
 
-    amPayBtn?.addEventListener("click", () => {
+    pmPayBtn?.addEventListener("click", () => {
       if (!verifySessionOrLogout("পেমেন্ট")) return;
       if (!selectedAddMoneyMethod) {
         showToast("পেমেন্টের ধরন সিলেক্ট করুন", "error");
@@ -2155,7 +2480,7 @@
       };
       const code = mapCode[selectedAddMoneyMethod];
       if (code) {
-        setupManualGatewayView(code, selectedAddMoneyMethod);
+        setupManualGatewayView(code);
       }
     });
 
@@ -2235,7 +2560,7 @@
       startAddMoneyCountdown("am-man-result-box", "am-man-result-text", "বিকাশ পেমেন্ট বাতিল করেছেন", "#d50000");
     });
 
-    // FIXED Instant AddMoney Confirm ("কনফার্ম")
+    // Instant AddMoney Confirm ("কনফার্ম")
     document.getElementById("am-inst-confirm-btn")?.addEventListener("click", async () => {
       if (!verifySessionOrLogout("ইনস্ট্যান্ট অ্যাডমানি")) return;
       if (isInstantConfirmBusy) return;
@@ -2278,7 +2603,6 @@
           return;
         }
 
-        // Refresh AddMoney & Trans_id snapshots if not yet loaded
         if (!instantTrxList.includes(inputTrx)) {
           const [addMoneySnap, usedSnap] = await Promise.all([
             get(ref(db, "AddMoney")),
@@ -2288,14 +2612,12 @@
           if (usedSnap.exists()) ingestUsedTrxSnapshot(usedSnap.val());
         }
 
-        // 1) Already used TRXID check
         if (usedTrxIdList.includes(inputTrx)) {
           resetAddMoneyBusyStates();
           showToast("এই ট্রানজেকশন আগে ব্যবহার হয়েছে", "error");
           return;
         }
 
-        // 2) AddMoney SMS match check
         const matchIdx = instantTrxList.indexOf(inputTrx);
         if (matchIdx < 0 || matchIdx >= instantAmountList.length || matchIdx >= instantKeyList.length) {
           resetAddMoneyBusyStates();
@@ -2324,7 +2646,6 @@
         const currentUid = currentUser.uid;
         const addMoneyItemRef = ref(db, `AddMoney/${deleteKey}`);
 
-        // Claim & remove from AddMoney atomically
         const txRes = await runTransaction(addMoneyItemRef, (curr) => {
           if (curr == null) {
             return;
@@ -2945,10 +3266,10 @@
 
     function applySupportConfig(val) {
       if (!val || typeof val !== "object") return;
-      const helpNode = val["help"] || val;
+      const helpNode = val["help"] || val.Help || val;
       if (helpNode && typeof helpNode === "object") {
-        if (helpNode.WhatsApp != null) supportHelpLink = String(helpNode.WhatsApp).trim();
-        if (helpNode.Support != null) supportCallLink = String(helpNode.Support).trim();
+        if (helpNode.WhatsApp != null) help = String(helpNode.WhatsApp).trim();
+        if (helpNode.Support != null) call = String(helpNode.Support).trim();
       }
     }
 
@@ -3055,7 +3376,9 @@
       });
 
       onChildAdded(ref(db, "support_id"), (snap) => {
-        if (snap.key === "help") applySupportConfig({ help: snap.val() });
+        if (snap.key && snap.key.trim() === "help") {
+          applySupportConfig({ help: snap.val() });
+        }
       });
       onValue(ref(db, "support_id/help"), (snap) => {
         if (snap.exists()) applySupportConfig({ help: snap.val() });
