@@ -35,6 +35,42 @@
       display: none !important;
     }
 
+    /* ROUNDED RIPPLE EFFECT FOR BOTTOM NAV (MATCHING SHOP) */
+    .ripple-host {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .ripple-host:focus,
+    .ripple-host:focus-visible {
+      outline: none;
+      box-shadow: none;
+    }
+    .ripple-wave {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      background: rgba(255, 255, 255, 0.45);
+      pointer-events: none;
+      z-index: 1;
+      animation: roundRippleSpread 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .ripple-wave.dark-wave {
+      background: rgba(37, 99, 235, 0.24);
+    }
+    @keyframes roundRippleSpread {
+      0% {
+        transform: scale(0);
+        opacity: 0.85;
+      }
+      100% {
+        transform: scale(2.8);
+        opacity: 0;
+      }
+    }
+
     .floating-toast {
       position: fixed;
       left: 50%;
@@ -465,7 +501,7 @@
       justify-content: center;
     }
 
-    /* BOTTOM NAVIGATION (#Navigation_bg WITH CREATOR PLUS BUTTON + RIPPLE & FOCUS EFFECT) */
+    /* BOTTOM NAVIGATION (#Navigation_bg WITH CREATOR PLUS BUTTON — MATCHING SHOP) */
     #Navigation_bg {
       position: fixed;
       left: 0;
@@ -490,11 +526,11 @@
       }
     }
     .bnav-tab {
-      position: relative;
-      overflow: hidden;
       flex: 1 1 0;
       min-width: 0;
       border: none;
+      border-radius: 999px;
+      margin: 4px 2px;
       background: transparent;
       display: flex;
       flex-direction: column;
@@ -504,43 +540,15 @@
       cursor: pointer;
       color: #475569;
       font-weight: 600;
-      outline: none;
-      transition: background-color 0.2s ease, color 0.2s ease, transform 0.14s ease;
-    }
-    .bnav-tab:hover {
-      background: rgba(37, 99, 235, 0.05);
-    }
-    .bnav-tab:focus-visible,
-    .bnav-tab.is-focused {
-      background: rgba(37, 99, 235, 0.12);
-      color: #1d4ed8;
-      box-shadow: inset 0 3px 0 #2563eb;
     }
     .bnav-tab.active {
       color: #2563eb;
       font-weight: 800;
-      background: rgba(37, 99, 235, 0.07);
-    }
-    .bnav-tab:active {
-      transform: scale(0.97);
     }
     .bnav-lbl {
       font-size: 11px;
       line-height: 1.1;
-      position: relative;
-      z-index: 2;
     }
-    .bnav-tab > span:first-child {
-      position: relative;
-      z-index: 2;
-      transition: transform 0.18s ease;
-    }
-    .bnav-tab:focus-visible > span:first-child,
-    .bnav-tab.is-focused > span:first-child,
-    .bnav-tab.active > span:first-child {
-      transform: translateY(-1px) scale(1.06);
-    }
-
     .nav-plus-slot {
       flex: 0 0 58px;
       display: flex;
@@ -548,8 +556,6 @@
       justify-content: center;
     }
     .nav-center-btn {
-      position: relative;
-      overflow: hidden;
       width: 44px;
       height: 44px;
       border-radius: 999px;
@@ -563,48 +569,7 @@
       justify-content: center;
       border: none;
       cursor: pointer;
-      outline: none;
       box-shadow: 0 4px 10px rgba(37, 99, 235, 0.28);
-      transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-    }
-    .nav-center-btn > span {
-      position: relative;
-      z-index: 2;
-    }
-    .nav-center-btn:hover {
-      background: #1d4ed8;
-    }
-    .nav-center-btn:focus-visible,
-    .nav-center-btn.is-focused {
-      box-shadow: 0 0 0 3px #ffffff, 0 0 0 6px rgba(37, 99, 235, 0.55);
-      transform: scale(1.05);
-    }
-    .nav-center-btn:active {
-      transform: scale(0.93);
-    }
-
-    /* Ripple Wave Element */
-    .bnav-ripple {
-      position: absolute;
-      border-radius: 50%;
-      transform: translate(-50%, -50%) scale(0);
-      background: rgba(37, 99, 235, 0.28);
-      pointer-events: none;
-      z-index: 1;
-      animation: bnavRippleAnim 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    .nav-center-btn .bnav-ripple {
-      background: rgba(255, 255, 255, 0.42);
-    }
-    @keyframes bnavRippleAnim {
-      0% {
-        transform: translate(-50%, -50%) scale(0);
-        opacity: 0.9;
-      }
-      100% {
-        transform: translate(-50%, -50%) scale(2.8);
-        opacity: 0;
-      }
     }
   </style>
 </head>
@@ -784,28 +749,26 @@
     </div>
 
     <div id="Navigation_bg">
-      <button id="bnav_home" type="button" class="bnav-tab">
+      <button id="bnav_home" type="button" class="bnav-tab ripple-host">
         <span>🏠</span>
         <span class="bnav-lbl">হোম</span>
       </button>
 
-      <button id="bnav_wallet" type="button" class="bnav-tab">
+      <button id="bnav_wallet" type="button" class="bnav-tab ripple-host">
         <span>💰</span>
         <span class="bnav-lbl">ওয়ালেট</span>
       </button>
 
       <div id="bnav-plus-slot" class="nav-plus-slot hidden">
-        <button id="bnav-plus" type="button" class="nav-center-btn" title="আইডি আপলোড">
-          <span>+</span>
-        </button>
+        <button id="bnav-plus" type="button" class="nav-center-btn ripple-host" title="আইডি আপলোড">+</button>
       </div>
 
-      <button id="bnav_shop" type="button" class="bnav-tab">
+      <button id="bnav_shop" type="button" class="bnav-tab ripple-host">
         <span>🛍️</span>
         <span class="bnav-lbl">শপ</span>
       </button>
 
-      <button id="bnav_account" type="button" class="bnav-tab active">
+      <button id="bnav_account" type="button" class="bnav-tab ripple-host active">
         <span>👤</span>
         <span class="bnav-lbl">একাউন্ট</span>
       </button>
@@ -813,69 +776,26 @@
   </div>
 
   <script>
-    (function initBottomNavRippleAndFocus() {
-      const navContainer = document.getElementById("Navigation_bg");
-      if (!navContainer) return;
+    /* ROUNDED RIPPLE DISPATCHER FOR BOTTOM NAV (MATCHING SHOP) */
+    document.addEventListener("pointerdown", function (e) {
+      var host = e.target.closest("#Navigation_bg .ripple-host");
+      if (!host) return;
+      var rect = host.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      var size = Math.max(rect.width, rect.height);
+      var x = (e.clientX || rect.left + rect.width / 2) - rect.left - size / 2;
+      var y = (e.clientY || rect.top + rect.height / 2) - rect.top - size / 2;
 
-      const navButtons = Array.from(
-        navContainer.querySelectorAll("#bnav_home, #bnav_wallet, #bnav-plus, #bnav_shop, #bnav_account")
-      );
-
-      function clearFocusStates() {
-        navButtons.forEach((btn) => btn.classList.remove("is-focused"));
-      }
-
-      function spawnRipple(targetEl, clientX, clientY) {
-        if (!targetEl) return;
-        const rect = targetEl.getBoundingClientRect();
-        const size = Math.max(rect.width, rect.height);
-        const hasCoords = typeof clientX === "number" && typeof clientY === "number" && (clientX !== 0 || clientY !== 0);
-        const x = hasCoords ? clientX - rect.left : rect.width / 2;
-        const y = hasCoords ? clientY - rect.top : rect.height / 2;
-
-        const ripple = document.createElement("span");
-        ripple.className = "bnav-ripple";
-        ripple.style.width = `${size}px`;
-        ripple.style.height = `${size}px`;
-        ripple.style.left = `${x}px`;
-        ripple.style.top = `${y}px`;
-
-        targetEl.appendChild(ripple);
-        ripple.addEventListener("animationend", () => {
-          ripple.remove();
-        }, { once: true });
-      }
-
-      navButtons.forEach((btn) => {
-        btn.addEventListener("pointerdown", (e) => {
-          clearFocusStates();
-          btn.classList.add("is-focused");
-          spawnRipple(btn, e.clientX, e.clientY);
-        });
-
-        btn.addEventListener("focusin", () => {
-          clearFocusStates();
-          btn.classList.add("is-focused");
-        });
-
-        btn.addEventListener("focusout", () => {
-          btn.classList.remove("is-focused");
-        });
-
-        btn.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            btn.classList.add("is-focused");
-            spawnRipple(btn);
-          }
-        });
-      });
-
-      document.addEventListener("pointerdown", (e) => {
-        if (!navContainer.contains(e.target)) {
-          clearFocusStates();
-        }
-      });
-    })();
+      var wave = document.createElement("span");
+      wave.className = "ripple-wave" + (host.classList.contains("bnav-tab") ? " dark-wave" : "");
+      wave.style.width = size + "px";
+      wave.style.height = size + "px";
+      wave.style.left = x + "px";
+      wave.style.top = y + "px";
+      host.appendChild(wave);
+      wave.addEventListener("animationend", function () { wave.remove(); }, { once: true });
+      setTimeout(function () { if (wave.parentNode) wave.remove(); }, 650);
+    }, { passive: true });
   </script>
 
   <script type="module">
