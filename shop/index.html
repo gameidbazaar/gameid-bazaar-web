@@ -4,6 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GameID Bazaar — Shop History</title>
+  <script>
+    (function () {
+      try {
+        var loggedOut = localStorage.getItem("user_logged_out_v1") === "1";
+        var lastUid = String(
+          localStorage.getItem("gameid_bazaar_last_uid") ||
+          localStorage.getItem("active_auth_uid_v1") ||
+          ""
+        ).trim();
+        if (loggedOut || !lastUid) {
+          window.location.replace(new URL("../splash", window.location.href).href);
+        }
+      } catch (e) {}
+    })();
+  </script>
   <style>
     * {
       box-sizing: border-box;
@@ -14,6 +29,10 @@
       background: #e2e8f0;
       color: #000000;
       padding-bottom: 76px;
+      visibility: hidden;
+    }
+    body.auth-ready {
+      visibility: visible;
     }
     .hidden {
       display: none !important;
@@ -171,7 +190,7 @@
     /* EMPTY STATE (#empty & #linear115) */
     #empty {
       width: 100%;
-      padding: 36px 20px;
+      padding: 44px 20px;
       display: none;
       flex-direction: column;
       align-items: center;
@@ -179,19 +198,21 @@
       text-align: center;
     }
     #text {
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 700;
-      color: #000000;
-      margin-bottom: 15px;
-      line-height: 1.5;
+      color: #0f172a;
+      margin-bottom: 16px;
+      line-height: 1.55;
+      max-width: 360px;
     }
     #linear115 {
       width: 100%;
-      max-width: 340px;
-      padding: 12px 16px;
+      max-width: 260px;
+      padding: 12px 18px;
+      border: none;
       border-radius: 40px;
       background: #FFAB00;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
@@ -204,13 +225,13 @@
       background: #FFA000;
     }
     #imageview40 {
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       object-fit: contain;
     }
     #textview1 {
       font-size: 15px;
-      font-weight: 700;
+      font-weight: 800;
       color: #000000;
     }
 
@@ -848,11 +869,11 @@
         <div id="listview1"></div>
 
         <div id="empty">
-          <div id="text">কোনো গেম আইডি ক্রয় করা হয় নি। আগে গেম আইডি ক্রয় করুন।</div>
-          <div id="linear115">
+          <div id="text">কোনো আইডি ক্রয় করা হয় নি। আগে আইডি ক্রয় করুন।</div>
+          <button id="linear115" type="button">
             <img id="imageview40" src="assets/ic_shop_bag.png" onerror="this.onerror=null;this.style.display='none'" alt="" />
-            <span id="textview1">গেম আইডি কিনুন</span>
-          </div>
+            <span id="textview1">আইডি কিনুন</span>
+          </button>
         </div>
       </div>
     </div>
@@ -941,6 +962,8 @@
     let currentTime = 0;
     let LiveTime = "";
     let id = [];
+    let isRedirectingToSplash = false;
+    let authCheckCompleted = false;
 
     const vb = {};
     const Pt = {};
@@ -979,6 +1002,32 @@
       } catch (_) {
         return false;
       }
+    }
+
+    function redirectToSplashLogin() {
+      if (isRedirectingToSplash) return;
+      isRedirectingToSplash = true;
+      clearActiveCountdowns();
+      id = [];
+      try {
+        window.location.replace(new URL("../splash", window.location.href).href);
+      } catch (_) {
+        window.location.href = new URL("../splash", window.location.href).href;
+      }
+    }
+
+    function enforceLoginGuard(uidOverride = "") {
+      const uid = String(uidOverride || getActiveShopUid() || "").trim();
+      if (isLoggedOutSession() || !uid) {
+        redirectToSplashLogin();
+        return false;
+      }
+      document.body.classList.add("auth-ready");
+      return true;
+    }
+
+    if (!enforceLoginGuard()) {
+      throw new Error("Redirecting to splash login");
     }
 
     function loadPersistedUserAndBadgeCache() {
@@ -1505,7 +1554,7 @@
 
       const activeUid = getActiveShopUid();
       if (!activeUid) {
-        showCustomToast("লগইন তথ্য খুঁজে পাওয়া যায়নি।", "error");
+        redirectToSplashLogin();
         return;
       }
 
@@ -2308,6 +2357,7 @@
     }
 
     async function triggerShopRefresh() {
+      if (!enforceLoginGuard()) return;
       pullRefreshIndicator.classList.add("active");
       pullRefreshText.textContent = "রিফ্রেশ হচ্ছে...";
       const cleanUid = getActiveShopUid();
@@ -2344,6 +2394,7 @@
     })();
 
     function navigateToPage(folderPath) {
+      if (!enforceLoginGuard()) return;
       window.location.href = new URL(String(folderPath || "").trim(), window.location.href).href;
     }
 
@@ -2352,6 +2403,7 @@
     document.getElementById("linear47").addEventListener("click", () => navigateToPage("../home"));
     document.getElementById("linear48").addEventListener("click", () => navigateToPage("../wallet"));
     document.getElementById("linear49").addEventListener("click", () => {
+      if (!enforceLoginGuard()) return;
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
     document.getElementById("linear51").addEventListener("click", () => navigateToPage("../menu"));
@@ -2380,6 +2432,8 @@
       if (cached.length > 0) {
         id = cached;
         renderOrdersList();
+      } else {
+        renderOrdersList();
       }
       attachOrdersRealtimeListener(bootUid);
       onValue(ref(db, `ibasu customer app/${bootUid}`), (snap) => {
@@ -2388,10 +2442,11 @@
         }
       });
     } else {
-      renderOrdersList();
+      redirectToSplashLogin();
     }
 
     onAuthStateChanged(auth, (user) => {
+      authCheckCompleted = true;
       if (user && user.uid) {
         const uid = String(user.uid).trim();
         try {
@@ -2399,6 +2454,7 @@
           localStorage.setItem(LAST_UID_KEY, uid);
           localStorage.setItem(LEGACY_UID_KEY, uid);
         } catch (_) {}
+        document.body.classList.add("auth-ready");
 
         if (id.length === 0) {
           const cached = readCachedOrders(uid);
@@ -2416,21 +2472,22 @@
         attachOrdersRealtimeListener(uid);
         loadUserOrders(uid, false);
       } else {
-        if (isLoggedOutSession()) {
-          id = [];
-          renderOrdersList();
+        if (isLoggedOutSession() || !getStoredUid()) {
+          redirectToSplashLogin();
           return;
         }
         const fallbackUid = getActiveShopUid();
         if (fallbackUid) {
+          document.body.classList.add("auth-ready");
           attachOrdersRealtimeListener(fallbackUid);
           loadUserOrders(fallbackUid, false);
-        } else {
-          id = [];
-          renderOrdersList();
+        } else if (authCheckCompleted) {
+          redirectToSplashLogin();
         }
       }
     });
   </script>
+</body>
+</html>
 </body>
 </html>
