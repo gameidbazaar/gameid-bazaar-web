@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GameID Bazaar — Kajmaf838 Home</title>
   <script>
-    // ডিরেক্ট লিংক (/home) প্রোটেকশন: লগইন না থাকলে পেজ লোড হওয়ার আগেই স্প্ল্যাশ পেজে রিডাইরেক্ট করবে
     (function () {
       try {
         var loggedOut = localStorage.getItem("user_logged_out_v1") === "1";
@@ -30,7 +29,7 @@
       background: #e2e8f0;
       color: #0f172a;
       padding-bottom: 76px;
-      visibility: hidden; /* সেশন ভেরিফাই হওয়ার পর দৃশ্যমান হবে */
+      visibility: hidden;
     }
     body.auth-verified {
       visibility: visible;
@@ -326,6 +325,7 @@
       border-radius: 999px;
       display: inline-block;
       vertical-align: middle;
+      flex-shrink: 0;
     }
     .badge-only-mark {
       display: inline-flex;
@@ -507,6 +507,7 @@
       text-align: right;
       font-size: 11.5px;
       color: #000000;
+      font-weight: 600;
     }
     .engage-row {
       padding: 6px 10px 8px;
@@ -526,10 +527,10 @@
       cursor: pointer;
       border: 1px solid transparent;
       user-select: none;
-      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+      transition: transform 0.12s ease, box-shadow 0.18s ease, background 0.18s ease;
     }
     .engage-pill:active {
-      transform: scale(0.97);
+      transform: scale(0.96);
     }
     .view-pill {
       background: linear-gradient(90deg, #eff6ff, #dbeafe);
@@ -1322,7 +1323,7 @@
       clearTimeout(floatingToastTimer);
       floatingToastTimer = setTimeout(() => {
         floatingToastEl.classList.remove("show");
-      }, 2800);
+      }, 2400);
     }
 
     window.addEventListener("error", (ev) => {
@@ -1363,12 +1364,12 @@
     const DEVICE_ID_KEY = "gameid_bazaar_web_device_id";
     const LEGACY_DEVICE_ID_KEY = "kjmaf_device_id_v1";
     const LOCAL_LIKES_PREFIX = "nxuri_like_cache_";
+    const LOCAL_LIKE_COUNTS_PREFIX = "nxuri_like_counts_v1_";
     const LOCAL_FOLLOW_PREFIX = "nxuri_follow_cache_";
+    const GLOBAL_BADGE_CACHE_KEY = "gameid_bazaar_badges_v1";
 
-    // পুরনো শেয়ার করা গ্লোবাল ক্যাশ থাকলে তা মুছে ফেলা হচ্ছে যাতে নতুন বা অন্য ইউজার না দেখে
     try { localStorage.removeItem(LEGACY_HOME_CACHE_KEY); } catch (_) {}
 
-    // --- Core Java / Android Parity Variables & Maps ---
     const isBuyingInProgress = [false];
     let Total = "0";
     let Mn = "0";
@@ -1491,7 +1492,6 @@
       window.location.replace(splashUrl);
     }
 
-    // কোনো অ্যাকাউন্টের সকল লোকাল ক্যাশ, স্লাইডার ও ইন-মেমরি স্টেট মুছে ফেলার ফাংশন
     function purgeAccountLocalData(targetUid = "") {
       const cleanUid = String(targetUid || "").trim();
       try {
@@ -1501,9 +1501,9 @@
           localStorage.removeItem(`${HOME_CACHE_PREFIX}${cleanUid}`);
           localStorage.removeItem(`${POST_LIMIT_PREFS_PREFIX}${cleanUid}`);
           localStorage.removeItem(`${LOCAL_LIKES_PREFIX}${cleanUid}`);
+          localStorage.removeItem(`${LOCAL_LIKE_COUNTS_PREFIX}${cleanUid}`);
           localStorage.removeItem(`${LOCAL_FOLLOW_PREFIX}${cleanUid}`);
         }
-        // অন্য পুরনো অ্যাকাউন্টের ক্যাশ কী-গুলোও ক্লিন আপ করা হচ্ছে
         const keysToRemove = [];
         for (let i = 0; i < localStorage.length; i++) {
           const k = localStorage.key(i);
@@ -1512,6 +1512,7 @@
             k.startsWith(HOME_CACHE_PREFIX) ||
             k.startsWith(POST_LIMIT_PREFS_PREFIX) ||
             k.startsWith(LOCAL_LIKES_PREFIX) ||
+            k.startsWith(LOCAL_LIKE_COUNTS_PREFIX) ||
             k.startsWith(LOCAL_FOLLOW_PREFIX)
           ) {
             keysToRemove.push(k);
@@ -1520,7 +1521,6 @@
         keysToRemove.forEach((k) => localStorage.removeItem(k));
       } catch (_) {}
 
-      // ইন-মেমরি স্লাইডার, নোটিশ ও ইউজার ডাটা রিসেট
       sliderSlides = [];
       listmap.length = 0;
       sliderIndex = 0;
@@ -1660,7 +1660,6 @@
       try { return localStorage.getItem(LOGGED_OUT_FLAG_KEY) === "1"; } catch (_) { return false; }
     }
 
-    // শুধুমাত্র লগইন করা UID এর জন্য অ্যাকাউন্ট-ভিত্তিক স্টোরেজ কী রিটার্ন করবে
     function getScopedUid() {
       if (isLoggedOutFlag()) return "";
       const uid = String(currentUser?.uid || auth.currentUser?.uid || getLastKnownUid() || "").trim();
@@ -1706,6 +1705,30 @@
       } catch (_) {}
     }
 
+    function readLocalLikeCountsMap(uid = "") {
+      try {
+        const cleanUid = String(uid || getScopedUid()).trim();
+        if (!cleanUid) return {};
+        const raw = localStorage.getItem(`${LOCAL_LIKE_COUNTS_PREFIX}${cleanUid}`);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveLocalLikeCount(postKey, countVal, uid = "") {
+      try {
+        const cleanUid = String(uid || getScopedUid()).trim();
+        const cleanKey = String(postKey || "").trim();
+        if (!cleanUid || !cleanKey) return;
+        const mapObj = readLocalLikeCountsMap(cleanUid);
+        mapObj[cleanKey] = Math.max(0, Math.floor(Number(countVal || 0) || 0));
+        localStorage.setItem(`${LOCAL_LIKE_COUNTS_PREFIX}${cleanUid}`, JSON.stringify(mapObj));
+      } catch (_) {}
+    }
+
     function setLocalPostLikedState(postKey, liked, uid = "") {
       const cleanKey = String(postKey || "").trim();
       if (!cleanKey) return;
@@ -1717,7 +1740,7 @@
       }
       writeLocalLikedSet(setObj, uid);
       if (!likedCache[cleanKey]) {
-        likedCache[cleanKey] = { likedByMe: Boolean(liked), synced: false, inFlight: false };
+        likedCache[cleanKey] = { likedByMe: Boolean(liked), synced: false, inFlight: false, lockUntil: 0 };
       } else {
         likedCache[cleanKey].likedByMe = Boolean(liked);
       }
@@ -1731,7 +1754,7 @@
       }
       const setObj = readLocalLikedSet(uid);
       const val = setObj.has(cleanKey);
-      likedCache[cleanKey] = { likedByMe: val, synced: false, inFlight: false };
+      likedCache[cleanKey] = { likedByMe: val, synced: false, inFlight: false, lockUntil: 0 };
       return val;
     }
 
@@ -1741,8 +1764,8 @@
       const setObj = readLocalLikedSet(cleanUid);
       setObj.forEach((pKey) => {
         if (!likedCache[pKey]) {
-          likedCache[pKey] = { likedByMe: true, synced: false, inFlight: false };
-        } else if (likedCache[pKey].synced !== true) {
+          likedCache[pKey] = { likedByMe: true, synced: false, inFlight: false, lockUntil: 0 };
+        } else if (likedCache[pKey].synced !== true && !likedCache[pKey].inFlight) {
           likedCache[pKey].likedByMe = true;
         }
       });
@@ -1818,6 +1841,29 @@
       } catch (_) { return false; }
     }
 
+    function saveGlobalBadgeCache(badgesObj) {
+      try {
+        if (badgesObj && typeof badgesObj === "object") {
+          localStorage.setItem(GLOBAL_BADGE_CACHE_KEY, JSON.stringify({
+            blue: String(badgesObj.blue || "").trim(),
+            red: String(badgesObj.red || "").trim(),
+            green: String(badgesObj.green || "").trim()
+          }));
+        }
+      } catch (_) {}
+    }
+
+    function loadGlobalBadgeCache() {
+      try {
+        const raw = localStorage.getItem(GLOBAL_BADGE_CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === "object" ? parsed : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
     function getPostLimitPrefs(uid = "") {
       try {
         const cleanUid = String(uid || getScopedUid()).trim();
@@ -1833,7 +1879,6 @@
       } catch (_) {}
     }
 
-    // স্লাইডার ও হোম ক্যাশ শুধুমাত্র লগইন করা UID এর নামে সেভ/রিড হবে
     function getHomeCache(uid = "") {
       try {
         const cleanUid = String(uid || getScopedUid()).trim();
@@ -2101,10 +2146,16 @@
     let idCountUidListenerStarted = false;
     let activeUserProfileUnsub = null;
     let activeUserProfileUid = "";
-    let badgeAssets = { blue: "", red: "", green: "" };
-    let bl = "";
-    let rd = "";
-    let gr = "";
+
+    const savedGlobalBadges = loadGlobalBadgeCache();
+    let badgeAssets = {
+      blue: savedGlobalBadges?.blue || "",
+      red: savedGlobalBadges?.red || "",
+      green: savedGlobalBadges?.green || ""
+    };
+    let bl = badgeAssets.blue;
+    let rd = badgeAssets.red;
+    let gr = badgeAssets.green;
 
     const usersCache = {};
     const commentsCache = {};
@@ -2142,7 +2193,6 @@
     const postsFeed = document.getElementById("posts-feed");
     const emptyFeed = document.getElementById("empty-feed");
 
-    // লগইন না থাকলে সরাসরি স্প্ল্যাশ পেজে পাঠিয়ে দেওয়া হবে এবং কোনো ক্যাশ দেখাবে না
     if (isLoggedOutFlag() || !getLastKnownUid()) {
       purgeAccountLocalData();
       goSplashPage();
@@ -2295,9 +2345,15 @@
       }
 
       const cached = getHomeCache(cleanUid);
+      const localCountsMap = readLocalLikeCountsMap(cleanUid);
+
       if (cached.users && typeof cached.users === "object") {
         Object.entries(cached.users).forEach(([uId, uObj]) => {
-          if (uObj && typeof uObj === "object") usersCache[uId] = uObj;
+          if (uObj && typeof uObj === "object") {
+            usersCache[uId] = uObj;
+            if (uObj.badge) vb[uId] = uObj.badge;
+            if (uObj.avatar && uObj.avatar !== DEFAULT_USER_AVATAR) Pt[uId] = uObj.avatar;
+          }
         });
       }
       if (Array.isArray(cached.following)) {
@@ -2317,10 +2373,14 @@
         });
       }
       if (cached.badges && typeof cached.badges === "object") {
-        badgeAssets = { ...badgeAssets, ...cached.badges };
-        bl = badgeAssets.blue || "";
-        rd = badgeAssets.red || "";
-        gr = badgeAssets.green || "";
+        badgeAssets = {
+          blue: cached.badges.blue || badgeAssets.blue || "",
+          red: cached.badges.red || badgeAssets.red || "",
+          green: cached.badges.green || badgeAssets.green || ""
+        };
+        bl = badgeAssets.blue;
+        rd = badgeAssets.red;
+        gr = badgeAssets.green;
       }
       if (Array.isArray(cached.slides) && cached.slides.length) {
         sliderSlides = cached.slides;
@@ -2338,7 +2398,11 @@
         noticeStrip.classList.add("hidden");
       }
       if (Array.isArray(cached.posts) && cached.posts.length) {
-        postsRaw = cached.posts;
+        postsRaw = cached.posts.map((item) => {
+          const k = String(item?.key || "").trim();
+          const savedCnt = localCountsMap[k];
+          return typeof savedCnt === "number" ? { ...item, like: String(savedCnt) } : item;
+        });
         renderPosts();
       } else {
         emptyFeed.classList.remove("hidden");
@@ -2367,7 +2431,7 @@
           slimUsers[k] = {
             name: v.name || "User",
             avatar: v.avatar || DEFAULT_USER_AVATAR,
-            badge: v.badge || "",
+            badge: v.badge || vb[k] || "",
             followers: Number(v.followers || 0) || 0,
             likes: Number(v.likes || 0) || 0
           };
@@ -2377,7 +2441,8 @@
         users: slimUsers,
         comments: slimComments,
         following: Array.from(followingCache),
-        friends: Array.from(friendsCache)
+        friends: Array.from(friendsCache),
+        badges: badgeAssets
       }, actUid);
     }
 
@@ -2501,6 +2566,7 @@
 
       const followedPosts = [];
       const otherPosts = [];
+      const localCountsMap = readLocalLikeCountsMap(actUid);
 
       const entries = Object.entries(rawData);
       for (let i = entries.length - 1; i >= 0; i--) {
@@ -2512,13 +2578,21 @@
         if (actUid && postOwnerUid && actUid === postOwnerUid) continue;
 
         const resolvedKey = String(val.Key || val.ky || key || "").trim();
-        const serverLikeCount = Math.max(0, Math.floor(Number(val.like || 0) || 0));
+        const existingInRaw = postsRaw.find((item) => item && item.key === resolvedKey);
+        const isLockedByLikeAction = likedCache[resolvedKey]?.inFlight || (Date.now() < (likedCache[resolvedKey]?.lockUntil || 0));
+
+        let likeCountVal = Math.max(0, Math.floor(Number(val.like || 0) || 0));
+        if (isLockedByLikeAction && existingInRaw) {
+          likeCountVal = Math.max(0, Math.floor(Number(existingInRaw.like || 0) || 0));
+        } else if (typeof localCountsMap[resolvedKey] === "number" && likedCache[resolvedKey]?.synced !== true) {
+          likeCountVal = Math.max(likeCountVal, localCountsMap[resolvedKey]);
+        }
 
         const itemObj = {
           key: resolvedKey,
           ...val,
           Key: resolvedKey,
-          like: String(serverLikeCount)
+          like: String(likeCountVal)
         };
 
         if (actUid && postOwnerUid && followingSellerUids.has(postOwnerUid)) {
@@ -2854,7 +2928,6 @@
     onAuthStateChanged(auth, async (user) => {
       if (user && user.uid) {
         const previousUid = getLastKnownUid();
-        // যদি অন্য অ্যাকাউন্ট লগইন হয় বা লগআউট ফ্ল্যাগ থাকে তবে আগের সব লোকাল ক্যাশ পরিষ্কার করা হবে
         if (isLoggedOutFlag() || (previousUid && previousUid !== user.uid)) {
           purgeAccountLocalData(previousUid);
         }
@@ -2980,20 +3053,34 @@
       const lnVal = String(d["Last Name"] || "").trim();
       const fullName = `${fnVal} ${lnVal}`.trim() || "User";
       const avatar = resolveAvatar(d["Profile"]);
-      const badge = String(d["Verified Badge"] || "").trim();
-
-      const mappedUid = d["Uid"] != null && String(d["Uid"]).trim() !== "" ? String(d["Uid"]).trim() : uid;
-      vb[mappedUid] = badge;
-      Pt[mappedUid] = String(d["Profile"] || "").trim();
-      Nkm[mappedUid] = fnVal;
-      Km[mappedUid] = lnVal;
 
       const prev = usersCache[uid] || {};
+      const rawBadgeFromDb = String(d["Verified Badge"] ?? d["verified_badge"] ?? d["badge"] ?? "").trim();
+      const badge = rawBadgeFromDb || prev.badge || vb[uid] || "";
+
+      const mappedUid = d["Uid"] != null && String(d["Uid"]).trim() !== "" ? String(d["Uid"]).trim() : uid;
+      if (badge) {
+        vb[mappedUid] = badge;
+        vb[uid] = badge;
+      }
+      if (d["Profile"] && String(d["Profile"]).trim() !== "" && String(d["Profile"]).trim().toLowerCase() !== "null") {
+        Pt[mappedUid] = String(d["Profile"]).trim();
+        Pt[uid] = String(d["Profile"]).trim();
+      }
+      if (fnVal) {
+        Nkm[mappedUid] = fnVal;
+        Nkm[uid] = fnVal;
+      }
+      if (lnVal) {
+        Km[mappedUid] = lnVal;
+        Km[uid] = lnVal;
+      }
+
       usersCache[uid] = {
         ...prev,
-        name: fullName || prev.name || "User",
-        avatar: avatar || prev.avatar || DEFAULT_USER_AVATAR,
-        badge: badge || prev.badge || "",
+        name: fullName !== "User" ? fullName : (prev.name || "User"),
+        avatar: avatar !== DEFAULT_USER_AVATAR ? avatar : (prev.avatar || DEFAULT_USER_AVATAR),
+        badge: badge,
         followers: d["Followers"] !== undefined ? (Number(d["Followers"]) || 0) : (prev.followers || 0),
         likes: d["Likes"] !== undefined ? (Number(d["Likes"]) || 0) : (prev.likes || 0)
       };
@@ -3137,13 +3224,14 @@
       const vBadge = raw && typeof raw === "object" ? (raw["V Badge"] || raw.V_Badge || raw) : null;
       if (vBadge && typeof vBadge === "object") {
         badgeAssets = {
-          blue: String(vBadge.blue || badgeAssets.blue || "").trim(),
-          red: String(vBadge.red || badgeAssets.red || "").trim(),
-          green: String(vBadge.green || badgeAssets.green || "").trim()
+          blue: String(vBadge.blue || badgeAssets.blue || bl || "").trim(),
+          red: String(vBadge.red || badgeAssets.red || rd || "").trim(),
+          green: String(vBadge.green || badgeAssets.green || gr || "").trim()
         };
         bl = badgeAssets.blue;
         rd = badgeAssets.red;
         gr = badgeAssets.green;
+        saveGlobalBadgeCache(badgeAssets);
         if (actUid) saveHomeCache({ badges: badgeAssets }, actUid);
       }
     }
@@ -3154,6 +3242,7 @@
 
       const followedPosts = [];
       const otherPosts = [];
+      const localCountsMap = readLocalLikeCountsMap(actUid);
 
       if (raw && typeof raw === "object") {
         Object.entries(raw).forEach(([key, val]) => {
@@ -3162,9 +3251,17 @@
             if (actUid && postOwnerUid && actUid === postOwnerUid) return;
 
             const resolvedKey = String(val.Key || val.ky || key || "").trim();
-            const serverLikeCount = Math.max(0, Math.floor(Number(val.like || 0) || 0));
+            const existingInRaw = postsRaw.find((item) => item && item.key === resolvedKey);
+            const isLockedByLikeAction = likedCache[resolvedKey]?.inFlight || (Date.now() < (likedCache[resolvedKey]?.lockUntil || 0));
 
-            const itemObj = { key: resolvedKey, ...val, Key: resolvedKey, like: String(serverLikeCount) };
+            let likeCountVal = Math.max(0, Math.floor(Number(val.like || 0) || 0));
+            if (isLockedByLikeAction && existingInRaw) {
+              likeCountVal = Math.max(0, Math.floor(Number(existingInRaw.like || 0) || 0));
+            } else if (typeof localCountsMap[resolvedKey] === "number" && likedCache[resolvedKey]?.synced !== true) {
+              likeCountVal = Math.max(likeCountVal, localCountsMap[resolvedKey]);
+            }
+
+            const itemObj = { key: resolvedKey, ...val, Key: resolvedKey, like: String(likeCountVal) };
             if (actUid && postOwnerUid && (followingSellerUids.has(postOwnerUid) || followingCache.has(postOwnerUid))) {
               followedPosts.unshift(itemObj);
             } else {
@@ -3445,19 +3542,23 @@
       if (!badgeCode) return "";
       const b = String(badgeCode).trim();
       if (!b || "false" === b.toLowerCase() || "null" === b.toLowerCase()) return "";
-      if ("red" === b.toLowerCase()) return (badgeAssets.red || rd || "").trim();
-      if ("green" === b.toLowerCase()) return (badgeAssets.green || gr || "").trim();
-      if ("blue" === b.toLowerCase()) return (badgeAssets.blue || bl || "").trim();
+      const cachedB = loadGlobalBadgeCache();
+      if ("red" === b.toLowerCase()) return (badgeAssets.red || rd || cachedB?.red || "").trim();
+      if ("green" === b.toLowerCase()) return (badgeAssets.green || gr || cachedB?.green || "").trim();
+      if ("blue" === b.toLowerCase()) return (badgeAssets.blue || bl || cachedB?.blue || "").trim();
       if (b.startsWith("http://") || b.startsWith("https://")) return b;
-      return "";
+      return (badgeAssets.red || rd || badgeAssets.blue || bl || cachedB?.red || cachedB?.blue || "").trim();
     }
 
+    // ভেরিফাইড ব্যাজ: কোনো অবস্থাতেই খালি বা হারিয়ে যাবে না
     function getBadgeHtml(badgeVal) {
       const b = String(badgeVal || "").trim();
-      if (!b || b.toLowerCase() === "false" || b.toLowerCase() === "null") return "";
-      const imgUrl = resolveBadgeUrl(b);
+      if (b && ("false" === b.toLowerCase() || "null" === b.toLowerCase() || "none" === b.toLowerCase())) {
+        return "";
+      }
+      const imgUrl = resolveBadgeUrl(b || "red");
       if (imgUrl) {
-        return `<img class="badge-only-img" src="${esc(imgUrl)}" onerror="this.outerHTML='<span class=\\'badge-only-mark\\'>✓</span>'" alt="" />`;
+        return `<img class="badge-only-img" src="${esc(imgUrl)}" onerror="this.onerror=null;this.outerHTML='<span class=\\'badge-only-mark\\'>✓</span>'" alt="" />`;
       }
       return `<span class="badge-only-mark">✓</span>`;
     }
@@ -3465,7 +3566,13 @@
     function fetchSellerInfo(sellerUid) {
       if (!sellerUid) return;
       if (!usersCache[sellerUid]) {
-        usersCache[sellerUid] = { name: "User", avatar: DEFAULT_USER_AVATAR, badge: "true", followers: 0, likes: 0 };
+        usersCache[sellerUid] = {
+          name: "User",
+          avatar: DEFAULT_USER_AVATAR,
+          badge: vb[sellerUid] || "red",
+          followers: 0,
+          likes: 0
+        };
       }
       get(ref(db, `ibasu customer app/${sellerUid}`)).then((snap) => {
         if (!snap.exists()) return;
@@ -3559,18 +3666,21 @@
       if (attachedLikeListeners.has(listenerId)) return;
       attachedLikeListeners.add(listenerId);
       if (!likedCache[postKey]) {
-        likedCache[postKey] = { likedByMe: isPostLikedLocally(postKey, uid), synced: false, inFlight: false };
+        likedCache[postKey] = {
+          likedByMe: isPostLikedLocally(postKey, uid),
+          synced: false,
+          inFlight: false,
+          lockUntil: 0
+        };
       }
 
       onValue(ref(db, `post_likes/${postKey}/${uid}`), (snap) => {
-        // চলমান ক্লিক অপারেশন শেষ না হওয়া পর্যন্ত সার্ভার স্ন্যাপশট ওভাররাইড করবে না
-        if (likedCache[postKey]?.inFlight) return;
+        const entry = likedCache[postKey];
+        if (!entry) return;
+        if (entry.inFlight || Date.now() < (entry.lockUntil || 0)) return;
         const serverLiked = snap.exists() && snap.val() === true;
-        likedCache[postKey] = {
-          ...(likedCache[postKey] || {}),
-          likedByMe: serverLiked,
-          synced: true
-        };
+        entry.likedByMe = serverLiked;
+        entry.synced = true;
         setLocalPostLikedState(postKey, serverLiked, uid);
         renderPosts();
       }, () => {});
@@ -3584,7 +3694,7 @@
         ? mapCombinedName
         : ((cachedSeller && cachedSeller.name) || p.Nxuri_User_Name || "User");
       const sellerAvatar = resolveAvatar(Pt[sellerUid] || (cachedSeller && cachedSeller.avatar) || p.Nxuri_Profile_User);
-      const sellerBadge = vb[sellerUid] || (cachedSeller && cachedSeller.badge) || "true";
+      const sellerBadge = (cachedSeller && cachedSeller.badge) || vb[sellerUid] || "red";
 
       let rawPrice = 0;
       let rawDisc = 0;
@@ -3900,7 +4010,7 @@
         }
       });
 
-      // ফিক্সড সিঙ্গেল-ক্লিক লাইক / আনলাইক হ্যান্ডলার (কোনো লক বা ২-৩ বার ক্লিকের ঝামেলা নেই)
+      // ১ ক্লিকেই সাথে সাথে লাইক এবং আনলাইক হ্যান্ডলার (রিফ্রেশ বা একাধিক ক্লিকের ঝামেলা ছাড়া)
       card.querySelector(".like-pill")?.addEventListener("click", async () => {
         if (!requireLoginOrPrompt("লাইক দিতে")) return;
         const actUid = getActiveOwnerUid();
@@ -3908,12 +4018,17 @@
         if (!postKey || !actUid) return;
 
         if (!likedCache[postKey]) {
-          likedCache[postKey] = { likedByMe: isPostLikedLocally(postKey, actUid), synced: true, inFlight: false };
+          likedCache[postKey] = {
+            likedByMe: isPostLikedLocally(postKey, actUid),
+            synced: true,
+            inFlight: false,
+            lockUntil: 0
+          };
         }
         if (likedCache[postKey].inFlight) return;
         likedCache[postKey].inFlight = true;
+        likedCache[postKey].lockUntil = Date.now() + 1800;
 
-        // সর্বশেষ postsRaw ডাটা থেকে বর্তমান অবস্থা নেওয়া হচ্ছে যাতে স্টেল ক্লোজার না হয়
         const rawIdx = postsRaw.findIndex((item) => item && item.key === postKey);
         const currentPost = rawIdx !== -1 ? postsRaw[rawIdx] : p;
         const wasLiked = isPostLikedLocally(postKey, actUid);
@@ -3923,8 +4038,9 @@
         const baseCount = Math.max(0, Math.floor(Number(currentPost.like || 0) || 0));
         const nextCount = willLike ? baseCount + 1 : Math.max(0, baseCount - 1);
 
-        // সাথে সাথে UI ও লোকাল স্টোরেজ আপডেট
+        // তাৎক্ষণিক লোকাল স্টেট, স্টোরেজ এবং UI আপডেট
         setLocalPostLikedState(postKey, willLike, actUid);
+        saveLocalLikeCount(postKey, nextCount, actUid);
         currentPost.like = String(nextCount);
         p.like = String(nextCount);
         renderPosts();
@@ -3942,12 +4058,14 @@
             return String(Math.max(0, curNum + delta));
           });
 
+          saveLocalLikeCount(postKey, nextCount, actUid);
+
           if (sellerUid) {
             await adjustStringCountTransaction(ref(db, `ibasu customer app/${sellerUid}/Likes`), delta);
           }
         } catch (err) {
-          // নেটওয়ার্ক ফেইল করলে রোলব্যাক
           setLocalPostLikedState(postKey, wasLiked, actUid);
+          saveLocalLikeCount(postKey, baseCount, actUid);
           currentPost.like = String(baseCount);
           p.like = String(baseCount);
           renderPosts();
@@ -3956,6 +4074,9 @@
           if (likedCache[postKey]) {
             likedCache[postKey].inFlight = false;
             likedCache[postKey].synced = true;
+            setTimeout(() => {
+              if (likedCache[postKey]) likedCache[postKey].lockUntil = 0;
+            }, 600);
           }
         }
       });
@@ -4133,7 +4254,7 @@
         const isSeller = Boolean(activeCommentSellerUid && cOwnerUid && cOwnerUid === activeCommentSellerUid);
         const cUserName = String(c.userName || "ইউজার");
         const cUserAv = resolveAvatar(c.userAvatar);
-        const cBadgeHtml = getBadgeHtml(c.userBadge || vb[cOwnerUid] || "");
+        const cBadgeHtml = getBadgeHtml(c.userBadge || vb[cOwnerUid] || "red");
 
         const div = document.createElement("div");
         div.className = "cmt-item" + (isReply ? " reply" : "") + (isSeller ? " seller" : "");
@@ -4230,7 +4351,7 @@
         ? myProfile.fullName
         : (usersCache[actUid]?.name || currentUser?.displayName || "ইউজার");
       const authorAvatarNow = resolveAvatar(myProfile.avatar || usersCache[actUid]?.avatar);
-      const authorBadgeNow = myProfile.badge || usersCache[actUid]?.badge || "";
+      const authorBadgeNow = myProfile.badge || usersCache[actUid]?.badge || "red";
 
       if (editingCommentId) {
         const targetEditId = String(editingCommentId).trim();
@@ -4289,9 +4410,9 @@
     function openSellerProfile(uid, fallbackName) {
       if (!requireLoginOrPrompt("প্রোফাইল দেখতে")) return;
       sheetTargetUid = uid;
-      const info = usersCache[uid] || { name: fallbackName, avatar: DEFAULT_USER_AVATAR, badge: "", followers: 0, likes: 0 };
+      const info = usersCache[uid] || { name: fallbackName, avatar: DEFAULT_USER_AVATAR, badge: "red", followers: 0, likes: 0 };
       document.getElementById("p-name").textContent = info.name || fallbackName;
-      document.getElementById("p-badge-slot").innerHTML = getBadgeHtml(info.badge || vb[uid] || "");
+      document.getElementById("p-badge-slot").innerHTML = getBadgeHtml(info.badge || vb[uid] || "red");
       const pAv = document.getElementById("p-avatar");
       pAv.onerror = () => { pAv.onerror = null; pAv.src = DEFAULT_USER_AVATAR; };
       pAv.src = resolveAvatar(info.avatar);
@@ -4324,7 +4445,7 @@
         const fnV = String(d["First Name"] || d["Frist Name"] || "").trim();
         const lnV = String(d["Last Name"] || "").trim();
         const fullN = `${fnV} ${lnV}`.trim() || info.name || fallbackName;
-        const bVal = String(d["Verified Badge"] || info.badge || "").trim();
+        const bVal = String(d["Verified Badge"] || info.badge || vb[uid] || "red").trim();
         usersCache[uid] = {
           ...(usersCache[uid] || {}),
           name: fullN,
