@@ -4,9 +4,25 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GameID Bazaar — Account Menu</title>
+  <script>
+    (function () {
+      try {
+        var loggedOut = localStorage.getItem("user_logged_out_v1") === "1";
+        var lastUid = String(
+          localStorage.getItem("gameid_bazaar_last_uid") ||
+          localStorage.getItem("active_auth_uid_v1") ||
+          ""
+        ).trim();
+        if (loggedOut || !lastUid) {
+          window.location.replace(new URL("../splash", window.location.href).href);
+        }
+      } catch (e) {}
+    })();
+  </script>
   <style>
     * {
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
     }
     body {
       margin: 0;
@@ -14,6 +30,9 @@
       background: #e2e8f0;
       color: #0f172a;
       padding-bottom: 76px;
+    }
+    .hidden {
+      display: none !important;
     }
 
     .floating-toast {
@@ -32,7 +51,7 @@
       font-weight: 700;
       line-height: 1.45;
       box-shadow: 0 12px 28px rgba(15, 23, 42, 0.35);
-      z-index: 300;
+      z-index: 450;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
@@ -211,7 +230,242 @@
       color: #dc2626;
     }
 
-    /* BOTTOM NAVIGATION (#Navigation_bg) */
+    /* SUSPEND MODAL ("লগ আউট করুন" & "WhatsApp") */
+    .suspend-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      z-index: 390;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+    @media (min-width: 640px) {
+      .suspend-modal-backdrop {
+        align-items: center;
+      }
+    }
+    .suspend-sheet {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 20px 18px;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.35);
+    }
+    .suspend-icon {
+      font-size: 40px;
+      margin-bottom: 8px;
+    }
+    .suspend-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #b91c1c;
+      margin-bottom: 6px;
+    }
+    .suspend-desc {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #334155;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+    .suspend-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn-suspend-cancel {
+      height: 44px;
+      border-radius: 40px;
+      border: 2px solid #ff0000;
+      background: #ffffff;
+      color: #b91c1c;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-suspend-whatsapp {
+      height: 44px;
+      border-radius: 40px;
+      border: none;
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* UPLOAD ID MODAL & RULES DIALOG */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 380;
+    }
+    .modal-bg.open {
+      display: flex;
+    }
+    @media (min-width: 768px) {
+      .modal-bg.open {
+        align-items: center;
+        padding: 18px;
+      }
+      .sheet-panel {
+        border-radius: 22px !important;
+      }
+    }
+    .sheet-panel {
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      background: #f8fafc;
+      border-radius: 24px 24px 0 0;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .sheet-title {
+      margin: 0 0 10px;
+      font-size: 17px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .up-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .up-card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 10px;
+    }
+    .sheet-input,
+    .sheet-select {
+      width: 100%;
+      height: 48px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 14px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    .sheet-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+    .limit-strip {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .limit-badge-box {
+      background: #ecfdf5;
+      color: #059669;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .chk-row {
+      display: flex;
+      gap: 10px;
+      background: #f8fafc;
+      padding: 8px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+    .chk-item {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #0f172a;
+      cursor: pointer;
+    }
+    .fee-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+    }
+    .policy-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 11px 12px;
+      max-height: 175px;
+      overflow-y: auto;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #1e293b;
+      margin-bottom: 12px;
+    }
+    .policy-box ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+    .policy-box li {
+      margin-bottom: 5px;
+    }
+    .btn-close-sheet {
+      width: 100%;
+      margin-top: 10px;
+      padding: 11px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .auth-submit {
+      width: 100%;
+      padding: 12px;
+      border-radius: 999px;
+      border: none;
+      background: #16a34a;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* BOTTOM NAVIGATION (#Navigation_bg WITH CREATOR PLUS BUTTON) */
     #Navigation_bg {
       position: fixed;
       left: 0;
@@ -257,10 +511,150 @@
       font-size: 11px;
       line-height: 1.1;
     }
+    .nav-plus-slot {
+      flex: 0 0 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-center-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.28);
+    }
   </style>
 </head>
 <body>
   <div id="floating-toast" class="floating-toast" role="alert" aria-live="polite"></div>
+
+  <!-- UPLOAD ID MODAL -->
+  <div id="upload-modal" class="modal-bg">
+    <div id="upload-sheet-panel" class="sheet-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 class="sheet-title" style="margin:0;">আইডি আপলোড</h3>
+        <span style="background:#eff6ff;color:#2563eb;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;">আইডি আপলোড</span>
+      </div>
+
+      <div id="post_limit_card" class="limit-strip">
+        <div>
+          <div style="font-size:14px;font-weight:700;color:#0f172a;">পোস্ট লিমিট</div>
+          <div id="post_limit_status" style="font-size:12px;color:#64748b;margin-top:2px;">অবশিষ্ট পোস্ট করার সুযোগ</div>
+        </div>
+        <div id="post_limit_badge" class="limit-badge-box">
+          <span id="post_limit_count">0</span> <span id="post_limit_unit">টি বাকি</span>
+        </div>
+      </div>
+
+      <div id="linear113_up" class="up-card hidden" style="padding:10px;text-align:center;">
+        <img id="imageview41" src="" alt="" style="width:100%;max-height:185px;object-fit:contain;border-radius:10px;background:#f1f5f9;" />
+      </div>
+
+      <div class="up-card">
+        <div class="up-card-title">মিডিয়া ও পোস্ট তথ্য</div>
+        <label class="sheet-label" for="thumnail">প্রোফাইল লিংক</label>
+        <input id="thumnail" type="text" class="sheet-input" placeholder="প্রোফাইল লিংক" />
+        <label class="sheet-label" for="link">ভিডিও লিংক</label>
+        <input id="link" type="text" class="sheet-input" placeholder="ভিডিও লিংক" />
+        <label class="sheet-label" for="title">টাইটেল</label>
+        <input id="title" type="text" class="sheet-input" placeholder="টাইটেল" style="margin-bottom:0;" />
+      </div>
+
+      <div class="up-card">
+        <div class="up-card-title">আইডি বিবরণ</div>
+        <label class="sheet-label" for="spinner1">গেম নাম</label>
+        <select id="spinner1" class="sheet-select">
+          <option value="গেম নাম সিলেক্ট করুন">গেম নাম সিলেক্ট করুন</option>
+          <option value="ফ্রী ফায়ার">ফ্রী ফায়ার</option>
+          <option value="পাবজি">পাবজি</option>
+        </select>
+        <label class="sheet-label" for="all_uid">আইডি কোড</label>
+        <input id="all_uid" type="number" class="sheet-input" placeholder="আইডি কোড" />
+        <label class="sheet-label" for="all_game_name">আইডি নাম</label>
+        <input id="all_game_name" type="text" class="sheet-input" placeholder="আইডি নাম" />
+        <label class="sheet-label" for="spinner2">অঞ্চল</label>
+        <select id="spinner2" class="sheet-select">
+          <option value="অঞ্চল সিলেক্ট করুন">অঞ্চল সিলেক্ট করুন</option>
+          <option value="বাংলাদেশ">বাংলাদেশ</option>
+        </select>
+        <label class="sheet-label" for="id_level">আইডি লেভেল</label>
+        <input id="id_level" type="number" class="sheet-input" placeholder="আইডি লেভেল" />
+        <label class="sheet-label" for="price">আইডি বিক্রয় মূল্য</label>
+        <input id="price" type="number" class="sheet-input" placeholder="আইডি বিক্রয় মূল্য" style="margin-bottom:0;" />
+      </div>
+
+      <div class="up-card">
+        <div class="up-card-title">যোগাযোগের মাধ্যম টিক চিহ্ন দিন।</div>
+        <div class="chk-row">
+          <label class="chk-item">
+            <input id="checkbox1" type="checkbox" />
+            <span>কল করুন</span>
+          </label>
+          <label class="chk-item">
+            <input id="checkbox2" type="checkbox" />
+            <span>চ্যাট করুন</span>
+          </label>
+        </div>
+        <div id="linear123" class="fee-box hidden">
+          <span style="font-size:14px;color:#334155;">পোস্ট ফি</span>
+          <span id="postfee" style="font-size:16px;color:#d50000;">0 টাকা</span>
+        </div>
+      </div>
+
+      <button id="button1_up" type="button" class="auth-submit" style="background:#304ffe;height:52px;font-size:16px;">সাবমিট</button>
+      <button id="up-close-btn" type="button" class="btn-close-sheet">বন্ধ করুন</button>
+    </div>
+  </div>
+
+  <!-- RULES DIALOG MODAL FOR UPLOAD -->
+  <div id="rules-modal" class="modal-bg">
+    <div class="sheet-panel">
+      <h3 class="sheet-title">গেম আইডি পোস্ট করার নিয়মাবলি</h3>
+      <div class="policy-box" style="max-height:none;">
+        <ul>
+          <li>প্রোফাইল স্ক্রিনশট postimages.org-এ আপলোড করে Direct Link দিন।</li>
+          <li>YouTube বা Google Drive-এ ভিডিও আপলোড করে লিংক দিন।</li>
+          <li>বাইন্ড ইমেইল ক্যান্সেল করে পোস্ট করুন, নাহলে পেমেন্ট লক থাকবে।</li>
+          <li>পোস্ট আপলোডের পর যাচাইয়ের জন্য GameID Bazaar কর্তৃপক্ষ আপনাকে কল করতে পারে। কলের মাধ্যমে অ্যাপ্রুভ হলে পোস্টটি সবাই দেখতে পারবে। অন্যথায় পোস্টটি বাতিল হয়ে যেতে পারে।</li>
+          <li>আইডির সঠিক তথ্য দিন ও অ্যাপের নিয়ম মেনে লেনদেন করুন।</li>
+        </ul>
+      </div>
+      <label class="chk-item" style="margin-bottom:12px;padding:6px 4px;">
+        <input id="dont-show-rules-chk" type="checkbox" />
+        <span>আর দেখাবেন না</span>
+      </label>
+      <div style="display:flex;gap:10px;">
+        <button id="rules-back-btn" type="button" class="btn-close-sheet" style="margin-top:0;flex:1;color:#d32f2f;">পিছনে ফিরুন</button>
+        <button id="rules-ok-btn" type="button" class="auth-submit" style="flex:1;background:#1b5e20;">ঠিক আছে</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACCOUNT SUSPENDED MODAL ("লগ আউট করুন" & "WhatsApp") -->
+  <div id="suspend-modal" class="suspend-modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="suspend-sheet">
+      <div class="suspend-icon">🚫</div>
+      <div class="suspend-title">অ্যাকাউন্ট সাসপেন্ড করা হয়েছে</div>
+      <div class="suspend-desc">নিরাপত্তা বা নিয়মভঙ্গের কারণে আপনার অ্যাকাউন্ট সাময়িকভাবে স্থগিত করা হয়েছে। আপনি হোয়াটসঅ্যাপ সাপোর্টে যোগাযোগ করতে পারেন অথবা অ্যাকাউন্ট থেকে লগ আউট করতে পারেন।</div>
+      <div class="suspend-actions">
+        <button id="suspend-cancel-btn" type="button" class="btn-suspend-cancel">লগ আউট করুন</button>
+        <button id="suspend-whatsapp-btn" type="button" class="btn-suspend-whatsapp">
+          <span>💬</span>
+          <span>WhatsApp</span>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <div id="menu_main">
     <div class="menu-top-bar">
@@ -327,6 +721,10 @@
         <span class="bnav-lbl">ওয়ালেট</span>
       </button>
 
+      <div id="bnav-plus-slot" class="nav-plus-slot hidden">
+        <button id="bnav-plus" type="button" class="nav-center-btn" title="আইডি আপলোড">+</button>
+      </div>
+
       <button id="bnav_shop" type="button" class="bnav-tab">
         <span>🛍️</span>
         <span class="bnav-lbl">শপ</span>
@@ -352,7 +750,12 @@
     import {
       getDatabase,
       ref,
-      onValue
+      onValue,
+      onChildAdded,
+      get,
+      update,
+      push,
+      runTransaction
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
@@ -388,6 +791,10 @@
     const LOGGED_OUT_FLAG_KEY = "user_logged_out_v1";
     const USER_META_CACHE_KEY = "gameid_bazaar_user_meta_v1";
     const BADGE_META_CACHE_KEY = "gameid_bazaar_badge_meta_v1";
+    const WALLET_CACHE_KEY = "wallet_instant_cache_v2";
+    const WALLET_LOCK_PREFS_KEY = "wallet_lock_prefs";
+    const CREATOR_CACHE_KEY = "creator_status_v1";
+    const POST_LIMIT_PREFS_PREFIX = "id_upload_prefs_v2_";
 
     let bl = "";
     let rd = "";
@@ -395,8 +802,56 @@
     let userUnsub = null;
     let activeUid = "";
 
+    let isAccountSuspended = false;
+    let isUserStateSynced = false;
+    let isCreatorUser = false;
+    let isLoggingOutSession = false;
+    let help = "";
+    let setON = "false";
+    let setKey = "";
+    let setBot = "";
+
+    let userFirstName = "ব্যবহারকারী";
+    let userFullName = "";
+    let userProfileAvatar = "";
+    let userPhoneNumber = "";
+    let currentPostLimit = "0";
+    let currentIdPostCount = "0";
+    let totalPostPose = "0";
+    let postExpireDays = "0";
+    let postFeeRaw = "0";
+    let postStatusFlag = "";
+    let postDiscountVal = "0";
+    let totalIdCountUser = "0";
+    let connectMode = "";
+    let isUploadCheckBusy = false;
+    let isPostUploadBusy = false;
+    let serverStateVerified = false;
+
+    const suspendModalEl = document.getElementById("suspend-modal");
+    const uploadModal = document.getElementById("upload-modal");
+    const rulesModal = document.getElementById("rules-modal");
+    const menuPlusSlot = document.getElementById("bnav-plus-slot");
     const toastEl = document.getElementById("floating-toast");
     let toastTimer = null;
+
+    function parseBool(v) {
+      if (typeof v === "boolean") return v;
+      return String(v || "").trim().toLowerCase() === "true";
+    }
+
+    function parseNumericAmount(rawVal) {
+      if (rawVal === null || rawVal === undefined) return 0;
+      const cleaned = String(rawVal).replace(/[^0-9.-]+/g, "").trim();
+      if (!cleaned) return 0;
+      const num = Number(cleaned);
+      return Number.isFinite(num) ? num : 0;
+    }
+
+    function isConnectedNow() {
+      return Boolean(navigator.onLine);
+    }
+
     function showToast(msg, type = "info") {
       if (!toastEl) return;
       toastEl.textContent = String(msg || "");
@@ -441,6 +896,674 @@
         return String(localStorage.getItem(LAST_UID_KEY) || localStorage.getItem(LEGACY_UID_KEY) || "").trim();
       } catch (_) {
         return "";
+      }
+    }
+
+    function getCurrentUid() {
+      if (isLoggedOutSession()) return "";
+      if (auth.currentUser && auth.currentUser.uid) {
+        return String(auth.currentUser.uid).trim();
+      }
+      return activeUid || getStoredUid();
+    }
+
+    function saveCreatorCache(uid, isCreator) {
+      try {
+        const cur = JSON.parse(localStorage.getItem(CREATOR_CACHE_KEY) || "{}");
+        if (uid) {
+          cur[uid] = Boolean(isCreator);
+          localStorage.setItem(CREATOR_CACHE_KEY, JSON.stringify(cur));
+        }
+      } catch (_) {}
+    }
+
+    function getCachedCreator(uid) {
+      if (!uid) return false;
+      try {
+        const cur = JSON.parse(localStorage.getItem(CREATOR_CACHE_KEY) || "{}");
+        return Boolean(cur[uid]);
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function getPostLimitPrefs(uid = "") {
+      try {
+        const cleanUid = String(uid || getCurrentUid()).trim();
+        if (!cleanUid) return {};
+        return JSON.parse(localStorage.getItem(`${POST_LIMIT_PREFS_PREFIX}${cleanUid}`) || "{}");
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function savePostLimitPrefs(obj, uid = "") {
+      try {
+        const cleanUid = String(uid || getCurrentUid()).trim();
+        if (!cleanUid) return;
+        localStorage.setItem(`${POST_LIMIT_PREFS_PREFIX}${cleanUid}`, JSON.stringify(obj));
+      } catch (_) {}
+    }
+
+    function setMenuCreatorNav(allowed) {
+      isCreatorUser = Boolean(allowed);
+      if (isCreatorUser && !isAccountSuspended && !isLoggedOutSession()) {
+        menuPlusSlot?.classList.remove("hidden");
+      } else {
+        menuPlusSlot?.classList.add("hidden");
+      }
+    }
+
+    function openSuspendModal() {
+      setMenuCreatorNav(false);
+      uploadModal?.classList.remove("open");
+      rulesModal?.classList.remove("open");
+      if (suspendModalEl) suspendModalEl.classList.remove("hidden");
+    }
+
+    function closeSuspendModal() {
+      if (suspendModalEl) suspendModalEl.classList.add("hidden");
+    }
+
+    function buildWhatsAppLaunchUrl(rawHelp) {
+      const val = String(rawHelp || "").trim();
+      if (!val) return "";
+      if (/^https?:\/\//i.test(val) || /^whatsapp:\/\//i.test(val)) {
+        return val;
+      }
+      const digitsOnly = val.replace(/\D/g, "");
+      if (digitsOnly.length >= 6) {
+        return `https://wa.me/${digitsOnly}`;
+      }
+      return `https://wa.me/${encodeURIComponent(val)}`;
+    }
+
+    function openWhatsAppSupportLink(offlineLabel = "হোয়াটসঅ্যাপ ওপেন করতে") {
+      if (!isConnectedNow()) {
+        showToast(`নেটওয়ার্ক সংযোগ নেই! ${offlineLabel} ইন্টারনেট চালু করুন।`, "error");
+        return;
+      }
+      const cleanHelp = String(help || "").trim();
+      if (!cleanHelp) {
+        showToast("কোনো চ্যাট আইডি পাওয়া যায়নি।", "error");
+        return;
+      }
+      const targetUrl = buildWhatsAppLaunchUrl(cleanHelp);
+      const a = document.createElement("a");
+      a.href = targetUrl;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    async function performLogout(reasonMsg = "লগআউট সম্পন্ন হয়েছে", nextUrl = "../home") {
+      if (isLoggingOutSession) return;
+      isLoggingOutSession = true;
+      try {
+        localStorage.setItem(LOGGED_OUT_FLAG_KEY, "1");
+        localStorage.removeItem(LAST_UID_KEY);
+        localStorage.removeItem(LEGACY_UID_KEY);
+        localStorage.removeItem(WALLET_CACHE_KEY);
+        localStorage.removeItem(WALLET_LOCK_PREFS_KEY);
+        sessionStorage.clear();
+      } catch (_) {}
+      setMenuCreatorNav(false);
+      clearUserListener();
+      renderProfileData("", {});
+      try {
+        await signOut(auth);
+      } catch (_) {}
+      showToast(reasonMsg, "success");
+      setTimeout(() => goPage(nextUrl), 400);
+    }
+
+    document.getElementById("suspend-cancel-btn")?.addEventListener("click", () => {
+      closeSuspendModal();
+      performLogout("অ্যাকাউন্ট সাসপেন্ড থাকায় লগ আউট করা হয়েছে।", "../login");
+    });
+
+    document.getElementById("suspend-whatsapp-btn")?.addEventListener("click", () => {
+      openWhatsAppSupportLink("হোয়াটসঅ্যাপ সাপোর্টে যেতে");
+    });
+
+    function formatPostTime(d) {
+      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mmm = months[d.getMonth()];
+      const yyyy = d.getFullYear();
+      let h = d.getHours();
+      const ampm = h >= 12 ? "PM" : "AM";
+      h = h % 12 || 12;
+      const hh = String(h).padStart(2, "0");
+      const mm = String(d.getMinutes()).padStart(2, "0");
+      const ss = String(d.getSeconds()).padStart(2, "0");
+      return `${dd}-${mmm}-${yyyy}  ${hh}:${mm}:${ss} ${ampm}`;
+    }
+
+    function computeExpireFromDayString(dayStr, baseDate = new Date()) {
+      const daysNum = Math.max(0, Math.floor(Number(String(dayStr || "0").trim()) || 0));
+      const expMs = baseDate.getTime() + daysNum * 24 * 60 * 60 * 1000;
+      const expDate = new Date(expMs);
+      return {
+        days: daysNum,
+        expireTimestamp: expMs,
+        expireDateText: formatPostTime(expDate)
+      };
+    }
+
+    function applyTotalPostConfig(val) {
+      if (!val || typeof val !== "object") return;
+      if (val.id !== undefined && val.id !== null) totalPostPose = String(val.id).trim();
+      if (val.day !== undefined && val.day !== null) postExpireDays = String(val.day).trim();
+      if (val["Post Fee"] !== undefined && val["Post Fee"] !== null) {
+        postFeeRaw = String(val["Post Fee"]).trim();
+        syncMenuPostFeeBox(postFeeRaw);
+      }
+      refreshMenuPostLimitUi();
+    }
+
+    function applyUploadConfig(val) {
+      if (!val || typeof val !== "object") return;
+      if (val.Status !== undefined && val.Status !== null) postStatusFlag = String(val.Status).trim();
+      if (val.Discount !== undefined && val.Discount !== null) postDiscountVal = String(val.Discount).trim();
+      if (val["Post Fee"] !== undefined && val["Post Fee"] !== null) {
+        postFeeRaw = String(val["Post Fee"]).trim();
+        syncMenuPostFeeBox(postFeeRaw);
+      }
+    }
+
+    function applyIdCountConfig(val) {
+      if (val && typeof val === "object") {
+        if (val.id !== undefined && val.id !== null) totalIdCountUser = String(val.id).trim();
+      } else if (val !== undefined && val !== null) {
+        totalIdCountUser = String(val).trim();
+      }
+    }
+
+    function applySupportConfig(val) {
+      if (!val || typeof val !== "object") return;
+      const helpNode = val["help"] || val.Help || val;
+      if (helpNode && typeof helpNode === "object") {
+        if (helpNode.WhatsApp != null) help = String(helpNode.WhatsApp).trim();
+      }
+    }
+
+    function applyNotificationConfig(val) {
+      if (!val || typeof val !== "object") return;
+      const apiNode = val["api"] || val;
+      if (apiNode && typeof apiNode === "object") {
+        if (apiNode.active != null) setON = String(apiNode.active).trim();
+        if (apiNode.Key != null) setKey = String(apiNode.Key).trim();
+        if (apiNode.Bot != null) setBot = String(apiNode.Bot).trim();
+      }
+    }
+
+    async function sendTelegramNotice(botToken, chatId, titleText, bodyText) {
+      if (!botToken || !chatId || !isConnectedNow()) return;
+      try {
+        const text = `🔔 *${titleText}*\n${bodyText}`;
+        await fetch(`https://api.telegram.org/bot${encodeURIComponent(botToken.trim())}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: chatId.trim(),
+            text
+          })
+        });
+      } catch (_) {}
+    }
+
+    /* --- UPLOAD ID MODAL LOGIC --- */
+    const upSubmitBtn = document.getElementById("button1_up");
+    const chk1 = document.getElementById("checkbox1");
+    const chk2 = document.getElementById("checkbox2");
+    const bannerInput = document.getElementById("thumnail");
+    const previewCard = document.getElementById("linear113_up");
+    const previewImg = document.getElementById("imageview41");
+
+    function syncMenuPostFeeBox(feeStr = postFeeRaw) {
+      const box = document.getElementById("linear123");
+      const tv = document.getElementById("postfee");
+      if (!box || !tv) return;
+      const num = parseNumericAmount(feeStr);
+      if (num === 0) {
+        box.classList.add("hidden");
+        tv.textContent = "0 টাকা";
+      } else {
+        box.classList.remove("hidden");
+        tv.textContent = `${num} টাকা`;
+      }
+    }
+
+    function refreshMenuPostLimitUi() {
+      const uid = getCurrentUid();
+      const prefs = getPostLimitPrefs(uid);
+      const isLoaded = Boolean(serverStateVerified || prefs.post_limit_loaded);
+      let rawLim = String(currentPostLimit ?? prefs.current_post_limit ?? "0").trim();
+      if (!rawLim) rawLim = "0";
+
+      const countEl = document.getElementById("post_limit_count");
+      const unitEl = document.getElementById("post_limit_unit");
+      const statusEl = document.getElementById("post_limit_status");
+      const badgeEl = document.getElementById("post_limit_badge");
+      if (!countEl || !unitEl || !statusEl || !badgeEl) return;
+
+      syncMenuPostFeeBox(postFeeRaw);
+
+      if (!isLoaded) {
+        countEl.textContent = "...";
+        unitEl.textContent = "লোড হচ্ছে";
+        statusEl.textContent = "পোস্ট লিমিট যাচাই করা হচ্ছে...";
+        badgeEl.style.background = "#f1f5f9";
+        return;
+      }
+
+      if (rawLim.toLowerCase() === "limit_over" || rawLim.toLowerCase() === "0_locked") {
+        countEl.textContent = "0";
+        unitEl.textContent = "টি বাকি";
+        statusEl.textContent = "আপনার পোস্ট লিমিট শেষ হয়ে গেছে";
+        countEl.style.color = "#dc2626";
+        statusEl.style.color = "#dc2626";
+        badgeEl.style.background = "#fef2f2";
+        return;
+      }
+
+      const limNum = Math.floor(Number(rawLim) || 0);
+      if (limNum <= 0) {
+        countEl.textContent = "∞";
+        unitEl.textContent = "আনলিমিটেড";
+        statusEl.textContent = "আপনি আনলিমিটেড পোস্ট করতে পারবেন";
+        countEl.style.color = "#2563eb";
+        badgeEl.style.background = "#eff6ff";
+      } else {
+        countEl.textContent = String(limNum);
+        unitEl.textContent = "টি বাকি";
+        statusEl.textContent = `আপনি আর ${limNum} টি পোস্ট করতে পারবেন`;
+        countEl.style.color = "#059669";
+        badgeEl.style.background = "#ecfdf5";
+      }
+    }
+
+    chk1?.addEventListener("change", () => {
+      if (chk1.checked) { chk2.checked = false; connectMode = "phone"; }
+      else if (!chk2.checked) connectMode = "";
+    });
+    chk2?.addEventListener("change", () => {
+      if (chk2.checked) { chk1.checked = false; connectMode = "chat"; }
+      else if (!chk1.checked) connectMode = "";
+    });
+
+    bannerInput?.addEventListener("input", () => {
+      const u = bannerInput.value.trim();
+      if (u && (u.startsWith("http://") || u.startsWith("https://"))) {
+        previewImg.src = u;
+        previewCard.classList.remove("hidden");
+      } else {
+        previewImg.removeAttribute("src");
+        previewCard.classList.add("hidden");
+      }
+    });
+
+    function openUploadRulesIfNeeded() {
+      const uid = getCurrentUid();
+      const prefs = getPostLimitPrefs(uid);
+      if (!prefs.dont_show_rules_dialog) {
+        const chk = document.getElementById("dont-show-rules-chk");
+        if (chk) chk.checked = false;
+        rulesModal?.classList.add("open");
+      }
+    }
+
+    document.getElementById("rules-ok-btn")?.addEventListener("click", () => {
+      const uid = getCurrentUid();
+      if (document.getElementById("dont-show-rules-chk")?.checked) {
+        savePostLimitPrefs({ ...getPostLimitPrefs(uid), dont_show_rules_dialog: true }, uid);
+      }
+      rulesModal?.classList.remove("open");
+    });
+
+    document.getElementById("rules-back-btn")?.addEventListener("click", () => {
+      rulesModal?.classList.remove("open");
+      uploadModal?.classList.remove("open");
+    });
+
+    document.getElementById("up-close-btn")?.addEventListener("click", () => {
+      uploadModal?.classList.remove("open");
+    });
+
+    uploadModal?.addEventListener("click", (e) => {
+      if (e.target === uploadModal && !isUploadCheckBusy && !isPostUploadBusy) {
+        uploadModal.classList.remove("open");
+      }
+    });
+
+    async function ensureFreshUserLockState() {
+      const uid = getCurrentUid();
+      if (!uid || !isConnectedNow()) return;
+      try {
+        const snap = await get(ref(db, `ibasu customer app/${uid}`));
+        if (snap.exists()) {
+          applyUserRecord(uid, snap.val());
+        }
+      } catch (_) {}
+    }
+
+    async function openMenuUploadModal() {
+      if (isLoggedOutSession()) {
+        goPage("../splash");
+        return;
+      }
+      if (!isConnectedNow()) {
+        showToast("নেটওয়ার্ক সংযোগ নেই! আইডি আপলোড করতে ইন্টারনেট চালু করুন।", "error");
+        return;
+      }
+      if (!isUserStateSynced) {
+        await ensureFreshUserLockState();
+      }
+      if (isAccountSuspended) {
+        openSuspendModal();
+        return;
+      }
+      if (!isCreatorUser) {
+        showToast("শুধুমাত্র ক্রিয়েটর অ্যাকাউন্ট থেকে পোস্ট করা যাবে।", "error");
+        return;
+      }
+
+      syncMenuPostFeeBox(postFeeRaw);
+      refreshMenuPostLimitUi();
+      uploadModal?.classList.add("open");
+      openUploadRulesIfNeeded();
+
+      try {
+        const uid = getCurrentUid();
+        const [totSnap, uplSnap, cntSnap, uSnap] = await Promise.all([
+          get(ref(db, "Total_Post/Total")).catch(() => null),
+          get(ref(db, "upload_id_data/load")).catch(() => null),
+          get(ref(db, `id_count/${uid}`)).catch(() => null),
+          get(ref(db, `ibasu customer app/${uid}`)).catch(() => null)
+        ]);
+        if (totSnap && totSnap.exists()) applyTotalPostConfig(totSnap.val());
+        if (uplSnap && uplSnap.exists()) applyUploadConfig(uplSnap.val());
+        if (cntSnap && cntSnap.exists()) applyIdCountConfig(cntSnap.val());
+        if (uSnap && uSnap.exists()) applyUserRecord(uid, uSnap.val());
+        syncMenuPostFeeBox(postFeeRaw);
+        refreshMenuPostLimitUi();
+      } catch (_) {}
+    }
+
+    document.getElementById("bnav-plus")?.addEventListener("click", openMenuUploadModal);
+
+    upSubmitBtn?.addEventListener("click", async () => {
+      if (isUploadCheckBusy || isPostUploadBusy) return;
+
+      const thumnailVal = String(document.getElementById("thumnail")?.value || "").trim();
+      const linkVal = String(document.getElementById("link")?.value || "").trim();
+      const titleVal = String(document.getElementById("title")?.value || "").trim();
+      const topVal = String(document.getElementById("spinner1")?.value || "").trim();
+      const uidCodeVal = String(document.getElementById("all_uid")?.value || "").trim();
+      const gmNameVal = String(document.getElementById("all_game_name")?.value || "").trim();
+      const regionVal = String(document.getElementById("spinner2")?.value || "").trim();
+      const levelVal = String(document.getElementById("id_level")?.value || "").trim();
+      const priceVal = String(document.getElementById("price")?.value || "").trim();
+
+      let validationError = null;
+      if (!thumnailVal) validationError = "গেম আইডি প্রোফাইল লিংক দিন";
+      else if (!linkVal) validationError = "ভিডিও লিংক দিন।";
+      else if (!titleVal) validationError = "টাইটেল লিখুন।";
+      else if (!topVal || topVal === "গেম নাম সিলেক্ট করুন") validationError = "বিভাগ সিলেক্ট করুন";
+      else if (!uidCodeVal) validationError = "গেম আইডি লিখুন";
+      else if (!gmNameVal) validationError = "গেম আইডি নাম লিখুন";
+      else if (!regionVal || regionVal === "অঞ্চল সিলেক্ট করুন") validationError = "অঞ্চল সিলেক্ট করুন";
+      else if (!levelVal) validationError = "গেম আইডি লেভেল লিখুন";
+      else if (!priceVal) validationError = "গেম আইডি বিক্রয় মূল্য লিখুন";
+      else if (!chk1.checked && !chk2.checked) validationError = "যোগাযোগ মাধ্যম সিলেক্ট করুন";
+      else if (!isConnectedNow()) validationError = "নেটওয়ার্ক সমস্যা হয়েছে।";
+
+      if (validationError) {
+        showToast(validationError, "error");
+        return;
+      }
+
+      isUploadCheckBusy = true;
+      isPostUploadBusy = true;
+      upSubmitBtn.disabled = true;
+      upSubmitBtn.textContent = "যাচাই হচ্ছে...";
+
+      const currentAuthUid = getCurrentUid();
+      const postLimitPrefsUp = getPostLimitPrefs(currentAuthUid);
+      const userRef = ref(db, `ibasu customer app/${currentAuthUid}`);
+
+      try {
+        const [uplSnap, totSnap, cntSnap, freshUserSnap] = await Promise.all([
+          get(ref(db, "upload_id_data/load")).catch(() => null),
+          get(ref(db, "Total_Post/Total")).catch(() => null),
+          get(ref(db, `id_count/${currentAuthUid}`)).catch(() => null),
+          get(userRef).catch(() => null)
+        ]);
+        if (uplSnap && uplSnap.exists()) applyUploadConfig(uplSnap.val());
+        if (totSnap && totSnap.exists()) applyTotalPostConfig(totSnap.val());
+        if (cntSnap && cntSnap.exists()) applyIdCountConfig(cntSnap.val());
+
+        if (!freshUserSnap || !freshUserSnap.exists()) {
+          showToast("ইউজারের তথ্য যাচাই করা যায়নি।", "error");
+          return;
+        }
+
+        const serverUserObj = freshUserSnap.val() || {};
+        applyUserRecord(currentAuthUid, serverUserObj);
+
+        if (isAccountSuspended) {
+          uploadModal?.classList.remove("open");
+          openSuspendModal();
+          return;
+        }
+        if (!isCreatorUser) {
+          showToast("আপনার ক্রিয়েটর অনুমোদন নেই।", "error");
+          return;
+        }
+
+        const serverLimStr = serverUserObj["post limit"] != null ? String(serverUserObj["post limit"]).trim() : "0";
+        if (serverLimStr.toLowerCase() === "limit_over" || serverLimStr.toLowerCase() === "0_locked") {
+          refreshMenuPostLimitUi();
+          showToast("আপনার পোস্ট লিমিট শেষ হয়ে গেছে", "error");
+          return;
+        }
+
+        const postFeeAmount = Math.max(0, Math.floor(parseNumericAmount(postFeeRaw)));
+        const serverBal = Math.max(0, Math.floor(Number(String(serverUserObj["Withraw Balance"] ?? serverUserObj["Withdraw Balance"] ?? 0).trim()) || 0));
+
+        if (postFeeAmount > 0 && serverBal < postFeeAmount) {
+          showToast("আপনার অ্যাকাউন্টে পর্যাপ্ত পরিমাণ ব্যালেন্স নেই", "error");
+          return;
+        }
+
+        upSubmitBtn.textContent = "আপলোড হচ্ছে...";
+
+        const txResult = await runTransaction(userRef, (userData) => {
+          if (!userData || typeof userData !== "object") return;
+          if (!parseBool(userData["Creator"]) && !parseBool(userData["creator"])) return;
+          if (parseBool(userData["Suspension"]) || parseBool(userData["suspension"])) return;
+
+          const rawLimStr = userData["post limit"] != null ? String(userData["post limit"]).trim() : "";
+          if (rawLimStr.toLowerCase() === "limit_over" || rawLimStr.toLowerCase() === "0_locked") return;
+
+          const curLimit = rawLimStr !== "" ? Math.floor(Number(rawLimStr) || 0) : 0;
+          let currentWithraw = userData["Withraw Balance"] != null ? Math.floor(Number(String(userData["Withraw Balance"]).trim()) || 0) : 0;
+          if (currentWithraw < 0) currentWithraw = 0;
+          if (postFeeAmount > 0 && currentWithraw < postFeeAmount) return;
+
+          userData["Withraw Balance"] = String(Math.max(0, currentWithraw - postFeeAmount));
+
+          let currentIdPost = 0;
+          if (userData["ID Post"] != null) currentIdPost = Math.floor(Number(String(userData["ID Post"]).trim()) || 0);
+          else if (currentIdPostCount && currentIdPostCount.trim() !== "") currentIdPost = Math.floor(Number(currentIdPostCount.trim()) || 0);
+          userData["ID Post"] = String(Math.max(0, currentIdPost) + 1);
+
+          if (curLimit > 0) {
+            const nextLimit = curLimit - 1;
+            userData["post limit"] = nextLimit <= 0 ? "limit_over" : String(nextLimit);
+          } else {
+            userData["post limit"] = "0";
+          }
+          return userData;
+        });
+
+        if (!txResult.committed) {
+          showToast("পোস্ট ফি পর্যাপ্ত নেই বা লিমিট শেষ হয়েছে।", "error");
+          return;
+        }
+
+        const updatedData = txResult.snapshot?.val() || {};
+        const updatedLimStr = updatedData["post limit"] != null ? (String(updatedData["post limit"]).trim() || "0") : "0";
+        currentPostLimit = updatedLimStr;
+
+        savePostLimitPrefs({ ...postLimitPrefsUp, post_limit_loaded: true, current_post_limit: updatedLimStr }, currentAuthUid);
+        refreshMenuPostLimitUi();
+
+        const key = push(ref(db, "Nxuri_Publish")).key || String(Date.now());
+        const nowDate = new Date();
+        const postTimeFormatted = formatPostTime(nowDate);
+        const expMeta = computeExpireFromDayString(postExpireDays, nowDate);
+        const activeConnect = chk1.checked ? "phone" : (chk2.checked ? "chat" : connectMode);
+        const displaySellerName = userFullName || userFirstName || "";
+
+        await update(ref(db, `Nxuri_Publish/${key}`), {
+          Nxuri_Profile_User: userProfileAvatar || "",
+          Nxuri_Banner: thumnailVal,
+          Nxuri_Gm_Video: linkVal,
+          Nxuri_User_Name: displaySellerName,
+          Nxuri_Id_Title: titleVal,
+          Nxuri_Gm_Catagory: topVal,
+          Nxuri_Gm_Name: gmNameVal,
+          Nxuri_Gm_Price: priceVal,
+          Nxuri_Gm_Uid: uidCodeVal,
+          Nxuri_Gm_Level: levelVal,
+          Nxuri_Gm_support: activeConnect,
+          Nxuri_Gm_phone: userPhoneNumber || "",
+          Nxuri_Gm_region: regionVal,
+          Nxuri_Cat: topVal,
+          Nxuri_Status: postStatusFlag !== undefined && postStatusFlag !== null ? String(postStatusFlag) : "",
+          Nxuri_Discount: postDiscountVal !== undefined && postDiscountVal !== null ? String(postDiscountVal) : "",
+          Uid: currentAuthUid,
+          Key: key,
+          ky: key,
+          follower: "0",
+          like: "0",
+          following: "0",
+          view: "0",
+          "creator level": "0",
+          warning: "false",
+          day: String(postExpireDays || "0"),
+          expireDate: expMeta.expireDateText,
+          expireTimestamp: expMeta.expireTimestamp,
+          "Post Time": postTimeFormatted
+        });
+
+        const coVal = (totalIdCountUser && totalIdCountUser.trim() !== "") ? Math.floor(Number(totalIdCountUser.trim()) || 0) : 0;
+        const nextCoVal = Math.max(0, coVal) + 1;
+        totalIdCountUser = String(nextCoVal);
+        await update(ref(db, `id_count/${currentAuthUid}`), { id: String(nextCoVal), Uid: currentAuthUid }).catch(() => {});
+
+        const poseVal = (totalPostPose && totalPostPose.trim() !== "") ? Math.floor(Number(totalPostPose.trim()) || 0) : 0;
+        const nextPoseVal = Math.max(0, poseVal) + 1;
+        totalPostPose = String(nextPoseVal);
+        await update(ref(db, "Total_Post/Total"), { id: String(nextPoseVal) }).catch(() => {});
+
+        if ("true" === String(setON || "").trim().toLowerCase() && setBot && setKey) {
+          await sendTelegramNotice(
+            setBot,
+            setKey,
+            "নতুন প্যাকেজ পোস্ট করেছেন",
+            `${displaySellerName} নতুন প্যাকেজ পোস্ট করেছেন। প্যাকেজ নাম ${titleVal} প্যাকেজের দাম ${priceVal} টাকা`
+          );
+        }
+
+        document.getElementById("thumnail").value = "";
+        document.getElementById("link").value = "";
+        document.getElementById("title").value = "";
+        document.getElementById("spinner1").value = "গেম নাম সিলেক্ট করুন";
+        document.getElementById("all_uid").value = "";
+        document.getElementById("all_game_name").value = "";
+        document.getElementById("spinner2").value = "অঞ্চল সিলেক্ট করুন";
+        document.getElementById("id_level").value = "";
+        document.getElementById("price").value = "";
+        chk1.checked = false;
+        chk2.checked = false;
+        connectMode = "";
+        previewCard?.classList.add("hidden");
+
+        uploadModal?.classList.remove("open");
+        showToast("পোস্ট সফলভাবে আপলোড হয়েছে!", "success");
+      } catch (err) {
+        showToast("পোস্ট আপলোডে সমস্যা হয়েছে: " + (err?.message || "আবার চেষ্টা করুন।"), "error");
+      } finally {
+        isUploadCheckBusy = false;
+        isPostUploadBusy = false;
+        if (upSubmitBtn) {
+          upSubmitBtn.disabled = false;
+          upSubmitBtn.textContent = "সাবমিট";
+        }
+      }
+    });
+
+    function applyUserRecord(uid, val = {}) {
+      if (!val || typeof val !== "object") return;
+      const cleanUid = String(uid || "").trim();
+      const curUid = getCurrentUid();
+
+      if (cleanUid && curUid && cleanUid === curUid) {
+        isUserStateSynced = true;
+        serverStateVerified = true;
+
+        const suspended = parseBool(val["Suspension"] ?? val["suspension"]);
+        isAccountSuspended = suspended;
+        if (suspended) {
+          openSuspendModal();
+        } else {
+          closeSuspendModal();
+        }
+
+        const hasCreatorKey = Object.prototype.hasOwnProperty.call(val, "Creator") || Object.prototype.hasOwnProperty.call(val, "creator");
+        const rawCreatorVal = Object.prototype.hasOwnProperty.call(val, "Creator") ? val["Creator"] : val["creator"];
+        const isCreator = hasCreatorKey ? parseBool(rawCreatorVal) : false;
+        saveCreatorCache(cleanUid, isCreator);
+        setMenuCreatorNav(isCreator);
+
+        if (val["post limit"] !== undefined && val["post limit"] !== null) {
+          currentPostLimit = String(val["post limit"]).trim() || "0";
+          savePostLimitPrefs({ ...getPostLimitPrefs(cleanUid), post_limit_loaded: true, current_post_limit: currentPostLimit }, cleanUid);
+        }
+        if (val["ID Post"] !== undefined && val["ID Post"] !== null) {
+          currentIdPostCount = String(val["ID Post"]).trim() || "0";
+        }
+        if (val["Number"] != null) {
+          userPhoneNumber = String(val["Number"]).trim();
+        }
+
+        const fn = String(val["First Name"] ?? val["Frist Name"] ?? "").trim();
+        const ln = String(val["Last Name"] ?? "").trim();
+        if (fn) userFirstName = fn;
+        const comb = `${fn} ${ln}`.trim();
+        if (comb) userFullName = comb;
+        const prof = String(val["Profile"] ?? "").trim();
+        if (prof && prof.toLowerCase() !== "null") userProfileAvatar = prof;
+
+        refreshMenuPostLimitUi();
+        renderProfileData(cleanUid, val);
+
+        try {
+          const uRaw = localStorage.getItem(USER_META_CACHE_KEY);
+          const map = uRaw ? JSON.parse(uRaw) : {};
+          map[cleanUid] = {
+            first: fn,
+            last: ln,
+            profile: prof,
+            badge: String(val["Verified Badge"] ?? "").trim()
+          };
+          localStorage.setItem(USER_META_CACHE_KEY, JSON.stringify(map));
+        } catch (_) {}
       }
     }
 
@@ -505,6 +1628,10 @@
       clearUserListener();
       activeUid = cleanUid;
 
+      if (getCachedCreator(cleanUid)) {
+        setMenuCreatorNav(true);
+      }
+
       try {
         const bRaw = localStorage.getItem(BADGE_META_CACHE_KEY);
         if (bRaw) {
@@ -526,21 +1653,13 @@
 
       renderProfileData(cleanUid, {});
 
+      get(ref(db, `id_count/${cleanUid}`)).then((cSnap) => {
+        if (cSnap && cSnap.exists()) applyIdCountConfig(cSnap.val());
+      }).catch(() => {});
+
       userUnsub = onValue(ref(db, `ibasu customer app/${cleanUid}`), (snap) => {
         if (!snap || !snap.exists()) return;
-        const val = snap.val() || {};
-        renderProfileData(cleanUid, val);
-        try {
-          const uRaw = localStorage.getItem(USER_META_CACHE_KEY);
-          const map = uRaw ? JSON.parse(uRaw) : {};
-          map[cleanUid] = {
-            first: String(val["First Name"] ?? val["Frist Name"] ?? "").trim(),
-            last: String(val["Last Name"] ?? "").trim(),
-            profile: String(val["Profile"] ?? "").trim(),
-            badge: String(val["Verified Badge"] ?? "").trim()
-          };
-          localStorage.setItem(USER_META_CACHE_KEY, JSON.stringify(map));
-        } catch (_) {}
+        applyUserRecord(cleanUid, snap.val() || {});
       });
     }
 
@@ -562,6 +1681,29 @@
           } catch (_) {}
         }
       }
+    });
+
+    onChildAdded(ref(db, "support_id"), (snap) => {
+      if (snap.key && snap.key.trim() === "help") {
+        applySupportConfig({ help: snap.val() });
+      }
+    });
+    onValue(ref(db, "support_id/help"), (snap) => {
+      if (snap.exists()) applySupportConfig({ help: snap.val() });
+    });
+
+    onChildAdded(ref(db, "notification"), (snap) => {
+      if (snap.key === "api") applyNotificationConfig({ api: snap.val() });
+    });
+    onValue(ref(db, "notification"), (snap) => {
+      if (snap.exists()) applyNotificationConfig(snap.val());
+    });
+
+    onValue(ref(db, "Total_Post/Total"), (snap) => {
+      if (snap.exists()) applyTotalPostConfig(snap.val());
+    });
+    onValue(ref(db, "upload_id_data/load"), (snap) => {
+      if (snap.exists()) applyUploadConfig(snap.val());
     });
 
     const goPage = (folderOrPath) => {
@@ -602,18 +1744,7 @@
     });
 
     document.getElementById("menu-logout-btn").addEventListener("click", async () => {
-      try {
-        localStorage.setItem(LOGGED_OUT_FLAG_KEY, "1");
-        localStorage.removeItem(LAST_UID_KEY);
-        localStorage.removeItem(LEGACY_UID_KEY);
-      } catch (_) {}
-      clearUserListener();
-      renderProfileData("", {});
-      try {
-        await signOut(auth);
-      } catch (_) {}
-      showToast("লগআউট সম্পন্ন হয়েছে", "success");
-      setTimeout(() => goPage("../home"), 400);
+      await performLogout("লগআউট সম্পন্ন হয়েছে", "../home");
     });
 
     const bootUid = getStoredUid();
