@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
   <title>GameID Bazaar — Chat</title>
   <style>
     * {
@@ -16,6 +16,7 @@
       font-family: system-ui, -apple-system, Arial, sans-serif;
       background: #e2e8f0;
       color: #000000;
+      overflow: hidden;
     }
     .hidden {
       display: none !important;
@@ -26,11 +27,13 @@
       width: 100%;
       max-width: 680px;
       height: 100vh;
+      height: 100dvh;
       margin: 0 auto;
       background: #ffffff;
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      position: relative;
     }
     @media (min-width: 768px) {
       body {
@@ -38,6 +41,7 @@
       }
       .chat-screen {
         height: calc(100vh - 28px);
+        height: calc(100dvh - 28px);
         border-radius: 18px;
         box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
       }
@@ -46,57 +50,57 @@
     /* linear_head_top */
     .head-top {
       background: #007ba7;
-      padding: 4px 6px 6px;
+      padding: 6px 8px;
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 6px;
       flex-shrink: 0;
+      z-index: 10;
     }
     .back-btn {
-      width: 30px;
-      height: 30px;
-      object-fit: contain;
+      width: 32px;
+      height: 32px;
       cursor: pointer;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
       color: #ffffff;
-      font-size: 20px;
+      font-size: 22px;
       font-weight: 700;
       user-select: none;
     }
 
     /* linear_dp_box + dps + status_dots */
     .dp-box {
-      width: 61px;
-      height: 60px;
-      margin-left: 5px;
+      width: 58px;
+      height: 58px;
+      margin-left: 2px;
       position: relative;
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
     .dp-img {
-      width: 55px;
-      height: 55px;
+      width: 54px;
+      height: 54px;
       border-radius: 999px;
       object-fit: cover;
-      padding: 3px;
+      border: 2px solid #ffffff;
       background: #ffffff;
       display: block;
     }
     .status-dot {
       position: absolute;
-      right: 3px;
+      right: 1px;
       bottom: 1px;
       width: 15px;
       height: 15px;
       border-radius: 999px;
       object-fit: cover;
-      padding: 1px;
-      background: transparent;
+      border: 1.5px solid #ffffff;
+      background: #00c853;
       display: block;
     }
 
@@ -104,34 +108,33 @@
     .header-meta {
       flex: 1;
       min-width: 0;
-      margin-right: 10px;
-      padding: 4px 2px 2px;
+      margin-right: 8px;
+      padding: 2px 4px;
       display: flex;
       flex-direction: column;
       justify-content: center;
+      gap: 2px;
     }
 
     /* linear16: name + verified */
     .name-row {
-      margin-left: 5px;
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       min-width: 0;
     }
     .peer-name {
-      margin-left: 8px;
-      margin-right: 4px;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 700;
-      color: #000000;
+      color: #ffffff;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .verified-img {
-      width: 15px;
-      height: 15px;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
       object-fit: cover;
       flex-shrink: 0;
       display: block;
@@ -139,49 +142,44 @@
 
     /* linearF: user_status + lastSeen */
     .status-row {
-      height: 20px;
-      padding-left: 15px;
+      min-height: 18px;
       display: flex;
       align-items: center;
       gap: 6px;
       min-width: 0;
     }
     .user-status {
-      margin-left: 2px;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
       color: #ffeb3b;
       white-space: nowrap;
     }
     .last-seen {
       font-size: 11px;
-      font-weight: 700;
-      color: #eeeeee;
+      font-weight: 600;
+      color: #e2e8f0;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .settings-btn {
-      width: 40px;
-      height: 40px;
-      margin-right: 8px;
-      padding: 3px;
-      object-fit: contain;
+      width: 38px;
+      height: 38px;
       cursor: pointer;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
       color: #ffffff;
-      font-size: 18px;
+      font-size: 20px;
       user-select: none;
     }
 
     /* main_bg + recyclerview1 */
     .main-bg {
       flex: 1;
-      background: #ffffff;
+      background: #f1f5f9;
       display: flex;
       flex-direction: column;
       min-height: 0;
@@ -190,6 +188,7 @@
     .messages-list {
       flex: 1;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       padding: 10px 8px 14px;
       display: flex;
       flex-direction: column;
@@ -204,33 +203,33 @@
     .msg-left-wrap {
       align-self: flex-start;
       max-width: calc(100% - 42px);
-      margin: 5px 40px 5px 2px;
+      margin: 4px 40px 4px 2px;
       background: #ffffff;
       border: 1px solid #e2e8f0;
-      border-radius: 20px;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
-      padding: 4px 6px;
+      border-radius: 18px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+      padding: 6px 10px;
       display: flex;
       flex-direction: column;
     }
     .bubble-top-left {
       display: flex;
       align-items: flex-start;
-      gap: 6px;
+      gap: 8px;
     }
     .bubble-avatar {
-      width: 25px;
-      height: 25px;
-      margin: 5px;
+      width: 26px;
+      height: 26px;
       border-radius: 999px;
       object-fit: cover;
       background: #ffffff;
       flex-shrink: 0;
+      margin-top: 2px;
     }
     .msg-text-left {
       flex: 1;
-      margin: 5px 10px 5px 2px;
       font-size: 14px;
+      line-height: 1.4;
       color: #000000;
       word-break: break-word;
       white-space: pre-wrap;
@@ -239,92 +238,98 @@
       display: flex;
       justify-content: flex-end;
       align-items: center;
-      padding-right: 10px;
-      padding-bottom: 5px;
+      margin-top: 4px;
     }
     .msg-time-left {
       font-size: 11px;
-      color: #000000;
+      color: #475569;
     }
 
     /* Sender bubble (AdminBg - right) */
     .msg-right-wrap {
       align-self: flex-end;
       max-width: calc(100% - 42px);
-      margin: 5px 2px 5px 40px;
+      margin: 4px 2px 4px 40px;
       background: #009688;
-      border-radius: 20px;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
-      padding: 4px 6px;
+      border-radius: 18px;
+      box-shadow: 0 2px 6px rgba(0, 150, 136, 0.25);
+      padding: 6px 10px;
       display: flex;
       flex-direction: column;
     }
     .bubble-top-right {
       display: flex;
       align-items: flex-start;
-      gap: 6px;
+      gap: 8px;
     }
     .msg-text-right {
       flex: 1;
-      margin: 5px 2px 5px 10px;
       font-size: 14px;
-      color: #e0f2f1;
+      line-height: 1.4;
+      color: #ffffff;
       word-break: break-word;
       white-space: pre-wrap;
     }
     .bubble-bottom-right {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding-left: 10px;
-      padding-right: 4px;
-      padding-bottom: 4px;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 4px;
     }
     .msg-time-right {
       font-size: 11px;
       color: #e0f2f1;
     }
     .seen-icon {
-      width: 20px;
-      height: 20px;
-      object-fit: contain;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       font-size: 12px;
       font-weight: 700;
       color: #e0f2f1;
+      line-height: 1;
+    }
+    .seen-icon.is-seen {
+      color: #fef08a;
     }
     .seen-icon img {
-      width: 20px;
-      height: 20px;
+      width: 18px;
+      height: 18px;
       object-fit: cover;
       display: block;
     }
 
-    /* Bottom input bar (only message input + send button) */
+    /* Bottom input bar: only message input + send button */
     .linear-message {
       background: #f5f5f5;
-      border-top: 1px solid #e2e8f0;
+      border-top: 1px solid #cbd5e1;
       flex-shrink: 0;
+      padding: 6px 8px;
+      z-index: 15;
     }
     .message-input-bar {
-      padding: 8px;
       display: flex;
       align-items: center;
       gap: 8px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 24px;
+      padding: 4px 6px 4px 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+    .message-input-bar:focus-within {
+      border-color: #007ba7;
     }
     .message-input {
       flex: 1;
       min-width: 0;
-      max-height: 100px;
-      margin-left: 4px;
-      margin-right: 4px;
-      padding: 12px 10px;
+      max-height: 96px;
+      padding: 8px 4px;
       border: none;
       background: transparent;
       font-size: 14px;
+      line-height: 1.35;
       color: #000000;
       outline: none;
       resize: none;
@@ -334,39 +339,44 @@
       color: #607d8b;
     }
     .send-btn {
-      width: 48px;
-      height: 48px;
-      margin-right: 4px;
-      padding: 5px;
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
       border: none;
-      background: transparent;
+      background: #007ba7;
+      color: #ffffff;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      color: #007ba7;
-      font-size: 20px;
+      font-size: 18px;
       font-weight: 700;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .send-btn:active {
+      transform: scale(0.94);
+      background: #005f82;
     }
     .send-btn img {
-      width: 34px;
-      height: 34px;
+      width: 22px;
+      height: 22px;
       object-fit: contain;
+      filter: brightness(0) invert(1);
       display: block;
     }
   </style>
 </head>
 <body>
-  <div class="chat-screen">
+  <div id="chat-screen" class="chat-screen">
     <!-- linear_head_top -->
     <div id="linear_head_top" class="head-top">
       <div id="back" class="back-btn" title="পিছনে যান">
         <img
           src="../ic_chevron_left_white.png"
-          onerror="this.remove(); this.parentElement.textContent='‹';"
+          onerror="this.onerror=null;this.src='ic_chevron_left_white.png';this.addEventListener('error',()=>this.remove(),{once:true});"
           style="width:24px;height:24px;object-fit:contain;"
-          alt="Back"
+          alt="‹"
         />
       </div>
 
@@ -376,13 +386,14 @@
           id="dps"
           class="dp-img"
           src="../profile_user.png"
-          onerror="this.onerror=null;this.src='../profile_user.png';"
+          onerror="this.onerror=null;this.src='profile_user.png';"
           alt="Profile"
         />
         <img
           id="status_dots"
           class="status-dot hidden"
-          src=""
+          src="../ic_on.png"
+          onerror="this.onerror=null;this.src='ic_on.png';"
           alt=""
         />
       </div>
@@ -407,9 +418,9 @@
       <div id="settings" class="settings-btn" title="সেটিংস">
         <img
           src="../settings.png"
-          onerror="this.remove(); this.parentElement.textContent='⋮';"
-          style="width:26px;height:26px;object-fit:contain;"
-          alt="Settings"
+          onerror="this.onerror=null;this.src='settings.png';this.addEventListener('error',()=>this.remove(),{once:true});"
+          style="width:24px;height:24px;object-fit:contain;"
+          alt="⋮"
         />
       </div>
     </div>
@@ -427,11 +438,12 @@
           rows="1"
           class="message-input"
           placeholder="বার্তা লিখুন"
+          enterkeyhint="send"
         ></textarea>
         <button id="send" type="button" class="send-btn" title="পাঠান">
           <img
             src="../ic_send_black.png"
-            onerror="this.remove(); this.parentElement.textContent='➤';"
+            onerror="this.onerror=null;this.src='ic_send_black.png';this.addEventListener('error',()=>this.replaceWith(document.createTextNode('➤')),{once:true});"
             alt="Send"
           />
         </button>
@@ -503,6 +515,7 @@
     let lastSeenTimer = null;
     let listenersStarted = false;
     let isRedirectingSplash = false;
+    let isSendingMessage = false;
     const seenListenerKeys = new Set();
     let cht = [];
 
@@ -511,6 +524,7 @@
     const usersRef = ref(db, "ibasu customer app");
     const badgeRef = ref(db, "Verified_Badge_73");
 
+    const chatScreenEl = document.getElementById("chat-screen");
     const backEl = document.getElementById("back");
     const dpsEl = document.getElementById("dps");
     const statusDotsEl = document.getElementById("status_dots");
@@ -521,6 +535,35 @@
     const recyclerview1El = document.getElementById("recyclerview1");
     const messageInput = document.getElementById("message");
     const sendBtn = document.getElementById("send");
+
+    // Keyboard open/close viewport adjustment so input box + send button stay above keyboard
+    function syncViewportForKeyboard() {
+      const vv = window.visualViewport;
+      if (!vv) return;
+      if (window.innerWidth >= 768) {
+        chatScreenEl.style.height = "";
+        chatScreenEl.style.marginTop = "";
+        return;
+      }
+      const height = Math.round(vv.height);
+      const offsetTop = Math.round(vv.offsetTop || 0);
+      chatScreenEl.style.height = `${height}px`;
+      chatScreenEl.style.marginTop = `${offsetTop}px`;
+      requestAnimationFrame(() => {
+        recyclerview1El.scrollTop = recyclerview1El.scrollHeight;
+      });
+    }
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", syncViewportForKeyboard);
+      window.visualViewport.addEventListener("scroll", syncViewportForKeyboard);
+    }
+    window.addEventListener("resize", syncViewportForKeyboard);
+
+    function autoGrowTextarea() {
+      messageInput.style.height = "auto";
+      messageInput.style.height = `${Math.min(messageInput.scrollHeight, 96)}px`;
+    }
 
     function isLoggedOutFlag() {
       try {
@@ -574,6 +617,70 @@
       return paramUserId || paramId || "";
     }
 
+    // Format time cleanly without seconds (e.g., 12:35 PM)
+    function formatAppClockTime(d) {
+      const dateObj = d instanceof Date ? d : new Date();
+      let h = dateObj.getHours();
+      const ampm = h >= 12 ? "PM" : "AM";
+      h = h % 12 || 12;
+      const hh = String(h).padStart(2, "0");
+      const mm = String(dateObj.getMinutes()).padStart(2, "0");
+      return `${hh}:${mm} ${ampm}`;
+    }
+
+    function normalizeDisplayTime(rawTime) {
+      const s = String(rawTime ?? "").trim();
+      if (!s) return "";
+
+      // Match HH:MM:SS (24h) -> convert to hh:mm AM/PM without seconds
+      const m24Sec = s.match(/^(\d{1,2}):(\d{2}):(\d{2})$/);
+      if (m24Sec) {
+        let h24 = Number(m24Sec[1]) % 24;
+        const mm = String(m24Sec[2]).padStart(2, "0");
+        const ampm = h24 >= 12 ? "PM" : "AM";
+        const h12 = String(h24 % 12 || 12).padStart(2, "0");
+        return `${h12}:${mm} ${ampm}`;
+      }
+
+      // Match hh:mm:ss AM/PM -> strip seconds -> hh:mm AM/PM
+      const m12Sec = s.match(/^(\d{1,2}):(\d{2}):(\d{2})\s*(AM|PM|am|pm)$/);
+      if (m12Sec) {
+        const hh = String(Number(m12Sec[1]) || 12).padStart(2, "0");
+        const mm = String(m12Sec[2]).padStart(2, "0");
+        const ampm = String(m12Sec[4]).toUpperCase();
+        return `${hh}:${mm} ${ampm}`;
+      }
+
+      // Match HH:MM (24h without seconds) -> hh:mm AM/PM
+      const m24NoSec = s.match(/^(\d{1,2}):(\d{2})$/);
+      if (m24NoSec) {
+        let h24 = Number(m24NoSec[1]) % 24;
+        const mm = String(m24NoSec[2]).padStart(2, "0");
+        const ampm = h24 >= 12 ? "PM" : "AM";
+        const h12 = String(h24 % 12 || 12).padStart(2, "0");
+        return `${h12}:${mm} ${ampm}`;
+      }
+
+      // Match hh:mm AM/PM -> normalize spacing & case
+      const m12NoSec = s.match(/^(\d{1,2}):(\d{2})\s*(AM|PM|am|pm)$/);
+      if (m12NoSec) {
+        const hh = String(Number(m12NoSec[1]) || 12).padStart(2, "0");
+        const mm = String(m12NoSec[2]).padStart(2, "0");
+        const ampm = String(m12NoSec[3]).toUpperCase();
+        return `${hh}:${mm} ${ampm}`;
+      }
+
+      return s;
+    }
+
+    function formatLastSeenDate(d) {
+      const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mmm = months[d.getMonth()];
+      const yyyy = d.getFullYear();
+      return `${dd}-${mmm}-${yyyy}  ${formatAppClockTime(d)}`;
+    }
+
     function getThreadCacheKey() {
       const pairKey = paramConversationKey || (currentUid && chatUserId ? `${currentUid}_${chatUserId}` : paramKey || "default");
       return `${CHAT_CACHE_PREFIX}${currentUid || "u"}_${pairKey}`;
@@ -617,33 +724,14 @@
         if (parsed.peerName) nameEl.textContent = parsed.peerName;
         if (parsed.peerDp) dpsEl.src = parsed.peerDp;
         if (Array.isArray(parsed.messages) && parsed.messages.length) {
-          cht = parsed.messages;
+          cht = parsed.messages.map((m) => ({
+            ...m,
+            time: normalizeDisplayTime(m?.time)
+          }));
         }
         applyBadgeToHeader();
         renderMessages();
       } catch (_) {}
-    }
-
-    function formatLastSeenDate(d) {
-      const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-      const dd = String(d.getDate()).padStart(2, "0");
-      const mmm = months[d.getMonth()];
-      const yyyy = d.getFullYear();
-      let h = d.getHours();
-      const ampm = h >= 12 ? "PM" : "AM";
-      h = h % 12 || 12;
-      const hh = String(h).padStart(2, "0");
-      const mm = String(d.getMinutes()).padStart(2, "0");
-      return `${dd}-${mmm}-${yyyy}  ${hh}:${mm} ${ampm}`;
-    }
-
-    function formatShortTime(d) {
-      let h = d.getHours();
-      const ampm = h >= 12 ? "PM" : "AM";
-      h = h % 12 || 12;
-      const hh = String(h).padStart(2, "0");
-      const mm = String(d.getMinutes()).padStart(2, "0");
-      return `${hh}:${mm} ${ampm}`;
     }
 
     function applyBadgeToHeader() {
@@ -695,14 +783,19 @@
     function upsertMessageItem(itemMap) {
       if (!itemMap || typeof itemMap !== "object") return;
       const msgKey = itemMap.key !== undefined && itemMap.key !== null ? String(itemMap.key).trim() : "";
+      const normalizedItem = {
+        ...itemMap,
+        time: normalizeDisplayTime(itemMap.time)
+      };
+
       const idx = msgKey
         ? cht.findIndex((m) => m && String(m.key || "").trim() === msgKey)
         : -1;
 
       if (idx !== -1) {
-        cht[idx] = { ...cht[idx], ...itemMap };
+        cht[idx] = { ...cht[idx], ...normalizedItem };
       } else {
-        cht.push(itemMap);
+        cht.push(normalizedItem);
       }
 
       if (msgKey) attachSenderSeenListener(msgKey);
@@ -728,7 +821,7 @@
         const senderId = itemMap.id !== undefined && itemMap.id !== null ? String(itemMap.id).trim() : "";
         const msgKey = itemMap.key !== undefined && itemMap.key !== null ? String(itemMap.key).trim() : "";
         const smsText = itemMap.sms !== undefined && itemMap.sms !== null ? String(itemMap.sms) : "";
-        const timeText = itemMap.time !== undefined && itemMap.time !== null ? String(itemMap.time) : "";
+        const timeText = normalizeDisplayTime(itemMap.time);
         const seenStatus = itemMap.seen !== undefined && itemMap.seen !== null ? String(itemMap.seen) : "false";
         const isSeen = seenStatus.toLowerCase() === "true";
 
@@ -758,7 +851,7 @@
             <div id="linear4" class="bubble-bottom-right">
               <span id="AdminTv3" class="msg-time-right">${esc(timeText)}</span>
               <div id="linear5">
-                <span id="sent_admin" class="seen-icon">${isSeen ? "✓✓" : "✓"}</span>
+                <span id="sent_admin" class="seen-icon ${isSeen ? "is-seen" : ""}">${isSeen ? "✓✓" : "✓"}</span>
               </div>
             </div>
           `;
@@ -808,28 +901,29 @@
       if (chatUserId && keyStr === chatUserId) {
         const firstN = _childValue["Frist Name"] !== undefined ? String(_childValue["Frist Name"]) : "";
         const lastN = _childValue["Last Name"] !== undefined ? String(_childValue["Last Name"]) : "";
-        nameEl.textContent = `${firstN} ${lastN}`.trim() || "User";
+        const fullPeerName = `${firstN} ${lastN}`.trim();
+        if (fullPeerName) {
+          nameEl.textContent = fullPeerName;
+        }
 
         const status = _childValue.status !== undefined ? String(_childValue.status) : "";
         if (status === "online") {
           userStatusEl.textContent = status;
           userStatusEl.style.color = "#00c853";
-          statusDotsEl.src = "../ic_on.png";
-          statusDotsEl.onerror = () => { statusDotsEl.style.background = "#00c853"; };
+          statusDotsEl.style.background = "#00c853";
           statusDotsEl.classList.remove("hidden");
           userStatusEl.classList.remove("hidden");
           lastSeenEl.classList.add("hidden");
         } else if (status === "offline") {
           userStatusEl.textContent = status;
-          userStatusEl.style.color = "#ff0000";
-          statusDotsEl.src = "../ic_of.png";
-          statusDotsEl.onerror = () => { statusDotsEl.style.background = "#ff0000"; };
+          userStatusEl.style.color = "#ff5252";
+          statusDotsEl.style.background = "#ff5252";
           statusDotsEl.classList.remove("hidden");
           userStatusEl.classList.remove("hidden");
           lastSeenEl.classList.add("hidden");
         } else if (status) {
           userStatusEl.textContent = status;
-          userStatusEl.style.color = "#000000";
+          userStatusEl.style.color = "#ffeb3b";
           statusDotsEl.classList.add("hidden");
           userStatusEl.classList.remove("hidden");
           lastSeenEl.classList.add("hidden");
@@ -845,7 +939,7 @@
         if (status === "typing...") {
           userStatusEl.textContent = status;
           userStatusEl.style.color = "#ffeb3b";
-          statusDotsEl.src = "../ic_on.png";
+          statusDotsEl.style.background = "#00c853";
           statusDotsEl.classList.remove("hidden");
           userStatusEl.classList.remove("hidden");
           lastSeenEl.classList.add("hidden");
@@ -881,11 +975,11 @@
       }
     }
 
-    // Typing status listener on message input
     let typingTimeout = null;
     let isTyping = false;
 
     messageInput.addEventListener("input", () => {
+      autoGrowTextarea();
       if (!currentUid) return;
       if (typingTimeout) clearTimeout(typingTimeout);
       const trimmed = messageInput.value.trim();
@@ -911,18 +1005,25 @@
       }
     });
 
-    // Send message handler
+    messageInput.addEventListener("focus", () => {
+      syncViewportForKeyboard();
+      setTimeout(() => {
+        syncViewportForKeyboard();
+        recyclerview1El.scrollTop = recyclerview1El.scrollHeight;
+      }, 220);
+    });
+
     async function sendChatMessage() {
-      if (!currentUid) return;
+      if (!currentUid || isSendingMessage) return;
       const textVal = messageInput.value.trim();
       if (!textVal) return;
 
+      isSendingMessage = true;
       const now = new Date();
-      const msgKey = push(mainRef).key;
-      if (!msgKey) return;
-
+      const msgKey = push(mainRef).key || `msg_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
       const resolvedUser = paramUserId === currentUid ? (paramId || chatUserId) : (chatUserId || paramUserId);
       const inboxTargetKey = paramKey || (currentUid && resolvedUser ? `${currentUid}_${resolvedUser}` : "");
+      const formattedTime = formatAppClockTime(now);
 
       const mapPayload = {
         "Frist Name": fn,
@@ -930,29 +1031,35 @@
         "Profile": pro,
         read: "false",
         seen: "false",
-        time: formatShortTime(now),
+        time: formattedTime,
         timestamp: serverTimestamp(),
-        sms: messageInput.value,
+        sms: textVal,
         user: resolvedUser,
         id: currentUid,
         key: msgKey
       };
 
-      await update(ref(db, `messege/${msgKey}`), mapPayload).catch(() => {});
-
-      if (inboxTargetKey) {
-        const inboxPayload = {
-          ...mapPayload,
-          keydata: inboxTargetKey
-        };
-        await update(ref(db, `chat_messege/${inboxTargetKey}`), inboxPayload).catch(() => {});
-      }
+      messageInput.value = "";
+      autoGrowTextarea();
 
       upsertMessageItem({
         ...mapPayload,
         timestamp: Date.now()
       });
-      messageInput.value = "";
+
+      try {
+        await update(ref(db, `messege/${msgKey}`), mapPayload);
+        if (inboxTargetKey) {
+          await update(ref(db, `chat_messege/${inboxTargetKey}`), {
+            ...mapPayload,
+            keydata: inboxTargetKey
+          });
+        }
+      } catch (err) {
+        console.warn("Send message retry/error:", err);
+      } finally {
+        isSendingMessage = false;
+      }
     }
 
     sendBtn.addEventListener("click", sendChatMessage);
