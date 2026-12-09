@@ -399,7 +399,6 @@
       setPersistence(auth, browserSessionPersistence).catch(() => {});
     });
 
-    // Screenshot verified path: chatlist/assets/profile_user.png
     const DEFAULT_PROFILE = "./assets/profile_user.png";
     const LOGGED_OUT_FLAG_KEY = "user_logged_out_v1";
     const LAST_UID_KEY = "gameid_bazaar_last_uid";
@@ -413,7 +412,7 @@
     const fn = new Map();
     const ln = new Map();
 
-    // Live Firebase verification trackers (prevent tampered local cache from showing fake badges)
+    // Live Firebase verification trackers
     let firebaseBadgeConfigLoaded = false;
     const firebaseVerifiedUserBadges = new Map();
 
@@ -423,6 +422,7 @@
 
     let listmap_chat = [];
     let currentUid = "";
+    let verifiedAuthUid = "";
     let chatListenersStarted = false;
     let isRedirectingSplash = false;
     let authCheckSettled = false;
@@ -476,12 +476,6 @@
       } catch (_) {}
     }
 
-    function goSplashPage() {
-      if (isRedirectingSplash) return;
-      isRedirectingSplash = true;
-      window.location.replace(new URL("../splash", window.location.href).href);
-    }
-
     function clearAllAccountCaches(exceptUid = "") {
       try {
         const keepKey = exceptUid ? getCacheStorageKey(exceptUid) : "";
@@ -494,7 +488,24 @@
           }
         }
         toRemove.forEach((k) => localStorage.removeItem(k));
+        if (!exceptUid) {
+          localStorage.removeItem(VERIFIED_BADGE_ASSET_CACHE);
+        }
       } catch (_) {}
+    }
+
+    function forceLogoutAndGoSplash() {
+      if (isRedirectingSplash) return;
+      isRedirectingSplash = true;
+      currentUid = "";
+      verifiedAuthUid = "";
+      listmap_chat = [];
+      listview1El.innerHTML = "";
+      skeletonEl.classList.add("hidden");
+      emptyEl.classList.add("hidden");
+      setLastKnownUid("");
+      clearAllAccountCaches("");
+      window.location.replace(new URL("../splash", window.location.href).href);
     }
 
     function resetMemoryStateForAccountSwitch(nextUid) {
@@ -506,7 +517,6 @@
       firebaseVerifiedUserBadges.clear();
       listmap_chat = [];
       initialChatFetchDone = false;
-      authCheckSettled = false;
       listview1El.innerHTML = "";
       emptyEl.classList.add("hidden");
       skeletonEl.classList.remove("hidden");
@@ -542,7 +552,7 @@
 
     function saveChatCache(uid) {
       const cleanUid = String(uid || currentUid || "").trim();
-      if (!cleanUid || isLoggedOutFlag()) return;
+      if (!cleanUid || !verifiedAuthUid || cleanUid !== verifiedAuthUid || isLoggedOutFlag()) return;
       try {
         const usersObj = {};
         const allUserIds = new Set([...vb.keys(), ...pik.keys(), ...fn.keys(), ...ln.keys()]);
@@ -568,7 +578,7 @@
 
     function loadChatCache(uid) {
       const cleanUid = String(uid || currentUid || "").trim();
-      if (!cleanUid || isLoggedOutFlag()) return false;
+      if (!cleanUid || !verifiedAuthUid || cleanUid !== verifiedAuthUid || isLoggedOutFlag()) return false;
       loadBadgeAssetsCache();
       try {
         const raw = localStorage.getItem(getCacheStorageKey(cleanUid));
@@ -595,18 +605,9 @@
       return false;
     }
 
-    if (isLoggedOutFlag() || !getLastKnownUid()) {
-      clearAllAccountCaches("");
-      goSplashPage();
-    } else {
-      const bootUid = getLastKnownUid();
-      clearAllAccountCaches(bootUid);
-      currentUid = bootUid;
-      const hadCache = loadChatCache(currentUid);
-      if (hadCache) {
-        skeletonEl.classList.add("hidden");
-        renderListview();
-      }
+    // Immediate guard if explicitly flagged logged out
+    if (isLoggedOutFlag()) {
+      forceLogoutAndGoSplash();
     }
 
     homeBtn.addEventListener("click", () => {
@@ -614,7 +615,7 @@
     });
 
     function hasAnyUserChat() {
-      if (!currentUid) return false;
+      if (!currentUid || !verifiedAuthUid || currentUid !== verifiedAuthUid) return false;
       return listmap_chat.some((item) => {
         if (!item || typeof item !== "object") return false;
         const senderUid = item.id !== undefined && item.id !== null ? String(item.id) : "";
@@ -624,6 +625,7 @@
     }
 
     function _updateEmpty() {
+      if (!verifiedAuthUid || !currentUid || currentUid !== verifiedAuthUid) return;
       const hasVisible = hasAnyUserChat();
 
       if (hasVisible) {
@@ -669,7 +671,7 @@
         ? String(item.user).trim()
         : "";
 
-      // If I sent the message, it must stay normal text
+      // If I sent the message, it stays normal text
       if (senderUid && senderUid === activeUid) {
         return false;
       }
@@ -687,7 +689,7 @@
       const cleanTarget = String(targetUid || "").trim();
       if (!cleanTarget) return "";
 
-      // Must be verified against Firebase user record & Firebase badge config
+      // Must match live Firebase badge config and user record
       if (!firebaseBadgeConfigLoaded) return "";
       if (!firebaseVerifiedUserBadges.has(cleanTarget)) return "";
 
@@ -765,10 +767,7 @@
     }
 
     function upsertChatChild(snapshot) {
-      if (!currentUid) {
-        _updateEmpty();
-        return;
-      }
+      if (!currentUid || !verifiedAuthUid || currentUid !== verifiedAuthUid) return;
       const _childValue = snapshot && typeof snapshot.val === "function" ? snapshot.val() : snapshot;
       if (!_childValue || typeof _childValue !== "object") {
         _updateEmpty();
@@ -799,7 +798,6 @@
         listmap_chat.splice(existingIndex, 1);
       }
 
-      // New data on top
       listmap_chat.unshift(_childValue);
       initialChatFetchDone = true;
       saveChatCache(currentUid);
@@ -808,6 +806,7 @@
     }
 
     function removeChatChild(snapshot) {
+      if (!currentUid || !verifiedAuthUid || currentUid !== verifiedAuthUid) return;
       if (snapshot && snapshot.exists() && snapshot.hasChild("keydata")) {
         const keyData = String(snapshot.child("keydata").val() ?? "");
         const idx = listmap_chat.findIndex(
@@ -824,7 +823,7 @@
 
     function renderListview() {
       listview1El.innerHTML = "";
-      if (!currentUid || !Array.isArray(listmap_chat) || listmap_chat.length === 0) {
+      if (!currentUid || !verifiedAuthUid || currentUid !== verifiedAuthUid || !Array.isArray(listmap_chat) || listmap_chat.length === 0) {
         _updateEmpty();
         return;
       }
@@ -914,7 +913,7 @@
     }
 
     async function refreshChatListSingleEvent() {
-      if (!currentUid) return;
+      if (!currentUid || !verifiedAuthUid || currentUid !== verifiedAuthUid) return;
       refreshBtn.classList.add("spinning");
       refreshBtn.textContent = "লোড হচ্ছে...";
       try {
@@ -968,14 +967,15 @@
 
     function startRealtimeListeners() {
       if (chatListenersStarted) return;
+      if (!currentUid || !verifiedAuthUid || currentUid !== verifiedAuthUid) return;
       chatListenersStarted = true;
 
-      // Load live badge & user verification data first so verified badges & avatars are accurate
       Promise.all([
         get(ref(db, "Verified_Badge_73")).catch(() => null),
         get(ref(db, "ibasu customer app")).catch(() => null),
         get(query(ref(db, "chat_messege"), orderByChild("timestamp"))).catch(() => null)
       ]).then(([badgeSnap, usersSnap, chatSnap]) => {
+        if (!currentUid || !verifiedAuthUid || currentUid !== verifiedAuthUid) return;
         if (badgeSnap && badgeSnap.exists()) {
           badgeSnap.forEach((child) => applyBadgeChild(child.key, child.val()));
         }
@@ -1007,31 +1007,35 @@
         _updateEmpty();
       });
 
-      // ibasu customer app listeners
       onChildAdded(ref(db, "ibasu customer app"), (snap) => {
+        if (!verifiedAuthUid) return;
         applyUserChild(snap.key, snap.val());
       });
       onChildChanged(ref(db, "ibasu customer app"), (snap) => {
+        if (!verifiedAuthUid) return;
         applyUserChild(snap.key, snap.val());
       });
 
-      // Verified_Badge_73 listeners
       onChildAdded(ref(db, "Verified_Badge_73"), (snap) => {
+        if (!verifiedAuthUid) return;
         applyBadgeChild(snap.key, snap.val());
       });
       onChildChanged(ref(db, "Verified_Badge_73"), (snap) => {
+        if (!verifiedAuthUid) return;
         applyBadgeChild(snap.key, snap.val());
       });
 
-      // chat_messege ordered by timestamp
       const chatQuery = query(ref(db, "chat_messege"), orderByChild("timestamp"));
       onChildAdded(chatQuery, (snapshot) => {
+        if (!verifiedAuthUid) return;
         upsertChatChild(snapshot);
       });
       onChildChanged(chatQuery, (snapshot) => {
+        if (!verifiedAuthUid) return;
         upsertChatChild(snapshot);
       });
       onChildRemoved(chatQuery, (snapshot) => {
+        if (!verifiedAuthUid) return;
         removeChatChild(snapshot);
       });
     }
@@ -1043,45 +1047,33 @@
         emptyCheckTimer = null;
       }
 
-      if (user && user.uid) {
-        const nextUid = String(user.uid).trim();
-        const prevUid = getLastKnownUid();
-        if (prevUid && prevUid !== nextUid) {
-          clearAllAccountCaches(nextUid);
-          resetMemoryStateForAccountSwitch(nextUid);
-        } else {
-          currentUid = nextUid;
-        }
-        setLastKnownUid(currentUid);
-        const hasCached = loadChatCache(currentUid);
-        if (hasCached) {
-          skeletonEl.classList.add("hidden");
-          renderListview();
-        }
-        startRealtimeListeners();
-        renderListview();
+      if (isLoggedOutFlag() || !user || !user.uid) {
+        forceLogoutAndGoSplash();
+        return;
+      }
+
+      const nextUid = String(user.uid).trim();
+      const prevUid = getLastKnownUid();
+      verifiedAuthUid = nextUid;
+
+      if (prevUid && prevUid !== nextUid) {
+        clearAllAccountCaches(nextUid);
+        resetMemoryStateForAccountSwitch(nextUid);
       } else {
-        if (isLoggedOutFlag() || !getLastKnownUid()) {
-          currentUid = "";
-          clearAllAccountCaches("");
-          goSplashPage();
-          return;
-        }
-        currentUid = getLastKnownUid();
-        const hasCached = loadChatCache(currentUid);
-        if (hasCached) {
-          skeletonEl.classList.add("hidden");
-          renderListview();
-        }
-        startRealtimeListeners();
+        clearAllAccountCaches(nextUid);
+        currentUid = nextUid;
+      }
+
+      setLastKnownUid(nextUid);
+      const hasCached = loadChatCache(nextUid);
+      if (hasCached) {
+        skeletonEl.classList.add("hidden");
         renderListview();
       }
-    });
-
-    if (currentUid && !isLoggedOutFlag()) {
       startRealtimeListeners();
       renderListview();
-    }
+      _updateEmpty();
+    });
   </script>
 </body>
 </html>
