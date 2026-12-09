@@ -17,7 +17,7 @@
       min-height: 100vh;
     }
 
-    /* Security / Auth Gate Curtain */
+    /* Auth Gate Curtain */
     #auth-gate-curtain {
       position: fixed;
       inset: 0;
@@ -334,7 +334,7 @@
   </style>
 </head>
 <body>
-  <!-- Auth Gate Curtain (prevents unauthenticated access/flash) -->
+  <!-- Auth Gate Curtain -->
   <div id="auth-gate-curtain">
     <div class="gate-spinner"></div>
     <div class="gate-text">নিরাপদ সেশন যাচাই করা হচ্ছে...</div>
@@ -416,7 +416,10 @@
     import {
       getAuth,
       onAuthStateChanged,
-      signOut
+      signOut,
+      setPersistence,
+      browserLocalPersistence,
+      browserSessionPersistence
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getDatabase,
@@ -445,14 +448,17 @@
     const auth = getAuth(app);
     const db = getDatabase(app);
 
-    // State & Variables matching SendActivity
+    setPersistence(auth, browserLocalPersistence).catch(() => {
+      setPersistence(auth, browserSessionPersistence).catch(() => {});
+    });
+
     const SPLASH_URL = "../splash";
     const LAST_UID_KEY = "gameid_bazaar_last_uid";
     const LEGACY_UID_KEY = "active_auth_uid_v1";
-    const DEVICE_ID_KEY = "gameid_bazaar_web_device_id";
-    const LEGACY_DEVICE_ID_KEY = "kjmaf_device_id_v1";
     const LOGGED_OUT_FLAG_KEY = "user_logged_out_v1";
 
+    let authReadyOnce = false;
+    let verifiedUserObj = null;
     let isAuthenticatedAndVerified = false;
     let isRedirectingToSplash = false;
     let dbListenersAttached = false;
@@ -476,7 +482,6 @@
     if (params.get("Price") || params.get("price")) sessionStorage.setItem("send_Price", intentPriceStr);
     if (params.get("Hkey") || params.get("hkey")) sessionStorage.setItem("send_Hkey", intentHkey);
 
-    // DOM Elements
     const authCurtain = document.getElementById("auth-gate-curtain");
     const loadingOverlay = document.getElementById("loading-overlay");
     const toastContainer = document.getElementById("custom-toast-container");
@@ -490,7 +495,6 @@
     const checkbox1 = document.getElementById("checkbox1");
     const linear11 = document.getElementById("linear11");
     const linear12 = document.getElementById("linear12");
-    const imageview1 = document.getElementById("imageview1");
 
     let lottieInstance = null;
     let toastRafId = null;
@@ -551,34 +555,23 @@
       return `${dd}-${mmm}-${yyyy}  ${hh}:${mm} ${ampm}`;
     }
 
-    function normalizeDeviceId(rawVal) {
-      if (rawVal == null) return "";
-      const cleaned = String(rawVal)
-        .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "")
-        .trim();
-      const lower = cleaned.toLowerCase();
-      if (!cleaned || lower === "null" || lower === "none" || lower === "empty") {
-        return "";
-      }
-      return cleaned.slice(0, 128);
-    }
-
-    function getLocalDeviceId() {
-      try {
-        return normalizeDeviceId(localStorage.getItem(DEVICE_ID_KEY))
-          || normalizeDeviceId(localStorage.getItem(LEGACY_DEVICE_ID_KEY))
-          || "";
-      } catch (_) {
-        return "";
-      }
-    }
-
     function getStoredUid() {
       try {
         return String(localStorage.getItem(LAST_UID_KEY) || localStorage.getItem(LEGACY_UID_KEY) || "").trim();
       } catch (_) {
         return "";
       }
+    }
+
+    function setStoredUid(uid) {
+      try {
+        const clean = String(uid || "").trim();
+        if (clean) {
+          localStorage.setItem(LAST_UID_KEY, clean);
+          localStorage.setItem(LEGACY_UID_KEY, clean);
+          localStorage.removeItem(LOGGED_OUT_FLAG_KEY);
+        }
+      } catch (_) {}
     }
 
     function isLoggedOutFlagSet() {
@@ -593,6 +586,7 @@
       if (isRedirectingToSplash) return;
       isRedirectingToSplash = true;
       isAuthenticatedAndVerified = false;
+      verifiedUserObj = null;
       isMoneySendProcessing[0] = false;
       _Custom_Loading(false);
 
@@ -615,50 +609,40 @@
       window.location.replace(targetUrl);
     }
 
-    async function assertStrictlyAuthenticated() {
-      if (isRedirectingToSplash) return false;
+    function waitForAuthStateOnce() {
+      return new Promise((resolve) => {
+        if (authReadyOnce) {
+          resolve(auth.currentUser || verifiedUserObj || null);
+          return;
+        }
+        const unsub = onAuthStateChanged(auth, (u) => {
+          authReadyOnce = true;
+          unsub();
+          resolve(u || null);
+        });
+      });
+    }
 
+    async function resolveActiveUser() {
+      if (isRedirectingToSplash) return null;
       if (isLoggedOutFlagSet()) {
         await forceLogoutAndRedirectSplash();
-        return false;
+        return null;
       }
 
-      const currentAuthUser = auth.currentUser;
-      const storedUid = getStoredUid();
+      let activeU = auth.currentUser || verifiedUserObj;
+      if (!activeU) {
+        activeU = await waitForAuthStateOnce();
+      }
 
-      if (!currentAuthUser || !currentAuthUser.uid || (storedUid && currentAuthUser.uid !== storedUid)) {
+      if (!activeU || !activeU.uid) {
         await forceLogoutAndRedirectSplash();
-        return false;
+        return null;
       }
 
-      try {
-        const userSnap = await get(ref(db, `ibasu customer app/${currentAuthUser.uid}`));
-        if (!userSnap || !userSnap.exists()) {
-          await forceLogoutAndRedirectSplash();
-          return false;
-        }
-        const userData = userSnap.val() || {};
-        const dbDeviceId = normalizeDeviceId(
-          userData["Device ID"] ?? userData["Device_Id"] ?? userData.deviceId
-        );
-        const localDeviceId = getLocalDeviceId();
-
-        if (dbDeviceId && localDeviceId && dbDeviceId !== localDeviceId) {
-          await forceLogoutAndRedirectSplash();
-          return false;
-        }
-
-        const isSuspended =
-          String(userData["Suspension"] ?? userData["suspension"] ?? "").trim().toLowerCase() === "true";
-        if (isSuspended) {
-          await forceLogoutAndRedirectSplash();
-          return false;
-        }
-      } catch (_) {
-        // Ignore transient network read error if Firebase Auth session is active
-      }
-
-      return true;
+      verifiedUserObj = activeU;
+      setStoredUid(activeU.uid);
+      return activeU;
     }
 
     function initLottie(loopCount = 0) {
@@ -697,12 +681,12 @@
       linear12.style.display = "none";
       lottieContainer.style.display = "none";
       checkbox1.checked = false;
-      checkbox1.style.display = "flex";
+      checkbox1.closest(".checkbox-wrap").style.display = "flex";
       linear11.style.display = "flex";
       linear11.classList.remove("disabled");
       textview1.textContent = "লগইন এবং পেমেন্ট শর্তাবলী";
       textview1.style.color = "#E91E63";
-      textview16.textContent = "পিছনে ফিরুন";
+      document.getElementById("textview16").textContent = "পিছনে ফিরুন";
 
       fetch("https://google.com/", { method: "GET", mode: "no-cors" })
         .catch(() => {})
@@ -715,7 +699,7 @@
       if (!isAuthenticatedAndVerified || isRedirectingToSplash) return;
       if (!_childKey || !_childValue || typeof _childValue !== "object") return;
 
-      const currentAuthUid = auth.currentUser ? auth.currentUser.uid : "";
+      const currentAuthUid = (auth.currentUser || verifiedUserObj)?.uid || "";
 
       if (intentUid && _childKey === intentUid) {
         setBln = _childValue["Balance"] != null ? String(_childValue["Balance"]) : "0";
@@ -738,6 +722,7 @@
       dbListenersAttached = true;
 
       const usersRef = ref(db, "ibasu customer app");
+      const myUid = (auth.currentUser || verifiedUserObj)?.uid || "";
 
       if (intentUid) {
         get(ref(db, `ibasu customer app/${intentUid}`))
@@ -747,10 +732,10 @@
           .catch(() => {});
       }
 
-      if (auth.currentUser && auth.currentUser.uid) {
-        get(ref(db, `ibasu customer app/${auth.currentUser.uid}`))
+      if (myUid) {
+        get(ref(db, `ibasu customer app/${myUid}`))
           .then((snap) => {
-            if (snap.exists()) handleUserChildData(auth.currentUser.uid, snap.val());
+            if (snap.exists()) handleUserChildData(myUid, snap.val());
           })
           .catch(() => {});
       }
@@ -762,8 +747,8 @@
     }
 
     async function executeMoneySendTransaction() {
-      const okAuth = await assertStrictlyAuthenticated();
-      if (!okAuth) return;
+      const activeUser = await resolveActiveUser();
+      if (!activeUser) return;
 
       if (isMoneySendProcessing[0]) return;
 
@@ -801,8 +786,8 @@
         const connSnap = await get(ref(db, ".info/connected"));
         const isConnectedToFirebase = connSnap && connSnap.val() === true;
 
-        const stillAuthed = await assertStrictlyAuthenticated();
-        if (!stillAuthed) return;
+        const stillUser = await resolveActiveUser();
+        if (!stillUser) return;
 
         if (!navigator.onLine || !isConnectedToFirebase) {
           isMoneySendProcessing[0] = false;
@@ -812,17 +797,16 @@
           return;
         }
 
-        const currentBuyerAuthUid = auth.currentUser.uid;
+        const currentBuyerAuthUid = stillUser.uid;
         const orderRef = ref(db, `Id_Buy_User_ibu/${intentKy}`);
 
-        // ১) আগে অর্ডার স্ট্যাটাস যাচাই করে একবারেই "Money Send" লক করা
         const orderTx = await runTransaction(orderRef, (orderData) => {
           if (orderData === null || orderData === undefined || typeof orderData !== "object") {
-            return; // abort
+            return;
           }
           const existingStatus = orderData.Status != null ? String(orderData.Status).trim() : "";
           if (existingStatus === "Money Send") {
-            return; // abort duplicate send
+            return;
           }
           orderData.Status = "Money Send";
           orderData["Money Send Time"] = formatSendTime(new Date());
@@ -837,11 +821,10 @@
           return;
         }
 
-        // ২) ইউজারের Balance থেকে sendAmount নিরাপদে কমিয়ে Withraw Balance এ যোগ করা
         const userWalletRef = ref(db, `ibasu customer app/${intentUid}`);
         const walletTx = await runTransaction(userWalletRef, (walletData) => {
           if (walletData === null || walletData === undefined || typeof walletData !== "object") {
-            return; // abort
+            return;
           }
 
           let currentBal = 0;
@@ -861,7 +844,7 @@
           if (currentWithrawBal < 0) currentWithrawBal = 0;
 
           if (currentBal < sendAmount) {
-            return; // abort if insufficient balance
+            return;
           }
 
           const nextBal = Math.max(0, currentBal - sendAmount);
@@ -873,7 +856,6 @@
         });
 
         if (!walletTx || !walletTx.committed) {
-          // ব্যালেন্স আপডেট ব্যর্থ হলে অর্ডার স্ট্যাটাস আগের অবস্থায় ফিরিয়ে আনা
           try {
             await update(orderRef, { Status: "Complete" });
           } catch (_) {}
@@ -931,8 +913,8 @@
     }
 
     async function onLoginSuccessButtonClick() {
-      const okAuth = await assertStrictlyAuthenticated();
-      if (!okAuth) return;
+      const activeUser = await resolveActiveUser();
+      if (!activeUser) return;
 
       if (isMoneySendProcessing[0]) return;
 
@@ -950,8 +932,8 @@
           const connSnap = await get(ref(db, ".info/connected"));
           const isConnected = connSnap && connSnap.val() === true;
 
-          const stillAuthed = await assertStrictlyAuthenticated();
-          if (!stillAuthed) return;
+          const stillUser = await resolveActiveUser();
+          if (!stillUser) return;
 
           if (!navigator.onLine || !isConnected) {
             isMoneySendProcessing[0] = false;
@@ -961,7 +943,6 @@
             return;
           }
 
-          // senbut request network check -> proceed to money send transaction
           await fetch("https://google.com/", { method: "GET", mode: "no-cors" }).catch(() => {});
           isMoneySendProcessing[0] = false;
           await executeMoneySendTransaction();
@@ -977,8 +958,8 @@
     }
 
     async function handleBackButtonClick() {
-      const okAuth = await assertStrictlyAuthenticated();
-      if (!okAuth) return;
+      const activeUser = await resolveActiveUser();
+      if (!activeUser) return;
 
       if (window.history.length > 1) {
         window.history.back();
@@ -1003,40 +984,31 @@
       }
     });
 
-    // Strict Auth Lifecycle Guard
     onAuthStateChanged(auth, async (user) => {
-      if (!user || !user.uid || isLoggedOutFlagSet()) {
+      authReadyOnce = true;
+
+      if (isLoggedOutFlagSet()) {
         await forceLogoutAndRedirectSplash();
         return;
       }
 
-      const verified = await assertStrictlyAuthenticated();
-      if (!verified) return;
-
-      isAuthenticatedAndVerified = true;
-      authCurtain.style.display = "none";
-      applyOnCreateInitialState();
-      attachFirebaseListeners();
-    });
-
-    window.addEventListener("pageshow", async () => {
-      if (isAuthenticatedAndVerified || getStoredUid()) {
-        await assertStrictlyAuthenticated();
-      } else if (isLoggedOutFlagSet()) {
+      if (user && user.uid) {
+        verifiedUserObj = user;
+        setStoredUid(user.uid);
+        isAuthenticatedAndVerified = true;
+        authCurtain.style.display = "none";
+        applyOnCreateInitialState();
+        attachFirebaseListeners();
+      } else if (!getStoredUid()) {
         await forceLogoutAndRedirectSplash();
       }
     });
 
-    document.addEventListener("visibilitychange", async () => {
-      if (!document.hidden && (isAuthenticatedAndVerified || getStoredUid())) {
-        await assertStrictlyAuthenticated();
+    (async () => {
+      if (isLoggedOutFlagSet() || !getStoredUid()) {
+        await forceLogoutAndRedirectSplash();
       }
-    });
-
-    // Immediate pre-auth check on load
-    if (isLoggedOutFlagSet() || !getStoredUid()) {
-      forceLogoutAndRedirectSplash();
-    }
+    })();
   </script>
 </body>
 </html>
