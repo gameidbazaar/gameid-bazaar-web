@@ -289,15 +289,10 @@
       font-weight: 700;
       color: #e0f2f1;
       line-height: 1;
+      letter-spacing: -1px;
     }
     .seen-icon.is-seen {
       color: #fef08a;
-    }
-    .seen-icon img {
-      width: 18px;
-      height: 18px;
-      object-fit: cover;
-      display: block;
     }
 
     /* Bottom input bar: only message input + send button */
@@ -373,8 +368,8 @@
     <div id="linear_head_top" class="head-top">
       <div id="back" class="back-btn" title="পিছনে যান">
         <img
-          src="../ic_chevron_left_white.png"
-          onerror="this.onerror=null;this.src='ic_chevron_left_white.png';this.addEventListener('error',()=>this.remove(),{once:true});"
+          src="./assets/ic_chevron_left_white.png"
+          onerror="this.onerror=null;this.src='../ic_chevron_left_white.png';this.addEventListener('error',()=>this.remove(),{once:true});"
           style="width:24px;height:24px;object-fit:contain;"
           alt="‹"
         />
@@ -385,15 +380,15 @@
         <img
           id="dps"
           class="dp-img"
-          src="../profile_user.png"
-          onerror="this.onerror=null;this.src='profile_user.png';"
+          src="./assets/profile_user.png"
+          onerror="this.onerror=null;this.src='../profile_user.png';"
           alt="Profile"
         />
         <img
           id="status_dots"
           class="status-dot hidden"
-          src="../ic_on.png"
-          onerror="this.onerror=null;this.src='ic_on.png';"
+          src="./assets/ic_on.png"
+          onerror="this.onerror=null;this.src='../ic_on.png';"
           alt=""
         />
       </div>
@@ -417,8 +412,8 @@
 
       <div id="settings" class="settings-btn" title="সেটিংস">
         <img
-          src="../settings.png"
-          onerror="this.onerror=null;this.src='settings.png';this.addEventListener('error',()=>this.remove(),{once:true});"
+          src="./assets/settings.png"
+          onerror="this.onerror=null;this.src='../settings.png';this.addEventListener('error',()=>this.remove(),{once:true});"
           style="width:24px;height:24px;object-fit:contain;"
           alt="⋮"
         />
@@ -442,8 +437,8 @@
         ></textarea>
         <button id="send" type="button" class="send-btn" title="পাঠান">
           <img
-            src="../ic_send_black.png"
-            onerror="this.onerror=null;this.src='ic_send_black.png';this.addEventListener('error',()=>this.replaceWith(document.createTextNode('➤')),{once:true});"
+            src="./assets/ic_send_black.png"
+            onerror="this.onerror=null;this.src='../ic_send_black.png';this.addEventListener('error',()=>this.replaceWith(document.createTextNode('➤')),{once:true});"
             alt="Send"
           />
         </button>
@@ -463,6 +458,8 @@
     import {
       getDatabase,
       ref,
+      query,
+      orderByChild,
       onChildAdded,
       onChildChanged,
       onValue,
@@ -490,11 +487,12 @@
       setPersistence(auth, browserSessionPersistence).catch(() => {});
     });
 
-    const DEFAULT_PROFILE = "../profile_user.png";
+    const DEFAULT_PROFILE = "./assets/profile_user.png";
+    const FALLBACK_PROFILE = "../profile_user.png";
     const LOGGED_OUT_FLAG_KEY = "user_logged_out_v1";
     const LAST_UID_KEY = "gameid_bazaar_last_uid";
     const LEGACY_UID_KEY = "active_auth_uid_v1";
-    const CHAT_CACHE_PREFIX = "gameid_bazaar_chat_thread_v1_";
+    const CHAT_CACHE_PREFIX = "gameid_bazaar_chat_thread_v2_";
 
     const urlParams = new URLSearchParams(window.location.search);
     const paramChatUserId = String(urlParams.get("chatUserId") || urlParams.get("seller_uid") || "").trim();
@@ -516,8 +514,9 @@
     let listenersStarted = false;
     let isRedirectingSplash = false;
     let isSendingMessage = false;
-    const seenListenerKeys = new Set();
-    let cht = [];
+
+    const messagesByKey = new Map();
+    const markedSeenKeys = new Set();
 
     const mainRef = ref(db, "messege");
     const inboxRef = ref(db, "chat_messege");
@@ -536,7 +535,6 @@
     const messageInput = document.getElementById("message");
     const sendBtn = document.getElementById("send");
 
-    // Keyboard open/close viewport adjustment so input box + send button stay above keyboard
     function syncViewportForKeyboard() {
       const vv = window.visualViewport;
       if (!vv) return;
@@ -617,7 +615,6 @@
       return paramUserId || paramId || "";
     }
 
-    // Format time cleanly without seconds (e.g., 12:35 PM)
     function formatAppClockTime(d) {
       const dateObj = d instanceof Date ? d : new Date();
       let h = dateObj.getHours();
@@ -632,17 +629,15 @@
       const s = String(rawTime ?? "").trim();
       if (!s) return "";
 
-      // Match HH:MM:SS (24h) -> convert to hh:mm AM/PM without seconds
       const m24Sec = s.match(/^(\d{1,2}):(\d{2}):(\d{2})$/);
       if (m24Sec) {
-        let h24 = Number(m24Sec[1]) % 24;
+        const h24 = Number(m24Sec[1]) % 24;
         const mm = String(m24Sec[2]).padStart(2, "0");
         const ampm = h24 >= 12 ? "PM" : "AM";
         const h12 = String(h24 % 12 || 12).padStart(2, "0");
         return `${h12}:${mm} ${ampm}`;
       }
 
-      // Match hh:mm:ss AM/PM -> strip seconds -> hh:mm AM/PM
       const m12Sec = s.match(/^(\d{1,2}):(\d{2}):(\d{2})\s*(AM|PM|am|pm)$/);
       if (m12Sec) {
         const hh = String(Number(m12Sec[1]) || 12).padStart(2, "0");
@@ -651,17 +646,15 @@
         return `${hh}:${mm} ${ampm}`;
       }
 
-      // Match HH:MM (24h without seconds) -> hh:mm AM/PM
       const m24NoSec = s.match(/^(\d{1,2}):(\d{2})$/);
       if (m24NoSec) {
-        let h24 = Number(m24NoSec[1]) % 24;
+        const h24 = Number(m24NoSec[1]) % 24;
         const mm = String(m24NoSec[2]).padStart(2, "0");
         const ampm = h24 >= 12 ? "PM" : "AM";
         const h12 = String(h24 % 12 || 12).padStart(2, "0");
         return `${h12}:${mm} ${ampm}`;
       }
 
-      // Match hh:mm AM/PM -> normalize spacing & case
       const m12NoSec = s.match(/^(\d{1,2}):(\d{2})\s*(AM|PM|am|pm)$/);
       if (m12NoSec) {
         const hh = String(Number(m12NoSec[1]) || 12).padStart(2, "0");
@@ -681,6 +674,15 @@
       return `${dd}-${mmm}-${yyyy}  ${formatAppClockTime(d)}`;
     }
 
+    function getSortedMessagesList() {
+      return Array.from(messagesByKey.values()).sort((a, b) => {
+        const ta = typeof a.timestamp === "number" ? a.timestamp : Number(a.timestamp) || 0;
+        const tb = typeof b.timestamp === "number" ? b.timestamp : Number(b.timestamp) || 0;
+        if (ta !== tb) return ta - tb;
+        return String(a.key || "").localeCompare(String(b.key || ""));
+      });
+    }
+
     function getThreadCacheKey() {
       const pairKey = paramConversationKey || (currentUid && chatUserId ? `${currentUid}_${chatUserId}` : paramKey || "default");
       return `${CHAT_CACHE_PREFIX}${currentUid || "u"}_${pairKey}`;
@@ -689,12 +691,13 @@
     function saveThreadCache() {
       if (!currentUid) return;
       try {
+        const sorted = getSortedMessagesList().slice(-80);
         localStorage.setItem(
           getThreadCacheKey(),
           JSON.stringify({
-            messages: cht.slice(-80),
+            messages: sorted,
             peerName: nameEl.textContent || "",
-            peerDp: dpsEl.src || DEFAULT_PROFILE,
+            peerDp: dpsEl.getAttribute("src") || DEFAULT_PROFILE,
             bdg,
             badges: { bl, rd, gr },
             myProfile: { fn, ln, pro }
@@ -722,12 +725,24 @@
           pro = parsed.myProfile.pro || pro;
         }
         if (parsed.peerName) nameEl.textContent = parsed.peerName;
-        if (parsed.peerDp) dpsEl.src = parsed.peerDp;
-        if (Array.isArray(parsed.messages) && parsed.messages.length) {
-          cht = parsed.messages.map((m) => ({
-            ...m,
-            time: normalizeDisplayTime(m?.time)
-          }));
+        if (parsed.peerDp && !parsed.peerDp.includes("undefined")) {
+          dpsEl.src = parsed.peerDp;
+        } else {
+          dpsEl.src = DEFAULT_PROFILE;
+        }
+
+        messagesByKey.clear();
+        if (Array.isArray(parsed.messages)) {
+          parsed.messages.forEach((m, idx) => {
+            if (!m || typeof m !== "object") return;
+            const k = String(m.key || `cached_${idx}`).trim();
+            messagesByKey.set(k, {
+              ...m,
+              key: k,
+              time: normalizeDisplayTime(m.time),
+              timestamp: typeof m.timestamp === "number" ? m.timestamp : Number(m.timestamp) || idx
+            });
+          });
         }
         applyBadgeToHeader();
         renderMessages();
@@ -757,48 +772,40 @@
         .replace(/"/g, "&quot;");
     }
 
-    function attachSenderSeenListener(msgKey) {
-      if (!msgKey || seenListenerKeys.has(msgKey)) return;
-      seenListenerKeys.add(msgKey);
-      onValue(ref(db, `messege/${msgKey}/seen`), (snap) => {
-        if (!snap.exists()) return;
-        const seenVal = String(snap.val()).toLowerCase() === "true";
-        if (seenVal) {
-          let changed = false;
-          cht = cht.map((m) => {
-            if (m && String(m.key || "") === msgKey && String(m.seen).toLowerCase() !== "true") {
-              changed = true;
-              return { ...m, seen: "true" };
-            }
-            return m;
-          });
-          if (changed) {
-            saveThreadCache();
-            renderMessages();
-          }
-        }
-      });
+    function resolveAvatarUrl(rawUrl) {
+      const cleaned = String(rawUrl ?? "").trim();
+      if (!cleaned || cleaned.toLowerCase() === "null" || cleaned.toLowerCase() === "undefined") {
+        return DEFAULT_PROFILE;
+      }
+      return cleaned;
     }
 
-    function upsertMessageItem(itemMap) {
+    function upsertMessageItem(itemMap, snapshotKey) {
       if (!itemMap || typeof itemMap !== "object") return;
-      const msgKey = itemMap.key !== undefined && itemMap.key !== null ? String(itemMap.key).trim() : "";
-      const normalizedItem = {
+      const msgKey = String(itemMap.key || snapshotKey || "").trim();
+      if (!msgKey) return;
+
+      const prev = messagesByKey.get(msgKey) || {};
+      const nextTs = typeof itemMap.timestamp === "number"
+        ? itemMap.timestamp
+        : (Number(itemMap.timestamp) || prev.timestamp || Date.now());
+
+      // Preserve existing seen="true" if local/server already marked it seen
+      const prevSeen = String(prev.seen ?? "false").toLowerCase() === "true";
+      const nextSeen = itemMap.seen !== undefined
+        ? (String(itemMap.seen).toLowerCase() === "true" || prevSeen)
+        : prevSeen;
+
+      const merged = {
+        ...prev,
         ...itemMap,
-        time: normalizeDisplayTime(itemMap.time)
+        key: msgKey,
+        time: normalizeDisplayTime(itemMap.time !== undefined ? itemMap.time : prev.time),
+        timestamp: nextTs,
+        seen: nextSeen ? "true" : "false"
       };
 
-      const idx = msgKey
-        ? cht.findIndex((m) => m && String(m.key || "").trim() === msgKey)
-        : -1;
-
-      if (idx !== -1) {
-        cht[idx] = { ...cht[idx], ...normalizedItem };
-      } else {
-        cht.push(normalizedItem);
-      }
-
-      if (msgKey) attachSenderSeenListener(msgKey);
+      messagesByKey.set(msgKey, merged);
       saveThreadCache();
       renderMessages();
     }
@@ -807,7 +814,7 @@
       recyclerview1El.innerHTML = "";
       if (!currentUid) return;
 
-      const filtered = cht.filter((itemMap) => {
+      const filtered = getSortedMessagesList().filter((itemMap) => {
         if (!itemMap || typeof itemMap !== "object") return false;
         const senderId = itemMap.id !== undefined && itemMap.id !== null ? String(itemMap.id).trim() : "";
         const receiverId = itemMap.user !== undefined && itemMap.user !== null ? String(itemMap.user).trim() : "";
@@ -822,15 +829,8 @@
         const msgKey = itemMap.key !== undefined && itemMap.key !== null ? String(itemMap.key).trim() : "";
         const smsText = itemMap.sms !== undefined && itemMap.sms !== null ? String(itemMap.sms) : "";
         const timeText = normalizeDisplayTime(itemMap.time);
-        const seenStatus = itemMap.seen !== undefined && itemMap.seen !== null ? String(itemMap.seen) : "false";
-        const isSeen = seenStatus.toLowerCase() === "true";
-
-        let profileUrl = itemMap.Profile !== undefined && itemMap.Profile !== null
-          ? String(itemMap.Profile).trim()
-          : "";
-        if (!profileUrl || profileUrl.toLowerCase() === "null") {
-          profileUrl = DEFAULT_PROFILE;
-        }
+        const isSeen = String(itemMap.seen ?? "false").toLowerCase() === "true";
+        const avatarSrc = resolveAvatarUrl(itemMap.Profile);
 
         if (senderId === currentUid) {
           // তুমি পাঠিয়েছো (Right side - AdminBg)
@@ -843,8 +843,8 @@
               <img
                 id="profile_admin"
                 class="bubble-avatar"
-                src="${esc(profileUrl)}"
-                onerror="this.onerror=null;this.src='${DEFAULT_PROFILE}';"
+                src="${esc(avatarSrc)}"
+                onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${FALLBACK_PROFILE}';}else{this.onerror=null;this.src='${DEFAULT_PROFILE}';}"
                 alt=""
               />
             </div>
@@ -866,8 +866,8 @@
               <img
                 id="profile_user"
                 class="bubble-avatar"
-                src="${esc(profileUrl)}"
-                onerror="this.onerror=null;this.src='${DEFAULT_PROFILE}';"
+                src="${esc(avatarSrc)}"
+                onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${FALLBACK_PROFILE}';}else{this.onerror=null;this.src='${DEFAULT_PROFILE}';}"
                 alt=""
               />
               <div id="AmarTv2" class="msg-text-left">${esc(smsText)}</div>
@@ -879,8 +879,9 @@
           `;
           recyclerview1El.appendChild(row);
 
-          // তুমি মেসেজ দেখলে seen ও read true করে দাও
-          if (msgKey) {
+          // রিসিভার হিসেবে মেসেজ দেখলে seen ও read true করে দাও
+          if (msgKey && !markedSeenKeys.has(msgKey) && !isSeen) {
+            markedSeenKeys.add(msgKey);
             const updateSeen = { seen: "true", read: "true" };
             update(ref(db, `messege/${msgKey}`), updateSeen).catch(() => {});
             const inboxKey = paramKey || (currentUid && chatUserId ? `${currentUid}_${chatUserId}` : "");
@@ -946,11 +947,7 @@
         }
 
         const profVal = _childValue.Profile !== undefined ? String(_childValue.Profile).trim() : "";
-        if (!profVal || profVal.toLowerCase() === "null") {
-          dpsEl.src = DEFAULT_PROFILE;
-        } else {
-          dpsEl.src = profVal;
-        }
+        dpsEl.src = resolveAvatarUrl(profVal);
 
         bdg = _childValue["Verified Badge"] !== undefined ? String(_childValue["Verified Badge"]) : "false";
         applyBadgeToHeader();
@@ -1045,7 +1042,7 @@
       upsertMessageItem({
         ...mapPayload,
         timestamp: Date.now()
-      });
+      }, msgKey);
 
       try {
         await update(ref(db, `messege/${msgKey}`), mapPayload);
@@ -1084,13 +1081,14 @@
       onChildAdded(badgeRef, (snap) => applyBadgeChild(snap.key, snap.val()));
       onChildChanged(badgeRef, (snap) => applyBadgeChild(snap.key, snap.val()));
 
-      onChildAdded(mainRef, (snap) => {
+      const orderedMessagesQuery = query(mainRef, orderByChild("timestamp"));
+      onChildAdded(orderedMessagesQuery, (snap) => {
         const v = snap.val();
-        if (v && typeof v === "object") upsertMessageItem(v);
+        if (v && typeof v === "object") upsertMessageItem(v, snap.key);
       });
-      onChildChanged(mainRef, (snap) => {
+      onChildChanged(orderedMessagesQuery, (snap) => {
         const v = snap.val();
-        if (v && typeof v === "object") upsertMessageItem(v);
+        if (v && typeof v === "object") upsertMessageItem(v, snap.key);
       });
     }
 
