@@ -31,14 +31,50 @@
       display: none !important;
     }
 
+    /* ROUNDED RIPPLE EFFECT FOR BOTTOM NAV */
+    .ripple-host {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .ripple-host:focus,
+    .ripple-host:focus-visible {
+      outline: none;
+      box-shadow: none;
+    }
+    .ripple-wave {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      background: rgba(255, 255, 255, 0.45);
+      pointer-events: none;
+      z-index: 1;
+      animation: roundRippleSpread 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .ripple-wave.dark-wave {
+      background: rgba(37, 99, 235, 0.24);
+    }
+    @keyframes roundRippleSpread {
+      0% {
+        transform: scale(0);
+        opacity: 0.85;
+      }
+      100% {
+        transform: scale(2.8);
+        opacity: 0;
+      }
+    }
+
     /* GLOBAL CLICK COLOR & SHADOW FEEDBACK */
-    button,
-    [role="button"] {
+    button:not(.ripple-host),
+    [role="button"]:not(.ripple-host) {
       position: relative;
       transition: transform 0.1s ease, box-shadow 0.14s ease, background-color 0.14s ease, filter 0.14s ease, border-color 0.14s ease;
     }
-    button:active:not(:disabled),
-    [role="button"]:active {
+    button:not(.ripple-host):active:not(:disabled),
+    [role="button"]:not(.ripple-host):active {
       transform: scale(0.97);
       box-shadow: inset 0 3px 10px rgba(15, 23, 42, 0.28), 0 0 0 3px rgba(37, 99, 235, 0.22);
       filter: brightness(0.93);
@@ -1273,7 +1309,8 @@
       flex: 1 1 0;
       min-width: 0;
       border: none;
-      border-radius: 12px;
+      border-radius: 999px;
+      margin: 4px 2px;
       background: transparent;
       display: flex;
       flex-direction: column;
@@ -1384,22 +1421,22 @@
 
     <!-- Bottom Navigation (Creator Plus Button Included) -->
     <div id="bottom-nav" class="bottom-nav">
-      <button id="bnav-home" type="button" class="nav-item">
+      <button id="bnav-home" type="button" class="nav-item ripple-host">
         <span>🏠</span>
         <span>হোম</span>
       </button>
-      <button id="bnav-wallet" type="button" class="nav-item active">
+      <button id="bnav-wallet" type="button" class="nav-item ripple-host active">
         <span>💰</span>
         <span>ওয়ালেট</span>
       </button>
       <div id="bnav-plus-slot" class="nav-plus-slot hidden">
-        <button id="bnav-plus" type="button" class="nav-center-btn" title="আইডি আপলোড">+</button>
+        <button id="bnav-plus" type="button" class="nav-center-btn ripple-host" title="আইডি আপলোড">+</button>
       </div>
-      <button id="bnav-shop" type="button" class="nav-item">
+      <button id="bnav-shop" type="button" class="nav-item ripple-host">
         <span>🛍️</span>
         <span>শপ</span>
       </button>
-      <button id="bnav-account" type="button" class="nav-item">
+      <button id="bnav-account" type="button" class="nav-item ripple-host">
         <span>👤</span>
         <span>একাউন্ট</span>
       </button>
@@ -1882,6 +1919,27 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getDatabase(app);
+
+    /* ROUNDED RIPPLE DISPATCHER FOR BOTTOM NAV */
+    document.addEventListener("pointerdown", (e) => {
+      const host = e.target.closest("#bottom-nav .ripple-host");
+      if (!host) return;
+      const rect = host.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const size = Math.max(rect.width, rect.height);
+      const x = (e.clientX || rect.left + rect.width / 2) - rect.left - size / 2;
+      const y = (e.clientY || rect.top + rect.height / 2) - rect.top - size / 2;
+
+      const wave = document.createElement("span");
+      wave.className = "ripple-wave" + (host.classList.contains("nav-item") ? " dark-wave" : "");
+      wave.style.width = `${size}px`;
+      wave.style.height = `${size}px`;
+      wave.style.left = `${x}px`;
+      wave.style.top = `${y}px`;
+      host.appendChild(wave);
+      wave.addEventListener("animationend", () => wave.remove(), { once: true });
+      setTimeout(() => { if (wave.parentNode) wave.remove(); }, 650);
+    }, { passive: true });
 
     setPersistence(auth, browserLocalPersistence).catch(() => {
       setPersistence(auth, browserSessionPersistence).catch(() => {});
