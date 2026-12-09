@@ -327,19 +327,6 @@
       vertical-align: middle;
       flex-shrink: 0;
     }
-    .badge-only-mark {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 18px;
-      height: 18px;
-      border-radius: 999px;
-      background: #2563eb;
-      color: #ffffff;
-      font-size: 11px;
-      font-weight: 800;
-      flex-shrink: 0;
-    }
     .seller-pill {
       display: inline-flex;
       align-items: center;
@@ -1182,9 +1169,9 @@
             <span>চ্যাট করুন</span>
           </label>
         </div>
-        <div id="linear123" class="fee-box">
+        <div id="linear123" class="fee-box hidden">
           <span style="font-size:14px;color:#334155;">পোস্ট ফি</span>
-          <span id="postfee" style="font-size:16px;color:#d50000;">100 টাকা</span>
+          <span id="postfee" style="font-size:16px;color:#d50000;">0 টাকা</span>
         </div>
       </div>
 
@@ -1385,7 +1372,7 @@
     let day = "0";
     let pose = "0";
     let co = "0";
-    let pfee = "100";
+    let pfee = "0";
     let stet = "";
     let dis = "";
     let isUploadCheckBusy = false;
@@ -1437,6 +1424,33 @@
     const Nkm = {};
     const Km = {};
     const followingSellerUids = new Set();
+
+    function parseNumericAmount(rawVal) {
+      if (rawVal === null || rawVal === undefined) return 0;
+      const cleaned = String(rawVal).replace(/[^0-9.-]+/g, "").trim();
+      if (!cleaned) return 0;
+      const num = Number(cleaned);
+      return Number.isFinite(num) ? num : 0;
+    }
+
+    function isZeroPostFee(rawFee) {
+      return parseNumericAmount(rawFee) === 0;
+    }
+
+    function syncPostFeeLinearVisibility(rawFee = pfee) {
+      const feeBoxEl = document.getElementById("linear123");
+      const postFeeTv = document.getElementById("postfee");
+      if (!feeBoxEl || !postFeeTv) return;
+
+      const numericFee = parseNumericAmount(rawFee);
+      if (numericFee === 0) {
+        feeBoxEl.classList.add("hidden");
+        postFeeTv.textContent = "0 টাকা";
+      } else {
+        feeBoxEl.classList.remove("hidden");
+        postFeeTv.textContent = `${numericFee} টাকা`;
+      }
+    }
 
     function normalizeDeviceValue(rawVal) {
       if (rawVal == null) return "";
@@ -1733,7 +1747,7 @@
       } catch (_) {}
     }
 
-    function setLocalPostLikedState(postKey, liked, uid = "") {
+    function setLocalPostLikedState(postKey, liked, uid = "", synced = false) {
       const cleanKey = String(postKey || "").trim();
       if (!cleanKey) return;
       const setObj = readLocalLikedSet(uid);
@@ -1744,9 +1758,15 @@
       }
       writeLocalLikedSet(setObj, uid);
       if (!likedCache[cleanKey]) {
-        likedCache[cleanKey] = { likedByMe: Boolean(liked), synced: false, inFlight: false, lockUntil: 0 };
+        likedCache[cleanKey] = {
+          likedByMe: Boolean(liked),
+          synced: Boolean(synced),
+          inFlight: false,
+          lockUntil: 0
+        };
       } else {
         likedCache[cleanKey].likedByMe = Boolean(liked);
+        if (synced) likedCache[cleanKey].synced = true;
       }
     }
 
@@ -1845,24 +1865,35 @@
       } catch (_) { return false; }
     }
 
+    /* --- FIREBASE VERIFIED BADGE SYNC & STRICT VERIFICATION --- */
+    let firebaseBadgeVerified = false;
+    const firebaseVerifiedUserBadges = {};
+
     function saveGlobalBadgeCache(badgesObj) {
       try {
         if (badgesObj && typeof badgesObj === "object") {
           localStorage.setItem(GLOBAL_BADGE_CACHE_KEY, JSON.stringify({
             blue: String(badgesObj.blue || "").trim(),
             red: String(badgesObj.red || "").trim(),
-            green: String(badgesObj.green || "").trim()
+            green: String(badgesObj.green || "").trim(),
+            verifiedFromFirebase: Boolean(firebaseBadgeVerified)
           }));
         }
       } catch (_) {}
     }
 
-    function loadGlobalBadgeCache() {
+    function loadVerifiedFirebaseBadgeCache() {
       try {
         const raw = localStorage.getItem(GLOBAL_BADGE_CACHE_KEY);
         if (!raw) return null;
         const parsed = JSON.parse(raw);
-        return parsed && typeof parsed === "object" ? parsed : null;
+        if (!parsed || typeof parsed !== "object") return null;
+        if (!parsed.verifiedFromFirebase) return null;
+        return {
+          blue: String(parsed.blue || "").trim(),
+          red: String(parsed.red || "").trim(),
+          green: String(parsed.green || "").trim()
+        };
       } catch (_) {
         return null;
       }
@@ -2054,15 +2085,7 @@
       if (childVal["Post Fee"] !== undefined && childVal["Post Fee"] !== null) {
         const feeStr = String(childVal["Post Fee"]).trim();
         pfee = feeStr;
-        const feeBoxEl = document.getElementById("linear123");
-        const postFeeTv = document.getElementById("postfee");
-        if (feeBoxEl && postFeeTv) {
-          if (feeStr === "0") feeBoxEl.classList.add("hidden");
-          else {
-            feeBoxEl.classList.remove("hidden");
-            postFeeTv.textContent = `${feeStr} টাকা`;
-          }
-        }
+        syncPostFeeLinearVisibility(feeStr);
       }
       refreshPostLimitUi();
     }
@@ -2071,6 +2094,10 @@
       if (childKey !== "load" || !childVal || typeof childVal !== "object") return;
       if (childVal.Status !== undefined && childVal.Status !== null) stet = String(childVal.Status).trim();
       if (childVal.Discount !== undefined && childVal.Discount !== null) dis = String(childVal.Discount).trim();
+      if (childVal["Post Fee"] !== undefined && childVal["Post Fee"] !== null) {
+        pfee = String(childVal["Post Fee"]).trim();
+        syncPostFeeLinearVisibility(pfee);
+      }
     }
 
     function applyIdCountChild(childKey, childVal, uid) {
@@ -2092,19 +2119,8 @@
       const unitEl = document.getElementById("post_limit_unit");
       const statusEl = document.getElementById("post_limit_status");
       const badgeEl = document.getElementById("post_limit_badge");
-      const feeEl = document.getElementById("postfee");
-      const feeBoxEl = document.getElementById("linear123");
 
-      const feeStr = String(pfee || "0").trim();
-      let feeNum = 0;
-      try { feeNum = Math.max(0, Math.floor(Number(feeStr) || 0)); } catch (_) { feeNum = 0; }
-      if (feeBoxEl && feeEl) {
-        if (feeStr === "0") feeBoxEl.classList.add("hidden");
-        else {
-          feeBoxEl.classList.remove("hidden");
-          feeEl.textContent = `${feeNum} টাকা`;
-        }
-      }
+      syncPostFeeLinearVisibility(pfee);
 
       if (!isLoaded) {
         countEl.textContent = "...";
@@ -2151,11 +2167,11 @@
     let activeUserProfileUnsub = null;
     let activeUserProfileUid = "";
 
-    const savedGlobalBadges = loadGlobalBadgeCache();
+    const savedVerifiedBadges = loadVerifiedFirebaseBadgeCache();
     let badgeAssets = {
-      blue: savedGlobalBadges?.blue || "",
-      red: savedGlobalBadges?.red || "",
-      green: savedGlobalBadges?.green || ""
+      blue: savedVerifiedBadges?.blue || "",
+      red: savedVerifiedBadges?.red || "",
+      green: savedVerifiedBadges?.green || ""
     };
     let bl = badgeAssets.blue;
     let rd = badgeAssets.red;
@@ -2354,8 +2370,10 @@
       if (cached.users && typeof cached.users === "object") {
         Object.entries(cached.users).forEach(([uId, uObj]) => {
           if (uObj && typeof uObj === "object") {
-            usersCache[uId] = uObj;
-            if (uObj.badge) vb[uId] = uObj.badge;
+            usersCache[uId] = {
+              ...uObj,
+              badge: firebaseVerifiedUserBadges[uId] || ""
+            };
             if (uObj.avatar && uObj.avatar !== DEFAULT_USER_AVATAR) Pt[uId] = uObj.avatar;
           }
         });
@@ -2375,16 +2393,6 @@
         Object.entries(cached.comments).forEach(([pKey, list]) => {
           if (Array.isArray(list)) commentsCache[pKey] = { listening: false, items: list };
         });
-      }
-      if (cached.badges && typeof cached.badges === "object") {
-        badgeAssets = {
-          blue: cached.badges.blue || badgeAssets.blue || "",
-          red: cached.badges.red || badgeAssets.red || "",
-          green: cached.badges.green || badgeAssets.green || ""
-        };
-        bl = badgeAssets.blue;
-        rd = badgeAssets.red;
-        gr = badgeAssets.green;
       }
       if (Array.isArray(cached.slides) && cached.slides.length) {
         sliderSlides = cached.slides;
@@ -2435,7 +2443,7 @@
           slimUsers[k] = {
             name: v.name || "User",
             avatar: v.avatar || DEFAULT_USER_AVATAR,
-            badge: v.badge || vb[k] || "red",
+            badge: firebaseVerifiedUserBadges[k] || "",
             followers: Number(v.followers || 0) || 0,
             likes: Number(v.likes || 0) || 0
           };
@@ -2445,8 +2453,7 @@
         users: slimUsers,
         comments: slimComments,
         following: Array.from(followingCache),
-        friends: Array.from(friendsCache),
-        badges: badgeAssets
+        friends: Array.from(friendsCache)
       }, actUid);
     }
 
@@ -2635,13 +2642,14 @@
       refreshLiveClockVars();
       showToast("ডেটা রিফ্রেশ হচ্ছে...", "warning");
       try {
-        const [sSnap, sAltSnap, nSnap, pSnap, bSnap, totSnap, notifSnap, supSnap] = await Promise.all([
+        const [sSnap, sAltSnap, nSnap, pSnap, bSnap, totSnap, uplSnap, notifSnap, supSnap] = await Promise.all([
           get(ref(db, "home_screen_slider")).catch(() => null),
           get(ref(db, "Slider_Img")).catch(() => null),
           get(ref(db, "Home_Notice")).catch(() => null),
           get(ref(db, "Nxuri_Publish")).catch(() => null),
           get(ref(db, "Verified_Badge_73")).catch(() => null),
           get(ref(db, "Total_Post/Total")).catch(() => null),
+          get(ref(db, "upload_id_data/load")).catch(() => null),
           get(ref(db, "notification/api")).catch(() => null),
           get(ref(db, "support_id/help")).catch(() => null)
         ]);
@@ -2650,6 +2658,7 @@
         if (nSnap && nSnap.exists()) applyNoticeRaw(nSnap.val());
         if (bSnap && bSnap.exists()) applyBadgeRaw(bSnap.val());
         if (totSnap && totSnap.exists()) applyTotalPostChildData("Total", totSnap.val());
+        if (uplSnap && uplSnap.exists()) applyUploadIdDataChild("load", uplSnap.val());
         if (notifSnap && notifSnap.exists()) syncNotificationApiConfig(notifSnap.val());
         if (supSnap && supSnap.exists()) applySupportIdChild("help", supSnap.val());
 
@@ -2717,12 +2726,24 @@
       uploadModal.classList.remove("open");
     });
 
-    function openUploadModal() {
+    async function openUploadModal() {
       if (!requireLoginOrPrompt("পোস্ট করতে")) return;
       if (!myProfile.isCreator) return showToast("শুধুমাত্র ক্রিয়েটর অ্যাকাউন্ট থেকে পোস্ট করা যাবে।", "error");
+      syncPostFeeLinearVisibility(pfee);
       refreshPostLimitUi();
       uploadModal.classList.add("open");
       openRulesDialogIfNeeded();
+
+      try {
+        const [totSnap, uplSnap] = await Promise.all([
+          get(ref(db, "Total_Post/Total")).catch(() => null),
+          get(ref(db, "upload_id_data/load")).catch(() => null)
+        ]);
+        if (totSnap && totSnap.exists()) applyTotalPostChildData("Total", totSnap.val());
+        if (uplSnap && uplSnap.exists()) applyUploadIdDataChild("load", uplSnap.val());
+        syncPostFeeLinearVisibility(pfee);
+        refreshPostLimitUi();
+      } catch (_) {}
     }
 
     document.getElementById("up-close-btn").addEventListener("click", () => uploadModal.classList.remove("open"));
@@ -2767,9 +2788,9 @@
 
       const balSource = (mnValue && mnValue.trim() !== "") ? mnValue.trim() : String(myProfile.balance || 0);
       const userBal = Number(balSource) || 0.0;
-      const feeVal = Number((pfee && pfee.trim() !== "") ? pfee.trim() : "0") || 0.0;
+      const feeVal = isZeroPostFee(pfee) ? 0 : Math.max(0, parseNumericAmount(pfee));
 
-      if (userBal < feeVal) {
+      if (feeVal > 0 && userBal < feeVal) {
         return showToast("আপনার অ্যাকাউন্টে পর্যাপ্ত পরিমাণ ব্যালেন্স নেই", "error");
       }
 
@@ -3069,11 +3090,19 @@
       const rawBadgeFromDb = String(
         d["Verified Badge"] ?? d["verified_badge"] ?? d["badge"] ?? d["Badge"] ?? ""
       ).trim();
-      const badge = rawBadgeFromDb || prev.badge || vb[cleanUid] || "red";
 
       const mappedUid = d["Uid"] != null && String(d["Uid"]).trim() !== "" ? String(d["Uid"]).trim() : cleanUid;
-      vb[mappedUid] = badge;
-      vb[cleanUid] = badge;
+      if (rawBadgeFromDb) {
+        firebaseVerifiedUserBadges[cleanUid] = rawBadgeFromDb;
+        firebaseVerifiedUserBadges[mappedUid] = rawBadgeFromDb;
+        vb[cleanUid] = rawBadgeFromDb;
+        vb[mappedUid] = rawBadgeFromDb;
+      } else {
+        delete firebaseVerifiedUserBadges[cleanUid];
+        delete firebaseVerifiedUserBadges[mappedUid];
+        delete vb[cleanUid];
+        delete vb[mappedUid];
+      }
 
       if (d["Profile"] && String(d["Profile"]).trim() !== "" && String(d["Profile"]).trim().toLowerCase() !== "null") {
         Pt[mappedUid] = String(d["Profile"]).trim();
@@ -3092,7 +3121,7 @@
         ...prev,
         name: fullName !== "User" ? fullName : (prev.name || "User"),
         avatar: avatar !== DEFAULT_USER_AVATAR ? avatar : (prev.avatar || DEFAULT_USER_AVATAR),
-        badge: badge,
+        badge: firebaseVerifiedUserBadges[cleanUid] || "",
         followers: d["Followers"] !== undefined ? (Number(d["Followers"]) || 0) : (prev.followers || 0),
         likes: d["Likes"] !== undefined ? (Number(d["Likes"]) || 0) : (prev.likes || 0)
       };
@@ -3141,7 +3170,7 @@
         myProfile = {
           fullName: fullName || (currentUser?.displayName || "ইউজার"),
           avatar,
-          badge,
+          badge: firebaseVerifiedUserBadges[cleanUid] || "",
           balance: Math.max(0, Math.floor(Number(balStr) || 0)),
           pendingBalance: Math.max(0, Math.floor(Number(d["Balance"] || 0) || 0)),
           totalBuy: Number(totalBuyStr || 0) || 0,
@@ -3232,19 +3261,22 @@
     }
 
     function applyBadgeRaw(raw) {
-      const actUid = getActiveOwnerUid();
       const vBadge = raw && typeof raw === "object" ? (raw["V Badge"] || raw.V_Badge || raw) : null;
       if (vBadge && typeof vBadge === "object") {
+        const nextBlue = String(vBadge.blue || vBadge.Blue || "").trim();
+        const nextRed = String(vBadge.red || vBadge.Red || "").trim();
+        const nextGreen = String(vBadge.green || vBadge.Green || "").trim();
+
+        firebaseBadgeVerified = true;
         badgeAssets = {
-          blue: String(vBadge.blue || vBadge.Blue || badgeAssets.blue || bl || "").trim(),
-          red: String(vBadge.red || vBadge.Red || badgeAssets.red || rd || "").trim(),
-          green: String(vBadge.green || vBadge.Green || badgeAssets.green || gr || "").trim()
+          blue: nextBlue,
+          red: nextRed,
+          green: nextGreen
         };
         bl = badgeAssets.blue;
         rd = badgeAssets.red;
         gr = badgeAssets.green;
         saveGlobalBadgeCache(badgeAssets);
-        if (actUid) saveHomeCache({ badges: badgeAssets }, actUid);
         renderPosts();
         if (activeCommentPostKey && cmtModal.classList.contains("open")) {
           renderCommentSheetList();
@@ -3317,15 +3349,17 @@
         get(ref(db, "Nxuri_Publish")).catch(() => null),
         get(ref(db, "Verified_Badge_73")).catch(() => null),
         get(ref(db, "Total_Post/Total")).catch(() => null),
+        get(ref(db, "upload_id_data/load")).catch(() => null),
         get(ref(db, "notification/api")).catch(() => null),
         get(ref(db, "support_id/help")).catch(() => null)
-      ]).then(([s, sAlt, n, p, b, tot, notif, sup]) => {
+      ]).then(([s, sAlt, n, p, b, tot, upl, notif, sup]) => {
         if (!hasActiveLoginSession()) return;
         if (s && s.exists()) applySliderRaw(s.val());
         else if (sAlt && sAlt.exists()) applySliderRaw(sAlt.val());
         if (n && n.exists()) applyNoticeRaw(n.val());
         if (b && b.exists()) applyBadgeRaw(b.val());
         if (tot && tot.exists()) applyTotalPostChildData("Total", tot.val());
+        if (upl && upl.exists()) applyUploadIdDataChild("load", upl.val());
         if (notif && notif.exists()) syncNotificationApiConfig(notif.val());
         if (sup && sup.exists()) applySupportIdChild("help", sup.val());
         if (p && p.exists()) applyPostsRaw(p.val());
@@ -3554,28 +3588,46 @@
       }
     }
 
-    function resolveBadgeUrl(badgeCode) {
-      if (!badgeCode) return "";
-      const b = String(badgeCode).trim();
-      if (!b || "false" === b.toLowerCase() || "null" === b.toLowerCase()) return "";
-      const cachedB = loadGlobalBadgeCache();
-      if ("red" === b.toLowerCase()) return (badgeAssets.red || rd || cachedB?.red || "").trim();
-      if ("green" === b.toLowerCase()) return (badgeAssets.green || gr || cachedB?.green || "").trim();
-      if ("blue" === b.toLowerCase()) return (badgeAssets.blue || bl || cachedB?.blue || "").trim();
-      if (b.startsWith("http://") || b.startsWith("https://")) return b;
-      return (badgeAssets.red || rd || badgeAssets.blue || bl || cachedB?.red || cachedB?.blue || "").trim();
-    }
+    function resolveVerifiedBadgeUrlFromFirebase(badgeCode, targetUid = "") {
+      if (!firebaseBadgeVerified) return "";
+      const cleanUid = String(targetUid || "").trim();
+      const dbUserBadge = cleanUid ? String(firebaseVerifiedUserBadges[cleanUid] || "").trim() : "";
+      const rawCode = String(dbUserBadge || badgeCode || "").trim();
+      if (!rawCode) return "";
 
-    function getBadgeHtml(badgeVal) {
-      const b = String(badgeVal || "").trim();
-      if (b && ("false" === b.toLowerCase() || "null" === b.toLowerCase() || "none" === b.toLowerCase())) {
+      const lower = rawCode.toLowerCase();
+      if (lower === "false" || lower === "null" || lower === "none" || lower === "0") {
         return "";
       }
-      const imgUrl = resolveBadgeUrl(b || "red");
-      if (imgUrl) {
-        return `<img class="badge-only-img" src="${esc(imgUrl)}" onerror="this.onerror=null;this.outerHTML='<span class=\\'badge-only-mark\\'>✓</span>'" alt="" />`;
+
+      let matchedUrl = "";
+      if (lower === "red") {
+        matchedUrl = String(badgeAssets.red || rd || "").trim();
+      } else if (lower === "green") {
+        matchedUrl = String(badgeAssets.green || gr || "").trim();
+      } else if (lower === "blue") {
+        matchedUrl = String(badgeAssets.blue || bl || "").trim();
+      } else if (rawCode.startsWith("http://") || rawCode.startsWith("https://")) {
+        const knownUrls = [badgeAssets.red, rd, badgeAssets.green, gr, badgeAssets.blue, bl]
+          .map((u) => String(u || "").trim())
+          .filter(Boolean);
+        if (knownUrls.includes(rawCode)) {
+          matchedUrl = rawCode;
+        }
       }
-      return `<span class="badge-only-mark">✓</span>`;
+
+      if (!matchedUrl || matchedUrl.toLowerCase() === "false" || matchedUrl.toLowerCase() === "null") {
+        return "";
+      }
+      return matchedUrl;
+    }
+
+    function getBadgeHtml(badgeVal, targetUid = "") {
+      const verifiedUrl = resolveVerifiedBadgeUrlFromFirebase(badgeVal, targetUid);
+      if (!verifiedUrl) {
+        return "";
+      }
+      return `<img class="badge-only-img" src="${esc(verifiedUrl)}" onerror="this.onerror=null;this.remove()" alt="" />`;
     }
 
     function fetchSellerInfo(sellerUid) {
@@ -3585,7 +3637,7 @@
         usersCache[cleanSellerUid] = {
           name: "User",
           avatar: DEFAULT_USER_AVATAR,
-          badge: vb[cleanSellerUid] || "red",
+          badge: firebaseVerifiedUserBadges[cleanSellerUid] || "",
           followers: 0,
           likes: 0
         };
@@ -3701,7 +3753,7 @@
         const prevLiked = Boolean(entry.likedByMe);
         entry.likedByMe = serverLiked;
         entry.synced = true;
-        setLocalPostLikedState(cleanKey, serverLiked, cleanUid);
+        setLocalPostLikedState(cleanKey, serverLiked, cleanUid, true);
         if (prevLiked !== serverLiked) {
           renderPosts();
         }
@@ -3716,7 +3768,7 @@
         ? mapCombinedName
         : ((cachedSeller && cachedSeller.name) || p.Nxuri_User_Name || "User");
       const sellerAvatar = resolveAvatar(Pt[sellerUid] || (cachedSeller && cachedSeller.avatar) || p.Nxuri_Profile_User);
-      const sellerBadge = (cachedSeller && cachedSeller.badge) || vb[sellerUid] || "red";
+      const sellerBadge = firebaseVerifiedUserBadges[sellerUid] || "";
 
       let rawPrice = 0;
       let rawDisc = 0;
@@ -3758,7 +3810,7 @@
           <img class="avatar-circle" src="${esc(sellerAvatar)}" onerror="this.onerror=null;this.src='${DEFAULT_USER_AVATAR}'" alt="" />
           <div class="seller-meta">
             <span class="seller-name">${esc(sellerName)}</span>
-            ${getBadgeHtml(sellerBadge)}
+            ${getBadgeHtml(sellerBadge, sellerUid)}
             ${showFollowBtn ? `
               <button type="button" class="follow-btn ${isFriends ? "friends" : isFollowing ? "following" : ""}">
                 ${isFriends ? "ফ্রেন্ডস" : isFollowing ? "ফলোয়িং" : "+ ফলো"}
@@ -3843,7 +3895,7 @@
             <span>কমেন্ট</span>
             <span class="count-bubble">${formatCompact(cmtItems.length)}</span>
           </div>
-          <div class="engage-pill like-pill ${likedByMe ? "liked" : ""}">
+          <div class="engage-pill like-pill ${likedByMe ? "liked" : ""}" data-like-btn="${esc(p.key)}">
             <span>${likedByMe ? "❤️" : "👍"}</span>
             <span>${likedByMe ? "লাইকড ★" : "লাইক"}</span>
           </div>
@@ -3854,7 +3906,7 @@
             <div class="last-comment-header-row">
               <img class="last-comment-av" src="${esc(resolveAvatar(lastCmt.userAvatar))}" onerror="this.onerror=null;this.src='${DEFAULT_USER_AVATAR}'" alt="" />
               <strong style="color:#0f172a;">${esc(String(lastCmt.userName || "ইউজার"))}</strong>
-              ${getBadgeHtml(lastCmt.userBadge || vb[lastCmtUid] || "red")}
+              ${getBadgeHtml(lastCmt.userBadge || "", lastCmtUid)}
               ${isLastBySeller ? `<span class="seller-pill">সেলার</span>` : ""}
               <span class="last-comment-tag">সর্বশেষ কমেন্ট</span>
             </div>
@@ -4036,7 +4088,9 @@
         }
       });
 
-      card.querySelector(".like-pill")?.addEventListener("click", async () => {
+      card.querySelector(".like-pill")?.addEventListener("click", async (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
         if (!requireLoginOrPrompt("লাইক দিতে")) return;
         const actUid = getActiveOwnerUid();
         const postKey = String(p.key || "").trim();
@@ -4052,7 +4106,7 @@
         }
         if (likedCache[postKey].inFlight) return;
         likedCache[postKey].inFlight = true;
-        likedCache[postKey].lockUntil = Date.now() + 1500;
+        likedCache[postKey].lockUntil = Date.now() + 2000;
 
         const rawIdx = postsRaw.findIndex((item) => item && item.key === postKey);
         const currentPost = rawIdx !== -1 ? postsRaw[rawIdx] : p;
@@ -4063,7 +4117,7 @@
         const baseCount = Math.max(0, Math.floor(Number(currentPost.like || 0) || 0));
         const optimisticCount = willLike ? baseCount + 1 : Math.max(0, baseCount - 1);
 
-        setLocalPostLikedState(postKey, willLike, actUid);
+        setLocalPostLikedState(postKey, willLike, actUid, true);
         saveLocalLikeCount(postKey, optimisticCount, actUid);
         currentPost.like = String(optimisticCount);
         p.like = String(optimisticCount);
@@ -4090,7 +4144,7 @@
             await adjustStringCountTransaction(ref(db, `ibasu customer app/${sellerUid}/Likes`), delta);
           }
         } catch (err) {
-          setLocalPostLikedState(postKey, wasLiked, actUid);
+          setLocalPostLikedState(postKey, wasLiked, actUid, true);
           saveLocalLikeCount(postKey, baseCount, actUid);
           currentPost.like = String(baseCount);
           p.like = String(baseCount);
@@ -4101,8 +4155,10 @@
             likedCache[postKey].inFlight = false;
             likedCache[postKey].synced = true;
             setTimeout(() => {
-              if (likedCache[postKey]) likedCache[postKey].lockUntil = 0;
-            }, 400);
+              if (likedCache[postKey] && !likedCache[postKey].inFlight) {
+                likedCache[postKey].lockUntil = 0;
+              }
+            }, 350);
           }
         }
       });
@@ -4280,7 +4336,7 @@
         const isSeller = Boolean(activeCommentSellerUid && cOwnerUid && cOwnerUid === activeCommentSellerUid);
         const cUserName = String(c.userName || "ইউজার");
         const cUserAv = resolveAvatar(c.userAvatar);
-        const cBadgeHtml = getBadgeHtml(c.userBadge || vb[cOwnerUid] || "red");
+        const cBadgeHtml = getBadgeHtml(c.userBadge || "", cOwnerUid);
 
         const div = document.createElement("div");
         div.className = "cmt-item" + (isReply ? " reply" : "") + (isSeller ? " seller" : "");
@@ -4377,7 +4433,7 @@
         ? myProfile.fullName
         : (usersCache[actUid]?.name || currentUser?.displayName || "ইউজার");
       const authorAvatarNow = resolveAvatar(myProfile.avatar || usersCache[actUid]?.avatar);
-      const authorBadgeNow = myProfile.badge || usersCache[actUid]?.badge || "red";
+      const authorBadgeNow = firebaseVerifiedUserBadges[actUid] || "";
 
       if (editingCommentId) {
         const targetEditId = String(editingCommentId).trim();
@@ -4436,9 +4492,9 @@
     function openSellerProfile(uid, fallbackName) {
       if (!requireLoginOrPrompt("প্রোফাইল দেখতে")) return;
       sheetTargetUid = uid;
-      const info = usersCache[uid] || { name: fallbackName, avatar: DEFAULT_USER_AVATAR, badge: "red", followers: 0, likes: 0 };
+      const info = usersCache[uid] || { name: fallbackName, avatar: DEFAULT_USER_AVATAR, badge: "", followers: 0, likes: 0 };
       document.getElementById("p-name").textContent = info.name || fallbackName;
-      document.getElementById("p-badge-slot").innerHTML = getBadgeHtml(info.badge || vb[uid] || "red");
+      document.getElementById("p-badge-slot").innerHTML = getBadgeHtml(info.badge || "", uid);
       const pAv = document.getElementById("p-avatar");
       pAv.onerror = () => { pAv.onerror = null; pAv.src = DEFAULT_USER_AVATAR; };
       pAv.src = resolveAvatar(info.avatar);
@@ -4471,7 +4527,15 @@
         const fnV = String(d["First Name"] || d["Frist Name"] || "").trim();
         const lnV = String(d["Last Name"] || "").trim();
         const fullN = `${fnV} ${lnV}`.trim() || info.name || fallbackName;
-        const bVal = String(d["Verified Badge"] || d["verified_badge"] || d["badge"] || info.badge || vb[uid] || "red").trim();
+        const rawDbBadge = String(d["Verified Badge"] ?? d["verified_badge"] ?? d["badge"] ?? d["Badge"] ?? "").trim();
+        if (rawDbBadge) {
+          firebaseVerifiedUserBadges[uid] = rawDbBadge;
+          vb[uid] = rawDbBadge;
+        } else {
+          delete firebaseVerifiedUserBadges[uid];
+          delete vb[uid];
+        }
+        const bVal = firebaseVerifiedUserBadges[uid] || "";
         usersCache[uid] = {
           ...(usersCache[uid] || {}),
           name: fullN,
@@ -4482,7 +4546,7 @@
         };
         if (sheetTargetUid === uid && profileModal.classList.contains("open")) {
           document.getElementById("p-name").textContent = fullN;
-          document.getElementById("p-badge-slot").innerHTML = getBadgeHtml(bVal);
+          document.getElementById("p-badge-slot").innerHTML = getBadgeHtml(bVal, uid);
           pAv.src = resolveAvatar(d["Profile"] || info.avatar);
           document.getElementById("p-followers").textContent = formatCompact(fCount);
           document.getElementById("p-followers-exact").textContent = `মোট: ${fCount.toLocaleString("en-US")}`;
