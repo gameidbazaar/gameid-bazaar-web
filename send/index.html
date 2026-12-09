@@ -486,7 +486,7 @@
       return fallback;
     }
 
-    const intentKy = pickParam(["ky", "key", "orderKey"], "send_ky", "");
+    const intentKy = pickParam(["ky", "key", "orderKey", "id"], "send_ky", "");
     const intentUid = pickParam(["Uid", "uid", "sellerUid", "seller_uid", "user_id"], "send_Uid", "");
     const intentPriceStr = pickParam(["Price", "price", "amount"], "send_Price", "0");
     const intentHkey = pickParam(["Hkey", "hkey", "historyKey"], "send_Hkey", "");
@@ -737,20 +737,68 @@
       });
     }
 
-    // Web equivalent of senbut request -> onResponse -> Firebase update
+    async function resolveOrderPathAndData(orderKey) {
+      const candidateRoots = ["Id_Buy_User_ibu", "by", "By", "buy", "Orders", "orders"];
+      for (const root of candidateRoots) {
+        const path = `${root}/${orderKey}`;
+        try {
+          const snap = await get(ref(db, path));
+          if (snap.exists() && snap.val() && typeof snap.val() === "object") {
+            return { path, data: snap.val() };
+          }
+        } catch (_) {}
+      }
+
+      // Fallback: search inside top-level order collections for matching key or child Key field
+      for (const root of candidateRoots) {
+        try {
+          const listSnap = await get(query(ref(db, root), limitToLast(200)));
+          if (listSnap.exists()) {
+            let found = null;
+            listSnap.forEach((child) => {
+              if (found) return;
+              const val = child.val();
+              if (child.key === orderKey) {
+                found = { path: `${root}/${child.key}`, data: val };
+              } else if (val && typeof val === "object") {
+                const kField = String(val.Key || val.key || val.ky || "").trim();
+                if (kField === orderKey) {
+                  found = { path: `${root}/${child.key}`, data: val };
+                }
+              }
+            });
+            if (found) return found;
+          }
+        } catch (_) {}
+      }
+
+      return null;
+    }
+
+    async function resolveSellerWalletPath(sellerUid) {
+      const candidateRoots = ["ibasu customer app", "id_buy_and_sell_user", "users"];
+      for (const root of candidateRoots) {
+        const path = `${root}/${sellerUid}`;
+        try {
+          const snap = await get(ref(db, path));
+          if (snap.exists() && snap.val() && typeof snap.val() === "object") {
+            return path;
+          }
+        } catch (_) {}
+      }
+      return `ibasu customer app/${sellerUid}`;
+    }
+
     async function runSenbutWebRequest() {
       try {
-        const resp = await fetch("https://www.google.com/generate_204", {
+        await fetch("https://www.google.com/generate_204", {
           method: "GET",
           mode: "no-cors",
           cache: "no-store"
         });
-        return { ok: true, status: resp ? resp.status : 200 };
+        return { ok: true };
       } catch (_) {
-        if (navigator.onLine !== false) {
-          return { ok: true, status: 200 };
-        }
-        return { ok: false, status: 0 };
+        return { ok: navigator.onLine !== false };
       }
     }
 
@@ -779,8 +827,17 @@
         return;
       }
 
+      const foundOrder = await resolveOrderPathAndData(intentKy);
+      if (!foundOrder || !foundOrder.path) {
+        isMoneySendProcessing[0] = false;
+        linear11.classList.remove("disabled");
+        _Custom_Loading(false);
+        showCustomToast("অর্ডার তথ্য খুঁজে পাওয়া যায়নি।", 2500, "error");
+        return;
+      }
+
       const currentBuyerAuthUid = activeUser.uid;
-      const orderRef = ref(db, `Id_Buy_User_ibu/${intentKy}`);
+      const orderRef = ref(db, foundOrder.path);
       let alreadyMoneySent = false;
       let orderMissing = false;
 
@@ -814,7 +871,8 @@
           return;
         }
 
-        const userWalletRef = ref(db, `ibasu customer app/${intentUid}`);
+        const sellerWalletPath = await resolveSellerWalletPath(intentUid);
+        const userWalletRef = ref(db, sellerWalletPath);
         let insufficientSellerBalance = false;
         let sellerWalletMissing = false;
 
