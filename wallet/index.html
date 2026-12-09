@@ -31,6 +31,19 @@
       display: none !important;
     }
 
+    /* GLOBAL CLICK COLOR & SHADOW FEEDBACK */
+    button,
+    [role="button"] {
+      position: relative;
+      transition: transform 0.1s ease, box-shadow 0.14s ease, background-color 0.14s ease, filter 0.14s ease, border-color 0.14s ease;
+    }
+    button:active:not(:disabled),
+    [role="button"]:active {
+      transform: scale(0.97);
+      box-shadow: inset 0 3px 10px rgba(15, 23, 42, 0.28), 0 0 0 3px rgba(37, 99, 235, 0.22);
+      filter: brightness(0.93);
+    }
+
     /* FLOATING TOAST */
     .floating-toast {
       position: fixed;
@@ -108,6 +121,11 @@
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+    }
+    .icon-btn:active {
+      background: #dbeafe;
+      border-color: #3b82f6;
+      box-shadow: inset 0 2px 6px rgba(37, 99, 235, 0.25), 0 0 0 3px rgba(59, 130, 246, 0.22);
     }
     .dot {
       width: 8px;
@@ -233,6 +251,11 @@
       cursor: pointer;
       box-shadow: 0 4px 10px rgba(220, 38, 38, 0.22);
     }
+    .btn-withdraw-action:active {
+      background: linear-gradient(90deg, #991b1b, #7f1d1d);
+      border-color: #fde047;
+      box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.35), 0 0 0 4px rgba(251, 191, 36, 0.35);
+    }
     .btn-withdraw-action:focus-visible {
       outline: 2px solid #dc2626;
       outline-offset: 2px;
@@ -248,6 +271,11 @@
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 4px 10px rgba(22, 163, 74, 0.22);
+    }
+    .btn-addmoney-action:active {
+      background: linear-gradient(90deg, #166534, #14532d);
+      border-color: #67e8f9;
+      box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.35), 0 0 0 4px rgba(34, 211, 238, 0.35);
     }
     .btn-addmoney-action:focus-visible {
       outline: 2px solid #16a34a;
@@ -380,6 +408,12 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .w-close-btn:active {
+      background: #fee2e2;
+      border-color: #ef4444;
+      color: #b91c1c;
+      box-shadow: inset 0 2px 6px rgba(185, 28, 28, 0.25), 0 0 0 3px rgba(239, 68, 68, 0.22);
+    }
     .w-body {
       padding: 10px;
       background: #ffffff;
@@ -504,7 +538,12 @@
       justify-content: center;
       gap: 10px;
       box-shadow: 0 6px 16px rgba(48, 79, 254, 0.28);
-      transition: background-color 0.15s ease, transform 0.1s ease;
+      transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+    }
+    .w-submit-btn:active:not(:disabled) {
+      background: #06b6d4;
+      box-shadow: inset 0 3px 10px rgba(15, 23, 42, 0.35), 0 0 0 4px rgba(6, 182, 212, 0.35);
+      transform: scale(0.97);
     }
     .w-submit-btn:focus-visible {
       outline: 2px solid #304ffe;
@@ -513,9 +552,6 @@
     }
     .w-submit-btn:hover:not(:disabled) {
       background: #1a237e;
-    }
-    .w-submit-btn:active:not(:disabled) {
-      transform: scale(0.99);
     }
     .w-submit-btn:disabled {
       opacity: 0.65;
@@ -557,6 +593,13 @@
       cursor: pointer;
       transition: all 0.15s ease;
     }
+    .am-chip-btn:active {
+      background: #be185d;
+      color: #ffffff;
+      border-color: #fde047;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.28), 0 0 0 3px rgba(236, 72, 153, 0.3);
+      transform: scale(0.96);
+    }
     .am-chip-btn:focus-visible {
       outline: 2px solid #e91e63;
       outline-offset: 2px;
@@ -570,6 +613,7 @@
       background: #e91e63;
       color: #ffffff;
       border-color: #e91e63;
+      box-shadow: 0 4px 10px rgba(233, 30, 99, 0.28);
     }
     .am-step-bar {
       display: flex;
@@ -587,6 +631,12 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+    }
+    .am-back-step-btn:active {
+      background: #e0e7ff;
+      border-color: #4f46e5;
+      color: #312e81;
+      box-shadow: inset 0 2px 6px rgba(79, 70, 229, 0.22), 0 0 0 3px rgba(99, 102, 241, 0.22);
     }
 
     /* PAYMENT METHOD STEP (XML DESIGN MATCH) */
@@ -616,11 +666,17 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      overflow: hidden;
+    }
+    .pm-top-icon-btn:active {
+      background: #cffafe;
+      box-shadow: inset 0 2px 6px rgba(8, 145, 178, 0.25), 0 0 0 3px rgba(6, 182, 212, 0.25);
     }
     .pm-top-icon-btn img {
       width: 26px;
       height: 26px;
       object-fit: cover;
+      border-radius: 6px;
     }
     .pm-progress-track {
       width: 100%;
@@ -685,6 +741,12 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      overflow: hidden;
+    }
+    .pm-small-card:active {
+      background: #e0e7ff;
+      border-color: #4f46e5;
+      box-shadow: inset 0 2px 6px rgba(79, 70, 229, 0.25), 0 0 0 3px rgba(79, 70, 229, 0.22);
     }
     .pm-small-card:focus-visible {
       outline: 2px solid #3f51b5;
@@ -692,9 +754,9 @@
       border-radius: 6px;
     }
     .pm-small-card img {
-      width: 25px;
-      height: 25px;
-      object-fit: contain;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
       display: block;
     }
     .pm-grid-row {
@@ -706,9 +768,10 @@
       margin-top: 10px;
     }
     .pm-method-tile {
+      position: relative;
       width: 150px;
       height: 70px;
-      padding: 4px;
+      padding: 0;
       background: #ffffff;
       border: 2px solid transparent;
       border-radius: 6px;
@@ -720,6 +783,31 @@
       overflow: hidden;
       box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
     }
+    .pm-method-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    /* Click shadow & color overlay across the full tile without exposing raw white edges */
+    .pm-method-tile::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 4px;
+      background: transparent;
+      pointer-events: none;
+      transition: background-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .pm-method-tile:active {
+      transform: scale(0.96);
+      border-color: #f59e0b;
+    }
+    .pm-method-tile:active::after {
+      background: rgba(245, 158, 11, 0.24);
+      box-shadow: inset 0 3px 10px rgba(15, 23, 42, 0.34);
+    }
     .pm-method-tile:focus-visible {
       outline: 2px solid #2563eb;
       outline-offset: 2px;
@@ -727,13 +815,11 @@
     }
     .pm-method-tile.selected {
       border-color: #d50000;
-      background: #fff5f5;
+      box-shadow: 0 4px 12px rgba(213, 0, 0, 0.22);
     }
-    .pm-method-tile img {
-      max-width: 100%;
-      max-height: 58px;
-      object-fit: contain;
-      display: block;
+    .pm-method-tile.selected::after {
+      background: rgba(213, 0, 0, 0.14);
+      box-shadow: inset 0 0 0 2px rgba(213, 0, 0, 0.35), inset 0 2px 8px rgba(213, 0, 0, 0.18);
     }
     .pm-fallback-label {
       font-size: 13px;
@@ -741,11 +827,13 @@
       color: #0f172a;
       text-align: center;
       line-height: 1.25;
+      z-index: 1;
     }
     .pm-fallback-sub {
       font-size: 10.5px;
       font-weight: 700;
       color: #64748b;
+      z-index: 1;
     }
     .pm-status-strip {
       width: 100%;
@@ -772,6 +860,11 @@
       justify-content: center;
       cursor: pointer;
       border: none;
+    }
+    .pm-bottom-pay-bar:active {
+      background: #1d4ed8;
+      box-shadow: inset 0 3px 12px rgba(0, 0, 0, 0.4), 0 0 0 3px rgba(56, 189, 248, 0.4);
+      transform: scale(0.985);
     }
     .pm-bottom-pay-text {
       padding: 8px;
@@ -825,6 +918,11 @@
       cursor: pointer;
       white-space: nowrap;
     }
+    .am-copy-btn:active {
+      background: #f59e0b;
+      color: #0f172a;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.3), 0 0 0 3px rgba(251, 191, 36, 0.35);
+    }
     .am-white-input {
       width: 100%;
       height: 42px;
@@ -854,6 +952,12 @@
       font-weight: 800;
       cursor: pointer;
     }
+    .am-cancel-btn:active {
+      background: #fee2e2;
+      color: #991b1b;
+      box-shadow: inset 0 2px 8px rgba(153, 27, 27, 0.25), 0 0 0 3px rgba(248, 113, 113, 0.35);
+      transform: scale(0.97);
+    }
     .am-confirm-btn {
       height: 44px;
       border-radius: 12px;
@@ -867,6 +971,12 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
+    }
+    .am-confirm-btn:active {
+      background: #10b981;
+      color: #ffffff;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.3), 0 0 0 3px rgba(16, 185, 129, 0.38);
+      transform: scale(0.97);
     }
     .am-status-box {
       text-align: center;
@@ -928,6 +1038,10 @@
     }
     .bs-row:hover {
       background: #f8fafc;
+    }
+    .bs-row:active {
+      background: #e0e7ff;
+      box-shadow: inset 0 2px 6px rgba(79, 70, 229, 0.2);
     }
     .bs-row-static {
       display: flex;
@@ -992,6 +1106,10 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .btn-suspend-cancel:active {
+      background: #fee2e2;
+      box-shadow: inset 0 2px 8px rgba(185, 28, 28, 0.25), 0 0 0 3px rgba(239, 68, 68, 0.25);
+    }
     .btn-suspend-appeal {
       height: 44px;
       border-radius: 40px;
@@ -1001,6 +1119,10 @@
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
+    }
+    .btn-suspend-appeal:active {
+      background: #1d4ed8;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.3), 0 0 0 3px rgba(59, 130, 246, 0.35);
     }
 
     /* 4-COL BOTTOM NAVIGATION ON WALLET */
@@ -1042,6 +1164,11 @@
       font-weight: 600;
       color: #475569;
       cursor: pointer;
+    }
+    .nav-item:active {
+      background: #eff6ff;
+      color: #1d4ed8;
+      box-shadow: inset 0 2px 8px rgba(37, 99, 235, 0.22);
     }
     .nav-item:focus-visible {
       outline: 2px solid #2563eb;
@@ -1198,7 +1325,7 @@
   <!-- ADD MONEY POPUP MODAL -->
   <div id="addmoney-modal" class="withdraw-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="am-modal-title">
     <div class="withdraw-modal-card">
-      <!-- Top bar: visible on Amount & Method steps, hidden on Auto & Manual payment steps -->
+      <!-- Top bar: hidden on Method, Auto & Manual payment steps -->
       <div id="am-modal-topbar" class="w-topbar">
         <div id="am-modal-title" class="w-brand-badge">
           <span>💰</span>
@@ -2145,7 +2272,7 @@
       amStepInstantEl?.classList.add("hidden");
       amStepManualEl?.classList.add("hidden");
 
-      if (stepName === "instant" || stepName === "manual") {
+      if (stepName === "method" || stepName === "instant" || stepName === "manual") {
         amModalTopbarEl?.classList.add("hidden");
       } else {
         amModalTopbarEl?.classList.remove("hidden");
