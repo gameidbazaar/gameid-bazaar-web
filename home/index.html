@@ -1218,7 +1218,7 @@
   <div id="profile-modal" class="modal-bg">
     <div class="sheet-panel">
       <div class="profile-hero">
-        <img id="p-avatar" src="../profile_user.png" alt="" style="width:76px;height:76px;border-radius:999px;object-fit:cover;border:3px solid #fff;background:#1e293b;" />
+        <img id="p-avatar" src="./assets/profile_user.png" alt="" style="width:76px;height:76px;border-radius:999px;object-fit:cover;border:3px solid #fff;background:#1e293b;" />
         <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin:10px 0 4px;">
           <h3 id="p-name" style="margin:0;font-size:18px;">User</h3>
           <span id="p-badge-slot"></span>
@@ -1255,7 +1255,7 @@
         </ul>
       </div>
 
-      <img id="buy-banner-img" src="../profile_user.png" alt="" style="width:100%;height:185px;object-fit:contain;border-radius:14px;margin-bottom:12px;background:#0b1120;" />
+      <img id="buy-banner-img" src="./assets/profile_user.png" alt="" style="width:100%;height:185px;object-fit:contain;border-radius:14px;margin-bottom:12px;background:#0b1120;" />
 
       <div style="display:flex;gap:10px;">
         <button id="buy-cancel-btn" type="button" class="btn-close-sheet" style="margin-top:0;flex:1;border-color:#dc2626;color:#dc2626;">এখন নয়</button>
@@ -1331,7 +1331,7 @@
       setPersistence(auth, browserSessionPersistence).catch(() => {});
     });
 
-    const DEFAULT_USER_AVATAR = "../profile_user.png";
+    const DEFAULT_USER_AVATAR = "./assets/profile_user.png";
     const CREATOR_CACHE_KEY = "creator_status_v1";
     const SUSPENDED_CACHE_KEY = "account_suspended_v1";
     const LOGGED_OUT_FLAG_KEY = "user_logged_out_v1";
@@ -3356,7 +3356,7 @@
     function resolveBadgeUrl(badgeCode) {
       if (!badgeCode) return "";
       const b = String(badgeCode).trim();
-      if (!b || "false".equalsIgnoreCase?.(b) || "false" === b.toLowerCase() || "null" === b.toLowerCase()) return "";
+      if (!b || "false" === b.toLowerCase() || "null" === b.toLowerCase()) return "";
       if ("red" === b.toLowerCase()) return (badgeAssets.red || rd || "").trim();
       if ("green" === b.toLowerCase()) return (badgeAssets.green || gr || "").trim();
       if ("blue" === b.toLowerCase()) return (badgeAssets.blue || bl || "").trim();
