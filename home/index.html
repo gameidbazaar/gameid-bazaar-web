@@ -1639,6 +1639,7 @@
         const uidNow = getActiveOwnerUid();
         if (uidNow && navigator.onLine) {
           setupUserRealtimePresence(uidNow);
+          loadMyProfile(uidNow);
         }
       }
     });
@@ -1903,7 +1904,6 @@
       return uid;
     }
 
-    /* SINGLE-CLICK LIKE STATE ENGINE */
     function getLocalLikeStorageKey(uid = "") {
       const cleanUid = String(uid || getScopedUid()).trim();
       return cleanUid ? `${LOCAL_LIKES_PREFIX}${cleanUid}` : "";
@@ -2196,8 +2196,53 @@
       return false;
     }
 
+    async function verifySecureUserAgainstFirebase(actionName = "এই কাজটি") {
+      const uid = getActiveOwnerUid();
+      if (!uid || isLoggedOutFlag() || !getCurrentLocalDeviceId()) {
+        purgeAccountLocalData(uid);
+        setLoggedOutFlag(true);
+        setLastKnownUid("");
+        showToast("আগে লগইন করুন", "error");
+        goSplashPage();
+        return false;
+      }
+
+      if (myProfile.isSuspended || getCachedSuspended(uid)) {
+        openSuspendLockModal();
+        showToast("আপনার অ্যাকাউন্টটি সাসপেন্ড করা হয়েছে।", "error");
+        return false;
+      }
+
+      if (navigator.onLine) {
+        try {
+          const snap = await get(ref(db, `ibasu customer app/${uid}`));
+          if (!snap.exists()) {
+            purgeAccountLocalData(uid);
+            setLoggedOutFlag(true);
+            setLastKnownUid("");
+            try { await signOut(auth); } catch (_) {}
+            goSplashPage();
+            return false;
+          }
+          const userData = snap.val() || {};
+          const loggedOutByDevice = await enforceDeviceIdMatchOrLogout(uid, userData);
+          if (loggedOutByDevice) return false;
+          applyUserData(uid, userData);
+
+          if (myProfile.isSuspended) {
+            openSuspendLockModal();
+            showToast("আপনার অ্যাকাউন্টটি সাসপেন্ড করা হয়েছে।", "error");
+            return false;
+          }
+        } catch (_) {}
+      }
+
+      return true;
+    }
+
     function requireLoginOrPrompt(actionName = "এই কাজটি") {
-      if (myProfile.isSuspended) {
+      const uid = getActiveOwnerUid();
+      if (myProfile.isSuspended || (uid && getCachedSuspended(uid))) {
         openSuspendLockModal();
         showToast("আপনার অ্যাকাউন্টটি সাসপেন্ড করা হয়েছে।", "error");
         return false;
@@ -2208,11 +2253,28 @@
         goSplashPage();
         return false;
       }
+      if (uid && navigator.onLine) {
+        get(ref(db, `ibasu customer app/${uid}`)).then(async (snap) => {
+          if (!snap.exists()) {
+            purgeAccountLocalData(uid);
+            setLoggedOutFlag(true);
+            setLastKnownUid("");
+            try { await signOut(auth); } catch (_) {}
+            goSplashPage();
+            return;
+          }
+          const d = snap.val() || {};
+          const loggedOutByDevice = await enforceDeviceIdMatchOrLogout(uid, d);
+          if (loggedOutByDevice) return;
+          applyUserData(uid, d);
+        }).catch(() => {});
+      }
       return true;
     }
 
     function goPage(folderOrPath, queryObj = null) {
-      if (myProfile.isSuspended) {
+      const uid = getActiveOwnerUid();
+      if (myProfile.isSuspended || (uid && getCachedSuspended(uid))) {
         openSuspendLockModal();
         showToast("আপনার অ্যাকাউন্ট সাসপেন্ডেড! কোনো পেজে যাওয়া যাবে না।", "error");
         return;
@@ -2693,6 +2755,9 @@
     (function initHydrateFromCacheAndFastBoot() {
       const lastUid = getLastKnownUid();
       if (!isLoggedOutFlag() && lastUid && getCurrentLocalDeviceId()) {
+        if (getCachedSuspended(lastUid)) {
+          applySuspensionEnforcement(true);
+        }
         hydrateCacheForAccount(lastUid);
         setupUserRealtimePresence(lastUid);
         startHomeListeners();
@@ -2739,6 +2804,7 @@
         const uidNow = getActiveOwnerUid();
         if (uidNow && !isPageLeaving) {
           setupUserRealtimePresence(uidNow);
+          loadMyProfile(uidNow);
         }
       }
     }
@@ -2818,8 +2884,8 @@
       }
     });
 
-    topChatBtn.addEventListener("click", () => {
-      if (!requireLoginOrPrompt("চ্যাট লিস্ট দেখতে")) return;
+    topChatBtn.addEventListener("click", async () => {
+      if (!(await verifySecureUserAgainstFirebase("চ্যাট লিস্ট দেখতে"))) return;
       goPage("../chatlist");
     });
 
@@ -2924,7 +2990,7 @@
     }
 
     refreshBtn.addEventListener("click", async () => {
-      if (!requireLoginOrPrompt("রিফ্রেশ করতে")) return;
+      if (!(await verifySecureUserAgainstFirebase("রিফ্রেশ করতে"))) return;
       updateNetworkStatus();
       refreshLiveClockVars();
       showToast("ডেটা রিফ্রেশ হচ্ছে...", "warning");
@@ -3010,7 +3076,7 @@
     });
 
     async function openUploadModal() {
-      if (!requireLoginOrPrompt("পোস্ট করতে")) return;
+      if (!(await verifySecureUserAgainstFirebase("পোস্ট করতে"))) return;
       if (!myProfile.isCreator) return showToast("শুধুমাত্র ক্রিয়েটর অ্যাকাউন্ট থেকে পোস্ট করা যাবে।", "error");
       syncPostFeeLinearVisibility(pfee);
       refreshPostLimitUi();
@@ -3035,7 +3101,7 @@
     document.getElementById("up-close-btn").addEventListener("click", () => uploadModal.classList.remove("open"));
 
     upSubmitBtn.addEventListener("click", async () => {
-      if (!requireLoginOrPrompt("পোস্ট করতে")) return;
+      if (!(await verifySecureUserAgainstFirebase("পোস্ট করতে"))) return;
       if (isUploadCheckBusy || isPostUploadBusy) return;
 
       const thumnailVal = document.getElementById("thumnail").value.trim();
@@ -3087,6 +3153,8 @@
           return showToast("ইউজারের তথ্য যাচাই করা যায়নি।", "error");
         }
         const serverUserObj = freshUserSnap.val() || {};
+        const loggedOutByDevice = await enforceDeviceIdMatchOrLogout(currentAuthUid, serverUserObj);
+        if (loggedOutByDevice) return;
         applyUserData(currentAuthUid, serverUserObj);
 
         if (myProfile.isSuspended) {
@@ -3248,17 +3316,17 @@
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
-    document.getElementById("bnav-wallet").addEventListener("click", () => {
-      if (!requireLoginOrPrompt("ওয়ালেট দেখতে")) return;
+    document.getElementById("bnav-wallet").addEventListener("click", async () => {
+      if (!(await verifySecureUserAgainstFirebase("ওয়ালেট দেখতে"))) return;
       goPage("../wallet");
     });
     document.getElementById("bnav-plus").addEventListener("click", () => openUploadModal());
-    document.getElementById("bnav-shop").addEventListener("click", () => {
-      if (!requireLoginOrPrompt("শপ দেখতে")) return;
+    document.getElementById("bnav-shop").addEventListener("click", async () => {
+      if (!(await verifySecureUserAgainstFirebase("শপ দেখতে"))) return;
       goPage("../shop");
     });
-    document.getElementById("bnav-account").addEventListener("click", () => {
-      if (!requireLoginOrPrompt("একাউন্ট দেখতে")) return;
+    document.getElementById("bnav-account").addEventListener("click", async () => {
+      if (!(await verifySecureUserAgainstFirebase("একাউন্ট দেখতে"))) return;
       goPage("../menu");
     });
 
@@ -3274,6 +3342,10 @@
         setLoggedOutFlag(false);
         setLastKnownUid(user.uid);
         document.body.classList.add("auth-verified");
+
+        if (getCachedSuspended(user.uid)) {
+          applySuspensionEnforcement(true);
+        }
 
         setupUserRealtimePresence(user.uid);
         hydrateCacheForAccount(user.uid);
@@ -4388,7 +4460,6 @@
         }
       });
 
-      // ১ ক্লিকেই লাইক ও আনলাইক (ডাবল/ট্রিপল ক্লিক সম্পূর্ণ ফিক্স)
       card.querySelector(".like-pill")?.addEventListener("click", async (ev) => {
         ev.preventDefault();
         ev.stopPropagation();
@@ -4926,7 +4997,7 @@
     });
     document.getElementById("buy-confirm-btn").addEventListener("click", async () => {
       if (isBuyingInProgress[0]) return;
-      if (!requireLoginOrPrompt("আইডি কিনতে")) {
+      if (!(await verifySecureUserAgainstFirebase("আইডি কিনতে"))) {
         buyModal.classList.remove("open");
         return;
       }
@@ -4964,6 +5035,8 @@
           return;
         }
         const buyerServerData = freshBuyerSnap.val() || {};
+        const loggedOutByDevice = await enforceDeviceIdMatchOrLogout(actUid, buyerServerData);
+        if (loggedOutByDevice) return;
         applyUserData(actUid, buyerServerData);
 
         if (myProfile.isSuspended) {
