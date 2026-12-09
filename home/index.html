@@ -697,7 +697,6 @@
       display: flex;
     }
 
-    /* সাসপেন্ড লক পপআপ */
     .suspend-lock-modal {
       position: fixed;
       inset: 0;
@@ -945,6 +944,9 @@
     }
     .cmt-actions span {
       cursor: pointer;
+    }
+    .cmt-mode-bar:not(.hidden) {
+      display: flex;
     }
     .cmt-input-row {
       display: flex;
@@ -1222,7 +1224,7 @@
         <h3 id="cmt-sheet-title" class="sheet-title" style="margin:0;">কমেন্টসমূহ</h3>
         <span id="cmt-sheet-count" class="count-bubble">0</span>
       </div>
-      <div id="cmt-mode-bar" class="hidden" style="background:#ede9fe;color:#5b21b6;padding:6px 10px;border-radius:10px;font-size:12px;font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;">
+      <div id="cmt-mode-bar" class="cmt-mode-bar hidden" style="background:#ede9fe;color:#5b21b6;padding:6px 10px;border-radius:10px;font-size:12px;font-weight:700;margin-bottom:8px;justify-content:space-between;">
         <span id="cmt-mode-text"></span>
         <span id="cmt-mode-cancel" style="color:#dc2626;cursor:pointer;">বাতিল ✕</span>
       </div>
@@ -1529,6 +1531,8 @@
       followingSellerUids.clear();
       friendsCache.clear();
       checkedMutualPeers.clear();
+      attachedLikeListeners.clear();
+      attachedFollowListeners.clear();
       Object.keys(likedCache).forEach((k) => delete likedCache[k]);
       Object.keys(commentsCache).forEach((k) => delete commentsCache[k]);
       hideSliderStage();
@@ -2431,7 +2435,7 @@
           slimUsers[k] = {
             name: v.name || "User",
             avatar: v.avatar || DEFAULT_USER_AVATAR,
-            badge: v.badge || vb[k] || "",
+            badge: v.badge || vb[k] || "red",
             followers: Number(v.followers || 0) || 0,
             likes: Number(v.likes || 0) || 0
           };
@@ -2654,6 +2658,10 @@
           checkedMutualPeers.clear();
           hydrateLocalLikesForUid(actUid);
           await loadMyProfile(actUid);
+          Object.keys(likedCache).forEach((k) => {
+            if (likedCache[k]) likedCache[k].synced = false;
+          });
+          attachedLikeListeners.clear();
         }
         await _loadPublishData(pSnap && pSnap.exists() ? pSnap.val() : null);
       } catch (_) {}
@@ -3049,34 +3057,38 @@
 
     function applyUserData(uid, d) {
       if (!d || typeof d !== "object") return;
+      const cleanUid = String(uid || "").trim();
+      if (!cleanUid) return;
+
       const fnVal = String(d["First Name"] || d["Frist Name"] || "").trim();
       const lnVal = String(d["Last Name"] || "").trim();
       const fullName = `${fnVal} ${lnVal}`.trim() || "User";
       const avatar = resolveAvatar(d["Profile"]);
 
-      const prev = usersCache[uid] || {};
-      const rawBadgeFromDb = String(d["Verified Badge"] ?? d["verified_badge"] ?? d["badge"] ?? "").trim();
-      const badge = rawBadgeFromDb || prev.badge || vb[uid] || "";
+      const prev = usersCache[cleanUid] || {};
+      const rawBadgeFromDb = String(
+        d["Verified Badge"] ?? d["verified_badge"] ?? d["badge"] ?? d["Badge"] ?? ""
+      ).trim();
+      const badge = rawBadgeFromDb || prev.badge || vb[cleanUid] || "red";
 
-      const mappedUid = d["Uid"] != null && String(d["Uid"]).trim() !== "" ? String(d["Uid"]).trim() : uid;
-      if (badge) {
-        vb[mappedUid] = badge;
-        vb[uid] = badge;
-      }
+      const mappedUid = d["Uid"] != null && String(d["Uid"]).trim() !== "" ? String(d["Uid"]).trim() : cleanUid;
+      vb[mappedUid] = badge;
+      vb[cleanUid] = badge;
+
       if (d["Profile"] && String(d["Profile"]).trim() !== "" && String(d["Profile"]).trim().toLowerCase() !== "null") {
         Pt[mappedUid] = String(d["Profile"]).trim();
-        Pt[uid] = String(d["Profile"]).trim();
+        Pt[cleanUid] = String(d["Profile"]).trim();
       }
       if (fnVal) {
         Nkm[mappedUid] = fnVal;
-        Nkm[uid] = fnVal;
+        Nkm[cleanUid] = fnVal;
       }
       if (lnVal) {
         Km[mappedUid] = lnVal;
-        Km[uid] = lnVal;
+        Km[cleanUid] = lnVal;
       }
 
-      usersCache[uid] = {
+      usersCache[cleanUid] = {
         ...prev,
         name: fullName !== "User" ? fullName : (prev.name || "User"),
         avatar: avatar !== DEFAULT_USER_AVATAR ? avatar : (prev.avatar || DEFAULT_USER_AVATAR),
@@ -3086,16 +3098,16 @@
       };
 
       const ownerUid = getActiveOwnerUid();
-      if (ownerUid && uid === ownerUid) {
+      if (ownerUid && cleanUid === ownerUid) {
         const hasCreatorKey = Object.prototype.hasOwnProperty.call(d, "Creator") || Object.prototype.hasOwnProperty.call(d, "creator");
         const rawCreatorVal = Object.prototype.hasOwnProperty.call(d, "Creator") ? d["Creator"] : d["creator"];
-        const isCreator = hasCreatorKey ? parseBool(rawCreatorVal) : getCachedCreator(uid);
-        saveCreatorCache(uid, isCreator);
+        const isCreator = hasCreatorKey ? parseBool(rawCreatorVal) : getCachedCreator(cleanUid);
+        saveCreatorCache(cleanUid, isCreator);
 
         const hasSuspKey = Object.prototype.hasOwnProperty.call(d, "Suspension") || Object.prototype.hasOwnProperty.call(d, "suspension");
         const rawSuspVal = Object.prototype.hasOwnProperty.call(d, "Suspension") ? d["Suspension"] : d["suspension"];
-        const isSuspended = hasSuspKey ? parseBool(rawSuspVal) : getCachedSuspended(uid);
-        saveSuspendedCache(uid, isSuspended);
+        const isSuspended = hasSuspKey ? parseBool(rawSuspVal) : getCachedSuspended(cleanUid);
+        saveSuspendedCache(cleanUid, isSuspended);
 
         const limStr = d["post limit"] != null ? String(d["post limit"]).trim() : "0";
         const idPostStr = d["ID Post"] != null ? String(d["ID Post"]).trim() : "0";
@@ -3141,7 +3153,7 @@
           chatLock: setCHT
         };
 
-        savePostLimitPrefs({ ...getPostLimitPrefs(uid), post_limit_loaded: true, current_post_limit: myProfile.postLimit }, uid);
+        savePostLimitPrefs({ ...getPostLimitPrefs(cleanUid), post_limit_loaded: true, current_post_limit: myProfile.postLimit }, cleanUid);
         refreshPostLimitUi();
         applySuspensionEnforcement(isSuspended);
         setCreatorNavState(isCreator);
@@ -3224,15 +3236,19 @@
       const vBadge = raw && typeof raw === "object" ? (raw["V Badge"] || raw.V_Badge || raw) : null;
       if (vBadge && typeof vBadge === "object") {
         badgeAssets = {
-          blue: String(vBadge.blue || badgeAssets.blue || bl || "").trim(),
-          red: String(vBadge.red || badgeAssets.red || rd || "").trim(),
-          green: String(vBadge.green || badgeAssets.green || gr || "").trim()
+          blue: String(vBadge.blue || vBadge.Blue || badgeAssets.blue || bl || "").trim(),
+          red: String(vBadge.red || vBadge.Red || badgeAssets.red || rd || "").trim(),
+          green: String(vBadge.green || vBadge.Green || badgeAssets.green || gr || "").trim()
         };
         bl = badgeAssets.blue;
         rd = badgeAssets.red;
         gr = badgeAssets.green;
         saveGlobalBadgeCache(badgeAssets);
         if (actUid) saveHomeCache({ badges: badgeAssets }, actUid);
+        renderPosts();
+        if (activeCommentPostKey && cmtModal.classList.contains("open")) {
+          renderCommentSheetList();
+        }
       }
     }
 
@@ -3550,7 +3566,6 @@
       return (badgeAssets.red || rd || badgeAssets.blue || bl || cachedB?.red || cachedB?.blue || "").trim();
     }
 
-    // ভেরিফাইড ব্যাজ: কোনো অবস্থাতেই খালি বা হারিয়ে যাবে না
     function getBadgeHtml(badgeVal) {
       const b = String(badgeVal || "").trim();
       if (b && ("false" === b.toLowerCase() || "null" === b.toLowerCase() || "none" === b.toLowerCase())) {
@@ -3564,19 +3579,20 @@
     }
 
     function fetchSellerInfo(sellerUid) {
-      if (!sellerUid) return;
-      if (!usersCache[sellerUid]) {
-        usersCache[sellerUid] = {
+      const cleanSellerUid = String(sellerUid || "").trim();
+      if (!cleanSellerUid) return;
+      if (!usersCache[cleanSellerUid]) {
+        usersCache[cleanSellerUid] = {
           name: "User",
           avatar: DEFAULT_USER_AVATAR,
-          badge: vb[sellerUid] || "red",
+          badge: vb[cleanSellerUid] || "red",
           followers: 0,
           likes: 0
         };
       }
-      get(ref(db, `ibasu customer app/${sellerUid}`)).then((snap) => {
+      get(ref(db, `ibasu customer app/${cleanSellerUid}`)).then((snap) => {
         if (!snap.exists()) return;
-        applyUserData(sellerUid, snap.val());
+        applyUserData(cleanSellerUid, snap.val());
         renderPosts();
       }).catch(() => {});
     }
@@ -3660,29 +3676,35 @@
     }
 
     function attachPostLikeListener(postKey, uid) {
-      if (!postKey || !uid) return;
-      hydrateLocalLikesForUid(uid);
-      const listenerId = `${postKey}_${uid}`;
+      const cleanKey = String(postKey || "").trim();
+      const cleanUid = String(uid || "").trim();
+      if (!cleanKey || !cleanUid) return;
+      hydrateLocalLikesForUid(cleanUid);
+      const listenerId = `${cleanKey}_${cleanUid}`;
       if (attachedLikeListeners.has(listenerId)) return;
       attachedLikeListeners.add(listenerId);
-      if (!likedCache[postKey]) {
-        likedCache[postKey] = {
-          likedByMe: isPostLikedLocally(postKey, uid),
+
+      if (!likedCache[cleanKey]) {
+        likedCache[cleanKey] = {
+          likedByMe: isPostLikedLocally(cleanKey, cleanUid),
           synced: false,
           inFlight: false,
           lockUntil: 0
         };
       }
 
-      onValue(ref(db, `post_likes/${postKey}/${uid}`), (snap) => {
-        const entry = likedCache[postKey];
+      onValue(ref(db, `post_likes/${cleanKey}/${cleanUid}`), (snap) => {
+        const entry = likedCache[cleanKey];
         if (!entry) return;
         if (entry.inFlight || Date.now() < (entry.lockUntil || 0)) return;
         const serverLiked = snap.exists() && snap.val() === true;
+        const prevLiked = Boolean(entry.likedByMe);
         entry.likedByMe = serverLiked;
         entry.synced = true;
-        setLocalPostLikedState(postKey, serverLiked, uid);
-        renderPosts();
+        setLocalPostLikedState(cleanKey, serverLiked, cleanUid);
+        if (prevLiked !== serverLiked) {
+          renderPosts();
+        }
       }, () => {});
     }
 
@@ -3832,7 +3854,7 @@
             <div class="last-comment-header-row">
               <img class="last-comment-av" src="${esc(resolveAvatar(lastCmt.userAvatar))}" onerror="this.onerror=null;this.src='${DEFAULT_USER_AVATAR}'" alt="" />
               <strong style="color:#0f172a;">${esc(String(lastCmt.userName || "ইউজার"))}</strong>
-              ${getBadgeHtml(lastCmt.userBadge || vb[lastCmtUid] || "")}
+              ${getBadgeHtml(lastCmt.userBadge || vb[lastCmtUid] || "red")}
               ${isLastBySeller ? `<span class="seller-pill">সেলার</span>` : ""}
               <span class="last-comment-tag">সর্বশেষ কমেন্ট</span>
             </div>
@@ -3843,10 +3865,14 @@
     }
 
     async function adjustStringCountTransaction(dbRef, delta) {
+      let committedVal = null;
       await runTransaction(dbRef, (curVal) => {
         const curNum = curVal != null ? Math.max(0, Math.floor(Number(String(curVal).trim()) || 0)) : 0;
-        return String(Math.max(0, curNum + delta));
+        const nextNum = Math.max(0, curNum + delta);
+        committedVal = nextNum;
+        return String(nextNum);
       }).catch(() => {});
+      return committedVal;
     }
 
     function bindPostCardEvents(card, p, finalAmount, sellerName, sellerUid, isFriends, supportType) {
@@ -4010,7 +4036,6 @@
         }
       });
 
-      // ১ ক্লিকেই সাথে সাথে লাইক এবং আনলাইক হ্যান্ডলার (রিফ্রেশ বা একাধিক ক্লিকের ঝামেলা ছাড়া)
       card.querySelector(".like-pill")?.addEventListener("click", async () => {
         if (!requireLoginOrPrompt("লাইক দিতে")) return;
         const actUid = getActiveOwnerUid();
@@ -4027,7 +4052,7 @@
         }
         if (likedCache[postKey].inFlight) return;
         likedCache[postKey].inFlight = true;
-        likedCache[postKey].lockUntil = Date.now() + 1800;
+        likedCache[postKey].lockUntil = Date.now() + 1500;
 
         const rawIdx = postsRaw.findIndex((item) => item && item.key === postKey);
         const currentPost = rawIdx !== -1 ? postsRaw[rawIdx] : p;
@@ -4036,13 +4061,12 @@
         const delta = willLike ? 1 : -1;
 
         const baseCount = Math.max(0, Math.floor(Number(currentPost.like || 0) || 0));
-        const nextCount = willLike ? baseCount + 1 : Math.max(0, baseCount - 1);
+        const optimisticCount = willLike ? baseCount + 1 : Math.max(0, baseCount - 1);
 
-        // তাৎক্ষণিক লোকাল স্টেট, স্টোরেজ এবং UI আপডেট
         setLocalPostLikedState(postKey, willLike, actUid);
-        saveLocalLikeCount(postKey, nextCount, actUid);
-        currentPost.like = String(nextCount);
-        p.like = String(nextCount);
+        saveLocalLikeCount(postKey, optimisticCount, actUid);
+        currentPost.like = String(optimisticCount);
+        p.like = String(optimisticCount);
         renderPosts();
 
         try {
@@ -4053,12 +4077,14 @@
             await remove(userLikeRef);
           }
 
-          await runTransaction(ref(db, `Nxuri_Publish/${postKey}/like`), (curLikeVal) => {
-            const curNum = curLikeVal != null ? Math.max(0, Math.floor(Number(String(curLikeVal).trim()) || 0)) : 0;
-            return String(Math.max(0, curNum + delta));
-          });
+          const finalCount = await adjustStringCountTransaction(ref(db, `Nxuri_Publish/${postKey}/like`), delta);
+          const resolvedCount = typeof finalCount === "number" ? finalCount : optimisticCount;
 
-          saveLocalLikeCount(postKey, nextCount, actUid);
+          currentPost.like = String(resolvedCount);
+          p.like = String(resolvedCount);
+          saveLocalLikeCount(postKey, resolvedCount, actUid);
+          saveHomeCache({ posts: postsRaw.slice(0, 20) }, actUid);
+          renderPosts();
 
           if (sellerUid) {
             await adjustStringCountTransaction(ref(db, `ibasu customer app/${sellerUid}/Likes`), delta);
@@ -4076,7 +4102,7 @@
             likedCache[postKey].synced = true;
             setTimeout(() => {
               if (likedCache[postKey]) likedCache[postKey].lockUntil = 0;
-            }, 600);
+            }, 400);
           }
         }
       });
@@ -4445,7 +4471,7 @@
         const fnV = String(d["First Name"] || d["Frist Name"] || "").trim();
         const lnV = String(d["Last Name"] || "").trim();
         const fullN = `${fnV} ${lnV}`.trim() || info.name || fallbackName;
-        const bVal = String(d["Verified Badge"] || info.badge || vb[uid] || "red").trim();
+        const bVal = String(d["Verified Badge"] || d["verified_badge"] || d["badge"] || info.badge || vb[uid] || "red").trim();
         usersCache[uid] = {
           ...(usersCache[uid] || {}),
           name: fullN,
