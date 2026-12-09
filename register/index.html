@@ -583,14 +583,14 @@
           if (window.history.length > 1) {
             window.history.back();
           } else {
-            goRoute("../LoginPage", true);
+            goRoute("../login", true);
           }
         });
       }
 
       if (goLoginBtn) {
         goLoginBtn.addEventListener("click", function () {
-          goRoute("../LoginPage", false);
+          goRoute("../login", false);
         });
       }
 
@@ -1139,7 +1139,7 @@
 
     netCancel.addEventListener("click", () => {
       netModal.classList.remove("open");
-      window.location.replace(new URL("../LoginPage", window.location.href).href);
+      window.location.replace(new URL("../login", window.location.href).href);
     });
 
     netRetry.addEventListener("click", () => {
@@ -1412,7 +1412,7 @@
 
         setCustomLoading(false);
         showToast("অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে!");
-        window.location.replace(new URL("../HomePage", window.location.href).href);
+        window.location.replace(new URL("../home", window.location.href).href);
       } catch (dbErr) {
         setCustomLoading(false);
         showToast("ডাটাবেস সমস্যা: " + (dbErr?.message || "ডাটাবেসে তথ্য সংরক্ষণ করা যায়নি"));
