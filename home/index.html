@@ -445,7 +445,7 @@
       align-items: center;
     }
     .status-badge-ok {
-      background: #2563eb;
+      background: #304ffe;
       color: #facc15;
       font-size: 12px;
       font-weight: 700;
@@ -462,7 +462,7 @@
       height: 42px;
       border: none;
       border-radius: 12px;
-      background: #2563eb;
+      background: #304ffe;
       color: #ffffff;
       font-size: 13.5px;
       font-weight: 700;
@@ -473,14 +473,14 @@
       height: 42px;
       border: none;
       border-radius: 12px;
-      background: #ea580c;
+      background: #e65100;
       color: #ffffff;
       font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
     }
     .btn-support.phone {
-      background: #15803d;
+      background: #1b5e20;
     }
     .like-counter-top {
       padding: 4px 12px 2px;
@@ -512,26 +512,26 @@
       transform: scale(0.97);
     }
     .view-pill {
-      background: #eff6ff;
+      background: linear-gradient(90deg, #eff6ff, #dbeafe);
       border-color: #bfdbfe;
       color: #1d4ed8;
     }
     .comment-pill {
-      background: #f5f3ff;
+      background: linear-gradient(90deg, #f5f3ff, #ede9fe);
       border-color: #c4b5fd;
       color: #6d28d9;
     }
     .count-bubble {
-      background: #7c3aed;
+      background: linear-gradient(180deg, #7c3aed, #4f46e5);
       color: #ffffff;
       font-size: 10.5px;
       padding: 1px 6px;
       border-radius: 999px;
     }
     .like-pill {
-      background: #fff1f2;
+      background: linear-gradient(90deg, #fff1f2, #ffe4e6);
       border-color: #fda4af;
-      color: #be123c;
+      color: #9f1239;
     }
     .like-pill.liked {
       background: linear-gradient(90deg, #ff1e56, #e11d48, #9f1239);
@@ -546,13 +546,36 @@
       background: #f8fafc;
       border: 1px solid #e2e8f0;
       font-size: 12px;
-      color: #475569;
+      color: #64748b;
       cursor: pointer;
     }
     .last-comment-box.has-cmt {
       background: linear-gradient(135deg, #faf5ff, #f8fafc, #eef2ff);
       border-color: #d8b4fe;
       color: #1e293b;
+    }
+    .last-comment-header-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 3px;
+      flex-wrap: wrap;
+    }
+    .last-comment-av {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      object-fit: cover;
+      border: 1px solid #8b5cf6;
+    }
+    .last-comment-tag {
+      margin-left: auto;
+      font-size: 10px;
+      font-weight: 800;
+      color: #6d28d9;
+      background: #ede9fe;
+      padding: 1px 6px;
+      border-radius: 999px;
     }
     .empty-state {
       background: #ffffff;
@@ -918,7 +941,7 @@
       padding: 0 14px;
       border-radius: 12px;
       border: none;
-      background: #7c3aed;
+      background: linear-gradient(90deg, #7c3aed, #4f46e5);
       color: #ffffff;
       font-weight: 700;
       cursor: pointer;
@@ -1174,7 +1197,10 @@
   <!-- COMMENTS & REPLIES SHEET -->
   <div id="cmt-modal" class="modal-bg">
     <div class="sheet-panel">
-      <h3 id="cmt-sheet-title" class="sheet-title">কমেন্টসমূহ</h3>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+        <h3 id="cmt-sheet-title" class="sheet-title" style="margin:0;">কমেন্টসমূহ</h3>
+        <span id="cmt-sheet-count" class="count-bubble">0</span>
+      </div>
       <div id="cmt-mode-bar" class="hidden" style="background:#ede9fe;color:#5b21b6;padding:6px 10px;border-radius:10px;font-size:12px;font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;">
         <span id="cmt-mode-text"></span>
         <span id="cmt-mode-cancel" style="color:#dc2626;cursor:pointer;">বাতিল ✕</span>
@@ -1193,17 +1219,22 @@
     <div class="sheet-panel">
       <div class="profile-hero">
         <img id="p-avatar" src="../profile_user.png" alt="" style="width:76px;height:76px;border-radius:999px;object-fit:cover;border:3px solid #fff;background:#1e293b;" />
-        <h3 id="p-name" style="margin:10px 0 4px;font-size:18px;">User</h3>
+        <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin:10px 0 4px;">
+          <h3 id="p-name" style="margin:0;font-size:18px;">User</h3>
+          <span id="p-badge-slot"></span>
+        </div>
         <span style="background:rgba(255,255,255,0.18);padding:3px 10px;border-radius:999px;font-size:10.5px;font-weight:700;">CREATOR PROFILE</span>
       </div>
       <div class="stats-two">
         <div class="stat-box">
           <div style="font-size:12px;color:#0369a1;font-weight:700;">ফলোয়ার্স</div>
           <div id="p-followers" style="font-size:20px;font-weight:800;margin-top:4px;">0</div>
+          <div id="p-followers-exact" style="font-size:10.5px;color:#64748b;margin-top:2px;">মোট: 0</div>
         </div>
         <div class="stat-box">
           <div style="font-size:12px;color:#be123c;font-weight:700;">সর্বমোট লাইক</div>
           <div id="p-likes" style="font-size:20px;font-weight:800;margin-top:4px;">0</div>
+          <div id="p-likes-exact" style="font-size:10.5px;color:#64748b;margin-top:2px;">মোট: 0</div>
         </div>
       </div>
       <button id="p-follow-btn" type="button" class="auth-submit" style="background:#16a34a;">ফলো</button>
@@ -1227,8 +1258,8 @@
       <img id="buy-banner-img" src="../profile_user.png" alt="" style="width:100%;height:185px;object-fit:contain;border-radius:14px;margin-bottom:12px;background:#0b1120;" />
 
       <div style="display:flex;gap:10px;">
-        <button id="buy-cancel-btn" type="button" class="btn-close-sheet" style="margin-top:0;flex:1;">এখন নয়</button>
-        <button id="buy-confirm-btn" type="button" class="auth-submit" style="flex:1;">হ্যাঁ</button>
+        <button id="buy-cancel-btn" type="button" class="btn-close-sheet" style="margin-top:0;flex:1;border-color:#dc2626;color:#dc2626;">এখন নয়</button>
+        <button id="buy-confirm-btn" type="button" class="auth-submit" style="flex:1;background:#1b5e20;">হ্যাঁ</button>
       </div>
       <div id="buy-status-msg" style="margin-top:8px;font-size:12px;font-weight:700;color:#b91c1c;text-align:center;"></div>
     </div>
@@ -1310,7 +1341,8 @@
     const LEGACY_UID_KEY = "active_auth_uid_v1";
     const DEVICE_ID_KEY = "gameid_bazaar_web_device_id";
     const LEGACY_DEVICE_ID_KEY = "kjmaf_device_id_v1";
-    const LOCAL_LIKES_PREFIX = "kjmaf_liked_posts_v1_";
+    const LOCAL_LIKES_PREFIX = "nxuri_like_cache_";
+    const LOCAL_FOLLOW_PREFIX = "nxuri_follow_cache_";
 
     // --- Core Java / Android Parity Variables & Maps ---
     const isBuyingInProgress = [false];
@@ -1571,6 +1603,9 @@
           return new Set(parsed.map((k) => String(k || "").trim()).filter(Boolean));
         }
         if (parsed && typeof parsed === "object") {
+          if (Array.isArray(parsed.liked_post_keys)) {
+            return new Set(parsed.liked_post_keys.map((k) => String(k || "").trim()).filter(Boolean));
+          }
           return new Set(
             Object.entries(parsed)
               .filter(([, v]) => Boolean(v))
@@ -1585,7 +1620,7 @@
     function writeLocalLikedSet(likedSet, uid = "") {
       try {
         const arr = Array.from(likedSet || []).map((k) => String(k || "").trim()).filter(Boolean);
-        localStorage.setItem(getLocalLikeStorageKey(uid), JSON.stringify(arr));
+        localStorage.setItem(getLocalLikeStorageKey(uid), JSON.stringify({ liked_post_keys: arr }));
       } catch (_) {}
     }
 
@@ -1599,8 +1634,11 @@
         setObj.delete(cleanKey);
       }
       writeLocalLikedSet(setObj, uid);
-      if (!likedCache[cleanKey]) likedCache[cleanKey] = { likedByMe: Boolean(liked), synced: false, pendingUntil: 0 };
-      else likedCache[cleanKey].likedByMe = Boolean(liked);
+      if (!likedCache[cleanKey]) {
+        likedCache[cleanKey] = { likedByMe: Boolean(liked), synced: false, pendingUntil: 0, inFlight: false };
+      } else {
+        likedCache[cleanKey].likedByMe = Boolean(liked);
+      }
     }
 
     function isPostLikedLocally(postKey, uid = "") {
@@ -1611,7 +1649,7 @@
       }
       const setObj = readLocalLikedSet(uid);
       const val = setObj.has(cleanKey);
-      likedCache[cleanKey] = { likedByMe: val, synced: false, pendingUntil: 0 };
+      likedCache[cleanKey] = { likedByMe: val, synced: false, pendingUntil: 0, inFlight: false };
       return val;
     }
 
@@ -1619,11 +1657,45 @@
       const setObj = readLocalLikedSet(uid);
       setObj.forEach((pKey) => {
         if (!likedCache[pKey]) {
-          likedCache[pKey] = { likedByMe: true, synced: false, pendingUntil: 0 };
+          likedCache[pKey] = { likedByMe: true, synced: false, pendingUntil: 0, inFlight: false };
         } else if (likedCache[pKey].synced !== true) {
           likedCache[pKey].likedByMe = true;
         }
       });
+    }
+
+    function persistLocalFollowPrefs(uid = "") {
+      try {
+        const cleanUid = String(uid || getActiveOwnerUid() || "guest").trim() || "guest";
+        localStorage.setItem(`${LOCAL_FOLLOW_PREFIX}${cleanUid}`, JSON.stringify({
+          following_uids: Array.from(followingCache),
+          friends_uids: Array.from(friendsCache)
+        }));
+      } catch (_) {}
+    }
+
+    function hydrateLocalFollowPrefs(uid = "") {
+      try {
+        const cleanUid = String(uid || getActiveOwnerUid() || "guest").trim() || "guest";
+        const raw = localStorage.getItem(`${LOCAL_FOLLOW_PREFIX}${cleanUid}`);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          if (Array.isArray(parsed.following_uids)) {
+            parsed.following_uids.forEach((u) => {
+              if (u) {
+                followingCache.add(String(u));
+                followingSellerUids.add(String(u));
+              }
+            });
+          }
+          if (Array.isArray(parsed.friends_uids)) {
+            parsed.friends_uids.forEach((u) => {
+              if (u) friendsCache.add(String(u));
+            });
+          }
+        }
+      } catch (_) {}
     }
 
     function saveCreatorCache(uid, isCreator) {
@@ -1707,6 +1779,7 @@
         return false;
       }
       if (!hasActiveLoginSession()) {
+        showToast("আগে লগইন করুন", "error");
         goSplashPage();
         return false;
       }
@@ -1931,6 +2004,7 @@
     const usersCache = {};
     const commentsCache = {};
     const likedCache = {};
+    const viewedPostsCache = new Set();
     const followingCache = new Set();
     const friendsCache = new Set();
     const checkedMutualPeers = new Set();
@@ -1992,6 +2066,8 @@
       } else {
         friendsCache.delete(targetUid);
       }
+
+      persistLocalFollowPrefs(actUid);
 
       if (actUid && iFollowThem && theyFollowMe) {
         set(ref(db, `ibasu customer app/${actUid}/Friends_Users/${targetUid}`), true).catch(() => {});
@@ -2100,6 +2176,7 @@
       const lastUid = getLastKnownUid();
       if (!isLoggedOutFlag() && lastUid) {
         hydrateLocalLikesForUid(lastUid);
+        hydrateLocalFollowPrefs(lastUid);
         if (getCachedSuspended(lastUid)) {
           applySuspensionEnforcement(true);
         }
@@ -2108,6 +2185,7 @@
         }
       } else {
         hydrateLocalLikesForUid("guest");
+        hydrateLocalFollowPrefs("guest");
       }
 
       const cached = getHomeCache();
@@ -2197,9 +2275,18 @@
 
     function formatCompact(num) {
       const n = Math.max(0, Number(num) || 0);
-      if (n >= 1e9) return (n / 1e9).toFixed(1).replace(/\.0$/, "") + "B";
-      if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M";
-      if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K";
+      if (n >= 1e9) {
+        const s = (n / 1e9).toFixed(1).replace(/\.0$/, "");
+        return s + "B";
+      }
+      if (n >= 1e6) {
+        const s = (n / 1e6).toFixed(1).replace(/\.0$/, "");
+        return s + "M";
+      }
+      if (n >= 1e3) {
+        const s = (n / 1e3).toFixed(1).replace(/\.0$/, "");
+        return s + "K";
+      }
       return String(Math.floor(n));
     }
 
@@ -2253,7 +2340,6 @@
       }
     });
 
-    // উপরের ডান কোণায় রিফ্রেশের আগের বাটন: শুধু চ্যাট লিস্ট ওপেন করবে, কোনো মেসেজ পাঠাবে না
     topChatBtn.addEventListener("click", () => {
       if (!requireLoginOrPrompt("চ্যাট লিস্ট দেখতে")) return;
       goPage("../chatlist");
@@ -2275,6 +2361,7 @@
                 followingCache.add(fUid);
               }
             });
+            persistLocalFollowPrefs(actUid);
           }
         } catch (_) {}
       }
@@ -2351,7 +2438,10 @@
           if (actUid) checkMutualFriendsStatus(String(p.Uid), actUid);
         }
         listenPostComments(p.key);
-        if (actUid) attachPostLikeListener(p.key, actUid);
+        if (actUid) {
+          attachPostLikeListener(p.key, actUid);
+          trackUniquePostView(p.key, actUid);
+        }
       });
       renderPosts();
     }
@@ -2660,10 +2750,14 @@
     const initialOwnerUid = getActiveOwnerUid();
     if (!isLoggedOutFlag() && initialOwnerUid) {
       hydrateLocalLikesForUid(initialOwnerUid);
+      hydrateLocalFollowPrefs(initialOwnerUid);
       attachUserProfileRealtimeListener(initialOwnerUid);
       attachUserFollowListener(initialOwnerUid);
       postsRaw.forEach((p) => {
-        if (p && p.key) attachPostLikeListener(p.key, initialOwnerUid);
+        if (p && p.key) {
+          attachPostLikeListener(p.key, initialOwnerUid);
+          trackUniquePostView(p.key, initialOwnerUid);
+        }
         if (p && p.Uid) checkMutualFriendsStatus(String(p.Uid), initialOwnerUid);
       });
     }
@@ -2674,6 +2768,7 @@
         setLoggedOutFlag(false);
         setLastKnownUid(user.uid);
         hydrateLocalLikesForUid(user.uid);
+        hydrateLocalFollowPrefs(user.uid);
 
         if (getCachedSuspended(user.uid)) {
           applySuspensionEnforcement(true);
@@ -2691,7 +2786,10 @@
         await loadMyProfile(user.uid);
         attachUserFollowListener(user.uid);
         postsRaw.forEach((p) => {
-          if (p.key) attachPostLikeListener(p.key, user.uid);
+          if (p.key) {
+            attachPostLikeListener(p.key, user.uid);
+            trackUniquePostView(p.key, user.uid);
+          }
           if (p.Uid) checkMutualFriendsStatus(String(p.Uid), user.uid);
         });
       } else {
@@ -2762,6 +2860,7 @@
             friendsCache.delete(fPeer);
           }
         });
+        persistLocalFollowPrefs(uid);
         persistEngagementCache();
         renderPosts();
       });
@@ -2774,6 +2873,7 @@
               friendsCache.add(peerKey);
             }
           });
+          persistLocalFollowPrefs(uid);
           persistEngagementCache();
           renderPosts();
         }
@@ -2890,6 +2990,7 @@
             followingSellerUids.add(peerKey);
             checkMutualFriendsStatus(peerKey, uid);
           });
+          persistLocalFollowPrefs(uid);
           persistEngagementCache();
         }
         const uplSnap = await get(ref(db, "upload_id_data/load")).catch(() => null);
@@ -2997,7 +3098,10 @@
           if (actUid) checkMutualFriendsStatus(String(p.Uid), actUid);
         }
         listenPostComments(p.key);
-        if (actUid) attachPostLikeListener(p.key, actUid);
+        if (actUid) {
+          attachPostLikeListener(p.key, actUid);
+          trackUniquePostView(p.key, actUid);
+        }
       });
       renderPosts();
     }
@@ -3249,15 +3353,21 @@
       }
     }
 
+    function resolveBadgeUrl(badgeCode) {
+      if (!badgeCode) return "";
+      const b = String(badgeCode).trim();
+      if (!b || "false".equalsIgnoreCase?.(b) || "false" === b.toLowerCase() || "null" === b.toLowerCase()) return "";
+      if ("red" === b.toLowerCase()) return (badgeAssets.red || rd || "").trim();
+      if ("green" === b.toLowerCase()) return (badgeAssets.green || gr || "").trim();
+      if ("blue" === b.toLowerCase()) return (badgeAssets.blue || bl || "").trim();
+      if (b.startsWith("http://") || b.startsWith("https://")) return b;
+      return "";
+    }
+
     function getBadgeHtml(badgeVal) {
       const b = String(badgeVal || "").trim();
-      if (!b || b.toLowerCase() === "false") return "";
-      const lower = b.toLowerCase();
-      let imgUrl = "";
-      if (lower.includes("blue") && (badgeAssets.blue || bl)) imgUrl = badgeAssets.blue || bl;
-      else if (lower.includes("red") && (badgeAssets.red || rd)) imgUrl = badgeAssets.red || rd;
-      else if (lower.includes("green") && (badgeAssets.green || gr)) imgUrl = badgeAssets.green || gr;
-      else if (b.startsWith("http")) imgUrl = b;
+      if (!b || b.toLowerCase() === "false" || b.toLowerCase() === "null") return "";
+      const imgUrl = resolveBadgeUrl(b);
       if (imgUrl) {
         return `<img class="badge-only-img" src="${esc(imgUrl)}" onerror="this.outerHTML='<span class=\\'badge-only-mark\\'>✓</span>'" alt="" />`;
       }
@@ -3273,6 +3383,35 @@
         if (!snap.exists()) return;
         applyUserData(sellerUid, snap.val());
         renderPosts();
+      }).catch(() => {});
+    }
+
+    function trackUniquePostView(postKey, uid) {
+      const cleanKey = String(postKey || "").trim();
+      const cleanUid = String(uid || "").trim();
+      if (!cleanKey || !cleanUid || !navigator.onLine) return;
+      const viewTrackId = `${cleanKey}_${cleanUid}`;
+      if (viewedPostsCache.has(viewTrackId)) return;
+      viewedPostsCache.add(viewTrackId);
+
+      const uniqueViewerRef = ref(db, `post_views/${cleanKey}/users/${cleanUid}`);
+      get(uniqueViewerRef).then((viewSnap) => {
+        const alreadyViewed = viewSnap && viewSnap.exists() && viewSnap.val() === true;
+        if (!alreadyViewed) {
+          set(uniqueViewerRef, true).catch(() => {});
+          runTransaction(ref(db, `Nxuri_Publish/${cleanKey}/view`), (curVal) => {
+            const curV = curVal != null ? Math.max(0, Math.floor(Number(String(curVal).trim()) || 0)) : 0;
+            return String(curV + 1);
+          }).then((res) => {
+            if (res && res.committed && res.snapshot) {
+              const nextV = Math.max(0, Math.floor(Number(String(res.snapshot.val() || 0).trim()) || 0));
+              const rawIdx = postsRaw.findIndex((item) => item && item.key === cleanKey);
+              if (rawIdx !== -1) postsRaw[rawIdx].view = String(nextV);
+              set(ref(db, `post_views/${cleanKey}/count`), String(nextV)).catch(() => {});
+              renderPosts();
+            }
+          }).catch(() => {});
+        }
       }).catch(() => {});
     }
 
@@ -3332,7 +3471,7 @@
       if (attachedLikeListeners.has(listenerId)) return;
       attachedLikeListeners.add(listenerId);
       if (!likedCache[postKey]) {
-        likedCache[postKey] = { likedByMe: isPostLikedLocally(postKey, uid), synced: false, pendingUntil: 0 };
+        likedCache[postKey] = { likedByMe: isPostLikedLocally(postKey, uid), synced: false, pendingUntil: 0, inFlight: false };
       }
 
       onValue(ref(db, `post_likes/${postKey}/${uid}`), (snap) => {
@@ -3361,9 +3500,25 @@
       const sellerAvatar = resolveAvatar(Pt[sellerUid] || (cachedSeller && cachedSeller.avatar) || p.Nxuri_Profile_User);
       const sellerBadge = vb[sellerUid] || (cachedSeller && cachedSeller.badge) || "true";
 
-      const rawPrice = Number(p.Nxuri_Gm_Price || 0) || 0;
-      const rawDisc = Math.max(0, Math.min(rawPrice, Number(p.Nxuri_Discount || 0) || 0));
+      let rawPrice = 0;
+      let rawDisc = 0;
+      try {
+        rawPrice = Number(p.Nxuri_Gm_Price || 0) || 0;
+      } catch (_) {
+        rawPrice = 0;
+      }
+      try {
+        const discStr = p.Nxuri_Discount != null ? String(p.Nxuri_Discount).trim() : "";
+        rawDisc = discStr === "" ? 0 : (Number(discStr) || 0);
+      } catch (_) {
+        rawDisc = 0;
+      }
+      if (rawDisc < 0) rawDisc = 0;
+      if (rawDisc > rawPrice) rawDisc = rawPrice;
       const finalAmount = Math.max(0, Math.floor(rawPrice - rawDisc));
+      const hasDiscount = rawDisc > 0 && String(p.Nxuri_Discount || "").trim() !== "0";
+
+      const isVerified = String(p.Nxuri_Status || "") === "true";
       const viewCount = Math.max(0, Number(p.view || 0) || 0);
       const likeCount = Math.max(0, Number(p.like || 0) || 0);
       const cmtItems = commentsCache[p.key]?.items || [];
@@ -3372,9 +3527,11 @@
       const likedByMe = isPostLikedLocally(p.key, activeUid);
       const isFollowing = followingCache.has(sellerUid) || followingSellerUids.has(sellerUid);
       const isFriends = friendsCache.has(sellerUid) && isFollowing;
-      const supportType = String(p.Nxuri_Gm_support || "chat");
+      const supportType = String(p.Nxuri_Gm_support || "");
       const showFollowBtn = Boolean(sellerUid && (!activeUid || sellerUid !== activeUid));
 
+      const lastCmtUid = lastCmt ? String(lastCmt.uid || "").trim() : "";
+      const isLastBySeller = Boolean(sellerUid && lastCmtUid && sellerUid === lastCmtUid);
       const lastCmtReplyPrefix = lastCmt && String(lastCmt.replyToName || "").trim()
         ? `@${esc(String(lastCmt.replyToName).trim())} — ` : "";
 
@@ -3420,7 +3577,7 @@
             <div class="info-label">আইডি বিক্রয় মূল্য</div>
             <div style="margin-top:2px;">
               <span class="price-now">৳${finalAmount}</span>
-              ${rawDisc > 0 ? `<span class="price-old">৳${Math.floor(rawPrice)}</span>` : ""}
+              ${hasDiscount ? `<span class="price-old">৳${Math.floor(rawPrice)}</span>` : ""}
             </div>
           </div>
           <div class="info-col-right">
@@ -3442,14 +3599,18 @@
 
         <div class="status-row">
           <span class="info-label" style="font-size:13px;color:#475569;">পোস্ট স্ট্যাটাস</span>
-          <span class="status-badge-ok">যাচাইকৃত ★</span>
+          ${isVerified
+            ? `<span class="status-badge-ok">যাচাইকৃত ★</span>`
+            : `<span class="status-badge-ok" style="background:#d50000;color:#ffffff;">অযাচাইকৃত</span>`}
         </div>
 
         <div class="action-btns-row">
           <button type="button" class="btn-buy">কিনুন (${finalAmount} টাকা)</button>
-          <button type="button" class="btn-support ${supportType === "phone" ? "phone" : ""}">
-            ${supportType === "phone" ? "কল করুন" : "চ্যাট করুন"}
-          </button>
+          ${supportType === "phone" || supportType === "chat" ? `
+            <button type="button" class="btn-support ${supportType === "phone" ? "phone" : ""}">
+              ${supportType === "phone" ? "কল করুন" : "চ্যাট করুন"}
+            </button>
+          ` : ""}
         </div>
 
         <div class="like-counter-top">${formatCompact(likeCount)} লাইক পেয়েছে</div>
@@ -3471,9 +3632,16 @@
         </div>
 
         <div class="last-comment-box ${lastCmt ? "has-cmt" : ""}">
-          ${lastCmt
-            ? `<strong>${esc(String(lastCmt.userName || "ইউজার"))}:</strong> ${lastCmtReplyPrefix}${esc(String(lastCmt.comment || ""))}`
-            : "কোনো কমেন্ট পাওয়া যায় নি।"}
+          ${lastCmt ? `
+            <div class="last-comment-header-row">
+              <img class="last-comment-av" src="${esc(resolveAvatar(lastCmt.userAvatar))}" onerror="this.onerror=null;this.src='${DEFAULT_USER_AVATAR}'" alt="" />
+              <strong style="color:#0f172a;">${esc(String(lastCmt.userName || "ইউজার"))}</strong>
+              ${getBadgeHtml(lastCmt.userBadge || vb[lastCmtUid] || "")}
+              ${isLastBySeller ? `<span class="seller-pill">সেলার</span>` : ""}
+              <span class="last-comment-tag">সর্বশেষ কমেন্ট</span>
+            </div>
+            <div style="color:${isLastBySeller ? "#065f46" : "#1e293b"};">${lastCmtReplyPrefix}${esc(String(lastCmt.comment || ""))}${lastCmt.edited ? ' <span style="font-size:10px;color:#64748b;">• সম্পাদিত</span>' : ""}</div>
+          ` : "কোনো কমেন্ট পাওয়া যায় নি।"}
         </div>
       `;
     }
@@ -3489,6 +3657,7 @@
       card.querySelector(".avatar-circle")?.addEventListener("click", () => {
         if (!requireLoginOrPrompt("প্রোফাইল দেখতে")) return;
         if (sellerUid) openSellerProfile(sellerUid, sellerName);
+        else showToast("ইউজারের তথ্য পাওয়া যায় নি", "error");
       });
 
       const followBtnEl = card.querySelector(".follow-btn");
@@ -3503,6 +3672,7 @@
           if (willFollow) {
             followingCache.add(sellerUid);
             followingSellerUids.add(sellerUid);
+            persistLocalFollowPrefs(actUid);
             persistEngagementCache();
             renderPosts();
             await update(ref(db, `ibasu customer app/${actUid}/Following_Users/${sellerUid}`), {
@@ -3517,6 +3687,7 @@
             followingCache.delete(sellerUid);
             followingSellerUids.delete(sellerUid);
             friendsCache.delete(sellerUid);
+            persistLocalFollowPrefs(actUid);
             persistEngagementCache();
             renderPosts();
             await remove(ref(db, `ibasu customer app/${actUid}/Following_Users/${sellerUid}`)).catch(() => {});
@@ -3541,13 +3712,21 @@
           if (rawIdx !== -1) postsRaw[rawIdx].view = String(nextViews);
           renderPosts();
           await adjustStringCountTransaction(ref(db, `Nxuri_Publish/${p.key}/view`), 1);
+          await set(ref(db, `post_views/${p.key}/count`), String(nextViews)).catch(() => {});
           const actUidNow = getActiveOwnerUid();
           if (actUidNow) {
-            await set(ref(db, `post_views/${p.key}/${actUidNow}`), true).catch(() => {});
+            await set(ref(db, `post_views/${p.key}/users/${actUidNow}`), true).catch(() => {});
           }
         }
-        if (vidUrl) window.open(vidUrl, "_blank", "noopener");
-        else showToast("ভিডিও লিংক পাওয়া যায় নি", "error");
+        if (vidUrl) {
+          try {
+            window.open(vidUrl, "_blank", "noopener");
+          } catch (_) {
+            showToast("ভিডিও লিংক সঠিক নয়", "error");
+          }
+        } else {
+          showToast("ভিডিও লিংক পাওয়া যায় নি", "error");
+        }
       });
 
       card.querySelector(".code-val")?.addEventListener("click", async () => {
@@ -3563,7 +3742,6 @@
         openBuyModal(p, finalAmount, sellerName);
       });
 
-      // প্রোডাক্ট কার্ডের চ্যাট/কল বাটন: চ্যাট হলে প্রথম মেসেজ পাঠিয়ে ../chat (chat/index.html)-এ যাবে
       card.querySelector(".btn-support")?.addEventListener("click", async () => {
         if (!requireLoginOrPrompt("চ্যাট বা কল করতে")) return;
         const actUid = getActiveOwnerUid();
@@ -3572,7 +3750,7 @@
           const ph = String(p.Nxuri_Gm_phone || "").trim();
           if (ph) window.location.href = `tel:${ph}`;
           else showToast("যোগাযোগ নাম্বার পাওয়া যায় নি", "error");
-        } else {
+        } else if (supportType === "chat") {
           const pairPrimary = `${actUid}_${sellerUid}`;
           const pairReverse = `${sellerUid}_${actUid}`;
           let inboxKey = "";
@@ -3660,11 +3838,22 @@
         renderPosts();
 
         try {
-          await set(ref(db, `post_likes/${p.key}/${actUid}`), willLike ? true : null);
-          await set(ref(db, `Nxuri_Publish/${p.key}/like`), String(nextCount));
+          const likeTx = await runTransaction(ref(db, `post_likes/${p.key}/${actUid}`), (curVal) => {
+            const currentlyLiked = curVal === true;
+            if (willLike && currentlyLiked) return;
+            if (!willLike && !currentlyLiked) return;
+            return willLike ? true : null;
+          });
 
-          if (sellerUid) {
-            await adjustStringCountTransaction(ref(db, `ibasu customer app/${sellerUid}/Likes`), delta);
+          if (likeTx && likeTx.committed) {
+            await runTransaction(ref(db, `Nxuri_Publish/${p.key}/like`), (curLikeVal) => {
+              const curNum = curLikeVal != null ? Math.max(0, Math.floor(Number(String(curLikeVal).trim()) || 0)) : 0;
+              return String(Math.max(0, curNum + delta));
+            }).catch(() => {});
+
+            if (sellerUid) {
+              await adjustStringCountTransaction(ref(db, `ibasu customer app/${sellerUid}/Likes`), delta);
+            }
           }
         } catch (_) {
           await update(ref(db, `Nxuri_Publish/${p.key}`), { like: String(nextCount) }).catch(() => {});
@@ -3725,7 +3914,7 @@
           const finalAmount = Math.max(0, Math.floor(rawPrice - rawDisc));
           const isFollowing = followingCache.has(sellerUid) || followingSellerUids.has(sellerUid);
           const isFriends = friendsCache.has(sellerUid) && isFollowing;
-          const supportType = String(p.Nxuri_Gm_support || "chat");
+          const supportType = String(p.Nxuri_Gm_support || "");
 
           const nextHtml = buildPostCardInnerHtml(p);
           let card = existingMap.get(p.key);
@@ -3757,6 +3946,7 @@
     const cmtSendBtn = document.getElementById("cmt-send-btn");
     const cmtModeBar = document.getElementById("cmt-mode-bar");
     const cmtModeText = document.getElementById("cmt-mode-text");
+    const cmtSheetCount = document.getElementById("cmt-sheet-count");
 
     function resetCmtMode() {
       replyToName = "";
@@ -3772,7 +3962,7 @@
       activeCommentPostKey = postKey;
       activeCommentSellerUid = String(sellerUid || "").trim();
       listenPostComments(postKey);
-      document.getElementById("cmt-sheet-title").textContent = title;
+      document.getElementById("cmt-sheet-title").textContent = "কমেন্টসমূহ";
       resetCmtMode();
       cmtInput.value = "";
       renderCommentSheetList();
@@ -3825,9 +4015,17 @@
 
     function renderCommentSheetList() {
       const rawItems = commentsCache[activeCommentPostKey]?.items || [];
+      if (cmtSheetCount) {
+        cmtSheetCount.textContent = formatCompact(rawItems.length);
+      }
       cmtList.innerHTML = "";
       if (!rawItems.length) {
-        cmtList.innerHTML = '<div style="text-align:center;color:#64748b;padding:24px;">কোনো কমেন্ট পাওয়া যায় নি।</div>';
+        cmtList.innerHTML = `
+          <div style="text-align:center;color:#64748b;padding:28px 14px;">
+            <div style="font-size:14px;font-weight:700;">কোনো কমেন্ট পাওয়া যায় নি।</div>
+            <div style="font-size:12px;color:#94a3b8;margin-top:4px;">নিচে লিখে প্রথম কমেন্টটি করুন!</div>
+          </div>
+        `;
         return;
       }
       const actUid = String(getActiveOwnerUid() || "").trim();
@@ -3839,20 +4037,24 @@
         const isOwner = Boolean(actUid && cOwnerUid && cOwnerUid === actUid);
         const isSeller = Boolean(activeCommentSellerUid && cOwnerUid && cOwnerUid === activeCommentSellerUid);
         const cUserName = String(c.userName || "ইউজার");
+        const cUserAv = resolveAvatar(c.userAvatar);
+        const cBadgeHtml = getBadgeHtml(c.userBadge || vb[cOwnerUid] || "");
 
         const div = document.createElement("div");
         div.className = "cmt-item" + (isReply ? " reply" : "") + (isSeller ? " seller" : "");
         div.innerHTML = `
           <div class="cmt-author">
+            <img src="${esc(cUserAv)}" onerror="this.onerror=null;this.src='${DEFAULT_USER_AVATAR}'" alt="" style="width:${isReply ? "22px" : "28px"};height:${isReply ? "22px" : "28px"};border-radius:999px;object-fit:cover;border:1px solid ${isSeller ? "#10b981" : "#8b5cf6"};" />
             <span>${esc(cUserName)}</span>
+            ${cBadgeHtml}
             ${isSeller ? `<span class="seller-pill">সেলার</span>` : ""}
             ${c.edited ? `<span style="font-size:10.5px;color:#64748b;font-weight:600;">• সম্পাদিত</span>` : ""}
           </div>
           ${c.replyToName ? `<div style="font-size:11px;color:#7c3aed;font-weight:700;margin-bottom:2px;">↪ @${esc(String(c.replyToName))}-এর রিপ্লাই</div>` : ""}
-          <div>${esc(String(c.comment || ""))}</div>
+          <div style="color:${isReply ? "#475569" : "#1e293b"};">${esc(String(c.comment || ""))}</div>
           <div class="cmt-actions">
             <span class="act-reply">রিপ্লাই</span>
-            ${isOwner ? `<span class="act-edit">এডিট</span><span class="act-del" style="color:#dc2626;">ডিলিট</span>` : ""}
+            ${isOwner ? `<span class="act-edit">এডিট করুন</span><span class="act-del" style="color:#dc2626;">ডিলিট করুন</span>` : ""}
           </div>
         `;
         div.querySelector(".act-reply")?.addEventListener("click", () => {
@@ -3992,13 +4194,18 @@
     function openSellerProfile(uid, fallbackName) {
       if (!requireLoginOrPrompt("প্রোফাইল দেখতে")) return;
       sheetTargetUid = uid;
-      const info = usersCache[uid] || { name: fallbackName, avatar: DEFAULT_USER_AVATAR, followers: 0, likes: 0 };
+      const info = usersCache[uid] || { name: fallbackName, avatar: DEFAULT_USER_AVATAR, badge: "", followers: 0, likes: 0 };
       document.getElementById("p-name").textContent = info.name || fallbackName;
+      document.getElementById("p-badge-slot").innerHTML = getBadgeHtml(info.badge || vb[uid] || "");
       const pAv = document.getElementById("p-avatar");
       pAv.onerror = () => { pAv.onerror = null; pAv.src = DEFAULT_USER_AVATAR; };
       pAv.src = resolveAvatar(info.avatar);
-      document.getElementById("p-followers").textContent = formatCompact(info.followers);
-      document.getElementById("p-likes").textContent = formatCompact(info.likes);
+      const folNum = Math.max(0, Number(info.followers || 0) || 0);
+      const likNum = Math.max(0, Number(info.likes || 0) || 0);
+      document.getElementById("p-followers").textContent = formatCompact(folNum);
+      document.getElementById("p-followers-exact").textContent = `মোট: ${folNum.toLocaleString("en-US")}`;
+      document.getElementById("p-likes").textContent = formatCompact(likNum);
+      document.getElementById("p-likes-exact").textContent = `মোট: ${likNum.toLocaleString("en-US")}`;
       const pFollowBtn = document.getElementById("p-follow-btn");
       const actUid = getActiveOwnerUid();
       if (!actUid || actUid === uid) {
@@ -4022,18 +4229,23 @@
         const fnV = String(d["First Name"] || d["Frist Name"] || "").trim();
         const lnV = String(d["Last Name"] || "").trim();
         const fullN = `${fnV} ${lnV}`.trim() || info.name || fallbackName;
+        const bVal = String(d["Verified Badge"] || info.badge || "").trim();
         usersCache[uid] = {
           ...(usersCache[uid] || {}),
           name: fullN,
           avatar: resolveAvatar(d["Profile"] || info.avatar),
+          badge: bVal,
           followers: fCount,
           likes: lCount
         };
         if (sheetTargetUid === uid && profileModal.classList.contains("open")) {
           document.getElementById("p-name").textContent = fullN;
+          document.getElementById("p-badge-slot").innerHTML = getBadgeHtml(bVal);
           pAv.src = resolveAvatar(d["Profile"] || info.avatar);
           document.getElementById("p-followers").textContent = formatCompact(fCount);
+          document.getElementById("p-followers-exact").textContent = `মোট: ${fCount.toLocaleString("en-US")}`;
           document.getElementById("p-likes").textContent = formatCompact(lCount);
+          document.getElementById("p-likes-exact").textContent = `মোট: ${lCount.toLocaleString("en-US")}`;
         }
       }).catch(() => {});
     }
@@ -4050,19 +4262,27 @@
       if (willFollow) {
         followingCache.add(sheetTargetUid);
         followingSellerUids.add(sheetTargetUid);
+        await update(ref(db, `ibasu customer app/${actUid}/Following_Users/${sheetTargetUid}`), {
+          Uid: sheetTargetUid, following: true, time: Date.now()
+        }).catch(() => {});
         await set(ref(db, `user_follows/${actUid}/following/${sheetTargetUid}`), true).catch(() => {});
         await set(ref(db, `user_follows/${sheetTargetUid}/followers/${actUid}`), true).catch(() => {});
+        await set(ref(db, `ibasu customer app/${sheetTargetUid}/Followers_Users/${actUid}`), true).catch(() => {});
         checkedMutualPeers.delete(`${actUid}_${sheetTargetUid}`);
         checkMutualFriendsStatus(sheetTargetUid, actUid);
       } else {
         followingCache.delete(sheetTargetUid);
         followingSellerUids.delete(sheetTargetUid);
         friendsCache.delete(sheetTargetUid);
+        await remove(ref(db, `ibasu customer app/${actUid}/Following_Users/${sheetTargetUid}`)).catch(() => {});
+        await remove(ref(db, `ibasu customer app/${actUid}/Friends_Users/${sheetTargetUid}`)).catch(() => {});
         await remove(ref(db, `user_follows/${actUid}/following/${sheetTargetUid}`)).catch(() => {});
         await remove(ref(db, `user_follows/${sheetTargetUid}/followers/${actUid}`)).catch(() => {});
+        await remove(ref(db, `ibasu customer app/${sheetTargetUid}/Followers_Users/${actUid}`)).catch(() => {});
       }
       await adjustStringCountTransaction(ref(db, `ibasu customer app/${actUid}/Following`), delta);
       await adjustStringCountTransaction(ref(db, `ibasu customer app/${sheetTargetUid}/Followers`), delta);
+      persistLocalFollowPrefs(actUid);
       persistEngagementCache();
       const pFollowBtn = document.getElementById("p-follow-btn");
       const isMutual = willFollow && friendsCache.has(sheetTargetUid);
@@ -4101,12 +4321,19 @@
         return;
       }
       if (myProfile.buyerLock !== "true" || setBYL !== "true") {
-        buyStatusMsg.textContent = "আপনি আইডি ক্রয় করতে পারবেন না।";
+        buyStatusMsg.textContent = "আপনি আইডি ক্রয় করতে পারবেন না";
         return;
       }
       const { post, amount, sellerName } = pendingBuyPost;
+      const targetPostKey = String(post.key || post.Key || post.ky || "").trim();
+      if (!targetPostKey) {
+        buyStatusMsg.textContent = "প্রোডাক্ট Key পাওয়া যায় নি";
+        return;
+      }
       if (myProfile.balance < amount || amount < 0 || myProfile.balance < 0) {
-        buyStatusMsg.textContent = "আপনার অ্যাকাউন্টে পর্যাপ্ত পরিমাণ ব্যালেন্স নেই। আগে অ্যাডমানি করুন। তারপর আবার চেষ্টা করুন।";
+        const balErrText = "আপনার অ্যাকাউন্টে পর্যাপ্ত পরিমাণ ব্যালেন্স নেই। আগে অ্যাডমানি করুন। তারপর আবার চেষ্টা করুন।";
+        buyStatusMsg.textContent = balErrText;
+        showToast(balErrText, "error");
         return;
       }
 
@@ -4117,6 +4344,24 @@
       cancelBtnEl.disabled = true;
 
       try {
+        const connSnap = await get(ref(db, ".info/connected")).catch(() => null);
+        const isConnectedToFirebase = connSnap && connSnap.val() === true;
+        if (!navigator.onLine || !isConnectedToFirebase) {
+          buyStatusMsg.textContent = "নেটওয়ার্ক সংযোগ বিচ্ছিন্ন! আবার চেষ্টা করুন।";
+          return;
+        }
+
+        const publishTx = await runTransaction(ref(db, `Nxuri_Publish/${targetPostKey}`), (currentData) => {
+          if (currentData === null || currentData === undefined) return;
+          return null;
+        });
+
+        if (!publishTx || !publishTx.committed) {
+          buyModal.classList.remove("open");
+          showToast("এই আইডিটি ইতিমধ্যে বিক্রি হয়ে গেছে।", "error");
+          return;
+        }
+
         refreshLiveClockVars();
         const orderKey = push(ref(db, "Id_Buy_User_ibu")).key;
         ky = orderKey || "";
@@ -4128,7 +4373,6 @@
         textview1.setText(expMeta.expiryCompact14);
 
         const targetSellerUid = String(post.Uid || "").trim();
-        const targetPostKey = String(post.key || post.Key || post.ky || "").trim();
 
         m["id Banner"] = String(post.Nxuri_Banner || "");
         m["id Title"] = String(post.Nxuri_Id_Title || "");
@@ -4169,15 +4413,13 @@
         ur["Total ID Buy"] = String(newTotal);
         await update(ref(db, `ibasu customer app/${actUid}`), { ...ur }).catch(() => {});
 
-        if (targetPostKey) {
-          await remove(ref(db, `Nxuri_Publish/${targetPostKey}`)).catch(() => {});
-          await remove(ref(db, `post_comments/${targetPostKey}`)).catch(() => {});
-          await remove(ref(db, `post_likes/${targetPostKey}`)).catch(() => {});
-          await remove(ref(db, `post_views/${targetPostKey}`)).catch(() => {});
-          postsRaw = postsRaw.filter((item) => item && String(item.key || "") !== targetPostKey);
-          saveHomeCache({ posts: postsRaw.slice(0, 20) });
-          renderPosts();
-        }
+        await remove(ref(db, `post_comments/${targetPostKey}`)).catch(() => {});
+        await remove(ref(db, `post_likes/${targetPostKey}`)).catch(() => {});
+        await remove(ref(db, `post_views/${targetPostKey}`)).catch(() => {});
+
+        postsRaw = postsRaw.filter((item) => item && String(item.key || "") !== targetPostKey);
+        saveHomeCache({ posts: postsRaw.slice(0, 20) });
+        renderPosts();
 
         if (targetSellerUid) {
           await runTransaction(ref(db, `id_count/${targetSellerUid}`), (nodeData) => {
@@ -4208,12 +4450,13 @@
         if ("true" === String(setON).trim().toLowerCase()) {
           await _JakariyaNotification(
             setBot, setKey, `${sellerName} প্যাকেজ কিনেছেন।`,
-            `${post.Nxuri_Id_Title || "আইডি"} প্যাকেজ মূল্য ${amount} টাকা (মেয়াদ: ${expMeta.days} দিন)`
+            `${post.Nxuri_Id_Title || "আইডি"} প্যাকেজ মূল্য ${amount} টাকা`
           );
         }
 
         buyModal.classList.remove("open");
         showToast(`${sellerName} গেম আইডি কেনা হয়েছে!`, "success");
+        goPage("../shop");
       } finally {
         isBuyingInProgress[0] = false;
         confirmBtnEl.disabled = false;
