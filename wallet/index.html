@@ -36,7 +36,7 @@
       font-weight: 700;
       line-height: 1.45;
       box-shadow: 0 12px 28px rgba(15, 23, 42, 0.35);
-      z-index: 200;
+      z-index: 400;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
@@ -304,6 +304,270 @@
       margin-top: 8px;
     }
 
+    /* WITHDRAW POPUP MODAL (Android Withdraw XML + onCreate design) */
+    .withdraw-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(2px);
+      z-index: 250;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow-y: auto;
+    }
+    .withdraw-modal-card {
+      width: 100%;
+      max-width: 480px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 18px;
+      border: 2px solid #eeeeee;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.32);
+      padding-bottom: 10px;
+    }
+    .w-topbar {
+      background: #ffffff;
+      border: 2px solid #eeeeee;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: 16px 16px 0 0;
+    }
+    .w-brand-badge {
+      font-size: 15px;
+      font-weight: 800;
+      color: #304ffe;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .w-close-btn {
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #0f172a;
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .w-body {
+      padding: 8px;
+      background: #ffffff;
+    }
+    .w-hero-box {
+      background: #ffffff;
+      border: 2px solid #eeeeee;
+      border-radius: 5px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      padding: 14px 10px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .w-anim-ring {
+      width: 76px;
+      height: 76px;
+      border-radius: 999px;
+      background: #eef2ff;
+      border: 2px solid #c7d2fe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      animation: wPulse 1.8s ease-in-out infinite;
+    }
+    @keyframes wPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+    .w-hero-title {
+      margin-top: 8px;
+      padding: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #000000;
+    }
+    .w-min-hint {
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+    .w-form-card {
+      background: #ffffff;
+      border: 2px solid #eeeeee;
+      border-radius: 5px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      padding: 8px;
+    }
+    .w-label {
+      display: block;
+      margin-top: 12px;
+      padding: 8px 8px 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #000000;
+    }
+    .w-input-wrap {
+      background: #ffffff;
+      border: 2px solid #eeeeee;
+      border-radius: 5px;
+      padding: 2px;
+    }
+    .w-input {
+      width: 100%;
+      height: 45px;
+      padding: 8px;
+      border: none;
+      outline: none;
+      background: #ffffff;
+      color: #000000;
+      font-size: 14px;
+      border-radius: 4px;
+    }
+    .w-select-wrap {
+      background: #ffffff;
+      border: 2px solid #eeeeee;
+      border-radius: 5px;
+      height: 45px;
+      display: flex;
+      align-items: center;
+      padding: 0 8px;
+    }
+    .w-select {
+      width: 100%;
+      height: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: #000000;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .w-submit-btn {
+      width: 100%;
+      margin-top: 20px;
+      margin-bottom: 12px;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 40px;
+      background: #304ffe;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 6px 16px rgba(48, 79, 254, 0.28);
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .w-submit-btn:hover:not(:disabled) {
+      background: #1a237e;
+    }
+    .w-submit-btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+    .w-submit-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+    .w-spinner {
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: wSpin 0.8s linear infinite;
+    }
+    @keyframes wSpin {
+      to { transform: rotate(360deg); }
+    }
+    .w-field-error {
+      color: #dc2626;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 8px 0;
+    }
+
+    /* SUSPEND MODAL */
+    .suspend-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      z-index: 320;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+    @media (min-width: 640px) {
+      .suspend-modal-backdrop {
+        align-items: center;
+      }
+    }
+    .suspend-sheet {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 20px 18px;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.35);
+    }
+    .suspend-icon {
+      font-size: 40px;
+      margin-bottom: 8px;
+    }
+    .suspend-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #b91c1c;
+      margin-bottom: 6px;
+    }
+    .suspend-desc {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #334155;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+    .suspend-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn-suspend-cancel {
+      height: 44px;
+      border-radius: 40px;
+      border: 2px solid #ff0000;
+      background: #ffffff;
+      color: #b91c1c;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-suspend-appeal {
+      height: 44px;
+      border-radius: 40px;
+      border: none;
+      background: #304ffe;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     /* 4-COL BOTTOM NAVIGATION ON WALLET (NO + BUTTON) */
     .bottom-nav {
       position: fixed;
@@ -439,11 +703,76 @@
     </div>
   </div>
 
+  <!-- WITHDRAW POPUP MODAL (No separate HTML page needed) -->
+  <div id="withdraw-modal" class="withdraw-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="w-textview13">
+    <div class="withdraw-modal-card">
+      <div id="w-linear1" class="w-topbar">
+        <div class="w-brand-badge">
+          <span>💸</span>
+          <span>GameID Bazaar — উত্তোলন</span>
+        </div>
+        <button id="w-close-btn" type="button" class="w-close-btn">✕ বন্ধ করুন</button>
+      </div>
+
+      <div id="w-linear112" class="w-body">
+        <div id="w-linear118" class="w-hero-box">
+          <div id="w-lottie1" class="w-anim-ring" aria-hidden="true">💸</div>
+          <div id="w-textview13" class="w-hero-title">হাই, ব্যবহারকারী আপনার উত্তোলন ব্যালেন্স 0.টাকা</div>
+          <div id="w-min-withdraw-info" class="w-min-hint">সর্বনিম্ন উত্তোলন: 0 টাকা</div>
+        </div>
+
+        <div id="w-linear113" class="w-form-card">
+          <label for="w-edittext1" id="w-textview1" class="w-label">আপনি কত টাকা উত্তোলন করবেন। পরিমাণ লিখুন।</label>
+          <div id="w-linear114" class="w-input-wrap">
+            <input id="w-edittext1" type="number" inputmode="numeric" min="1" step="1" class="w-input" placeholder="টাকার পরিমাণ" />
+          </div>
+          <div id="w-amount-error" class="w-field-error hidden"></div>
+
+          <label for="w-edittext2" id="w-textview2" class="w-label">পার্সোনাল নাম্বার লিখুন। যে নাম্বারে টাকা উত্তোলন করবেন।</label>
+          <div id="w-linear115" class="w-input-wrap">
+            <input id="w-edittext2" type="tel" inputmode="tel" maxlength="15" class="w-input" placeholder="01XXXXXXXXX" />
+          </div>
+          <div id="w-number-error" class="w-field-error hidden"></div>
+
+          <label for="w-spinner1" id="w-textview3" class="w-label">পেমেন্টের ধরন সিলেক্ট করুন।</label>
+          <div id="w-linear116" class="w-select-wrap">
+            <select id="w-spinner1" class="w-select">
+              <option value="">পেমেন্ট মেথড সিলেক্ট করুন</option>
+              <option value="বিকাশ">বিকাশ</option>
+              <option value="নগদ">নগদ</option>
+              <option value="রকেট">রকেট</option>
+              <option value="উপায়">উপায়</option>
+            </select>
+          </div>
+
+          <button id="w-linear117" type="button" class="w-submit-btn">
+            <span id="w-textview12">পাঠান</span>
+            <span id="w-progressbar1" class="w-spinner hidden"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACCOUNT SUSPENDED MODAL -->
+  <div id="suspend-modal" class="suspend-modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="suspend-sheet">
+      <div class="suspend-icon">🚫</div>
+      <div class="suspend-title">অ্যাকাউন্ট সাসপেন্ড করা হয়েছে</div>
+      <div class="suspend-desc">নিরাপত্তা বা নিয়মভঙ্গের কারণে আপনার অ্যাকাউন্ট সাময়িকভাবে স্থগিত করা হয়েছে। আপনি আবেদন করতে পারেন অথবা অ্যাপ থেকে বের হতে পারেন।</div>
+      <div class="suspend-actions">
+        <button id="suspend-cancel-btn" type="button" class="btn-suspend-cancel">বাতিল করুন</button>
+        <button id="suspend-appeal-btn" type="button" class="btn-suspend-appeal">আবেদন করুন</button>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getAuth,
       onAuthStateChanged,
+      signOut,
       setPersistence,
       browserLocalPersistence,
       browserSessionPersistence
@@ -454,7 +783,9 @@
       onValue,
       onChildAdded,
       get,
-      update
+      update,
+      push,
+      runTransaction
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
@@ -544,18 +875,49 @@
     function isLoggedOutFlag() {
       try { return localStorage.getItem(LOGGED_OUT_FLAG_KEY) === "1"; } catch (_) { return false; }
     }
+    function setLoggedOutFlag(val) {
+      try {
+        if (val) localStorage.setItem(LOGGED_OUT_FLAG_KEY, "1");
+        else localStorage.removeItem(LOGGED_OUT_FLAG_KEY);
+      } catch (_) {}
+    }
 
     function goPage(folderOrPath) {
       const rel = String(folderOrPath || "").trim();
       window.location.href = new URL(rel, window.location.href).href;
     }
 
-    function ensureLoggedInForAction(actionLabel = "এই সুবিধা") {
-      if (auth.currentUser && auth.currentUser.uid) return true;
-      if (!isLoggedOutFlag() && getLastKnownUid()) return true;
-      showToast(`${actionLabel} ব্যবহার করতে আগে লগইন করুন।`, "error");
-      setTimeout(() => goPage("../login"), 700);
-      return false;
+    let isLoggingOutSession = false;
+
+    async function forceLogoutToLogin(reasonMsg = "আপনার সেশন শেষ বা অ্যাকাউন্ট লগইন নেই। অনুগ্রহ করে আবার লগইন করুন।") {
+      if (isLoggingOutSession) return;
+      isLoggingOutSession = true;
+      setLoggedOutFlag(true);
+      setLastKnownUid("");
+      try {
+        localStorage.removeItem(WALLET_CACHE_KEY);
+        sessionStorage.clear();
+      } catch (_) {}
+
+      stopLockCountdown();
+      closeWithdrawModal();
+      showToast(reasonMsg, "error");
+
+      try {
+        await signOut(auth);
+      } catch (_) {}
+
+      setTimeout(() => {
+        goPage("../login");
+      }, 650);
+    }
+
+    function verifySessionOrLogout(actionLabel = "এই সুবিধা") {
+      if (isLoggedOutFlag() || !auth.currentUser || !auth.currentUser.uid) {
+        forceLogoutToLogin(`${actionLabel} ব্যবহার করতে লগইন সক্রিয় থাকা প্রয়োজন।`);
+        return false;
+      }
+      return true;
     }
 
     const floatingToastEl = document.getElementById("floating-toast");
@@ -574,10 +936,18 @@
       }, 2800);
     }
 
+    // Wallet & Withdraw state variables (mapped from Android Java & Firebase DBs)
     let setadm = "true";
     let setWth = "true";
     let setADL = "true";
     let setWDL = "true";
+    let setWbl = "0";
+    let setWith = "0";
+    let setON = "false";
+    let setKey = "";
+    let setBot = "";
+    let userFirstName = "ব্যবহারকারী";
+    let isAccountSuspended = false;
     let currentWithdrawLockUntil = 0;
 
     function getWalletCache() {
@@ -634,6 +1004,19 @@
       }
     }
 
+    function refreshWithdrawHeroText() {
+      const heroTv = document.getElementById("w-textview13");
+      const minTv = document.getElementById("w-min-withdraw-info");
+      const balNum = Math.max(0, Math.floor(Number(setWbl || 0) || 0));
+      const minNum = Math.max(0, Math.floor(Number(setWith || 0) || 0));
+      if (heroTv) {
+        heroTv.textContent = `হাই, ${userFirstName} আপনার উত্তোলন ব্যালেন্স ${balNum}.টাকা`;
+      }
+      if (minTv) {
+        minTv.textContent = `সর্বনিম্ন উত্তোলন: ${minNum} টাকা`;
+      }
+    }
+
     function applyWithdrawMeterVisuals() {
       const val = Math.max(0, Math.floor(currentWithdrawShown));
       const mainBlnEl = document.getElementById("main_bln");
@@ -644,6 +1027,7 @@
         meterEl.style.width = `${pct}%`;
         meterEl.style.backgroundColor = getMeterColor(val);
       }
+      refreshWithdrawHeroText();
     }
 
     if (!isLoggedOutFlag() && getLastKnownUid()) {
@@ -651,11 +1035,13 @@
         document.getElementById("pending_bal_box")?.classList.remove("hidden");
         document.getElementById("linear117")?.classList.remove("hidden");
       }
+      setWbl = String(currentWithdrawShown);
       applyPendingMeterVisuals();
       applyWithdrawMeterVisuals();
     } else {
       currentPendingShown = 0;
       currentWithdrawShown = 0;
+      setWbl = "0";
       applyPendingMeterVisuals();
       applyWithdrawMeterVisuals();
     }
@@ -752,14 +1138,98 @@
       return String(v || "").trim().toLowerCase() === "true";
     }
 
+    // Withdraw Popup Modal controls
+    const withdrawModalEl = document.getElementById("withdraw-modal");
+    const wAmountInput = document.getElementById("w-edittext1");
+    const wNumberInput = document.getElementById("w-edittext2");
+    const wMethodSelect = document.getElementById("w-spinner1");
+    const wSubmitBtn = document.getElementById("w-linear117");
+    const wSubmitText = document.getElementById("w-textview12");
+    const wProgressEl = document.getElementById("w-progressbar1");
+    const wAmountErr = document.getElementById("w-amount-error");
+    const wNumberErr = document.getElementById("w-number-error");
+
+    let isWithdrawRequestBusy = false;
+    let isCashOutBusy = false;
+
+    function resetWithdrawSubmittingState() {
+      isWithdrawRequestBusy = false;
+      isCashOutBusy = false;
+      if (wProgressEl) wProgressEl.classList.add("hidden");
+      if (wSubmitText) wSubmitText.textContent = "পাঠান";
+      if (wSubmitBtn) wSubmitBtn.disabled = false;
+    }
+
+    function clearWithdrawFieldErrors() {
+      if (wAmountErr) {
+        wAmountErr.textContent = "";
+        wAmountErr.classList.add("hidden");
+      }
+      if (wNumberErr) {
+        wNumberErr.textContent = "";
+        wNumberErr.classList.add("hidden");
+      }
+    }
+
+    function openWithdrawModal() {
+      if (!verifySessionOrLogout("উত্তোলন")) return;
+      if (isAccountSuspended) {
+        openSuspendModal();
+        return;
+      }
+      clearWithdrawFieldErrors();
+      resetWithdrawSubmittingState();
+      refreshWithdrawHeroText();
+      if (withdrawModalEl) {
+        withdrawModalEl.classList.remove("hidden");
+      }
+    }
+
+    function closeWithdrawModal() {
+      if (withdrawModalEl) {
+        withdrawModalEl.classList.add("hidden");
+      }
+      resetWithdrawSubmittingState();
+    }
+
+    document.getElementById("w-close-btn")?.addEventListener("click", closeWithdrawModal);
+    withdrawModalEl?.addEventListener("click", (e) => {
+      if (e.target === withdrawModalEl && !isWithdrawRequestBusy && !isCashOutBusy) {
+        closeWithdrawModal();
+      }
+    });
+
+    // Suspend Modal controls
+    const suspendModalEl = document.getElementById("suspend-modal");
+    function openSuspendModal() {
+      if (suspendModalEl) suspendModalEl.classList.remove("hidden");
+    }
+    function closeSuspendModal() {
+      if (suspendModalEl) suspendModalEl.classList.add("hidden");
+    }
+    document.getElementById("suspend-cancel-btn")?.addEventListener("click", () => {
+      closeSuspendModal();
+      forceLogoutToLogin("অ্যাকাউন্ট সাসপেন্ড থাকায় সেশন বন্ধ করা হয়েছে।");
+    });
+    document.getElementById("suspend-appeal-btn")?.addEventListener("click", () => {
+      closeSuspendModal();
+      goPage("../complain");
+    });
+
+    // Withdraw Button ("উত্তোলন করুন") -> checks locks/service & opens Withdraw Popup Modal
     document.getElementById("button1").addEventListener("click", () => {
-      if (!ensureLoggedInForAction("উত্তোলন")) return;
+      if (!verifySessionOrLogout("উত্তোলন")) return;
+      if (isAccountSuspended) {
+        openSuspendModal();
+        return;
+      }
+
       const wthStatus = (setWth || "true").trim();
       const wdlStatus = (setWDL || "true").trim();
 
       if ("true" === wthStatus.toLowerCase()) {
         if ("true" === wdlStatus.toLowerCase()) {
-          showToast("উত্তোলন প্যানেল প্রস্তুত আছে (CashWithralActivity)।", "success");
+          openWithdrawModal();
         } else {
           let lockUntilMillis = 0;
           try {
@@ -786,11 +1256,16 @@
       }
     });
 
+    // Add Money Button ("টাকা যোগ করুন")
     document.getElementById("button2").addEventListener("click", () => {
-      if (!ensureLoggedInForAction("টাকা যোগ")) return;
+      if (!verifySessionOrLogout("টাকা যোগ")) return;
+      if (isAccountSuspended) {
+        openSuspendModal();
+        return;
+      }
       if (String(setadm || "").trim() === "true") {
         if (String(setADL || "").trim() === "true") {
-          showToast("টাকা যোগ করার প্যানেল প্রস্তুত আছে (AmountActivity)।", "success");
+          showToast("টাকা যোগ করার প্যানেল প্রস্তুত আছে।", "success");
         } else {
           showToast("🛡️ নিরাপত্তাজনিত কারণে আপনার অ্যাকাউন্টে অ্যাডমানি লক রয়েছে। আপনি এখন অ্যাডমানি করতে পারবেন না।", "error");
         }
@@ -799,24 +1274,237 @@
       }
     });
 
+    // Submit Button ("পাঠান") inside Withdraw Popup Modal
+    async function sendTelegramWithdrawNotice(botToken, chatId, titleText, bodyText) {
+      if (!botToken || !chatId) return;
+      try {
+        const text = `🔔 *${titleText}*\n${bodyText}`;
+        await fetch(`https://api.telegram.org/bot${encodeURIComponent(botToken.trim())}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: chatId.trim(),
+            text
+          })
+        });
+      } catch (_) {}
+    }
+
+    wSubmitBtn?.addEventListener("click", async () => {
+      if (!verifySessionOrLogout("উত্তোলন রিকোয়েস্ট")) return;
+      if (isAccountSuspended) {
+        openSuspendModal();
+        return;
+      }
+      if (isWithdrawRequestBusy || isCashOutBusy) return;
+
+      clearWithdrawFieldErrors();
+
+      const amountRaw = (wAmountInput?.value || "").trim();
+      const numberRaw = (wNumberInput?.value || "").trim();
+      const paymentMethod = (wMethodSelect?.value || "").trim();
+
+      if (!amountRaw) {
+        if (wAmountErr) {
+          wAmountErr.textContent = "পরিমাণ লিখুন";
+          wAmountErr.classList.remove("hidden");
+        }
+        wAmountInput?.focus();
+        return;
+      }
+
+      if (!numberRaw) {
+        if (wNumberErr) {
+          wNumberErr.textContent = "নাম্বার লিখুন";
+          wNumberErr.classList.remove("hidden");
+        }
+        wNumberInput?.focus();
+        return;
+      }
+
+      if (!paymentMethod) {
+        showToast("পেমেন্ট মেথড সিলেক্ট করুন", "error");
+        return;
+      }
+
+      if (!navigator.onLine) {
+        showToast("নেটওয়ার্ক সমস্যা হয়েছে।", "error");
+        return;
+      }
+
+      let reqAmount = 0;
+      let availBalance = 0;
+      let minWithdraw = 0;
+
+      try {
+        reqAmount = Number(amountRaw);
+        availBalance = Number(!setWbl || String(setWbl).trim() === "" ? "0" : String(setWbl).trim());
+        minWithdraw = Number(!setWith || String(setWith).trim() === "" ? "0" : String(setWith).trim());
+      } catch (_) {
+        showToast("সঠিক পরিমাণ লিখুন।", "error");
+        return;
+      }
+
+      if (!Number.isFinite(reqAmount) || reqAmount <= 0) {
+        showToast("সঠিক পরিমাণ লিখুন।", "error");
+        return;
+      }
+
+      if (availBalance < reqAmount) {
+        showToast("পর্যাপ্ত ব্যালেন্স নেই।", "error");
+        return;
+      }
+
+      if (reqAmount < minWithdraw) {
+        showToast(`আপনি সর্বনিম্ন ${setWith} টাকা উত্তোলন করতে পারবেন।`, "error");
+        return;
+      }
+
+      if ("true" !== String(setWth || "").trim()) {
+        showToast("উত্তোলন সার্ভিস এখন বন্ধ আছে।", "error");
+        return;
+      }
+
+      isWithdrawRequestBusy = true;
+      isCashOutBusy = true;
+      if (wProgressEl) wProgressEl.classList.remove("hidden");
+      if (wSubmitText) wSubmitText.textContent = "প্রসেস হচ্ছে...";
+      if (wSubmitBtn) wSubmitBtn.disabled = true;
+
+      try {
+        const connSnap = await get(ref(db, ".info/connected"));
+        const isOnline = connSnap.val() === true;
+        if (!navigator.onLine || !isOnline || !auth.currentUser) {
+          resetWithdrawSubmittingState();
+          showToast("নেটওয়ার্ক সংযোগ বিচ্ছিন্ন! আবার চেষ্টা করুন।", "error");
+          return;
+        }
+
+        const currentUserUid = auth.currentUser.uid;
+        const cashOutAmount = Math.floor(reqAmount);
+        const walletRef = ref(db, `ibasu customer app/${currentUserUid}`);
+
+        const txResult = await runTransaction(walletRef, (walletData) => {
+          if (!walletData || typeof walletData !== "object") {
+            return walletData;
+          }
+          if (parseBool(walletData["Suspension"])) {
+            return walletData;
+          }
+          let currentWithraw = 0;
+          const wObj = walletData["Withraw Balance"];
+          if (wObj != null) {
+            const parsed = Number(String(wObj).trim());
+            currentWithraw = Number.isFinite(parsed) ? Math.floor(parsed) : 0;
+          }
+          if (currentWithraw < 0) currentWithraw = 0;
+          if (currentWithraw < cashOutAmount) {
+            return; // abort transaction
+          }
+          const nextWithraw = Math.max(0, currentWithraw - cashOutAmount);
+          walletData["Withraw Balance"] = String(nextWithraw);
+          return walletData;
+        });
+
+        if (!txResult.committed || !txResult.snapshot.exists()) {
+          resetWithdrawSubmittingState();
+          showToast("পর্যাপ্ত ব্যালেন্স নেই বা নেটওয়ার্ক সমস্যা হয়েছে।", "error");
+          return;
+        }
+
+        const outListRef = ref(db, "user_money_out");
+        const historyListRef = ref(db, "user_history");
+        const newOutRef = push(outListRef);
+        const recordKey = newOutRef.key || String(Date.now());
+
+        const nowDate = new Date();
+        const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const dd = String(nowDate.getDate()).padStart(2, "0");
+        const mmm = months[nowDate.getMonth()];
+        const yyyy = nowDate.getFullYear();
+        let hours24 = nowDate.getHours();
+        const ampm = hours24 >= 12 ? "PM" : "AM";
+        let hours12 = hours24 % 12;
+        if (hours12 === 0) hours12 = 12;
+        const hh = String(hours12).padStart(2, "0");
+        const mm = String(nowDate.getMinutes()).padStart(2, "0");
+        const formattedDate = `${dd}-${mmm}-${yyyy}  ${hh}:${mm} ${ampm}`;
+
+        const payload = {
+          Hold: "Cash Out",
+          Number: paymentMethod,
+          TrxId: numberRaw,
+          Amount: String(cashOutAmount),
+          Status: "Pending...",
+          date: formattedDate,
+          Uid: currentUserUid,
+          Key: recordKey
+        };
+
+        await Promise.all([
+          update(ref(db, `user_money_out/${recordKey}`), payload),
+          update(ref(db, `user_history/${recordKey}`), payload)
+        ]);
+
+        if ("true" === String(setON || "").trim()) {
+          await sendTelegramWithdrawNotice(
+            setBot,
+            setKey,
+            "উত্তোলন রিকোয়েস্ট এসেছে",
+            `${userFirstName} (${paymentMethod} - ${numberRaw}) ${cashOutAmount} টাকা উত্তোলন করতে চাচ্ছেন।`
+          );
+        }
+
+        if (wAmountInput) wAmountInput.value = "";
+        if (wNumberInput) wNumberInput.value = "";
+        if (wMethodSelect) wMethodSelect.value = "";
+
+        resetWithdrawSubmittingState();
+        closeWithdrawModal();
+        showToast("আপনার উত্তোলন রিকোয়েস্ট সফলভাবে জমা হয়েছে।", "success");
+      } catch (_) {
+        resetWithdrawSubmittingState();
+        showToast("নেটওয়ার্ক সমস্যা হয়েছে।", "error");
+      }
+    });
+
+    // Bottom Navigation & Top Back Button
     document.getElementById("wallet-back-home-btn").addEventListener("click", () => {
+      if (!verifySessionOrLogout("হোম পেজ")) return;
       goPage("../home");
     });
     document.getElementById("bnav-home").addEventListener("click", () => {
+      if (!verifySessionOrLogout("হোম পেজ")) return;
       goPage("../home");
     });
     document.getElementById("bnav-wallet").addEventListener("click", () => {
+      if (!verifySessionOrLogout("ওয়ালেট")) return;
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
     document.getElementById("bnav-shop").addEventListener("click", () => {
+      if (!verifySessionOrLogout("শপ")) return;
       goPage("../shop");
     });
     document.getElementById("bnav-account").addEventListener("click", () => {
+      if (!verifySessionOrLogout("একাউন্ট")) return;
       goPage("../menu");
     });
 
     function applyWalletUserData(uid, d) {
       if (!d || typeof d !== "object") return;
+
+      const suspended = parseBool(d["Suspension"]);
+      isAccountSuspended = suspended;
+      if (suspended) {
+        closeWithdrawModal();
+        openSuspendModal();
+      } else {
+        closeSuspendModal();
+      }
+
+      const firstNameRaw = d["Frist Name"] != null ? String(d["Frist Name"]).trim() : "";
+      if (firstNameRaw) userFirstName = firstNameRaw;
+
       const isCreator = parseBool(d["Creator"]);
       let wBalRaw = d["Withraw Balance"];
       if (wBalRaw === undefined || wBalRaw === null) wBalRaw = d["Withdraw Balance"];
@@ -825,6 +1513,7 @@
 
       const targetPending = Math.max(0, Math.floor(Number(pendStr) || 0));
       const targetWithdraw = Math.max(0, Math.floor(Number(balStr) || 0));
+      setWbl = String(targetWithdraw);
 
       saveWalletCache({
         pending: targetPending,
@@ -834,6 +1523,7 @@
 
       animateValue(currentPendingShown, targetPending, true);
       animateValue(currentWithdrawShown, targetWithdraw, false);
+      refreshWithdrawHeroText();
 
       const pendingBox = document.getElementById("pending_bal_box");
       const divider117 = document.getElementById("linear117");
@@ -881,6 +1571,25 @@
       }
     }
 
+    function applyMinWithdrawConfig(val) {
+      if (!val || typeof val !== "object") return;
+      const mDeposit = val["Mdeposit"] || val.Mdeposit || val;
+      if (mDeposit && typeof mDeposit === "object" && mDeposit.Withraw != null) {
+        setWith = String(mDeposit.Withraw).trim();
+        refreshWithdrawHeroText();
+      }
+    }
+
+    function applyNotificationConfig(val) {
+      if (!val || typeof val !== "object") return;
+      const apiNode = val["api"] || val;
+      if (apiNode && typeof apiNode === "object") {
+        if (apiNode.active != null) setON = String(apiNode.active).trim();
+        if (apiNode.Key != null) setKey = String(apiNode.Key).trim();
+        if (apiNode.Bot != null) setBot = String(apiNode.Bot).trim();
+      }
+    }
+
     function applyWalletNotice(val) {
       if (!val || typeof val !== "object") return;
       const hm = val["Hm Notice"] || val.Hm_Notice || val;
@@ -915,8 +1624,10 @@
         get(ref(db, "service_active/Service")),
         get(ref(db, "Home_Notice")),
         get(ref(db, "Slider_Img")),
-        get(ref(db, "home_screen_slider"))
-      ]).then(([srvSnap, nSnap, sSnap, hsSnap]) => {
+        get(ref(db, "home_screen_slider")),
+        get(ref(db, "minimum_deposit_trx")),
+        get(ref(db, "notification"))
+      ]).then(([srvSnap, nSnap, sSnap, hsSnap, mnSnap, apiSnap]) => {
         if (srvSnap.exists() && typeof srvSnap.val() === "object") {
           if (srvSnap.val().AddMoney != null) setadm = String(srvSnap.val().AddMoney).trim();
           if (srvSnap.val().Withraw != null) setWth = String(srvSnap.val().Withraw).trim();
@@ -927,6 +1638,9 @@
         }
         if (sSnap.exists()) applyWalletSlidesRaw(sSnap.val());
         else if (fallbackHomeSlides.length) renderWalletSlider(walletSlideIndex);
+
+        if (mnSnap.exists()) applyMinWithdrawConfig(mnSnap.val());
+        if (apiSnap.exists()) applyNotificationConfig(apiSnap.val());
       }).catch(() => {});
 
       const preUid = !isLoggedOutFlag() ? getLastKnownUid() : "";
@@ -947,6 +1661,20 @@
           if (snap.val().AddMoney != null) setadm = String(snap.val().AddMoney).trim();
           if (snap.val().Withraw != null) setWth = String(snap.val().Withraw).trim();
         }
+      });
+
+      onChildAdded(ref(db, "minimum_deposit_trx"), (snap) => {
+        if (snap.key === "Mdeposit") applyMinWithdrawConfig({ Mdeposit: snap.val() });
+      });
+      onValue(ref(db, "minimum_deposit_trx"), (snap) => {
+        if (snap.exists()) applyMinWithdrawConfig(snap.val());
+      });
+
+      onChildAdded(ref(db, "notification"), (snap) => {
+        if (snap.key === "api") applyNotificationConfig({ api: snap.val() });
+      });
+      onValue(ref(db, "notification"), (snap) => {
+        if (snap.exists()) applyNotificationConfig(snap.val());
       });
 
       onChildAdded(ref(db, "Home_Notice"), (snap) => {
@@ -1115,36 +1843,65 @@
 
     startWalletListeners();
 
+    // Strict Auth & Session Security Guard on Wallet
     let attachedUidListener = null;
+    let authCheckFallbackTimer = null;
+
+    if (isLoggedOutFlag()) {
+      forceLogoutToLogin("আপনি লগআউট অবস্থায় আছেন। অনুগ্রহ করে লগইন করুন।");
+    } else {
+      authCheckFallbackTimer = setTimeout(() => {
+        if (!auth.currentUser && !isLoggedOutFlag()) {
+          forceLogoutToLogin("অ্যাকাউন্ট লগইন পাওয়া যায়নি। সেশন লগআউট করা হচ্ছে।");
+        }
+      }, 2200);
+    }
+
     onAuthStateChanged(auth, async (user) => {
+      if (authCheckFallbackTimer) {
+        clearTimeout(authCheckFallbackTimer);
+        authCheckFallbackTimer = null;
+      }
+
       if (user) {
+        setLoggedOutFlag(false);
         setLastKnownUid(user.uid);
         try {
           const snap = await get(ref(db, `ibasu customer app/${user.uid}`));
-          if (snap.exists()) applyWalletUserData(user.uid, snap.val());
+          if (snap.exists()) {
+            applyWalletUserData(user.uid, snap.val());
+          } else {
+            forceLogoutToLogin("আপনার অ্যাকাউন্ট ডেটা পাওয়া যায়নি। আবার লগইন করুন।");
+            return;
+          }
         } catch (_) {}
 
         if (attachedUidListener !== user.uid) {
           attachedUidListener = user.uid;
           onValue(ref(db, `ibasu customer app/${user.uid}`), (snap) => {
-            if (snap.exists()) applyWalletUserData(user.uid, snap.val());
+            if (!auth.currentUser || isLoggedOutFlag()) {
+              forceLogoutToLogin("সেশন শেষ হয়েছে। আবার লগইন করুন।");
+              return;
+            }
+            if (snap.exists()) {
+              applyWalletUserData(user.uid, snap.val());
+            } else {
+              forceLogoutToLogin("আপনার অ্যাকাউন্ট সক্রিয় নেই। আবার লগইন করুন।");
+            }
           });
         }
-      } else if (isLoggedOutFlag()) {
-        setLastKnownUid("");
-        stopLockCountdown();
-        document.getElementById("withdraw_lock_banner")?.classList.add("hidden");
-        document.getElementById("pending_bal_box")?.classList.add("hidden");
-        document.getElementById("linear117")?.classList.add("hidden");
-        currentPendingShown = 0;
-        currentWithdrawShown = 0;
-        applyPendingMeterVisuals();
-        applyWithdrawMeterVisuals();
       } else {
-        applyPendingMeterVisuals();
-        applyWithdrawMeterVisuals();
+        forceLogoutToLogin("অ্যাকাউন্ট লগইন করা নেই বা সেশন শেষ হয়েছে।");
+      }
+    });
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === LOGGED_OUT_FLAG_KEY && e.newValue === "1") {
+        forceLogoutToLogin("অন্য ট্যাব বা পেজ থেকে লগআউট করা হয়েছে।");
       }
     });
   </script>
 </body>
+</html>
+/body>
 </html>
