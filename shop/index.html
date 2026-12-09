@@ -1683,14 +1683,14 @@
       const orderKy = itemMap["ky"] != null ? String(itemMap["ky"]).trim() : "";
 
       let isExpired30Days = false;
-      const thirtyDaysMillis = 30L * 24L * 60L * 60L * 1000L;
+      const thirtyDaysMillis = 30 * 24 * 60 * 60 * 1000;
       const nowCurrentMillis = Date.now();
 
       const dateStr = itemMap["Date"] != null ? String(itemMap["Date"]).trim() : "";
       const officeTimeStr = itemMap["Office Time"] != null ? String(itemMap["Office Time"]).trim() : "";
       const createdMillis = parseCreatedMillis(dateStr, officeTimeStr);
 
-      if (createdMillis > 0L && (nowCurrentMillis - createdMillis) >= thirtyDaysMillis) {
+      if (createdMillis > 0 && (nowCurrentMillis - createdMillis) >= thirtyDaysMillis) {
         isExpired30Days = true;
       }
 
