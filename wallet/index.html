@@ -1413,7 +1413,6 @@
       return `${dd}-${mmm}-${yyyy}  ${hh}:${mm} ${ampm}`;
     }
 
-    // Wallet, Withdraw & AddMoney state variables
     const cachedW = getWalletCache();
     const cachedLock = getWalletLockPrefs();
 
@@ -1430,7 +1429,6 @@
     let setKey = "";
     let setBot = "";
 
-    // Payment method flags & numbers
     let setinb = "true";
     let setbk = "true";
     let setng = "true";
@@ -1450,7 +1448,6 @@
     let supportHelpLink = "";
     let supportCallLink = "";
 
-    // Instant AddMoney lookup collections
     const instantTrxList = [];
     const instantAmountList = [];
     const instantKeyList = [];
@@ -1742,9 +1739,7 @@
       }
     });
 
-    // =========================================================
-    // ADD MONEY POPUP MODAL CONTROLS (AMOUNT -> METHOD -> GATEWAY)
-    // =========================================================
+    // ADD MONEY POPUP MODAL CONTROLS
     const addMoneyModalEl = document.getElementById("addmoney-modal");
     const amStepAmountEl = document.getElementById("am-step-amount");
     const amStepMethodEl = document.getElementById("am-step-method");
@@ -1851,7 +1846,6 @@
       }
     });
 
-    // Preset amount chips (50, 100, 200, 300, 500, 1000, 1500, 2000)
     document.querySelectorAll("#am-preset-chips .am-chip-btn").forEach((chip) => {
       chip.addEventListener("click", () => {
         const amt = chip.getAttribute("data-amt") || "";
@@ -1869,7 +1863,6 @@
       highlightPresetChip(amAmountInput.value);
     });
 
-    // Helper: check connectivity without external RequestNetwork failure
     function hasActiveNetworkConnection() {
       if (typeof navigator !== "undefined" && navigator.onLine === false) {
         return false;
@@ -1890,7 +1883,30 @@
       }
     }
 
-    // "পরবর্তী" button handler (matches AmountActivity logic)
+    function ingestAddMoneySnapshot(rawVal) {
+      if (!rawVal || typeof rawVal !== "object") return;
+      Object.entries(rawVal).forEach(([key, val]) => {
+        if (!key || !val || typeof val !== "object") return;
+        const trx = val.TRXID != null ? String(val.TRXID).trim() : "";
+        const amt = val.AMOUNT != null ? String(val.AMOUNT).trim() : "0";
+        if (trx && !instantKeyList.includes(key)) {
+          instantTrxList.push(trx);
+          instantAmountList.push(amt);
+          instantKeyList.push(key);
+        }
+      });
+    }
+
+    function ingestUsedTrxSnapshot(rawVal) {
+      if (!rawVal || typeof rawVal !== "object") return;
+      Object.values(rawVal).forEach((val) => {
+        if (val && typeof val === "object" && val.TRXID != null) {
+          const t = String(val.TRXID).trim();
+          if (t && !usedTrxIdList.includes(t)) usedTrxIdList.push(t);
+        }
+      });
+    }
+
     amNextBtn?.addEventListener("click", async () => {
       if (!verifySessionOrLogout("টাকা যোগ")) return;
       if (isNextStepBusy) return;
@@ -1948,12 +1964,10 @@
       }
     });
 
-    // Step 2 -> Back to Step 1
     document.getElementById("am-back-to-amount-btn")?.addEventListener("click", () => {
       if (!isNextStepBusy) showAddMoneyStep("amount");
     });
 
-    // Payment method selection (image1 Auto, image2 bKash, image3 Nagad, image4 Rocket, image5 Upay)
     document.getElementById("am-m-auto")?.addEventListener("click", () => {
       if (parseBool(setinb)) {
         document.querySelectorAll(".am-method-card").forEach((c) => c.classList.remove("selected"));
@@ -2004,7 +2018,6 @@
       }
     });
 
-    // Support sheet modal in Step 2 (L_sup, L_qst, L_fdk)
     const supportSheetModal = document.getElementById("support-sheet-modal");
     const supSheetTitle = document.getElementById("sup-sheet-title");
     const supSheetDesc = document.getElementById("sup-sheet-desc");
@@ -2068,7 +2081,6 @@
       goPage("../complain");
     });
 
-    // Configure & open Instant or Manual AddMoney view
     function setupManualGatewayView(typeCode, payLabel) {
       const boxEl = document.getElementById("am-man-form-box");
       const badgeEl = document.getElementById("am-man-badge");
@@ -2117,7 +2129,6 @@
       showAddMoneyStep("manual");
     }
 
-    // "পেমেন্ট করুন" button handler
     amPayBtn?.addEventListener("click", () => {
       if (!verifySessionOrLogout("পেমেন্ট")) return;
       if (!selectedAddMoneyMethod) {
@@ -2148,7 +2159,6 @@
       }
     });
 
-    // Back buttons from Step 3 to Step 2
     document.getElementById("am-inst-back-btn")?.addEventListener("click", () => {
       if (!isInstantConfirmBusy) {
         clearAddMoneyTimers();
@@ -2162,7 +2172,6 @@
       }
     });
 
-    // Copy buttons for Auto & Manual numbers
     async function copyTextToClipboard(txt, label = "নাম্বার কপি করা হয়েছে") {
       const val = String(txt || "").trim();
       if (!val) return;
@@ -2190,7 +2199,6 @@
       copyTextToClipboard(document.getElementById("am-man-recv-number")?.textContent || "", "প্রাপক নাম্বার কপি হয়েছে");
     });
 
-    // Countdown helper after Instant confirm or Cancel (7 -> 0)
     function startAddMoneyCountdown(targetBoxId, targetTextId, prefixText, colorHex) {
       clearAddMoneyTimers();
       const resBox = document.getElementById(targetBoxId);
@@ -2215,21 +2223,19 @@
       addMoneyRedirectTimer = setInterval(tick, 1000);
     }
 
-    // Instant AddMoney Cancel ("বাতিল")
     document.getElementById("am-inst-cancel-btn")?.addEventListener("click", () => {
       if (isInstantConfirmBusy) return;
       document.getElementById("am-inst-form-box")?.classList.add("hidden");
       startAddMoneyCountdown("am-inst-result-box", "am-inst-result-text", "বিকাশ পেমেন্ট বাতিল করেছেন", "#d50000");
     });
 
-    // Manual AddMoney Cancel ("বাতিল")
     document.getElementById("am-man-cancel-btn")?.addEventListener("click", () => {
       if (isManualVerifyBusy) return;
       document.getElementById("am-man-form-box")?.classList.add("hidden");
       startAddMoneyCountdown("am-man-result-box", "am-man-result-text", "বিকাশ পেমেন্ট বাতিল করেছেন", "#d50000");
     });
 
-    // Instant AddMoney Confirm ("কনফার্ম")
+    // FIXED Instant AddMoney Confirm ("কনফার্ম")
     document.getElementById("am-inst-confirm-btn")?.addEventListener("click", async () => {
       if (!verifySessionOrLogout("ইনস্ট্যান্ট অ্যাডমানি")) return;
       if (isInstantConfirmBusy) return;
@@ -2257,35 +2263,6 @@
         return;
       }
 
-      // 1) Already used TRXID check
-      if (usedTrxIdList.includes(inputTrx)) {
-        showToast("এই ট্রানজেকশন আগে ব্যবহার হয়েছে", "error");
-        return;
-      }
-
-      // 2) AddMoney SMS match check
-      const matchIdx = instantTrxList.indexOf(inputTrx);
-      if (matchIdx < 0 || matchIdx >= instantAmountList.length || matchIdx >= instantKeyList.length) {
-        showToast("এই ট্রানজেকশন সঠিক নয়", "error");
-        return;
-      }
-
-      const deleteKey = instantKeyList[matchIdx];
-      let requiredAmount = 0;
-      let paidAmount = 0;
-      try {
-        requiredAmount = parseInt(inputAmount || "0", 10);
-        paidAmount = parseInt(String(instantAmountList[matchIdx] || "0").trim(), 10);
-      } catch (_) {
-        showToast("Amount Error", "error");
-        return;
-      }
-
-      if (!Number.isFinite(paidAmount) || !Number.isFinite(requiredAmount) || paidAmount !== requiredAmount || requiredAmount <= 0) {
-        showToast("এই ট্রানজেকশন সঠিক নয়", "error");
-        return;
-      }
-
       isInstantConfirmBusy = true;
       document.getElementById("am-inst-confirm-spinner")?.classList.remove("hidden");
       const instBtnTxt = document.getElementById("am-inst-confirm-text");
@@ -2294,16 +2271,60 @@
       if (instConfirmBtn) instConfirmBtn.disabled = true;
 
       try {
-        const connectedSnap = await get(ref(db, ".info/connected"));
-        const isConnected = connectedSnap.val() === true;
         const currentUser = auth.currentUser;
-        if (!hasActiveNetworkConnection() || !isConnected || !currentUser || !currentUser.uid) {
-          throw new Error("disconnected");
+        if (!hasActiveNetworkConnection() || !currentUser || !currentUser.uid) {
+          resetAddMoneyBusyStates();
+          showToast("নেটওয়ার্ক সংযোগ বিচ্ছিন্ন! আবার চেষ্টা করুন।", "error");
+          return;
+        }
+
+        // Refresh AddMoney & Trans_id snapshots if not yet loaded
+        if (!instantTrxList.includes(inputTrx)) {
+          const [addMoneySnap, usedSnap] = await Promise.all([
+            get(ref(db, "AddMoney")),
+            get(ref(db, "Trans_id"))
+          ]);
+          if (addMoneySnap.exists()) ingestAddMoneySnapshot(addMoneySnap.val());
+          if (usedSnap.exists()) ingestUsedTrxSnapshot(usedSnap.val());
+        }
+
+        // 1) Already used TRXID check
+        if (usedTrxIdList.includes(inputTrx)) {
+          resetAddMoneyBusyStates();
+          showToast("এই ট্রানজেকশন আগে ব্যবহার হয়েছে", "error");
+          return;
+        }
+
+        // 2) AddMoney SMS match check
+        const matchIdx = instantTrxList.indexOf(inputTrx);
+        if (matchIdx < 0 || matchIdx >= instantAmountList.length || matchIdx >= instantKeyList.length) {
+          resetAddMoneyBusyStates();
+          showToast("এই ট্রানজেকশন সঠিক নয়", "error");
+          return;
+        }
+
+        const deleteKey = instantKeyList[matchIdx];
+        let requiredAmount = 0;
+        let paidAmount = 0;
+        try {
+          requiredAmount = parseInt(inputAmount || "0", 10);
+          paidAmount = parseInt(String(instantAmountList[matchIdx] || "0").trim(), 10);
+        } catch (_) {
+          resetAddMoneyBusyStates();
+          showToast("Amount Error", "error");
+          return;
+        }
+
+        if (!Number.isFinite(paidAmount) || !Number.isFinite(requiredAmount) || paidAmount !== requiredAmount || requiredAmount <= 0) {
+          resetAddMoneyBusyStates();
+          showToast("এই ট্রানজেকশন সঠিক নয়", "error");
+          return;
         }
 
         const currentUid = currentUser.uid;
         const addMoneyItemRef = ref(db, `AddMoney/${deleteKey}`);
 
+        // Claim & remove from AddMoney atomically
         const txRes = await runTransaction(addMoneyItemRef, (curr) => {
           if (curr == null) {
             return;
@@ -2354,6 +2375,7 @@
         setWbl = String(nextBal);
         setADM = String(nextAdm);
         setADC = String(nextAdc);
+        if (!usedTrxIdList.includes(inputTrx)) usedTrxIdList.push(inputTrx);
 
         if (trxInputEl) trxInputEl.value = "";
         resetAddMoneyBusyStates();
@@ -2487,7 +2509,6 @@
       goPage("../complain");
     });
 
-    // Helper to ensure fresh user state before checking locks on button click
     async function ensureFreshUserLockState() {
       if (!auth.currentUser || !auth.currentUser.uid) return;
       try {
@@ -2498,7 +2519,6 @@
       } catch (_) {}
     }
 
-    // Withdraw Button ("উত্তোলন করুন")
     document.getElementById("button1").addEventListener("click", async () => {
       if (!verifySessionOrLogout("উত্তোলন")) return;
 
@@ -2534,7 +2554,6 @@
       openWithdrawModal();
     });
 
-    // Add Money Button ("টাকা যোগ করুন") -> opens popup modal instead of separate activity
     document.getElementById("button2").addEventListener("click", async () => {
       if (!verifySessionOrLogout("টাকা যোগ")) return;
       if (!isUserStateSynced) {
@@ -2555,7 +2574,6 @@
       }
     });
 
-    // Telegram Notification helper
     async function sendTelegramWithdrawNotice(botToken, chatId, titleText, bodyText) {
       if (!botToken || !chatId) return;
       try {
@@ -2571,7 +2589,6 @@
       } catch (_) {}
     }
 
-    // Unified "পাঠান" Button + Firebase Transaction Submit
     wSubmitBtn?.addEventListener("click", async () => {
       if (!verifySessionOrLogout("উত্তোলন রিকোয়েস্ট")) return;
       if (isWithdrawRequestBusy || isCashOutBusy) return;
@@ -2758,7 +2775,6 @@
       }
     });
 
-    // Bottom Navigation & Top Back Button
     document.getElementById("wallet-back-home-btn").addEventListener("click", () => {
       if (!verifySessionOrLogout("হোম পেজ")) return;
       goPage("../home");
@@ -2984,8 +3000,10 @@
         get(ref(db, "minimum_deposit_trx")),
         get(ref(db, "notification")),
         get(ref(db, "payment_number/Payment")),
-        get(ref(db, "support_id/help"))
-      ]).then(([srvSnap, nSnap, sSnap, hsSnap, mnSnap, apiSnap, paySnap, supSnap]) => {
+        get(ref(db, "support_id/help")),
+        get(ref(db, "AddMoney")),
+        get(ref(db, "Trans_id"))
+      ]).then(([srvSnap, nSnap, sSnap, hsSnap, mnSnap, apiSnap, paySnap, supSnap, amSnap, trxSnap]) => {
         if (srvSnap.exists() && typeof srvSnap.val() === "object") {
           applyServiceConfig(srvSnap.val());
         }
@@ -3000,6 +3018,8 @@
         if (apiSnap.exists()) applyNotificationConfig(apiSnap.val());
         if (paySnap.exists()) applyPaymentNumbersConfig({ Payment: paySnap.val() });
         if (supSnap.exists()) applySupportConfig({ help: supSnap.val() });
+        if (amSnap.exists()) ingestAddMoneySnapshot(amSnap.val());
+        if (trxSnap.exists()) ingestUsedTrxSnapshot(trxSnap.val());
       }).catch(() => {});
 
       const preUid = !isLoggedOutFlag() ? getLastKnownUid() : "";
@@ -3048,30 +3068,20 @@
         if (snap.exists()) applyNotificationConfig(snap.val());
       });
 
-      // Instant AddMoney: AddMoney node listener
       onChildAdded(ref(db, "AddMoney"), (snap) => {
         const val = snap.val();
         if (val && typeof val === "object" && snap.key) {
-          const trx = val.TRXID != null ? String(val.TRXID).trim() : "";
-          const amt = val.AMOUNT != null ? String(val.AMOUNT).trim() : "0";
-          if (trx && !instantKeyList.includes(snap.key)) {
-            instantTrxList.push(trx);
-            instantAmountList.push(amt);
-            instantKeyList.push(snap.key);
-          }
+          ingestAddMoneySnapshot({ [snap.key]: val });
         }
       });
 
-      // Instant AddMoney: Trans_id node listener
       onChildAdded(ref(db, "Trans_id"), (snap) => {
         const val = snap.val();
-        if (val && typeof val === "object" && val.TRXID != null) {
-          const t = String(val.TRXID).trim();
-          if (t && !usedTrxIdList.includes(t)) usedTrxIdList.push(t);
+        if (val && typeof val === "object" && snap.key) {
+          ingestUsedTrxSnapshot({ [snap.key]: val });
         }
       });
 
-      // Manual AddMoney: user_money_ads node listener
       onChildAdded(ref(db, "user_money_ads"), (snap) => {
         const val = snap.val();
         if (val && typeof val === "object" && val.TrxId != null) {
@@ -3246,7 +3256,6 @@
 
     startWalletListeners();
 
-    // Strict Auth & Session Security Guard on Wallet
     let attachedUidListener = null;
     let authCheckFallbackTimer = null;
 
