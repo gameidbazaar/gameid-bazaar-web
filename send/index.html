@@ -469,16 +469,34 @@
     let m3 = {};
     let hh = {};
 
-    const params = new URLSearchParams(window.location.search);
-    const intentKy = (params.get("ky") || sessionStorage.getItem("send_ky") || "").trim();
-    const intentUid = (params.get("Uid") || params.get("uid") || sessionStorage.getItem("send_Uid") || "").trim();
-    const intentPriceStr = (params.get("Price") || params.get("price") || sessionStorage.getItem("send_Price") || "0").trim();
-    const intentHkey = (params.get("Hkey") || params.get("hkey") || sessionStorage.getItem("send_Hkey") || "").trim();
+    function pickParam(keys, sessionKey, fallback = "") {
+      const params = new URLSearchParams(window.location.search);
+      for (const k of keys) {
+        const v = params.get(k);
+        if (v !== null && String(v).trim() !== "") {
+          return String(v).trim();
+        }
+      }
+      try {
+        const sv = sessionStorage.getItem(sessionKey);
+        if (sv !== null && String(sv).trim() !== "") {
+          return String(sv).trim();
+        }
+      } catch (_) {}
+      return fallback;
+    }
 
-    if (params.get("ky")) sessionStorage.setItem("send_ky", intentKy);
-    if (params.get("Uid") || params.get("uid")) sessionStorage.setItem("send_Uid", intentUid);
-    if (params.get("Price") || params.get("price")) sessionStorage.setItem("send_Price", intentPriceStr);
-    if (params.get("Hkey") || params.get("hkey")) sessionStorage.setItem("send_Hkey", intentHkey);
+    const intentKy = pickParam(["ky", "key", "orderKey"], "send_ky", "");
+    const intentUid = pickParam(["Uid", "uid", "sellerUid", "seller_uid", "user_id"], "send_Uid", "");
+    const intentPriceStr = pickParam(["Price", "price", "amount"], "send_Price", "0");
+    const intentHkey = pickParam(["Hkey", "hkey", "historyKey"], "send_Hkey", "");
+
+    try {
+      if (intentKy) sessionStorage.setItem("send_ky", intentKy);
+      if (intentUid) sessionStorage.setItem("send_Uid", intentUid);
+      if (intentPriceStr && intentPriceStr !== "0") sessionStorage.setItem("send_Price", intentPriceStr);
+      if (intentHkey) sessionStorage.setItem("send_Hkey", intentHkey);
+    } catch (_) {}
 
     const authCurtain = document.getElementById("auth-gate-curtain");
     const loadingOverlay = document.getElementById("loading-overlay");
@@ -671,14 +689,20 @@
       if (intentUid && _childKey === intentUid) {
         setBln = _childValue["Balance"] != null ? String(_childValue["Balance"]) : "0";
         setWbln = _childValue["Withraw Balance"] != null ? String(_childValue["Withraw Balance"]) : "0";
-        const firstName = _childValue["Frist Name"] != null ? String(_childValue["Frist Name"]) : "";
+        const firstName = _childValue["Frist Name"] != null
+          ? String(_childValue["Frist Name"])
+          : (_childValue["First Name"] != null ? String(_childValue["First Name"]) : "");
         const lastName = _childValue["Last Name"] != null ? String(_childValue["Last Name"]) : "";
-        textview2.textContent = `আপনি ${firstName} লগইন সফল হয়েছে জানান।`;
+        if (firstName.trim()) {
+          textview2.textContent = `আপনি ${firstName} লগইন সফল হয়েছে জানান।`;
+        }
         set_nam = `${firstName} ${lastName}`.trim();
       }
 
       if (myUid && _childKey === myUid) {
-        const firstName = _childValue["Frist Name"] != null ? String(_childValue["Frist Name"]) : "";
+        const firstName = _childValue["Frist Name"] != null
+          ? String(_childValue["Frist Name"])
+          : (_childValue["First Name"] != null ? String(_childValue["First Name"]) : "");
         const lastName = _childValue["Last Name"] != null ? String(_childValue["Last Name"]) : "";
         nm = `${firstName} ${lastName}`.trim();
       }
@@ -713,10 +737,27 @@
       });
     }
 
-    async function executeMoneySendTransaction(activeUser) {
-      if (isMoneySendProcessing[0]) return;
+    // Web equivalent of senbut request -> onResponse -> Firebase update
+    async function runSenbutWebRequest() {
+      try {
+        const resp = await fetch("https://www.google.com/generate_204", {
+          method: "GET",
+          mode: "no-cors",
+          cache: "no-store"
+        });
+        return { ok: true, status: resp ? resp.status : 200 };
+      } catch (_) {
+        if (navigator.onLine !== false) {
+          return { ok: true, status: 200 };
+        }
+        return { ok: false, status: 0 };
+      }
+    }
 
+    async function onSenbutResponseUpdateFirebase(activeUser) {
       if (!intentKy || !intentUid) {
+        isMoneySendProcessing[0] = false;
+        linear11.classList.remove("disabled");
         _Custom_Loading(false);
         showCustomToast("অর্ডার তথ্য সঠিক নয়।", 2500, "error");
         return;
@@ -731,25 +772,27 @@
 
       const sendAmount = Math.floor(parsedSendPrice);
       if (isNaN(parsedSendPrice) || sendAmount <= 0) {
+        isMoneySendProcessing[0] = false;
+        linear11.classList.remove("disabled");
         _Custom_Loading(false);
         showCustomToast("টাকার পরিমাণ সঠিক নয়।", 2500, "error");
         return;
       }
 
-      isMoneySendProcessing[0] = true;
-      linear11.classList.add("disabled");
-      _Custom_Loading(true);
+      const currentBuyerAuthUid = activeUser.uid;
+      const orderRef = ref(db, `Id_Buy_User_ibu/${intentKy}`);
+      let alreadyMoneySent = false;
+      let orderMissing = false;
 
       try {
-        const currentBuyerAuthUid = activeUser.uid;
-        const orderRef = ref(db, `Id_Buy_User_ibu/${intentKy}`);
-
         const orderTx = await runTransaction(orderRef, (orderData) => {
           if (orderData === null || orderData === undefined || typeof orderData !== "object") {
+            orderMissing = true;
             return;
           }
           const existingStatus = orderData.Status != null ? String(orderData.Status).trim() : "";
           if (existingStatus === "Money Send") {
+            alreadyMoneySent = true;
             return;
           }
           orderData.Status = "Money Send";
@@ -761,13 +804,23 @@
           isMoneySendProcessing[0] = false;
           linear11.classList.remove("disabled");
           _Custom_Loading(false);
-          showCustomToast("এই অর্ডারের পেমেন্ট ইতিমধ্যে সম্পন্ন হয়েছে বা নেটওয়ার্ক সমস্যা হয়েছে।", 2500, "error");
+          if (alreadyMoneySent) {
+            showCustomToast("এই অর্ডারের পেমেন্ট ইতিমধ্যে সম্পন্ন হয়েছে।", 2500, "error");
+          } else if (orderMissing) {
+            showCustomToast("অর্ডার তথ্য খুঁজে পাওয়া যায়নি।", 2500, "error");
+          } else {
+            showCustomToast("অর্ডার স্ট্যাটাস আপডেট করা যায়নি! আবার চেষ্টা করুন।", 2500, "error");
+          }
           return;
         }
 
         const userWalletRef = ref(db, `ibasu customer app/${intentUid}`);
+        let insufficientSellerBalance = false;
+        let sellerWalletMissing = false;
+
         const walletTx = await runTransaction(userWalletRef, (walletData) => {
           if (walletData === null || walletData === undefined || typeof walletData !== "object") {
+            sellerWalletMissing = true;
             return;
           }
 
@@ -788,6 +841,7 @@
           if (currentWithrawBal < 0) currentWithrawBal = 0;
 
           if (currentBal < sendAmount) {
+            insufficientSellerBalance = true;
             return;
           }
 
@@ -806,7 +860,13 @@
           isMoneySendProcessing[0] = false;
           linear11.classList.remove("disabled");
           _Custom_Loading(false);
-          showCustomToast("ব্যালেন্স আপডেট করা যায়নি! আবার চেষ্টা করুন।", 2500, "error");
+          if (insufficientSellerBalance) {
+            showCustomToast("সেলারের ব্যালেন্স পর্যাপ্ত নয়! পরে আবার চেষ্টা করুন।", 2500, "error");
+          } else if (sellerWalletMissing) {
+            showCustomToast("সেলার অ্যাকাউন্ট খুঁজে পাওয়া যায়নি।", 2500, "error");
+          } else {
+            showCustomToast("ব্যালেন্স আপডেট করা যায়নি! আবার চেষ্টা করুন।", 2500, "error");
+          }
           return;
         }
 
@@ -841,8 +901,8 @@
 
         isMoneySendProcessing[0] = false;
         _Custom_Loading(false);
-        linear12.style.display = "flex";
         linear11.style.display = "none";
+        linear12.style.display = "flex";
         lottieContainer.style.display = "block";
         initLottie(0);
         textview1.textContent = "সফল হয়েছে।";
@@ -873,7 +933,20 @@
         return;
       }
 
-      await executeMoneySendTransaction(activeUser);
+      isMoneySendProcessing[0] = true;
+      linear11.classList.add("disabled");
+      _Custom_Loading(true);
+
+      const res = await runSenbutWebRequest();
+      if (!res || !res.ok) {
+        isMoneySendProcessing[0] = false;
+        linear11.classList.remove("disabled");
+        _Custom_Loading(false);
+        showCustomToast("নেটওয়ার্ক সমস্যা হয়েছে।", 2000, "error");
+        return;
+      }
+
+      await onSenbutResponseUpdateFirebase(activeUser);
     }
 
     async function handleBackButtonClick() {
