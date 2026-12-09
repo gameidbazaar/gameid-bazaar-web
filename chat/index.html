@@ -482,6 +482,7 @@
     const paramConversationKey = String(urlParams.get("conversationKey") || urlParams.get("chatPair") || "").trim();
 
     let currentUid = "";
+    let verifiedAuthUid = "";
     let chatUserId = paramChatUserId;
     let bdg = "";
     let pro = "";
@@ -573,10 +574,53 @@
       } catch (_) {}
     }
 
-    function goSplashPage() {
+    function clearThreadCaches(exceptUid = "") {
+      try {
+        const toRemove = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (!k) continue;
+          if (k.startsWith("gameid_bazaar_chat_thread_") || k.startsWith("gameid_bazaar_chatlist_cache_")) {
+            if (!exceptUid || !k.includes(`_${exceptUid}_`)) {
+              toRemove.push(k);
+            }
+          }
+        }
+        toRemove.forEach((k) => localStorage.removeItem(k));
+      } catch (_) {}
+    }
+
+    function forceLogoutAndGoSplash() {
       if (isRedirectingSplash) return;
       isRedirectingSplash = true;
+      currentUid = "";
+      verifiedAuthUid = "";
+      messagesByKey.clear();
+      markedSeenKeys.clear();
+      recyclerview1El.innerHTML = "";
+      setLastKnownUid("");
+      clearThreadCaches("");
       window.location.replace(new URL("../splash", window.location.href).href);
+    }
+
+    function resetThreadForAccountSwitch(nextUid) {
+      currentUid = String(nextUid || "").trim();
+      bdg = "";
+      pro = "";
+      fn = "";
+      ln = "";
+      chatUserId = resolvePeerId(currentUid);
+      messagesByKey.clear();
+      markedSeenKeys.clear();
+      recyclerview1El.innerHTML = "";
+      nameEl.textContent = "Loading...";
+      dpsEl.src = DEFAULT_PROFILE;
+      verifiedEl.classList.add("hidden");
+      verifiedEl.removeAttribute("src");
+    }
+
+    if (isLoggedOutFlag()) {
+      forceLogoutAndGoSplash();
     }
 
     function resolvePeerId(meUid) {
@@ -668,12 +712,13 @@
     }
 
     function saveThreadCache() {
-      if (!currentUid) return;
+      if (!currentUid || !verifiedAuthUid || currentUid !== verifiedAuthUid || isLoggedOutFlag()) return;
       try {
         const sorted = getSortedMessagesList().slice(-80);
         localStorage.setItem(
           getThreadCacheKey(),
           JSON.stringify({
+            ownerUid: currentUid,
             messages: sorted,
             peerName: nameEl.textContent || "",
             peerDp: dpsEl.getAttribute("src") || DEFAULT_PROFILE,
@@ -686,12 +731,14 @@
     }
 
     function loadThreadCache() {
-      if (!currentUid) return;
+      if (!currentUid || !verifiedAuthUid || currentUid !== verifiedAuthUid || isLoggedOutFlag()) return;
       try {
         const raw = localStorage.getItem(getThreadCacheKey());
         if (!raw) return;
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed !== "object") return;
+        if (String(parsed.ownerUid || "").trim() !== currentUid) return;
+
         if (parsed.badges) {
           bl = parsed.badges.bl || bl;
           rd = parsed.badges.rd || rd;
@@ -760,6 +807,7 @@
     }
 
     function upsertMessageItem(itemMap, snapshotKey) {
+      if (!currentUid || !verifiedAuthUid || currentUid !== verifiedAuthUid) return;
       if (!itemMap || typeof itemMap !== "object") return;
       const msgKey = String(itemMap.key || snapshotKey || "").trim();
       if (!msgKey) return;
@@ -790,7 +838,7 @@
 
     function renderMessages() {
       recyclerview1El.innerHTML = "";
-      if (!currentUid) return;
+      if (!currentUid || !verifiedAuthUid || currentUid !== verifiedAuthUid) return;
 
       const filtered = getSortedMessagesList().filter((itemMap) => {
         if (!itemMap || typeof itemMap !== "object") return false;
@@ -871,6 +919,7 @@
     }
 
     function applyUserChild(_childKey, _childValue) {
+      if (!currentUid || !verifiedAuthUid || currentUid !== verifiedAuthUid) return;
       if (!_childValue || typeof _childValue !== "object") return;
       const keyStr = String(_childKey || "").trim();
 
@@ -931,6 +980,7 @@
     }
 
     function applyBadgeChild(_childKey, _childValue) {
+      if (!currentUid || !verifiedAuthUid || currentUid !== verifiedAuthUid) return;
       if (_childKey === "V Badge" && _childValue && typeof _childValue === "object") {
         bl = _childValue.blue !== undefined ? String(_childValue.blue) : "";
         rd = _childValue.red !== undefined ? String(_childValue.red) : "";
@@ -945,7 +995,7 @@
 
     messageInput.addEventListener("input", () => {
       autoGrowTextarea();
-      if (!currentUid) return;
+      if (!currentUid || !verifiedAuthUid || currentUid !== verifiedAuthUid) return;
       if (typingTimeout) clearTimeout(typingTimeout);
       const trimmed = messageInput.value.trim();
 
@@ -979,7 +1029,7 @@
     });
 
     async function sendChatMessage() {
-      if (!currentUid || isSendingMessage) return;
+      if (!currentUid || !verifiedAuthUid || currentUid !== verifiedAuthUid || isSendingMessage) return;
       const textVal = messageInput.value.trim();
       if (!textVal) return;
 
@@ -1041,6 +1091,7 @@
 
     function startChatListeners() {
       if (listenersStarted) return;
+      if (!currentUid || !verifiedAuthUid || currentUid !== verifiedAuthUid) return;
       listenersStarted = true;
 
       onChildAdded(usersRef, (snap) => applyUserChild(snap.key, snap.val()));
@@ -1060,35 +1111,29 @@
       });
     }
 
-    if (isLoggedOutFlag() || !getLastKnownUid()) {
-      goSplashPage();
-    } else {
-      currentUid = getLastKnownUid();
-      chatUserId = resolvePeerId(currentUid);
+    onAuthStateChanged(auth, (user) => {
+      if (isLoggedOutFlag() || !user || !user.uid) {
+        forceLogoutAndGoSplash();
+        return;
+      }
+
+      const nextUid = String(user.uid).trim();
+      const prevUid = getLastKnownUid();
+      verifiedAuthUid = nextUid;
+
+      if (prevUid && prevUid !== nextUid) {
+        clearThreadCaches(nextUid);
+        resetThreadForAccountSwitch(nextUid);
+      } else {
+        clearThreadCaches(nextUid);
+        currentUid = nextUid;
+        chatUserId = resolvePeerId(currentUid);
+      }
+
+      setLastKnownUid(nextUid);
       loadThreadCache();
       startChatListeners();
-    }
-
-    onAuthStateChanged(auth, (user) => {
-      if (user && user.uid) {
-        currentUid = String(user.uid).trim();
-        setLastKnownUid(currentUid);
-        chatUserId = resolvePeerId(currentUid);
-        loadThreadCache();
-        startChatListeners();
-        renderMessages();
-      } else {
-        if (isLoggedOutFlag() || !getLastKnownUid()) {
-          currentUid = "";
-          goSplashPage();
-          return;
-        }
-        currentUid = getLastKnownUid();
-        chatUserId = resolvePeerId(currentUid);
-        loadThreadCache();
-        startChatListeners();
-        renderMessages();
-      }
+      renderMessages();
     });
   </script>
 </body>
