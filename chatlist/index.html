@@ -317,6 +317,7 @@
     const LOGGED_OUT_FLAG_KEY = "user_logged_out_v1";
     const LAST_UID_KEY = "gameid_bazaar_last_uid";
     const LEGACY_UID_KEY = "active_auth_uid_v1";
+    const CHATLIST_CACHE_PREFIX = "gameid_bazaar_chatlist_cache_v1_";
 
     // Maps & variables matching Android code
     const vb = new Map();
@@ -332,6 +333,8 @@
     let currentUid = "";
     let chatListenersStarted = false;
     let isRedirectingSplash = false;
+    let authCheckSettled = false;
+    let emptyCheckTimer = null;
 
     const listview1El = document.getElementById("listview1");
     const emptyEl = document.getElementById("empty");
@@ -375,10 +378,73 @@
       window.location.replace(new URL("../splash", window.location.href).href);
     }
 
+    function getCacheStorageKey(uid) {
+      return `${CHATLIST_CACHE_PREFIX}${String(uid || "").trim()}`;
+    }
+
+    function saveChatCache(uid) {
+      const cleanUid = String(uid || currentUid || "").trim();
+      if (!cleanUid) return;
+      try {
+        const usersObj = {};
+        const allUserIds = new Set([...vb.keys(), ...pik.keys(), ...fn.keys(), ...ln.keys()]);
+        allUserIds.forEach((u) => {
+          usersObj[u] = {
+            vb: vb.get(u) ?? "",
+            pik: pik.get(u) ?? "",
+            fn: fn.get(u) ?? "",
+            ln: ln.get(u) ?? ""
+          };
+        });
+
+        const payload = {
+          chats: Array.isArray(listmap_chat) ? listmap_chat.slice(0, 60) : [],
+          users: usersObj,
+          badges: { bl, rd, gr },
+          updatedAt: Date.now()
+        };
+        localStorage.setItem(getCacheStorageKey(cleanUid), JSON.stringify(payload));
+      } catch (_) {}
+    }
+
+    function loadChatCache(uid) {
+      const cleanUid = String(uid || currentUid || "").trim();
+      if (!cleanUid) return false;
+      try {
+        const raw = localStorage.getItem(getCacheStorageKey(cleanUid));
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return false;
+
+        if (parsed.badges && typeof parsed.badges === "object") {
+          bl = String(parsed.badges.bl || bl || "");
+          rd = String(parsed.badges.rd || rd || "");
+          gr = String(parsed.badges.gr || gr || "");
+        }
+
+        if (parsed.users && typeof parsed.users === "object") {
+          Object.entries(parsed.users).forEach(([uId, uData]) => {
+            if (!uData || typeof uData !== "object") return;
+            if (uData.vb !== undefined) vb.set(uId, String(uData.vb ?? ""));
+            if (uData.pik !== undefined) pik.set(uId, String(uData.pik ?? ""));
+            if (uData.fn !== undefined) fn.set(uId, String(uData.fn ?? ""));
+            if (uData.ln !== undefined) ln.set(uId, String(uData.ln ?? ""));
+          });
+        }
+
+        if (Array.isArray(parsed.chats) && parsed.chats.length > 0) {
+          listmap_chat = parsed.chats.filter((c) => c && typeof c === "object");
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    }
+
     if (isLoggedOutFlag() || !getLastKnownUid()) {
       goSplashPage();
     } else {
       currentUid = getLastKnownUid();
+      loadChatCache(currentUid);
     }
 
     homeBtn.addEventListener("click", () => {
@@ -392,7 +458,25 @@
         const receiverUid = item.user !== undefined && item.user !== null ? String(item.user) : "";
         return Boolean(currentUid) && (currentUid === senderUid || currentUid === receiverUid);
       });
-      emptyEl.classList.toggle("hidden", hasVisible);
+
+      if (hasVisible) {
+        if (emptyCheckTimer) {
+          clearTimeout(emptyCheckTimer);
+          emptyCheckTimer = null;
+        }
+        emptyEl.classList.add("hidden");
+        return;
+      }
+
+      // Firebase থেকে ডেটা আসার সময় যেন হঠাৎ Empty বক্স ফ্ল্যাশ না করে
+      if (!authCheckSettled && !emptyCheckTimer) {
+        emptyCheckTimer = setTimeout(() => {
+          emptyCheckTimer = null;
+          _updateEmpty();
+        }, 700);
+        return;
+      }
+      emptyEl.classList.remove("hidden");
     }
 
     function esc(s) {
@@ -423,6 +507,7 @@
       if (Object.prototype.hasOwnProperty.call(_childValue, "Last Name")) {
         ln.set(uidVal, String(_childValue["Last Name"] ?? ""));
       }
+      saveChatCache(currentUid);
       renderListview();
     }
 
@@ -431,6 +516,7 @@
         bl = _childValue.blue !== undefined && _childValue.blue !== null ? String(_childValue.blue) : "";
         rd = _childValue.red !== undefined && _childValue.red !== null ? String(_childValue.red) : "";
         gr = _childValue.green !== undefined && _childValue.green !== null ? String(_childValue.green) : "";
+        saveChatCache(currentUid);
         renderListview();
       }
     }
@@ -472,6 +558,7 @@
 
       // 🔝 new data on top
       listmap_chat.unshift(_childValue);
+      saveChatCache(currentUid);
       renderListview();
       _updateEmpty();
     }
@@ -484,6 +571,7 @@
         );
         if (idx !== -1) {
           listmap_chat.splice(idx, 1);
+          saveChatCache(currentUid);
           renderListview();
         }
       }
@@ -607,6 +695,7 @@
             listmap_chat.unshift(val);
           }
         });
+        saveChatCache(currentUid);
         renderListview();
       } catch (e) {
         console.warn("Refresh failed:", e);
@@ -647,9 +736,16 @@
     }
 
     onAuthStateChanged(auth, (user) => {
+      authCheckSettled = true;
+      if (emptyCheckTimer) {
+        clearTimeout(emptyCheckTimer);
+        emptyCheckTimer = null;
+      }
+
       if (user && user.uid) {
         currentUid = String(user.uid).trim();
         setLastKnownUid(currentUid);
+        loadChatCache(currentUid);
         startRealtimeListeners();
         renderListview();
       } else {
@@ -659,6 +755,7 @@
           return;
         }
         currentUid = getLastKnownUid();
+        loadChatCache(currentUid);
         startRealtimeListeners();
         renderListview();
       }
