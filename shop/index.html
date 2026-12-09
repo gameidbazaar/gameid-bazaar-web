@@ -39,6 +39,42 @@
       display: none !important;
     }
 
+    /* ROUNDED RIPPLE EFFECT FOR BOTTOM NAV (MATCHING WALLET) */
+    .ripple-host {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .ripple-host:focus,
+    .ripple-host:focus-visible {
+      outline: none;
+      box-shadow: none;
+    }
+    .ripple-wave {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      background: rgba(255, 255, 255, 0.45);
+      pointer-events: none;
+      z-index: 1;
+      animation: roundRippleSpread 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .ripple-wave.dark-wave {
+      background: rgba(37, 99, 235, 0.24);
+    }
+    @keyframes roundRippleSpread {
+      0% {
+        transform: scale(0);
+        opacity: 0.85;
+      }
+      100% {
+        transform: scale(2.8);
+        opacity: 0;
+      }
+    }
+
     /* FLOATING TOAST */
     .floating-toast {
       position: fixed;
@@ -978,6 +1014,8 @@
       flex: 1 1 0;
       min-width: 0;
       border: none;
+      border-radius: 999px;
+      margin: 4px 2px;
       background: transparent;
       display: flex;
       flex-direction: column;
@@ -1258,26 +1296,26 @@
 
     <!-- Bottom Navigation (Creator Plus Button Included) -->
     <div id="Navigation_bg">
-      <button id="linear47" type="button" class="bnav-tab">
+      <button id="linear47" type="button" class="bnav-tab ripple-host">
         <span>🏠</span>
         <span id="textview32" class="bnav-lbl">হোম</span>
       </button>
 
-      <button id="linear48" type="button" class="bnav-tab">
+      <button id="linear48" type="button" class="bnav-tab ripple-host">
         <span>💰</span>
         <span id="textview33" class="bnav-lbl">ওয়ালেট</span>
       </button>
 
       <div id="bnav-plus-slot" class="nav-plus-slot hidden">
-        <button id="bnav-plus" type="button" class="nav-center-btn" title="আইডি আপলোড">+</button>
+        <button id="bnav-plus" type="button" class="nav-center-btn ripple-host" title="আইডি আপলোড">+</button>
       </div>
 
-      <button id="linear49" type="button" class="bnav-tab active">
+      <button id="linear49" type="button" class="bnav-tab ripple-host active">
         <span>🛍️</span>
         <span id="textview34" class="bnav-lbl">শপ</span>
       </button>
 
-      <button id="linear51" type="button" class="bnav-tab">
+      <button id="linear51" type="button" class="bnav-tab ripple-host">
         <span>👤</span>
         <span id="textview36" class="bnav-lbl">একাউন্ট</span>
       </button>
@@ -1320,6 +1358,27 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getDatabase(app);
+
+    /* ROUNDED RIPPLE DISPATCHER FOR BOTTOM NAV (MATCHING WALLET) */
+    document.addEventListener("pointerdown", (e) => {
+      const host = e.target.closest("#Navigation_bg .ripple-host");
+      if (!host) return;
+      const rect = host.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const size = Math.max(rect.width, rect.height);
+      const x = (e.clientX || rect.left + rect.width / 2) - rect.left - size / 2;
+      const y = (e.clientY || rect.top + rect.height / 2) - rect.top - size / 2;
+
+      const wave = document.createElement("span");
+      wave.className = "ripple-wave" + (host.classList.contains("bnav-tab") ? " dark-wave" : "");
+      wave.style.width = `${size}px`;
+      wave.style.height = `${size}px`;
+      wave.style.left = `${x}px`;
+      wave.style.top = `${y}px`;
+      host.appendChild(wave);
+      wave.addEventListener("animationend", () => wave.remove(), { once: true });
+      setTimeout(() => { if (wave.parentNode) wave.remove(); }, 650);
+    }, { passive: true });
 
     setPersistence(auth, browserLocalPersistence).catch(() => {
       setPersistence(auth, browserSessionPersistence).catch(() => {});
