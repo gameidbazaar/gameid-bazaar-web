@@ -7,6 +7,18 @@
   <style>
     * {
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:focus,
+    [role="button"]:focus,
+    a:focus {
+      outline: none;
+    }
+    button:focus-visible,
+    [role="button"]:focus-visible,
+    a:focus-visible {
+      outline: 2px solid rgba(37, 99, 235, 0.55);
+      outline-offset: 2px;
     }
     body {
       margin: 0;
@@ -221,6 +233,11 @@
       cursor: pointer;
       box-shadow: 0 4px 10px rgba(220, 38, 38, 0.22);
     }
+    .btn-withdraw-action:focus-visible {
+      outline: 2px solid #dc2626;
+      outline-offset: 2px;
+      border-radius: 16px;
+    }
     .btn-addmoney-action {
       height: 48px;
       border-radius: 16px;
@@ -231,6 +248,11 @@
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 4px 10px rgba(22, 163, 74, 0.22);
+    }
+    .btn-addmoney-action:focus-visible {
+      outline: 2px solid #16a34a;
+      outline-offset: 2px;
+      border-radius: 16px;
     }
     .wallet-notice-pill {
       background: #eceff1;
@@ -484,6 +506,11 @@
       box-shadow: 0 6px 16px rgba(48, 79, 254, 0.28);
       transition: background-color 0.15s ease, transform 0.1s ease;
     }
+    .w-submit-btn:focus-visible {
+      outline: 2px solid #304ffe;
+      outline-offset: 2px;
+      border-radius: 40px;
+    }
     .w-submit-btn:hover:not(:disabled) {
       background: #1a237e;
     }
@@ -530,6 +557,11 @@
       cursor: pointer;
       transition: all 0.15s ease;
     }
+    .am-chip-btn:focus-visible {
+      outline: 2px solid #e91e63;
+      outline-offset: 2px;
+      border-radius: 10px;
+    }
     .am-chip-btn:hover {
       border-color: #e91e63;
       background: #fdf2f8;
@@ -571,12 +603,13 @@
       border-radius: 8px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-start;
     }
     .pm-top-icon-btn {
       width: 32px;
       height: 32px;
       border: none;
+      border-radius: 8px;
       background: transparent;
       padding: 0;
       display: inline-flex;
@@ -653,23 +686,16 @@
       justify-content: center;
       cursor: pointer;
     }
+    .pm-small-card:focus-visible {
+      outline: 2px solid #3f51b5;
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
     .pm-small-card img {
       width: 25px;
       height: 25px;
       object-fit: contain;
       display: block;
-    }
-    .pm-banner-bar {
-      width: 100%;
-      max-width: 320px;
-      margin-top: 10px;
-      padding: 8px;
-      background: #3f51b5;
-      color: #ffffff;
-      font-size: 14px;
-      font-weight: 700;
-      text-align: center;
-      border-radius: 4px;
     }
     .pm-grid-row {
       width: 100%;
@@ -693,6 +719,11 @@
       cursor: pointer;
       overflow: hidden;
       box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+    }
+    .pm-method-tile:focus-visible {
+      outline: 2px solid #2563eb;
+      outline-offset: 2px;
+      border-radius: 6px;
     }
     .pm-method-tile.selected {
       border-color: #d50000;
@@ -1000,6 +1031,7 @@
       width: 100%;
       min-width: 0;
       border: none;
+      border-radius: 12px;
       background: transparent;
       display: flex;
       flex-direction: column;
@@ -1010,6 +1042,11 @@
       font-weight: 600;
       color: #475569;
       cursor: pointer;
+    }
+    .nav-item:focus-visible {
+      outline: 2px solid #2563eb;
+      outline-offset: -2px;
+      border-radius: 12px;
     }
     .nav-item.active {
       color: #2563eb;
@@ -1217,9 +1254,6 @@
               <button id="imageview9" type="button" class="pm-top-icon-btn" title="হোম">
                 <img data-asset="ic_ho.png" alt="Home" />
               </button>
-              <button id="imageview10" type="button" class="pm-top-icon-btn" title="বন্ধ করুন">
-                <img data-asset="ic_close_black.png" alt="Close" />
-              </button>
             </div>
 
             <div class="pm-progress-track">
@@ -1247,10 +1281,6 @@
                     <button id="L_fdk" type="button" class="pm-small-card" title="কমপ্লেইন">
                       <img id="imageview8" data-asset="ic_fdk.png" alt="Feedback" />
                     </button>
-                  </div>
-
-                  <div id="linear10" class="pm-banner-bar">
-                    <span id="textview2">মোবাইল ব্যাংকিং</span>
                   </div>
 
                   <div id="linear4" class="pm-grid-row">
@@ -1498,6 +1528,21 @@
       console.warn("Wallet promise guarded:", ev && ev.reason ? ev.reason : ev);
     });
 
+    function hasActiveNetworkConnection() {
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        return false;
+      }
+      return true;
+    }
+
+    function ensureOnlineForNavigation(label = "এই পেজে") {
+      if (!hasActiveNetworkConnection()) {
+        showToast(`নেটওয়ার্ক সংযোগ নেই! ${label} যেতে ইন্টারনেট চালু করুন।`, "error");
+        return false;
+      }
+      return true;
+    }
+
     // Resolve images from ./assets/<file> or wallet/assets/<file> with fallback to label/emoji
     function resolveAssetUrl(fileName) {
       const clean = String(fileName || "").trim().replace(/^\/+/, "");
@@ -1508,7 +1553,6 @@
     (function hydrateAssets() {
       const emojiFallbackMap = {
         "ic_ho.png": "🏠",
-        "ic_close_black.png": "✕",
         "logo.png": "🎮",
         "ic_spa.png": "🎧",
         "ic_qst.png": "❓",
@@ -1625,7 +1669,8 @@
       } catch (_) {}
     }
 
-    function goPage(folderOrPath) {
+    function goPage(folderOrPath, label = "এই পেজে") {
+      if (!ensureOnlineForNavigation(label)) return;
       const rel = String(folderOrPath || "").trim();
       window.location.href = new URL(rel, window.location.href).href;
     }
@@ -1654,12 +1699,18 @@
       } catch (_) {}
 
       setTimeout(() => {
-        goPage("../login");
+        if (!hasActiveNetworkConnection()) return;
+        const rel = "../login";
+        window.location.href = new URL(rel, window.location.href).href;
       }, 650);
     }
 
     function verifySessionOrLogout(actionLabel = "এই সুবিধা") {
       if (isLoggedOutFlag() || !auth.currentUser || !auth.currentUser.uid) {
+        if (!hasActiveNetworkConnection()) {
+          showToast(`নেটওয়ার্ক সংযোগ নেই! ${actionLabel} ব্যবহার করতে ইন্টারনেট চালু করুন।`, "error");
+          return false;
+        }
         forceLogoutToLogin(`${actionLabel} ব্যবহার করতে লগইন সক্রিয় থাকা প্রয়োজন।`);
         return false;
       }
@@ -1745,6 +1796,7 @@
       u: "01XXXXXXXX"
     };
 
+    // support_id/help -> WhatsApp & Support
     let help = "";
     let call = "";
 
@@ -2093,7 +2145,6 @@
       amStepInstantEl?.classList.add("hidden");
       amStepManualEl?.classList.add("hidden");
 
-      // Hide top "বন্ধ করুন" bar on Auto and Manual payment screens as requested
       if (stepName === "instant" || stepName === "manual") {
         amModalTopbarEl?.classList.add("hidden");
       } else {
@@ -2122,6 +2173,10 @@
 
     function openAddMoneyModal() {
       if (!verifySessionOrLogout("টাকা যোগ")) return;
+      if (!hasActiveNetworkConnection()) {
+        showToast("নেটওয়ার্ক সংযোগ নেই! টাকা যোগ করতে ইন্টারনেট চালু করুন।", "error");
+        return;
+      }
       if (isAccountSuspended) {
         openSuspendModal();
         return;
@@ -2159,7 +2214,6 @@
       }
     });
 
-    // Suggested balance chips: do NOT focus/open keyboard, just set value
     document.querySelectorAll("#am-preset-chips .am-chip-btn").forEach((chip) => {
       chip.addEventListener("mousedown", (e) => {
         e.preventDefault();
@@ -2180,13 +2234,6 @@
       clearAddMoneyErrors();
       highlightPresetChip(amAmountInput.value);
     });
-
-    function hasActiveNetworkConnection() {
-      if (typeof navigator !== "undefined" && navigator.onLine === false) {
-        return false;
-      }
-      return true;
-    }
 
     async function verifyRealtimeDatabaseReachable() {
       if (!hasActiveNetworkConnection()) return false;
@@ -2286,7 +2333,6 @@
 
     amNextBtn?.addEventListener("click", proceedFromAmountToMethod);
 
-    // Keyboard Next / Enter key on amount input moves directly to next step
     amAmountInput?.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
@@ -2299,13 +2345,9 @@
     });
 
     document.getElementById("imageview9")?.addEventListener("click", () => {
+      if (!ensureOnlineForNavigation("হোম পেজে")) return;
       closeAddMoneyModal();
-      goPage("../home");
-    });
-    document.getElementById("imageview10")?.addEventListener("click", () => {
-      if (!isNextStepBusy && !isInstantConfirmBusy && !isManualVerifyBusy) {
-        closeAddMoneyModal();
-      }
+      goPage("../home", "হোম পেজে");
     });
 
     document.getElementById("L_bk_in")?.addEventListener("click", () => {
@@ -2363,6 +2405,20 @@
       }
     });
 
+    // Build valid WhatsApp URL from support_id/help string
+    function buildWhatsAppLaunchUrl(rawHelp) {
+      const val = String(rawHelp || "").trim();
+      if (!val) return "";
+      if (/^https?:\/\//i.test(val) || /^whatsapp:\/\//i.test(val)) {
+        return val;
+      }
+      const digitsOnly = val.replace(/\D/g, "");
+      if (digitsOnly.length >= 6) {
+        return `https://wa.me/${digitsOnly}`;
+      }
+      return `https://wa.me/${encodeURIComponent(val)}`;
+    }
+
     // L_sup (support_id/help -> WhatsApp ACTION_VIEW & Support ACTION_DIAL) & L_qst Bottom Sheets
     const supportSheetModal = document.getElementById("support-sheet-modal");
     const noticeSheetModal = document.getElementById("notice-sheet-modal");
@@ -2379,17 +2435,28 @@
     });
 
     document.getElementById("wcall")?.addEventListener("click", () => {
-      const cleanHelp = String(help || "").trim();
-      if (cleanHelp === "") {
-        showToast("কোনো চ্যাট আইডি পাওয়া যায়নি।", "error");
-      } else {
-        window.open(cleanHelp, "_blank", "noopener,noreferrer");
+      if (!hasActiveNetworkConnection()) {
+        showToast("নেটওয়ার্ক সংযোগ নেই! হোয়াটসঅ্যাপ ওপেন করতে ইন্টারনেট চালু করুন।", "error");
+        return;
       }
+      const cleanHelp = String(help || "").trim();
+      if (!cleanHelp) {
+        showToast("কোনো চ্যাট আইডি পাওয়া যায়নি।", "error");
+        return;
+      }
+      const targetUrl = buildWhatsAppLaunchUrl(cleanHelp);
+      const a = document.createElement("a");
+      a.href = targetUrl;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
     });
 
     document.getElementById("pcall")?.addEventListener("click", () => {
       const cleanCall = String(call || "").trim();
-      if (cleanCall === "") {
+      if (!cleanCall) {
         showToast("কোনো হটলাইন নাম্বার পাওয়া যায়নি।", "error");
       } else {
         const dialHref = cleanCall.startsWith("tel:") ? cleanCall : `tel:${cleanCall}`;
@@ -2402,8 +2469,9 @@
     });
 
     document.getElementById("L_fdk")?.addEventListener("click", () => {
+      if (!ensureOnlineForNavigation("কমপ্লেইন পেজে")) return;
       closeAddMoneyModal();
-      goPage("../complain");
+      goPage("../complain", "কমপ্লেইন পেজে");
     });
 
     function setupManualGatewayView(typeCode) {
@@ -2456,6 +2524,10 @@
 
     pmPayBtn?.addEventListener("click", () => {
       if (!verifySessionOrLogout("পেমেন্ট")) return;
+      if (!hasActiveNetworkConnection()) {
+        showToast("নেটওয়ার্ক সংযোগ নেই! পেমেন্ট শুরু করতে ইন্টারনেট চালু করুন।", "error");
+        return;
+      }
       if (!selectedAddMoneyMethod) {
         showToast("পেমেন্টের ধরন সিলেক্ট করুন", "error");
         return;
@@ -2531,15 +2603,16 @@
       if (resBox) resBox.classList.remove("hidden");
       if (resText) resText.style.color = colorHex;
 
-      let count = 7;
+      let count = 5;
       const tick = () => {
         if (resText) {
-          resText.textContent = `${prefixText} ${count} সেকেন্ড বাকি আছে। হোম পেইজে ফিরে যেতে...`;
+          resText.textContent = `${prefixText} ${count} সেকেন্ড বাকি আছে। ওয়ালেটে ফিরে যাওয়া হচ্ছে...`;
         }
         if (count <= 0) {
           clearAddMoneyTimers();
           closeAddMoneyModal();
-          goPage("../home");
+          ensureFreshUserLockState();
+          window.scrollTo({ top: 0, behavior: "smooth" });
           return;
         }
         count--;
@@ -2557,7 +2630,7 @@
     document.getElementById("am-man-cancel-btn")?.addEventListener("click", () => {
       if (isManualVerifyBusy) return;
       document.getElementById("am-man-form-box")?.classList.add("hidden");
-      startAddMoneyCountdown("am-man-result-box", "am-man-result-text", "বিকাশ পেমেন্ট বাতিল করেছেন", "#d50000");
+      startAddMoneyCountdown("am-man-result-box", "am-man-result-text", "পেমেন্ট বাতিল করেছেন", "#d50000");
     });
 
     // Instant AddMoney Confirm ("কনফার্ম")
@@ -2806,7 +2879,8 @@
         resetAddMoneyBusyStates();
         closeAddMoneyModal();
         showToast("অ্যাডমানি রিকোয়েস্ট সফলভাবে জমা হয়েছে।", "success");
-        goPage("../home");
+        await ensureFreshUserLockState();
+        window.scrollTo({ top: 0, behavior: "smooth" });
       } catch (_) {
         resetAddMoneyBusyStates();
         showToast("সাবমিট করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।", "error");
@@ -2826,12 +2900,13 @@
       forceLogoutToLogin("অ্যাকাউন্ট সাসপেন্ড থাকায় সেশন বন্ধ করা হয়েছে।");
     });
     document.getElementById("suspend-appeal-btn")?.addEventListener("click", () => {
+      if (!ensureOnlineForNavigation("আবেদন পেজে")) return;
       closeSuspendModal();
-      goPage("../complain");
+      goPage("../complain", "আবেদন পেজে");
     });
 
     async function ensureFreshUserLockState() {
-      if (!auth.currentUser || !auth.currentUser.uid) return;
+      if (!auth.currentUser || !auth.currentUser.uid || !hasActiveNetworkConnection()) return;
       try {
         const snap = await get(ref(db, `ibasu customer app/${auth.currentUser.uid}`));
         if (snap.exists()) {
@@ -2842,6 +2917,10 @@
 
     document.getElementById("button1").addEventListener("click", async () => {
       if (!verifySessionOrLogout("উত্তোলন")) return;
+      if (!hasActiveNetworkConnection()) {
+        showToast("নেটওয়ার্ক সংযোগ নেই! উত্তোলন করতে ইন্টারনেট চালু করুন।", "error");
+        return;
+      }
 
       if (!isUserStateSynced) {
         await ensureFreshUserLockState();
@@ -2877,6 +2956,10 @@
 
     document.getElementById("button2").addEventListener("click", async () => {
       if (!verifySessionOrLogout("টাকা যোগ")) return;
+      if (!hasActiveNetworkConnection()) {
+        showToast("নেটওয়ার্ক সংযোগ নেই! টাকা যোগ করতে ইন্টারনেট চালু করুন।", "error");
+        return;
+      }
       if (!isUserStateSynced) {
         await ensureFreshUserLockState();
       }
@@ -2896,7 +2979,7 @@
     });
 
     async function sendTelegramWithdrawNotice(botToken, chatId, titleText, bodyText) {
-      if (!botToken || !chatId) return;
+      if (!botToken || !chatId || !hasActiveNetworkConnection()) return;
       try {
         const text = `🔔 *${titleText}*\n${bodyText}`;
         await fetch(`https://api.telegram.org/bot${encodeURIComponent(botToken.trim())}/sendMessage`, {
@@ -2956,7 +3039,7 @@
         return;
       }
 
-      if (!navigator.onLine) {
+      if (!hasActiveNetworkConnection()) {
         showToast("নেটওয়ার্ক সমস্যা হয়েছে। নেট সংযোগ চালু করে আবার চেষ্টা করুন।", "error");
         return;
       }
@@ -3098,11 +3181,11 @@
 
     document.getElementById("wallet-back-home-btn").addEventListener("click", () => {
       if (!verifySessionOrLogout("হোম পেজ")) return;
-      goPage("../home");
+      goPage("../home", "হোম পেজে");
     });
     document.getElementById("bnav-home").addEventListener("click", () => {
       if (!verifySessionOrLogout("হোম পেজ")) return;
-      goPage("../home");
+      goPage("../home", "হোম পেজে");
     });
     document.getElementById("bnav-wallet").addEventListener("click", () => {
       if (!verifySessionOrLogout("ওয়ালেট")) return;
@@ -3110,11 +3193,11 @@
     });
     document.getElementById("bnav-shop").addEventListener("click", () => {
       if (!verifySessionOrLogout("শপ")) return;
-      goPage("../shop");
+      goPage("../shop", "শপ পেজে");
     });
     document.getElementById("bnav-account").addEventListener("click", () => {
       if (!verifySessionOrLogout("একাউন্ট")) return;
-      goPage("../menu");
+      goPage("../menu", "একাউন্ট পেজে");
     });
 
     function applyWalletUserData(uid, d) {
@@ -3542,7 +3625,10 @@
         img.loading = "eager";
         img.decoding = "async";
         img.onclick = () => {
-          if (slide.actUrl) window.open(slide.actUrl, "_blank", "noopener");
+          if (slide.actUrl) {
+            if (!ensureOnlineForNavigation("এই লিংকে")) return;
+            window.open(slide.actUrl, "_blank", "noopener");
+          }
         };
         item.appendChild(img);
         trackEl.appendChild(item);
@@ -3584,9 +3670,9 @@
 
     if (isLoggedOutFlag()) {
       forceLogoutToLogin("আপনি লগআউট অবস্থায় আছেন। অনুগ্রহ করে লগইন করুন।");
-    } else {
+    } else if (hasActiveNetworkConnection()) {
       authCheckFallbackTimer = setTimeout(() => {
-        if (!auth.currentUser && !isLoggedOutFlag()) {
+        if (!auth.currentUser && !isLoggedOutFlag() && hasActiveNetworkConnection()) {
           forceLogoutToLogin("অ্যাকাউন্ট লগইন পাওয়া যায়নি। সেশন লগআউট করা হচ্ছে।");
         }
       }, 2200);
@@ -3605,7 +3691,7 @@
           const snap = await get(ref(db, `ibasu customer app/${user.uid}`));
           if (snap.exists()) {
             applyWalletUserData(user.uid, snap.val());
-          } else {
+          } else if (hasActiveNetworkConnection()) {
             forceLogoutToLogin("আপনার অ্যাকাউন্ট ডেটা পাওয়া যায়নি। আবার লগইন করুন।");
             return;
           }
@@ -3614,18 +3700,24 @@
         if (attachedUidListener !== user.uid) {
           attachedUidListener = user.uid;
           onValue(ref(db, `ibasu customer app/${user.uid}`), (snap) => {
-            if (!auth.currentUser || isLoggedOutFlag()) {
+            if (isLoggedOutFlag()) {
               forceLogoutToLogin("সেশন শেষ হয়েছে। আবার লগইন করুন।");
+              return;
+            }
+            if (!auth.currentUser) {
+              if (hasActiveNetworkConnection()) {
+                forceLogoutToLogin("সেশন শেষ হয়েছে। আবার লগইন করুন।");
+              }
               return;
             }
             if (snap.exists()) {
               applyWalletUserData(user.uid, snap.val());
-            } else {
+            } else if (hasActiveNetworkConnection()) {
               forceLogoutToLogin("আপনার অ্যাকাউন্ট সক্রিয় নেই। আবার লগইন করুন।");
             }
           });
         }
-      } else {
+      } else if (!isLoggedOutFlag() && hasActiveNetworkConnection()) {
         forceLogoutToLogin("অ্যাকাউন্ট লগইন করা নেই বা সেশন শেষ হয়েছে।");
       }
     });
