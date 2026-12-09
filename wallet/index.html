@@ -385,28 +385,39 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       border-radius: 16px 16px 0 0;
       position: sticky;
       top: 0;
       z-index: 10;
     }
     .w-brand-badge {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 800;
       color: #304ffe;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      flex: 1;
     }
     .w-close-btn {
       border: 1px solid #e2e8f0;
       background: #f8fafc;
       color: #0f172a;
       border-radius: 10px;
-      padding: 6px 11px;
+      padding: 6px 10px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
     .w-close-btn:active {
       background: #fee2e2;
@@ -631,6 +642,7 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
     }
     .am-back-step-btn:active {
       background: #e0e7ff;
@@ -916,7 +928,7 @@
       background: #880e4f;
       cursor: pointer;
       white-space: nowrap;
-      min-width: 68px;
+      min-width: 72px;
       text-align: center;
     }
     .am-copy-btn:active {
@@ -2781,7 +2793,7 @@
       const prevTimer = copyResetTimers.get(btnEl);
       if (prevTimer) clearTimeout(prevTimer);
 
-      btnEl.textContent = "কপিড";
+      btnEl.textContent = "Copied";
       btnEl.classList.add("copied");
 
       const t = setTimeout(() => {
