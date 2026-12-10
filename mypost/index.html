@@ -204,9 +204,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #1D4ED8;
-      font-weight: 800;
-      font-size: 16px;
     }
     .avatar-ring img {
       width: 100%;
@@ -1432,7 +1429,11 @@
 
     function resolveOptionalImg(raw) {
       const s = String(raw || "").trim();
-      if (!s || s.toLowerCase() === "null" || s.toLowerCase() === "undefined") return "";
+      if (!s) return "";
+      const low = s.toLowerCase();
+      if (low === "null" || low === "undefined" || low === "none" || low === "false" || low === "0") {
+        return "";
+      }
       if (/^(https?:\/\/|data:|blob:)/i.test(s)) return s;
       if (s.startsWith("assets/")) return s;
       return `${ASSET_BASE}${s.replace(/^\/+/, "")}`;
@@ -1440,6 +1441,20 @@
 
     function resolveBanner(raw) {
       return resolveOptionalImg(raw) || DEFAULT_BANNER;
+    }
+
+    function resolvePostAvatar(post, pUid) {
+      const uidStr = String(pUid || "").trim();
+      const candidates = [
+        uidStr && Pt.has(uidStr) ? Pt.get(uidStr) : "",
+        post && post.Nxuri_Profile_User,
+        uidStr && uidStr === currentUid ? Pik : ""
+      ];
+      for (const cand of candidates) {
+        const resolved = resolveOptionalImg(cand);
+        if (resolved) return resolved;
+      }
+      return DEFAULT_SELLER_AVATAR;
     }
 
     function resolveCommentAvatar(raw, uid) {
@@ -1483,12 +1498,12 @@
       return `<span class="seller-pill" style="font-size:${isCompact ? "9.5px" : "10px"};">সেলার</span>`;
     }
 
-    function renderAvatarHtml(rawUrl, fallbackName = "U", fallbackAsset = DEFAULT_USER_AVATAR) {
-      const url = resolveOptionalImg(rawUrl) || fallbackAsset;
-      const initial = String(fallbackName || "U").trim().charAt(0).toUpperCase() || "U";
+    function renderAvatarHtml(rawUrl, fallbackAsset = DEFAULT_SELLER_AVATAR) {
+      const primaryUrl = resolveOptionalImg(rawUrl) || fallbackAsset;
+      const safeFallback = resolveOptionalImg(fallbackAsset) || DEFAULT_SELLER_AVATAR;
       return `
         <div class="avatar-ring">
-          <img src="${escapeHtml(url)}" onerror="if(this.dataset.fb!=='1'){this.dataset.fb='1';this.src='${fallbackAsset}';}else{this.parentElement.innerHTML='<span>${escapeHtml(initial)}</span>';}" alt="" />
+          <img src="${escapeHtml(primaryUrl)}" data-def-src="${escapeHtml(safeFallback)}" onerror="if(this.dataset.fb!=='1'){this.dataset.fb='1';this.src=this.dataset.defSrc;}else if(this.src!=='${DEFAULT_SELLER_AVATAR}'){this.src='${DEFAULT_SELLER_AVATAR}';}" alt="Profile" />
         </div>
       `;
     }
@@ -1640,7 +1655,7 @@
         const fullName = (Nkm.has(pUid) && Km.has(pUid))
           ? `${Nkm.get(pUid)} ${Km.get(pUid)}`.trim()
           : (Nk || String(post.Nxuri_User_Name || "User Name").trim());
-        const avatarRaw = Pt.get(pUid) || post.Nxuri_Profile_User || Pik || "";
+        const avatarRaw = resolvePostAvatar(post, pUid);
         const badgeHtml = renderBadgeHtml(pUid, post["Verified Badge"] || "", false);
         const bannerUrl = resolveBanner(post.Nxuri_Banner);
 
@@ -1657,7 +1672,7 @@
           <div class="post-card" data-post-index="${idx}">
             <div class="post-head">
               <div class="post-author-wrap">
-                ${renderAvatarHtml(avatarRaw, fullName, DEFAULT_SELLER_AVATAR)}
+                ${renderAvatarHtml(avatarRaw, DEFAULT_SELLER_AVATAR)}
                 <div class="author-meta">
                   <div class="author-name-line">
                     <span class="author-name">${escapeHtml(fullName)}</span>
