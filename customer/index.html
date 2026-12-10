@@ -1,0 +1,1931 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GameID Bazaar — Customer Orders</title>
+  <script>
+    (function () {
+      try {
+        var loggedOut = localStorage.getItem("user_logged_out_v1") === "1";
+        var lastUid = String(
+          localStorage.getItem("gameid_bazaar_last_uid") ||
+          localStorage.getItem("active_auth_uid_v1") ||
+          ""
+        ).trim();
+        if (loggedOut || !lastUid) {
+          window.location.replace(new URL("../splash", window.location.href).href);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Arial, sans-serif;
+      background: #F5F5F5;
+      color: #000000;
+      min-height: 100vh;
+    }
+    .hidden {
+      display: none !important;
+    }
+
+    /* TOP BAR (linear1) */
+    .top-bar {
+      height: 60px;
+      background: #FFFFFF;
+      border-bottom: 2px solid #EEEEEE;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-logo {
+      width: 165px;
+      height: 46px;
+      object-fit: cover;
+      display: block;
+    }
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .top-pill-btn {
+      border: 1px solid #CBD5E1;
+      background: #F8FAFC;
+      color: #0F172A;
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .top-pill-btn:hover {
+      background: #EEF2F6;
+    }
+    .top-pill-btn.refreshing {
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    /* SHELL & DESKTOP RESPONSIVE MODE */
+    .app-shell {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: #F5F5F5;
+      padding-bottom: 24px;
+    }
+    .orders-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 10px 0 16px;
+    }
+
+    @media (min-width: 768px) {
+      body {
+        padding: 18px 24px 44px;
+        background: linear-gradient(180deg, #E2E8F0 0%, #F5F5F5 100%);
+      }
+      .app-shell {
+        max-width: 1140px;
+        min-height: auto;
+        border-radius: 22px;
+        overflow: hidden;
+        border: 1px solid #CBD5E1;
+        box-shadow: 0 14px 38px rgba(15, 23, 42, 0.08);
+      }
+      .top-bar {
+        padding: 0 20px;
+      }
+      .orders-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        padding: 16px;
+        align-items: start;
+      }
+    }
+
+    /* ORDER CARD (linear1 inside custom listview) */
+    .order-card {
+      background: #FFFFFF;
+      border: 2px solid #EEEEEE;
+      padding-bottom: 18px;
+      overflow: hidden;
+    }
+    @media (min-width: 768px) {
+      .order-card {
+        border-radius: 16px;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      }
+    }
+
+    /* BUYER HEADER (linear2) */
+    .card-header {
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .avatar-card {
+      width: 45px;
+      height: 45px;
+      border-radius: 25px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.14);
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #FFFFFF;
+    }
+    .avatar-card img {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      border: 1.5px solid #D50000;
+      object-fit: cover;
+      display: block;
+    }
+    .buyer-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .buyer-name-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      max-width: 100%;
+    }
+    .buyer-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: #000000;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .badge-icon {
+      width: 14px;
+      height: 14px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    /* COUNTDOWN TIMER BOX (plan_body) */
+    .timer-box {
+      padding: 5px;
+      background: #E3F2FD;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .timer-unit {
+      padding: 0 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .timer-num {
+      font-size: 12px;
+      font-weight: 800;
+      color: #2962FF;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+    .timer-num.sec {
+      color: #D50000;
+    }
+    .timer-lbl {
+      font-size: 8px;
+      font-weight: 700;
+      color: #2962FF;
+      line-height: 1.1;
+    }
+    .timer-lbl.sec {
+      color: #D50000;
+    }
+
+    /* 4-STEP PROGRESS TRACKER (linear_progress_main) */
+    .progress-track {
+      padding: 10px;
+      display: flex;
+      align-items: flex-start;
+    }
+    .step-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 45px;
+      min-width: 44px;
+      flex-shrink: 0;
+    }
+    .step-col img {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+    }
+    .step-time {
+      margin-top: 4px;
+      text-align: center;
+      font-size: 8.5px;
+      line-height: 1.25;
+      color: #757575;
+      white-space: pre-line;
+      font-weight: 600;
+    }
+    .step-line {
+      flex: 1;
+      height: 4px;
+      margin-top: 9px;
+      border-radius: 30px;
+      background: #EEEEEE;
+      transition: background 0.2s ease;
+    }
+    .step-line.green {
+      background: #2E7D32;
+    }
+    .step-line.red {
+      background: #D50000;
+    }
+
+    /* BANNER & TITLE */
+    .banner-card {
+      margin: 8px;
+      height: 180px;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+      background: #E2E8F0;
+    }
+    .banner-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .post-title {
+      padding: 8px 12px 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: #000000;
+      line-height: 1.35;
+    }
+
+    /* DETAILS TABLE (linear12) */
+    .details-box {
+      margin: 12px;
+      padding: 12px;
+      background: #FAFAFA;
+      border-radius: 10px;
+      border: 1px solid #F1F5F9;
+    }
+    .detail-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .detail-lbl {
+      font-size: 12px;
+      font-weight: 800;
+      color: #000000;
+    }
+    .detail-val {
+      font-size: 12px;
+      color: #000000;
+      font-weight: 600;
+      text-align: right;
+    }
+    .detail-lbl.price,
+    .detail-val.price {
+      color: #1B5E20;
+      font-weight: 800;
+    }
+    .detail-val.uid {
+      color: #3F51B5;
+      font-weight: 800;
+    }
+    .detail-val.lvl {
+      color: #D50000;
+      font-weight: 800;
+    }
+    .detail-div {
+      height: 1px;
+      background: #EEEEEE;
+      margin: 8px 0;
+    }
+
+    /* ACTION BUTTONS */
+    .btn-video {
+      width: calc(100% - 24px);
+      margin: 0 12px 8px;
+      height: 44px;
+      border: none;
+      border-radius: 40px;
+      background: linear-gradient(90deg, #8E2DE2 0%, #FD1D1D 100%);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-video:active {
+      background: linear-gradient(90deg, #6A1B9A 0%, #B71C1C 100%);
+    }
+    .seller-btn-row {
+      margin-top: 5px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .btn-cancel-order {
+      width: 145px;
+      max-width: 48%;
+      height: 44px;
+      border: none;
+      border-radius: 40px;
+      background: #D50000;
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-cancel-order:hover {
+      background: #E53935;
+    }
+    .btn-sell-order {
+      width: 145px;
+      max-width: 48%;
+      height: 44px;
+      border: none;
+      border-radius: 40px;
+      background: #1B5E20;
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-sell-order:hover {
+      background: #43A047;
+    }
+    .btn-cancel-order:disabled,
+    .btn-sell-order:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* CREDENTIALS GIFT FLIP CARD (frame_layout1) */
+    .cred-frame {
+      margin: 10px 12px 6px;
+      min-height: 205px;
+      position: relative;
+    }
+    .gift-cover {
+      min-height: 205px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #FFF8E1 0%, #FFECB3 100%);
+      border: 1.5px dashed #FFB300;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      cursor: pointer;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      text-align: center;
+    }
+    .gift-emoji {
+      font-size: 54px;
+      line-height: 1;
+      animation: giftPulse 1.8s infinite ease-in-out;
+    }
+    @keyframes giftPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+    .gift-hint {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #92400E;
+    }
+    .log-box {
+      min-height: 205px;
+      background: #FFFFFF;
+      border: 2px solid #EEEEEE;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    .log-heading {
+      text-align: center;
+      font-size: 16px;
+      font-weight: 800;
+      color: #000000;
+      margin-bottom: 8px;
+    }
+    .log-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 4px 6px;
+      font-size: 13.5px;
+    }
+    .log-k {
+      font-weight: 800;
+      color: #000000;
+    }
+    .log-v {
+      font-weight: 700;
+      color: #304FFE;
+      word-break: break-all;
+      text-decoration: underline dotted;
+    }
+    .btn-change-cred {
+      margin-top: 8px;
+      width: 100%;
+      height: 40px;
+      border: 2px solid #000000;
+      border-radius: 40px;
+      background: #1B5E20;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-change-cred:hover {
+      background: #00C853;
+    }
+
+    /* EMPTY STATE */
+    .empty-state {
+      padding: 48px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: calc(100vh - 90px);
+    }
+    .empty-text {
+      font-size: 16px;
+      color: #757575;
+      line-height: 1.5;
+      font-weight: 600;
+    }
+    .btn-post-now {
+      margin-top: 20px;
+      background: #FFAB00;
+      color: #000000;
+      border: none;
+      border-radius: 40px;
+      padding: 11px 26px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
+    }
+    .btn-post-now:hover {
+      background: #FFA000;
+    }
+    .btn-post-now img {
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
+    }
+
+    /* BOTTOM SHEET MODAL (sell_bot) */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 120;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .sheet-backdrop.open {
+      display: flex;
+    }
+    @media (min-width: 768px) {
+      .sheet-backdrop.open {
+        align-items: center;
+        padding: 18px;
+      }
+      .sheet-panel {
+        border-radius: 24px !important;
+      }
+    }
+    .sheet-panel {
+      width: 100%;
+      max-width: 500px;
+      background: #FFFFFF;
+      border-radius: 26px 26px 0 0;
+      padding: 16px 18px 22px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
+    }
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .sheet-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: #0F172A;
+    }
+    .sheet-close {
+      border: 1px solid #CBD5E1;
+      background: #F8FAFC;
+      color: #0F172A;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .radio-group {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .radio-pill {
+      border: 1.5px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 9px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #1E293B;
+      cursor: pointer;
+      background: #F8FAFC;
+    }
+    .radio-pill.active {
+      border-color: #304FFE;
+      background: #EEF2FF;
+      color: #304FFE;
+    }
+    .sheet-input {
+      width: 100%;
+      height: 46px;
+      border-radius: 12px;
+      border: 1.5px solid #CBD5E1;
+      padding: 0 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #0F172A;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    .sheet-input:focus {
+      border-color: #304FFE;
+    }
+    .sheet-submit {
+      width: 100%;
+      height: 48px;
+      border: none;
+      border-radius: 100px;
+      background: #304FFE;
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .sheet-submit:hover {
+      background: #3949AB;
+    }
+    .sheet-submit:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* LOADING & NETWORK ERROR OVERLAY */
+    .overlay-box {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.7);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .overlay-box.open {
+      display: flex;
+    }
+    .net-card {
+      width: 100%;
+      max-width: 390px;
+      background: #FFFFFF;
+      border-radius: 22px;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
+    }
+    .net-title {
+      margin: 8px 0 6px;
+      font-size: 17px;
+      font-weight: 800;
+      color: #0F172A;
+    }
+    .net-desc {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: #64748B;
+    }
+    .net-btns {
+      display: flex;
+      gap: 10px;
+    }
+    .net-btn-cancel {
+      flex: 1;
+      height: 44px;
+      border-radius: 40px;
+      border: 2px solid #FF0000;
+      background: #FFFFFF;
+      color: #DC2626;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .net-btn-retry {
+      flex: 1;
+      height: 44px;
+      border-radius: 40px;
+      border: none;
+      background: #FF0000;
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .spinner-pill {
+      background: #FFFFFF;
+      padding: 16px 24px;
+      border-radius: 16px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #0F172A;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    /* CUSTOM TOAST WITH PROGRESS */
+    .toast-wrap {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(14px);
+      background: #0F172A;
+      color: #FFFFFF;
+      border-radius: 14px;
+      overflow: hidden;
+      min-width: 220px;
+      max-width: calc(100% - 32px);
+      z-index: 260;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.35);
+    }
+    .toast-wrap.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .toast-msg {
+      padding: 11px 16px 9px;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .toast-bar-line {
+      height: 3px;
+      width: 0%;
+      background: #FFAB00;
+    }
+  </style>
+</head>
+<body>
+  <!-- TOAST -->
+  <div id="custom-toast" class="toast-wrap">
+    <div id="toast-text" class="toast-msg"></div>
+    <div id="toast-progress" class="toast-bar-line"></div>
+  </div>
+
+  <!-- LOADING OVERLAY -->
+  <div id="loading-overlay" class="overlay-box">
+    <div class="spinner-pill">লোড হচ্ছে...</div>
+  </div>
+
+  <!-- NETWORK ERROR OVERLAY -->
+  <div id="net-error-modal" class="overlay-box" role="dialog" aria-modal="true">
+    <div class="net-card">
+      <div style="font-size:34px;">📡</div>
+      <h3 class="net-title">নেটওয়ার্ক সংযোগ নেই</h3>
+      <p class="net-desc">ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</p>
+      <div class="net-btns">
+        <button id="net-cancel-btn" type="button" class="net-btn-cancel">বাতিল করুন</button>
+        <button id="net-retry-btn" type="button" class="net-btn-retry">আবার চেষ্টা করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN SHELL -->
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <div id="linear1" class="top-bar">
+      <div class="top-left">
+        <img id="imageview39" class="brand-logo" src="assets/ic_bl.png" alt="GameID Bazaar"
+             onerror="this.style.display='none'" />
+      </div>
+      <div id="linear111" class="top-right">
+        <button id="btn-refresh" type="button" class="top-pill-btn">↻ রিফ্রেশ</button>
+        <button id="btn-back" type="button" class="top-pill-btn">← ব্যাক</button>
+      </div>
+    </div>
+
+    <!-- LISTVIEW CONTAINER -->
+    <div id="listview1" class="orders-list"></div>
+
+    <!-- EMPTY STATE -->
+    <div id="empty" class="empty-state hidden">
+      <div id="text" class="empty-text">কোনো কাস্টমার পাওয়া যায় নি। আগে গেম আইডি পোস্ট করুন।</div>
+      <button id="linear114" type="button" class="btn-post-now">
+        <img id="imageview40" src="assets/ic_adm.png" alt="" onerror="this.style.display='none'" />
+        <span id="textview1">পোস্ট করুন</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- SELL / CHANGE CREDENTIALS BOTTOM SHEET (sell_bot) -->
+  <div id="sell-sheet-modal" class="sheet-backdrop" role="dialog" aria-modal="true">
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <h3 id="sell-sheet-title" class="sheet-title">আইডির লগইন তথ্য দিন</h3>
+        <button id="sell-sheet-close" type="button" class="sheet-close">✕ বন্ধ</button>
+      </div>
+
+      <div class="radio-group">
+        <label id="pill-r1" class="radio-pill">
+          <input id="r1" type="radio" name="accType" value="ফেসবুক" style="display:none;" />
+          <span>ফেসবুক</span>
+        </label>
+        <label id="pill-r2" class="radio-pill">
+          <input id="r2" type="radio" name="accType" value="জিমেইল" style="display:none;" />
+          <span>জিমেইল</span>
+        </label>
+        <label id="pill-r3" class="radio-pill">
+          <input id="r3" type="radio" name="accType" value="VK আইডি" style="display:none;" />
+          <span>VK আইডি</span>
+        </label>
+      </div>
+
+      <input id="e1" type="text" class="sheet-input" placeholder="ইমেইল বা নাম্বার লিখুন" />
+      <input id="e2" type="text" class="sheet-input" placeholder="পাসওয়ার্ড লিখুন" />
+      <input id="e3" type="text" class="sheet-input" placeholder="ব্যাকআপ কোড (যদি থাকে)" />
+
+      <button id="b1" type="button" class="sheet-submit">সাবমিট করুন</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      get,
+      update,
+      remove,
+      push,
+      onValue,
+      runTransaction
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDUxNw-HNn-pIoCYx-hNhhp0OznFg02-2I",
+      authDomain: "gameid-bazaar.firebaseapp.com",
+      databaseURL: "https://gameid-bazaar-default-rtdb.firebaseio.com",
+      projectId: "gameid-bazaar",
+      storageBucket: "gameid-bazaar.firebasestorage.app",
+      messagingSenderId: "525280285138",
+      appId: "1:525280285138:web:447c25cd27cf3b9ba4380b",
+      measurementId: "G-TSBYFYXS8N"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    const ASSET_BASE = "assets/";
+    const LAST_UID_KEY = "gameid_bazaar_last_uid";
+    const LEGACY_UID_KEY = "active_auth_uid_v1";
+    const LOGGED_OUT_FLAG_KEY = "user_logged_out_v1";
+    const CUSTOMER_SEC_PREFIX = "gib_cust_sec_v1_";
+    const CUSTOMER_SEC_SALT = "GIB_CUSTOMER_AUTH_8821_SECURE";
+
+    let currentUid = "";
+    let Mn = "0";
+    let setWbln = "0";
+    let bl = "";
+    let rd = "";
+    let gr = "";
+
+    const vb = {};
+    const Pt = {};
+    const Nkm = {};
+    const Km = {};
+    let idList = [];
+    const processedCancelOrders = new Set();
+    const expiredHandledOrders = new Set();
+    let activeCountdownTimers = [];
+    let isSellerActionBusy = false;
+
+    let sheetMode = "sell"; // "sell" | "changer"
+    let activeOrderItem = null;
+    let selectedAccountType = "";
+
+    const listviewEl = document.getElementById("listview1");
+    const emptyEl = document.getElementById("empty");
+    const loadingEl = document.getElementById("loading-overlay");
+    const netModalEl = document.getElementById("net-error-modal");
+    const sellModalEl = document.getElementById("sell-sheet-modal");
+    const sellTitleEl = document.getElementById("sell-sheet-title");
+    const e1El = document.getElementById("e1");
+    const e2El = document.getElementById("e2");
+    const e3El = document.getElementById("e3");
+    const b1El = document.getElementById("b1");
+
+    function redirectToSplash() {
+      window.location.replace(new URL("../splash", window.location.href).href);
+    }
+
+    function getSessionUid() {
+      try {
+        if (localStorage.getItem(LOGGED_OUT_FLAG_KEY) === "1") return "";
+        return String(
+          (auth.currentUser && auth.currentUser.uid) ||
+          localStorage.getItem(LAST_UID_KEY) ||
+          localStorage.getItem(LEGACY_UID_KEY) ||
+          ""
+        ).trim();
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function setLoading(show) {
+      loadingEl.classList.toggle("open", Boolean(show));
+    }
+
+    let toastTimer = null;
+    function showCustomToast(message) {
+      const wrap = document.getElementById("custom-toast");
+      const textEl = document.getElementById("toast-text");
+      const progEl = document.getElementById("toast-progress");
+      textEl.textContent = String(message || "");
+      progEl.style.transition = "none";
+      progEl.style.width = "0%";
+      wrap.classList.add("show");
+
+      requestAnimationFrame(() => {
+        progEl.style.transition = "width 2s linear";
+        progEl.style.width = "100%";
+      });
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        wrap.classList.remove("show");
+      }, 2000);
+    }
+
+    /* SIGNED LOCAL STORAGE INTEGRITY */
+    function computeIntegritySig(uid, payload) {
+      const raw = `${CUSTOMER_SEC_SALT}|${uid}|${JSON.stringify(payload)}`;
+      let h1 = 0x811c9dc5;
+      let h2 = 0x01000193;
+      for (let i = 0; i < raw.length; i++) {
+        const ch = raw.charCodeAt(i);
+        h1 ^= ch;
+        h1 = Math.imul(h1, 0x01000193);
+        h2 ^= (ch + i);
+        h2 = Math.imul(h2, 0x85ebca6b);
+      }
+      return `${(h1 >>> 0).toString(16)}_${(h2 >>> 0).toString(16)}`;
+    }
+
+    function saveSecureCustomerCache(uid, payload) {
+      if (!uid) return;
+      try {
+        const sig = computeIntegritySig(uid, payload);
+        localStorage.setItem(
+          `${CUSTOMER_SEC_PREFIX}${uid}`,
+          JSON.stringify({ data: payload, sig, updatedAt: Date.now() })
+        );
+      } catch (_) {}
+    }
+
+    function loadSecureCustomerCache(uid) {
+      if (!uid) return { data: null, tampered: false };
+      try {
+        const raw = localStorage.getItem(`${CUSTOMER_SEC_PREFIX}${uid}`);
+        if (!raw) return { data: null, tampered: false };
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.data || !parsed.sig) {
+          localStorage.removeItem(`${CUSTOMER_SEC_PREFIX}${uid}`);
+          return { data: null, tampered: true };
+        }
+        if (computeIntegritySig(uid, parsed.data) !== parsed.sig) {
+          localStorage.removeItem(`${CUSTOMER_SEC_PREFIX}${uid}`);
+          return { data: null, tampered: true };
+        }
+        return { data: parsed.data, tampered: false };
+      } catch (_) {
+        try {
+          localStorage.removeItem(`${CUSTOMER_SEC_PREFIX}${uid}`);
+        } catch (__) {}
+        return { data: null, tampered: true };
+      }
+    }
+
+    /* DATE & TIME HELPERS */
+    function formatDdMmmYyyy(dateObj = new Date()) {
+      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const dd = String(dateObj.getDate()).padStart(2, "0");
+      const mmm = months[dateObj.getMonth()];
+      const yyyy = dateObj.getFullYear();
+      let hh = dateObj.getHours();
+      const ampm = hh >= 12 ? "PM" : "AM";
+      hh = hh % 12;
+      if (hh === 0) hh = 12;
+      const min = String(dateObj.getMinutes()).padStart(2, "0");
+      return `${dd}-${mmm}-${yyyy}  ${String(hh).padStart(2, "0")}:${min} ${ampm}`;
+    }
+
+    function getLiveTimestampNum() {
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      const hh = String(d.getHours()).padStart(2, "0");
+      const min = String(d.getMinutes()).padStart(2, "0");
+      const ss = String(d.getSeconds()).padStart(2, "0");
+      return Number(`${yyyy}${mm}${dd}${hh}${min}${ss}`);
+    }
+
+    function parseYyyyMmDdHhMmSs(str) {
+      const s = String(str || "").trim();
+      if (!/^\d{14}$/.test(s)) return null;
+      const y = Number(s.slice(0, 4));
+      const m = Number(s.slice(4, 6)) - 1;
+      const d = Number(s.slice(6, 8));
+      const hh = Number(s.slice(8, 10));
+      const mm = Number(s.slice(10, 12));
+      const ss = Number(s.slice(12, 14));
+      return new Date(y, m, d, hh, mm, ss);
+    }
+
+    function parseCreatedDateMillis(dateStr, officeTimeStr) {
+      const s1 = String(dateStr || "").trim();
+      if (s1) {
+        const m = s1.match(/^(\d{2})-([A-Za-z]{3})-(\d{4})\s+(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+        if (m) {
+          const monthMap = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+          const mon = monthMap[m[2].toLowerCase()];
+          if (mon !== undefined) {
+            let hr = Number(m[4]);
+            const ap = m[6].toUpperCase();
+            if (ap === "PM" && hr < 12) hr += 12;
+            if (ap === "AM" && hr === 12) hr = 0;
+            return new Date(Number(m[3]), mon, Number(m[1]), hr, Number(m[5]), 0).getTime();
+          }
+        }
+        const parsed = Date.parse(s1.replace(/\s+/g, " "));
+        if (!Number.isNaN(parsed)) return parsed;
+      }
+
+      const s2 = String(officeTimeStr || "").trim();
+      if (s2) {
+        const m2 = s2.match(/^(\d{2})\/(\d{2})\/(\d{4})\s+(\d{1,2}):(\d{2}):(\d{2})/);
+        if (m2) {
+          return new Date(Number(m2[3]), Number(m2[2]) - 1, Number(m2[1]), Number(m2[4]), Number(m2[5]), Number(m2[6])).getTime();
+        }
+      }
+      return -1;
+    }
+
+    function resolveImgUrl(raw, fallback) {
+      const s = String(raw || "").trim();
+      if (!s || s.toLowerCase() === "null" || s.toLowerCase() === "undefined") return fallback;
+      if (/^(https?:\/\/|data:|blob:)/i.test(s)) return s;
+      if (s.startsWith("assets/")) return s;
+      return `${ASSET_BASE}${s.replace(/^\/+/, "")}`;
+    }
+
+    function createBadgeSvg(color) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="${color}"/><path d="M9.6 12.6l-1.9-1.9-1.4 1.4 3.3 3.3 6.5-6.5-1.4-1.4z" fill="#fff"/></svg>`;
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    }
+
+    function getBadgeSrc(vBadge) {
+      const b = String(vBadge || "").trim().toLowerCase();
+      if (!b || b === "false" || b === "null" || b === "none") return "";
+      if (b === "red") return rd ? resolveImgUrl(rd, createBadgeSvg("#EF4444")) : createBadgeSvg("#EF4444");
+      if (b === "green") return gr ? resolveImgUrl(gr, createBadgeSvg("#16A34A")) : createBadgeSvg("#16A34A");
+      if (b === "blue" || b === "true") return bl ? resolveImgUrl(bl, createBadgeSvg("#1877F2")) : createBadgeSvg("#1877F2");
+      return "";
+    }
+
+    function copyTextToClipboard(text, msg) {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showCustomToast(msg)).catch(() => {
+          fallbackCopy(text, msg);
+        });
+      } else {
+        fallbackCopy(text, msg);
+      }
+    }
+
+    function fallbackCopy(text, msg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showCustomToast(msg);
+    }
+
+    /* CANCEL REFUND TRANSACTION (buyer Withraw Balance) */
+    async function processCancelRefundForOrder(item) {
+      const buyerId = String(item["id Buyer"] || "").trim();
+      const orderKey = String(item.ky || "").trim();
+      const orderStatus = String(item.Status || "").trim();
+      const priceValue = Math.max(0, Number(item["id Price"]) || 0);
+
+      if (!buyerId || !orderKey || orderStatus !== "Cancel" || priceValue <= 0) return;
+      if (processedCancelOrders.has(orderKey) || !navigator.onLine) return;
+
+      try {
+        const buyerRef = ref(db, `ibasu customer app/${buyerId}`);
+        const res = await runTransaction(buyerRef, (currentData) => {
+          if (currentData === null) return currentData;
+          let currentBalance = Math.max(0, Number(currentData["Withraw Balance"]) || 0);
+          const addedOrders = currentData.addedOrders || {};
+          if (addedOrders[orderKey]) {
+            return; // abort: already refunded
+          }
+          const updatedBalance = Math.max(0, Math.floor(currentBalance + priceValue));
+          currentData["Withraw Balance"] = String(updatedBalance);
+          if (!currentData.addedOrders || typeof currentData.addedOrders !== "object") {
+            currentData.addedOrders = {};
+          }
+          currentData.addedOrders[orderKey] = orderKey;
+          return currentData;
+        });
+
+        if (res.committed) {
+          processedCancelOrders.add(orderKey);
+        }
+      } catch (_) {}
+    }
+
+    /* CLEAR TIMERS */
+    function clearCountdownTimers() {
+      activeCountdownTimers.forEach((tid) => clearInterval(tid));
+      activeCountdownTimers = [];
+    }
+
+    /* RENDER ORDERS LIST */
+    function renderOrders() {
+      clearCountdownTimers();
+      listviewEl.innerHTML = "";
+
+      const thirtyDaysMillis = 30 * 24 * 60 * 60 * 1000;
+      const nowMillis = Date.now();
+      const validItems = [];
+
+      for (const item of idList) {
+        if (!item || String(item.Uid || "").trim() !== currentUid) continue;
+        const orderKy = String(item.ky || "").trim();
+        const createdMillis = parseCreatedDateMillis(item.Date, item["Office Time"]);
+        if (createdMillis > 0 && (nowMillis - createdMillis) >= thirtyDaysMillis && orderKy) {
+          if (navigator.onLine) {
+            remove(ref(db, `Id_Buy_User_ibu/${orderKy}`)).catch(() => {});
+          }
+          continue;
+        }
+        validItems.push(item);
+      }
+
+      if (!validItems.length) {
+        listviewEl.classList.add("hidden");
+        emptyEl.classList.remove("hidden");
+        return;
+      }
+
+      emptyEl.classList.add("hidden");
+      listviewEl.classList.remove("hidden");
+
+      validItems.forEach((item) => {
+        const status = String(item.Status || "").trim();
+        const buyerUidKey = String(item["id Buyer"] || "").trim();
+        const orderKy = String(item.ky || "").trim();
+
+        if (status === "Cancel") {
+          processCancelRefundForOrder(item);
+        }
+
+        const card = document.createElement("div");
+        card.className = "order-card";
+
+        /* 1. BUYER HEADER */
+        const header = document.createElement("div");
+        header.className = "card-header";
+
+        const avWrap = document.createElement("div");
+        avWrap.className = "avatar-card";
+        const avImg = document.createElement("img");
+        const buyerPhoto = Pt[buyerUidKey] ? resolveImgUrl(Pt[buyerUidKey], `${ASSET_BASE}profile.png`) : `${ASSET_BASE}profile_user.png`;
+        avImg.src = buyerPhoto;
+        avImg.onerror = () => { avImg.src = `${ASSET_BASE}profile_user.png`; };
+        avWrap.appendChild(avImg);
+
+        const buyerMeta = document.createElement("div");
+        buyerMeta.className = "buyer-meta";
+        const nameRow = document.createElement("div");
+        nameRow.className = "buyer-name-row";
+
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "buyer-name";
+        const fullBuyerName = `${Nkm[buyerUidKey] || ""} ${Km[buyerUidKey] || ""}`.trim();
+        nameSpan.textContent = fullBuyerName || "User Name";
+
+        nameRow.appendChild(nameSpan);
+
+        const badgeSrc = getBadgeSrc(vb[buyerUidKey]);
+        if (badgeSrc) {
+          const bImg = document.createElement("img");
+          bImg.className = "badge-icon";
+          bImg.src = badgeSrc;
+          bImg.alt = "Verified";
+          nameRow.appendChild(bImg);
+        }
+
+        buyerMeta.appendChild(nameRow);
+        header.appendChild(avWrap);
+        header.appendChild(buyerMeta);
+
+        /* TIMER BOX (plan_body) */
+        const timerBox = document.createElement("div");
+        timerBox.className = "timer-box hidden";
+        timerBox.innerHTML = `
+          <div class="timer-unit"><span class="timer-num t-day">00</span><span class="timer-lbl">D</span></div>
+          <div class="timer-unit"><span class="timer-num t-hour">00</span><span class="timer-lbl">H</span></div>
+          <div class="timer-unit"><span class="timer-num t-min">00</span><span class="timer-lbl">M</span></div>
+          <div class="timer-unit"><span class="timer-num sec t-sec">00</span><span class="timer-lbl sec">S</span></div>
+        `;
+        header.appendChild(timerBox);
+        card.appendChild(header);
+
+        /* 2. PROGRESS TRACKER */
+        let l1Cls = "", l2Cls = "", l3Cls = "";
+        let pndIcon = "ic_pnd.png", prgIcon = "ic_prg.png", cmpIcon = "ic_cmp.png", pmyIcon = "ic_pmy.png";
+
+        if (status === "Progress") {
+          l1Cls = "green";
+          prgIcon = "ic_prb.png";
+        } else if (status === "Complete") {
+          l1Cls = "green";
+          l2Cls = "green";
+          prgIcon = "ic_prb.png";
+          cmpIcon = "ic_dne.png";
+        } else if (status === "Money Send") {
+          l1Cls = "green";
+          l2Cls = "green";
+          l3Cls = "green";
+          prgIcon = "ic_prb.png";
+          cmpIcon = "ic_dne.png";
+          pmyIcon = "ic_pam.png";
+        } else if (status === "Cancel") {
+          l1Cls = "green";
+          l2Cls = "red";
+          prgIcon = "ic_prb.png";
+          cmpIcon = "ic_bto.png";
+        } else if (status === "Money Refund") {
+          l1Cls = "green";
+          l2Cls = "green";
+          l3Cls = "red";
+          prgIcon = "ic_prb.png";
+          cmpIcon = "ic_dne.png";
+          pmyIcon = "ic_jesn.png";
+        }
+
+        const tPending = String(item.Date || "").replace(/\s+/, "\n");
+        const tProgress = String(item["Progress Time"] || "").trim().replace(/\s+/, "\n");
+        const tComplete = String(item["Cmp Time"] || "").trim().replace(/\s+/, "\n");
+        const tMoney = String(item["Money Send Time"] || "").trim().replace(/\s+/, "\n");
+
+        const progTrack = document.createElement("div");
+        progTrack.className = "progress-track";
+        progTrack.innerHTML = `
+          <div class="step-col">
+            <img src="${ASSET_BASE}${pndIcon}" alt="" onerror="this.style.opacity='0.3'" />
+            <div class="step-time">${tPending}</div>
+          </div>
+          <div class="step-line ${l1Cls}"></div>
+          <div class="step-col">
+            <img src="${ASSET_BASE}${prgIcon}" alt="" onerror="this.style.opacity='0.3'" />
+            <div class="step-time ${tProgress ? "" : "hidden"}">${tProgress}</div>
+          </div>
+          <div class="step-line ${l2Cls}"></div>
+          <div class="step-col">
+            <img src="${ASSET_BASE}${cmpIcon}" alt="" onerror="this.style.opacity='0.3'" />
+            <div class="step-time ${tComplete ? "" : "hidden"}">${tComplete}</div>
+          </div>
+          <div class="step-line ${l3Cls}"></div>
+          <div class="step-col">
+            <img src="${ASSET_BASE}${pmyIcon}" alt="" onerror="this.style.opacity='0.3'" />
+            <div class="step-time ${tMoney ? "" : "hidden"}">${tMoney}</div>
+          </div>
+        `;
+        card.appendChild(progTrack);
+
+        /* 3. BANNER & TITLE */
+        const bannerCard = document.createElement("div");
+        bannerCard.className = "banner-card";
+        const bannerImg = document.createElement("img");
+        bannerImg.src = resolveImgUrl(item["id Banner"], `${ASSET_BASE}idd.png`);
+        bannerImg.onerror = () => { bannerImg.src = `${ASSET_BASE}idd.png`; };
+        bannerCard.appendChild(bannerImg);
+        card.appendChild(bannerCard);
+
+        const titleDiv = document.createElement("div");
+        titleDiv.className = "post-title";
+        titleDiv.textContent = String(item["id Title"] || "");
+        card.appendChild(titleDiv);
+
+        /* 4. DETAILS TABLE */
+        const details = document.createElement("div");
+        details.className = "details-box";
+        details.innerHTML = `
+          <div class="detail-row"><span class="detail-lbl">গেম নাম</span><span class="detail-val">${escapeHtml(item["id Category"] || "")}</span></div>
+          <div class="detail-div"></div>
+          <div class="detail-row"><span class="detail-lbl">আইডি নাম</span><span class="detail-val">${escapeHtml(item["id Name"] || "")}</span></div>
+          <div class="detail-div"></div>
+          <div class="detail-row"><span class="detail-lbl price">আইডি ক্রয় মূল্য</span><span class="detail-val price">৳${escapeHtml(item["id Price"] || "0")}</span></div>
+          <div class="detail-div"></div>
+          <div class="detail-row"><span class="detail-lbl">আইডি কোড</span><span class="detail-val uid">${escapeHtml(item["id Uid"] || "")}</span></div>
+          <div class="detail-div"></div>
+          <div class="detail-row"><span class="detail-lbl">অঞ্চল</span><span class="detail-val">${escapeHtml(item["id Region"] || "")}</span></div>
+          <div class="detail-div"></div>
+          <div class="detail-row"><span class="detail-lbl">লেভেল</span><span class="detail-val lvl">${escapeHtml(item["id Level"] || "")}</span></div>
+        `;
+        card.appendChild(details);
+
+        /* 5. WATCH VIDEO BUTTON */
+        const vidBtn = document.createElement("button");
+        vidBtn.type = "button";
+        vidBtn.className = "btn-video";
+        vidBtn.textContent = "ভিডিও দেখুন";
+        vidBtn.addEventListener("click", () => {
+          if (!navigator.onLine) {
+            showCustomToast("নেটওয়ার্ক সমস্যা হয়েছে");
+            return;
+          }
+          const vidUrl = String(item["id Video"] || "").trim();
+          if (vidUrl) {
+            window.open(vidUrl, "_blank", "noopener,noreferrer");
+          } else {
+            showCustomToast("ভিডিও লিংক পাওয়া যায়নি");
+          }
+        });
+        card.appendChild(vidBtn);
+
+        /* 6. CANCEL & SELL BUTTONS (Pending / Progress only) */
+        const showActionBtns = (status === "Pending" || status === "Progress");
+        if (showActionBtns) {
+          const btnRow = document.createElement("div");
+          btnRow.className = "seller-btn-row";
+
+          const cancelBtn = document.createElement("button");
+          cancelBtn.type = "button";
+          cancelBtn.className = "btn-cancel-order";
+          cancelBtn.textContent = "বাতিল করুন";
+
+          const sellBtn = document.createElement("button");
+          sellBtn.type = "button";
+          sellBtn.className = "btn-sell-order";
+          sellBtn.textContent = "সেল করুন";
+
+          cancelBtn.addEventListener("click", () => handleCancelOrder(item, cancelBtn, btnRow));
+          sellBtn.addEventListener("click", () => handleSellOrder(item, sellBtn));
+
+          btnRow.appendChild(cancelBtn);
+          btnRow.appendChild(sellBtn);
+          card.appendChild(btnRow);
+        }
+
+        /* 7. CREDENTIALS GIFT BOX (Complete / Money Send) */
+        const hasEmail = Boolean(String(item["id Email"] || "").trim());
+        const showCredFrame = hasEmail && (status === "Complete" || status === "Money Send");
+        if (showCredFrame) {
+          const credFrame = document.createElement("div");
+          credFrame.className = "cred-frame";
+
+          const giftCover = document.createElement("div");
+          giftCover.className = "gift-cover";
+          giftCover.innerHTML = `
+            <div class="gift-emoji">🎁</div>
+            <div class="gift-hint">লগইন তথ্য দেখতে এখানে ট্যাপ করুন</div>
+          `;
+
+          const logBox = document.createElement("div");
+          logBox.className = "log-box hidden";
+
+          const accType = String(item["id Account"] || "").trim();
+          const idEmail = String(item["id Email"] || "").trim();
+          const idPass = String(item["id Password"] || "").trim();
+          const idBackup = String(item["id Backup"] || "").trim();
+
+          logBox.innerHTML = `
+            <div class="log-heading">লগইন তথ্য</div>
+            ${accType ? `<div class="log-line"><span class="log-k">একাউন্ট লগইন : </span><span class="log-v">${escapeHtml(accType)}</span></div>` : ""}
+            <div class="log-line"><span class="log-k">ইমেইল : </span><span class="log-v js-copy-em">${escapeHtml(idEmail)}</span></div>
+            ${idPass ? `<div class="log-line"><span class="log-k">পাসওয়ার্ড : </span><span class="log-v js-copy-pw">${escapeHtml(idPass)}</span></div>` : ""}
+            ${idBackup ? `<div class="log-line"><span class="log-k">ব্যাকআপ কোড : </span><span class="log-v js-copy-bk">${escapeHtml(idBackup)}</span></div>` : ""}
+            ${status !== "Money Send" ? `<button type="button" class="btn-change-cred js-btn-change">পরিবর্তন করুন</button>` : ""}
+          `;
+
+          giftCover.addEventListener("click", () => {
+            giftCover.classList.add("hidden");
+            logBox.classList.remove("hidden");
+          });
+
+          logBox.addEventListener("click", (ev) => {
+            if (ev.target.closest(".js-copy-em")) {
+              ev.stopPropagation();
+              copyTextToClipboard(idEmail, "ইমেইল কপি হয়েছে");
+              return;
+            }
+            if (ev.target.closest(".js-copy-pw")) {
+              ev.stopPropagation();
+              copyTextToClipboard(idPass, "পাসওয়ার্ড কপি হয়েছে");
+              return;
+            }
+            if (ev.target.closest(".js-copy-bk")) {
+              ev.stopPropagation();
+              copyTextToClipboard(idBackup, "ব্যাকআপ কোড কপি হয়েছে");
+              return;
+            }
+            if (ev.target.closest(".js-btn-change")) {
+              ev.stopPropagation();
+              if (!navigator.onLine) {
+                showCustomToast("নেটওয়ার্ক সমস্যা হয়েছে");
+                return;
+              }
+              openCredentialsModal("changer", item);
+              return;
+            }
+            logBox.classList.add("hidden");
+            giftCover.classList.remove("hidden");
+          });
+
+          credFrame.appendChild(giftCover);
+          credFrame.appendChild(logBox);
+          card.appendChild(credFrame);
+        }
+
+        /* 8. COUNTDOWN & EXPIRY LOGIC (Pending only) */
+        const expVal = String(item.expiry || "").trim();
+        if (
+          status !== "Money Send" &&
+          status !== "Complete" &&
+          status !== "Progress" &&
+          status !== "Cancel" &&
+          status !== "Money Refund" &&
+          expVal &&
+          expVal !== "0"
+        ) {
+          const liveTimeVal = getLiveTimestampNum();
+          const expTimeVal = Number(expVal);
+          const futureDate = parseYyyyMmDdHhMmSs(expVal);
+
+          if (!Number.isNaN(expTimeVal) && futureDate) {
+            if (liveTimeVal >= expTimeVal) {
+              triggerAutoExpiryCancel(item);
+            } else {
+              timerBox.classList.remove("hidden");
+              const dEl = timerBox.querySelector(".t-day");
+              const hEl = timerBox.querySelector(".t-hour");
+              const mEl = timerBox.querySelector(".t-min");
+              const sEl = timerBox.querySelector(".t-sec");
+
+              const updateTick = () => {
+                const diff = futureDate.getTime() - Date.now();
+                if (diff > 0) {
+                  const totalSec = Math.floor(diff / 1000);
+                  const days = Math.floor(totalSec / 86400);
+                  const hours = Math.floor((totalSec % 86400) / 3600);
+                  const mins = Math.floor((totalSec % 3600) / 60);
+                  const secs = totalSec % 60;
+                  dEl.textContent = String(days);
+                  hEl.textContent = String(hours).padStart(2, "0");
+                  mEl.textContent = String(mins).padStart(2, "0");
+                  sEl.textContent = String(secs).padStart(2, "0");
+                } else {
+                  timerBox.classList.add("hidden");
+                  triggerAutoExpiryCancel(item);
+                }
+              };
+
+              updateTick();
+              const intervalId = setInterval(updateTick, 1000);
+              activeCountdownTimers.push(intervalId);
+            }
+          }
+        }
+
+        listviewEl.appendChild(card);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    /* AUTO EXPIRY CANCEL */
+    async function triggerAutoExpiryCancel(item) {
+      const orderKy = String(item.ky || "").trim();
+      if (!orderKy || expiredHandledOrders.has(orderKy) || !navigator.onLine) return;
+      expiredHandledOrders.add(orderKy);
+
+      const futureDate = parseYyyyMmDdHhMmSs(item.expiry);
+      const formattedTime = futureDate ? formatDdMmmYyyy(futureDate) : formatDdMmmYyyy(new Date());
+      const sellerUid = String(item.Uid || "").trim();
+      const buyerUid = String(item["id Buyer"] || "").trim();
+      const sellerTrxName = `${Nkm[sellerUid] || ""} ${Km[sellerUid] || ""}`.trim();
+
+      try {
+        await update(ref(db, `Id_Buy_User_ibu/${orderKy}`), {
+          Status: "Cancel",
+          "Progress Time": formattedTime,
+          expiry: "0",
+          "Cmp Time": formattedTime
+        });
+
+        const newHistRef = push(ref(db, "user_history"));
+        if (newHistRef.key) {
+          await update(newHistRef, {
+            Hold: "Refund",
+            Number: sellerUid,
+            TrxId: sellerTrxName,
+            Amount: String(item["id Price"] || "0"),
+            Status: "Complete",
+            date: formatDdMmmYyyy(new Date()),
+            Uid: buyerUid,
+            Key: newHistRef.key
+          });
+        }
+        await loadAllDataFromFirebase(false);
+      } catch (_) {}
+    }
+
+    /* SELLER CLICK: CANCEL ORDER */
+    async function handleCancelOrder(item, cancelBtn, btnRow) {
+      if (isSellerActionBusy) return;
+      if (String(item.Status || "").trim() === "Cancel") {
+        btnRow.classList.add("hidden");
+        showCustomToast("ইতিমধ্যে বাতিল করা হয়েছে");
+        return;
+      }
+      if (!navigator.onLine) {
+        showCustomToast("নেটওয়ার্ক সমস্যা হয়েছে");
+        return;
+      }
+
+      isSellerActionBusy = true;
+      cancelBtn.disabled = true;
+      setLoading(true);
+
+      const targetKy = String(item.ky || "").trim();
+      const sellerIdVal = String(item.Uid || "").trim();
+      const buyerIdVal = String(item["id Buyer"] || "").trim();
+      const priceStrVal = String(item["id Price"] || "0");
+      const nowFormatted = formatDdMmmYyyy(new Date());
+      const buyerTrxName = `${Nkm[sellerIdVal] || ""} ${Km[sellerIdVal] || ""}`.trim();
+
+      try {
+        if (targetKy) {
+          await update(ref(db, `Id_Buy_User_ibu/${targetKy}`), {
+            Status: "Cancel",
+            "Progress Time": nowFormatted,
+            "Cmp Time": nowFormatted
+          });
+        }
+
+        const histRef = push(ref(db, "user_history"));
+        if (histRef.key) {
+          await update(histRef, {
+            Hold: "Cancel",
+            Number: sellerIdVal,
+            TrxId: buyerTrxName,
+            Amount: priceStrVal,
+            Status: "Complete",
+            date: nowFormatted,
+            Uid: buyerIdVal,
+            Key: histRef.key
+          });
+        }
+
+        await loadAllDataFromFirebase(false);
+      } catch (_) {
+        showCustomToast("নেটওয়ার্ক সমস্যা হয়েছে");
+      } finally {
+        isSellerActionBusy = false;
+        setLoading(false);
+      }
+    }
+
+    /* SELLER CLICK: SELL ORDER */
+    async function handleSellOrder(item, sellBtn) {
+      if (isSellerActionBusy) return;
+      if (!navigator.onLine) {
+        showCustomToast("নেটওয়ার্ক সমস্যা হয়েছে");
+        return;
+      }
+
+      const targetKySell = String(item.ky || "").trim();
+      isSellerActionBusy = true;
+      sellBtn.disabled = true;
+
+      try {
+        if (targetKySell) {
+          await update(ref(db, `Id_Buy_User_ibu/${targetKySell}`), {
+            Status: "Progress",
+            "Progress Time": formatDdMmmYyyy(new Date())
+          });
+        }
+        item.Status = "Progress";
+        openCredentialsModal("sell", item);
+      } catch (_) {
+        showCustomToast("নেটওয়ার্ক সমস্যা হয়েছে");
+      } finally {
+        isSellerActionBusy = false;
+        sellBtn.disabled = false;
+      }
+    }
+
+    /* MODAL FOR CREDENTIALS ("sell" or "changer") */
+    function setAccountRadioUi(val) {
+      selectedAccountType = val;
+      document.getElementById("pill-r1").classList.toggle("active", val === "ফেসবুক");
+      document.getElementById("pill-r2").classList.toggle("active", val === "জিমেইল");
+      document.getElementById("pill-r3").classList.toggle("active", val === "VK আইডি");
+    }
+
+    document.getElementById("pill-r1").addEventListener("click", () => setAccountRadioUi("ফেসবুক"));
+    document.getElementById("pill-r2").addEventListener("click", () => setAccountRadioUi("জিমেইল"));
+    document.getElementById("pill-r3").addEventListener("click", () => setAccountRadioUi("VK আইডি"));
+
+    function openCredentialsModal(mode, item) {
+      sheetMode = mode;
+      activeOrderItem = item;
+      sellTitleEl.textContent = mode === "changer" ? "লগইন তথ্য পরিবর্তন করুন" : "আইডির লগইন তথ্য দিন";
+
+      if (mode === "changer") {
+        e1El.value = String(item["id Email"] || "");
+        e2El.value = String(item["id Password"] || "");
+        e3El.value = String(item["id Backup"] || "");
+        setAccountRadioUi(String(item["id Account"] || ""));
+      } else {
+        e1El.value = "";
+        e2El.value = "";
+        e3El.value = "";
+        setAccountRadioUi("");
+      }
+
+      sellModalEl.classList.add("open");
+    }
+
+    document.getElementById("sell-sheet-close").addEventListener("click", async () => {
+      if (sheetMode === "sell" && activeOrderItem) {
+        const stClose = String(activeOrderItem.Status || "").trim();
+        const targetKy = String(activeOrderItem.ky || "").trim();
+        if (stClose !== "Complete" && targetKy && navigator.onLine) {
+          await update(ref(db, `Id_Buy_User_ibu/${targetKy}`), {
+            Status: "Pending",
+            "Progress Time": ""
+          }).catch(() => {});
+          await loadAllDataFromFirebase(false);
+        }
+      }
+      sellModalEl.classList.remove("open");
+    });
+
+    b1El.addEventListener("click", async () => {
+      if (isSellerActionBusy || !activeOrderItem) return;
+
+      const emailVal = e1El.value.trim();
+      const passVal = e2El.value.trim();
+      const backupVal = e3El.value.trim();
+
+      if (!emailVal) {
+        showCustomToast("ইমেইল লিখুন");
+        return;
+      }
+      if (!passVal) {
+        showCustomToast("পাসওয়ার্ড লিখুন");
+        return;
+      }
+      if (!selectedAccountType) {
+        showCustomToast("অ্যাকাউন্টের ধরন সিলেক্ট করুন");
+        return;
+      }
+      if (!navigator.onLine) {
+        showCustomToast("নেটওয়ার্ক সমস্যা হয়েছে");
+        return;
+      }
+
+      const targetKy = String(activeOrderItem.ky || "").trim();
+      isSellerActionBusy = true;
+      b1El.disabled = true;
+      setLoading(true);
+
+      try {
+        if (sheetMode === "changer") {
+          if (targetKy) {
+            await update(ref(db, `Id_Buy_User_ibu/${targetKy}`), {
+              "id Email": emailVal,
+              "id Password": passVal,
+              "id Backup": backupVal,
+              "id Account": selectedAccountType
+            });
+          }
+          sellModalEl.classList.remove("open");
+          showCustomToast("তথ্য পরিবর্তন হয়েছে");
+          await loadAllDataFromFirebase(false);
+        } else {
+          if (String(activeOrderItem.Status || "").trim() === "Complete") {
+            sellModalEl.classList.remove("open");
+            showCustomToast("ইতিমধ্যে পাঠানো হয়েছে");
+            return;
+          }
+
+          const sellerUidComplete = String(activeOrderItem.Uid || "").trim();
+          const buyerUidComplete = String(activeOrderItem["id Buyer"] || "").trim();
+          const priceNum = Math.max(0, Number(activeOrderItem["id Price"]) || 0);
+          const curBal = Math.max(0, Number(Mn) || 0);
+          const updatedSellerBal = Math.max(0, Math.floor(curBal + priceNum));
+          const nowFormatted = formatDdMmmYyyy(new Date());
+
+          const histRef = push(ref(db, "user_history"));
+          const hkey = histRef.key || "";
+
+          if (targetKy) {
+            await update(ref(db, `Id_Buy_User_ibu/${targetKy}`), {
+              Status: "Complete",
+              "id Email": emailVal,
+              "id Password": passVal,
+              "id Backup": backupVal,
+              "id Account": selectedAccountType,
+              "Cmp Time": nowFormatted,
+              Hkey: hkey
+            });
+          }
+
+          if (sellerUidComplete) {
+            await update(ref(db, `ibasu customer app/${sellerUidComplete}`), {
+              Balance: String(updatedSellerBal)
+            });
+            Mn = String(updatedSellerBal);
+          }
+
+          const buyerTrxLabel = `${Nkm[buyerUidComplete] || ""} ${Km[buyerUidComplete] || ""}`.trim();
+          if (hkey) {
+            await update(histRef, {
+              Hold: "Purchase",
+              Number: buyerUidComplete,
+              TrxId: buyerTrxLabel,
+              Amount: String(activeOrderItem["id Price"] || "0"),
+              Status: "Processing...",
+              date: nowFormatted,
+              Uid: sellerUidComplete,
+              Key: hkey
+            });
+          }
+
+          sellModalEl.classList.remove("open");
+          showCustomToast("সফলভাবে পাঠানো হয়েছে");
+          await loadAllDataFromFirebase(false);
+        }
+      } catch (_) {
+        showCustomToast("নেটওয়ার্ক সমস্যা হয়েছে");
+      } finally {
+        isSellerActionBusy = false;
+        b1El.disabled = false;
+        setLoading(false);
+      }
+    });
+
+    /* FIREBASE DATA FETCH & SYNC */
+    async function loadAllDataFromFirebase(showLoader = true) {
+      if (!currentUid) {
+        redirectToSplash();
+        return;
+      }
+      if (!navigator.onLine) {
+        setLoading(false);
+        netModalEl.classList.add("open");
+        return;
+      }
+
+      netModalEl.classList.remove("open");
+      if (showLoader) setLoading(true);
+
+      try {
+        const [badgeSnap, usersSnap, ordersSnap] = await Promise.all([
+          get(ref(db, "Verified_Badge_73")).catch(() => null),
+          get(ref(db, "ibasu customer app")).catch(() => null),
+          get(ref(db, "Id_Buy_User_ibu")).catch(() => null)
+        ]);
+
+        if (badgeSnap && badgeSnap.exists()) {
+          const vObj = badgeSnap.val().V_Badge || badgeSnap.val()["V Badge"] || badgeSnap.val();
+          if (vObj && typeof vObj === "object") {
+            if (vObj.blue) bl = String(vObj.blue);
+            if (vObj.red) rd = String(vObj.red);
+            if (vObj.green) gr = String(vObj.green);
+          }
+        }
+
+        if (usersSnap && usersSnap.exists()) {
+          const allUsers = usersSnap.val() || {};
+          Object.keys(allUsers).forEach((k) => {
+            const u = allUsers[k] || {};
+            const uid = String(u.Uid || k).trim();
+            if (k === currentUid || uid === currentUid) {
+              Mn = String(u.Balance ?? "0");
+              setWbln = String(u["Withraw Balance"] ?? "0");
+            }
+            vb[uid] = u["Verified Badge"] !== undefined ? String(u["Verified Badge"]) : "";
+            Pt[uid] = u.Profile !== undefined ? String(u.Profile) : "";
+            Nkm[uid] = u["Frist Name"] !== undefined ? String(u["Frist Name"]) : "";
+            Km[uid] = u["Last Name"] !== undefined ? String(u["Last Name"]) : "";
+          });
+        }
+
+        const freshList = [];
+        if (ordersSnap && ordersSnap.exists()) {
+          ordersSnap.forEach((child) => {
+            const val = child.val() || {};
+            if (val.Uid && String(val.Uid).trim() === currentUid) {
+              if (!val.ky) val.ky = child.key;
+              freshList.unshift(val);
+            }
+          });
+        }
+
+        idList = freshList;
+        saveSecureCustomerCache(currentUid, {
+          orders: idList,
+          users: { vb, Pt, Nkm, Km, Mn, setWbln },
+          badges: { bl, rd, gr }
+        });
+
+        renderOrders();
+      } catch (_) {
+        if (!navigator.onLine) netModalEl.classList.add("open");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    /* NAVIGATION & BUTTON EVENTS */
+    document.getElementById("btn-back").addEventListener("click", () => {
+      window.location.href = new URL("../menu", window.location.href).href;
+    });
+
+    document.getElementById("btn-refresh").addEventListener("click", async () => {
+      const btn = document.getElementById("btn-refresh");
+      btn.classList.add("refreshing");
+      await loadAllDataFromFirebase(false);
+      btn.classList.remove("refreshing");
+      showCustomToast("রিফ্রেশ সম্পন্ন হয়েছে");
+    });
+
+    document.getElementById("linear114").addEventListener("click", () => {
+      window.location.href = new URL("../post", window.location.href).href;
+    });
+
+    document.getElementById("net-cancel-btn").addEventListener("click", () => {
+      window.location.href = new URL("../menu", window.location.href).href;
+    });
+
+    document.getElementById("net-retry-btn").addEventListener("click", () => {
+      loadAllDataFromFirebase(true);
+    });
+
+    /* BOOTSTRAP WITH SIGNED LOCAL STORAGE + FIREBASE LIVE VERIFICATION */
+    const bootUid = getSessionUid();
+    if (!bootUid) {
+      redirectToSplash();
+    } else {
+      currentUid = bootUid;
+      const cacheRes = loadSecureCustomerCache(currentUid);
+
+      if (cacheRes.tampered) {
+        showCustomToast("লোকাল ডেটা পরিবর্তন শনাক্ত হয়েছে — সার্ভার থেকে যাচাই হচ্ছে");
+      } else if (cacheRes.data) {
+        if (cacheRes.data.badges) {
+          bl = cacheRes.data.badges.bl || "";
+          rd = cacheRes.data.badges.rd || "";
+          gr = cacheRes.data.badges.gr || "";
+        }
+        if (cacheRes.data.users) {
+          Object.assign(vb, cacheRes.data.users.vb || {});
+          Object.assign(Pt, cacheRes.data.users.Pt || {});
+          Object.assign(Nkm, cacheRes.data.users.Nkm || {});
+          Object.assign(Km, cacheRes.data.users.Km || {});
+          Mn = cacheRes.data.users.Mn || "0";
+          setWbln = cacheRes.data.users.setWbln || "0";
+        }
+        if (Array.isArray(cacheRes.data.orders)) {
+          idList = cacheRes.data.orders;
+          renderOrders();
+        }
+      }
+
+      loadAllDataFromFirebase(!cacheRes.data);
+
+      onValue(ref(db, "Id_Buy_User_ibu"), () => {
+        loadAllDataFromFirebase(false);
+      });
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (user && user.uid) {
+        const uid = String(user.uid).trim();
+        try {
+          if (localStorage.getItem(LOGGED_OUT_FLAG_KEY) === "1") {
+            redirectToSplash();
+            return;
+          }
+          localStorage.setItem(LAST_UID_KEY, uid);
+          localStorage.setItem(LEGACY_UID_KEY, uid);
+        } catch (_) {}
+        if (currentUid !== uid) {
+          currentUid = uid;
+          loadAllDataFromFirebase(false);
+        }
+      } else if (!getSessionUid()) {
+        redirectToSplash();
+      }
+    });
+  </script>
+</body>
+</html>
