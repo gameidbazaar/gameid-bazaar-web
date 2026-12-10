@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GameID Bazaar — Profile</title>
+  <script>
+    (function () {
+      try {
+        var loggedOut = localStorage.getItem("user_logged_out_v1") === "1";
+        var lastUid = String(
+          localStorage.getItem("gameid_bazaar_last_uid") ||
+          localStorage.getItem("active_auth_uid_v1") ||
+          ""
+        ).trim();
+        if (loggedOut || !lastUid) {
+          window.location.replace(new URL("../splash", window.location.href).href);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Arial, sans-serif;
+      background: #F0F2F5;
+      color: #050505;
+      min-height: 100vh;
+    }
+    .hidden {
+      display: none !important;
+    }
+
+    /* TOP BAR (linear1) */
+    .top-bar {
+      background: #FFFFFF;
+      padding: 4px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .brand-logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .brand-logo-img {
+      width: 180px;
+      height: 48px;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+    }
+    .brand-fallback {
+      width: 180px;
+      height: 48px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #1877F2 0%, #2563EB 100%);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0.3px;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .top-pill-btn {
+      border: 1px solid #CBD5E1;
+      background: #F8FAFC;
+      color: #0F172A;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .top-pill-btn:hover {
+      background: #EEF2F6;
+    }
+
+    /* SHELL & RESPONSIVE DESKTOP */
+    .profile-shell {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: #F0F2F5;
+      padding-bottom: 24px;
+    }
+    @media (min-width: 768px) {
+      body {
+        padding: 18px 24px 44px;
+        background: linear-gradient(180deg, #E2E8F0 0%, #F0F2F5 100%);
+      }
+      .profile-shell {
+        max-width: 920px;
+        min-height: auto;
+        border-radius: 22px;
+        overflow: hidden;
+        border: 1px solid #CBD5E1;
+        box-shadow: 0 14px 38px rgba(15, 23, 42, 0.08);
+      }
+      .top-bar {
+        padding: 8px 18px;
+      }
+    }
+
+    /* HEADER / COVER / AVATAR (linear2, imageview42, linear113, profile_bg) */
+    .hero-card {
+      background: #FFFFFF;
+      padding-bottom: 14px;
+    }
+    .cover-box {
+      width: 100%;
+      height: 140px;
+      background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 55%, #38BDF8 100%);
+      overflow: hidden;
+      position: relative;
+    }
+    .cover-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .hero-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform: translateY(-46px);
+      padding: 0 12px;
+      margin-bottom: -34px;
+    }
+    .profile-ring-wrap {
+      width: 96px;
+      height: 96px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+    }
+    .profile-avatar-card {
+      width: 90px;
+      height: 90px;
+      border-radius: 999px;
+      border: 2px solid #1877F2;
+      background: #FFFFFF;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .profile-avatar-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .name-row {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .user-name-tv {
+      font-size: 19px;
+      font-weight: 800;
+      color: #050505;
+      padding: 2px 4px;
+    }
+    .badge-img {
+      width: 18px;
+      height: 18px;
+      object-fit: contain;
+      display: inline-block;
+    }
+
+    /* STATS ROW (FOLLOWERS / FOLLOWING / LIKES) */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      padding: 0 12px;
+    }
+    .stat-tile {
+      background: #F0F2F5;
+      border-radius: 10px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .stat-tile:hover {
+      background: #E4E6EB;
+    }
+    .stat-tile:active {
+      transform: scale(0.98);
+    }
+    .stat-num {
+      font-size: 17px;
+      font-weight: 800;
+      color: #050505;
+    }
+    .stat-num.blue {
+      color: #1877F2;
+    }
+    .stat-lbl {
+      margin-top: 2px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #65676B;
+    }
+
+    /* MONEY ROW (ADD MONEY / WITHDRAW) */
+    .money-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      padding: 13px 10px 0;
+    }
+    .money-card {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .money-lbl-green {
+      font-size: 12px;
+      font-weight: 700;
+      color: #2E7D32;
+    }
+    .money-lbl-red {
+      font-size: 12px;
+      font-weight: 700;
+      color: #C62828;
+    }
+    .money-val {
+      margin-top: 4px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #050505;
+    }
+
+    /* INFO CARD (cardview4) */
+    .info-card {
+      background: #FFFFFF;
+      border-radius: 12px;
+      margin: 13px 15px 0;
+      padding: 12px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+    }
+    .field-heading {
+      font-size: 13px;
+      font-weight: 700;
+      color: #65676B;
+      padding: 4px 4px 2px;
+    }
+    .field-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 0;
+      flex-wrap: wrap;
+    }
+    .field-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .field-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: #050505;
+      padding: 6px;
+      word-break: break-word;
+    }
+    .ver-icon {
+      width: 20px;
+      height: 20px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .verify-hint {
+      font-size: 12px;
+      font-weight: 700;
+      color: #1877F2;
+      padding: 6px 8px;
+      cursor: pointer;
+    }
+    .edit-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      font-size: 13px;
+      font-weight: 700;
+      color: #D50000;
+      cursor: pointer;
+    }
+    .edit-action-btn:hover {
+      background: #F8FAFC;
+    }
+    .edit-action-btn.locked {
+      color: #9E9E9E;
+      cursor: not-allowed;
+    }
+    .edit-icon-img {
+      width: 15px;
+      height: 15px;
+      object-fit: cover;
+    }
+    .hr-divider {
+      height: 1px;
+      background: #E4E6EB;
+      margin: 8px 0;
+    }
+
+    /* BOTTOM SHEET MODAL */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      z-index: 120;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .sheet-backdrop.open {
+      display: flex;
+    }
+    @media (min-width: 768px) {
+      .sheet-backdrop.open {
+        align-items: center;
+        padding: 18px;
+      }
+      .sheet-panel {
+        border-radius: 24px !important;
+      }
+    }
+    .sheet-panel {
+      width: 100%;
+      max-width: 640px;
+      max-height: 88vh;
+      background: #FFFFFF;
+      border-radius: 26px 26px 0 0;
+      padding: 12px 16px 20px;
+      overflow-y: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.3);
+    }
+    .sheet-panel::-webkit-scrollbar {
+      display: none;
+    }
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 999px;
+      background: #CBD5E1;
+      margin: 0 auto 10px;
+    }
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .sheet-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: #0F172A;
+    }
+    .sheet-close-btn {
+      border: 1px solid #CBD5E1;
+      background: #F8FAFC;
+      color: #0F172A;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .sheet-sub {
+      font-size: 13px;
+      color: #64748B;
+      padding: 2px 4px 10px;
+    }
+    .follow-list {
+      max-height: 380px;
+      overflow-y: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 6px;
+    }
+    .follow-list::-webkit-scrollbar {
+      display: none;
+    }
+    .follow-row {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 16px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .follow-av {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      object-fit: cover;
+      border: 1px solid #CBD5E1;
+      flex-shrink: 0;
+      background: #FFFFFF;
+    }
+    .follow-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .follow-name {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #0F172A;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .follow-rel {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748B;
+      margin-top: 2px;
+    }
+    .follow-rel.friends {
+      color: #059669;
+    }
+    .follow-rel.following {
+      color: #0284C7;
+    }
+    .rel-action-btn {
+      border: none;
+      border-radius: 999px;
+      height: 36px;
+      padding: 0 14px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #FFFFFF;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* EDIT SHEET FORM */
+    .edit-form-input {
+      width: 100%;
+      height: 48px;
+      border-radius: 12px;
+      border: 1px solid #CBD5E1;
+      padding: 0 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #0F172A;
+      background: #FFFFFF;
+      outline: none;
+      margin-bottom: 12px;
+    }
+    .edit-save-btn {
+      width: 100%;
+      height: 48px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #1B5E20 0%, #43A047 100%);
+      color: #FFFFFF;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* NETWORK ERROR OVERLAY */
+    .net-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .net-overlay.open {
+      display: flex;
+    }
+    .net-card {
+      width: 100%;
+      max-width: 400px;
+      background: #FFFFFF;
+      border-radius: 22px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
+    }
+    .net-title {
+      margin: 8px 0 6px;
+      font-size: 17px;
+      font-weight: 800;
+      color: #0F172A;
+    }
+    .net-desc {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: #64748B;
+      line-height: 1.5;
+    }
+    .net-btn-row {
+      display: flex;
+      gap: 10px;
+    }
+    .net-btn-cancel {
+      flex: 1;
+      height: 44px;
+      border-radius: 999px;
+      border: 2px solid #FF0000;
+      background: #FFFFFF;
+      color: #DC2626;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .net-btn-retry {
+      flex: 1;
+      height: 44px;
+      border-radius: 999px;
+      border: none;
+      background: #FF0000;
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* TOAST */
+    .toast-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(14px);
+      background: #0F172A;
+      color: #FFFFFF;
+      border-left: 5px solid #1877F2;
+      border-radius: 14px;
+      padding: 11px 16px;
+      font-size: 13.5px;
+      font-weight: 700;
+      z-index: 250;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: calc(100% - 32px);
+    }
+    .toast-bar.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .toast-bar.err { border-left-color: #DC2626; }
+    .toast-bar.ok { border-left-color: #16A34A; }
+  </style>
+</head>
+<body>
+  <div id="toast-bar" class="toast-bar"></div>
+
+  <!-- NETWORK ERROR DIALOG -->
+  <div id="net-error-modal" class="net-overlay" role="dialog" aria-modal="true">
+    <div id="bg" class="net-card">
+      <div id="bg2"><div id="bg3"><div id="bg4"><div id="bg5">
+        <div id="i1" style="font-size:34px;">📡</div>
+        <h3 id="t1" class="net-title">নেটওয়ার্ক সংযোগ নেই</h3>
+        <p id="t2" class="net-desc">ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</p>
+        <div class="net-btn-row">
+          <button id="b1" type="button" class="net-btn-cancel">বাতিল করুন</button>
+          <button id="b2" type="button" class="net-btn-retry">আবার চেষ্টা করুন</button>
+        </div>
+      </div></div></div></div>
+    </div>
+  </div>
+
+  <!-- MAIN SHELL -->
+  <div class="profile-shell">
+    <!-- TOP BAR (linear1) -->
+    <div id="linear1" class="top-bar">
+      <div class="brand-logo-wrap">
+        <img id="imageview39" class="brand-logo-img" src="assets/ic_bl.png" alt="GameID Bazaar"
+             onerror="this.style.display='none';document.getElementById('brand-fallback').classList.remove('hidden');" />
+        <div id="brand-fallback" class="brand-fallback hidden">GAMEID BAZAAR</div>
+      </div>
+      <div id="linear111" class="top-actions">
+        <button id="btn-back-menu" type="button" class="top-pill-btn">← মেনু</button>
+      </div>
+    </div>
+
+    <!-- SCROLL CONTENT (vscroll1 / linear112) -->
+    <div id="vscroll1">
+      <div id="linear112">
+        <!-- HERO & STATS (linear2) -->
+        <div id="linear2" class="hero-card">
+          <div class="cover-box">
+            <img id="imageview42" src="assets/ic_bkn.png" alt="Cover"
+                 onerror="this.style.display='none'" />
+          </div>
+
+          <div id="linear113" class="hero-center">
+            <div id="profile_bg" class="profile-ring-wrap">
+              <div id="cardview2" class="profile-avatar-card">
+                <img id="profile" src="assets/profile.png" alt="Profile"
+                     onerror="if(this.dataset.fb!=='1'){this.dataset.fb='1';this.src='assets/profile_user.png';}" />
+              </div>
+            </div>
+
+            <div id="linear117" class="name-row">
+              <span id="user_name" class="user-name-tv">লোড হচ্ছে...</span>
+              <img id="badge" class="badge-img hidden" src="" alt="Badge"
+                   onerror="this.style.display='none'" />
+            </div>
+          </div>
+
+          <div id="profile_stats_row" class="stats-row">
+            <div id="card_profile_followers" class="stat-tile">
+              <div id="box_profile_followers" style="display:flex;flex-direction:column;align-items:center;">
+                <span id="profile_followers_count" class="stat-num">0</span>
+                <span id="tv_label_profile_followers" class="stat-lbl">ফলোয়ার্স</span>
+              </div>
+            </div>
+
+            <div id="card_profile_following" class="stat-tile">
+              <div id="box_profile_following" style="display:flex;flex-direction:column;align-items:center;">
+                <span id="profile_following_count" class="stat-num">0</span>
+                <span id="tv_label_profile_following" class="stat-lbl">ফলোয়িং</span>
+              </div>
+            </div>
+
+            <div id="card_profile_likes" class="stat-tile">
+              <div id="box_profile_likes" style="display:flex;flex-direction:column;align-items:center;">
+                <span id="profile_total_likes_count" class="stat-num blue">0</span>
+                <span id="tv_label_profile_likes" class="stat-lbl">সর্বমোট লাইক</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ADD MONEY & WITHDRAW ROW (linear3) -->
+        <div id="linear3" class="money-row">
+          <div id="cardview1" class="money-card">
+            <div id="linear4" style="display:flex;flex-direction:column;align-items:center;">
+              <span id="textview1" class="money-lbl-green">মোট অ্যাড মানি</span>
+              <span id="total_add_money" class="money-val">৳ 0.00</span>
+            </div>
+          </div>
+
+          <div id="cardview3" class="money-card">
+            <div id="linear5" style="display:flex;flex-direction:column;align-items:center;">
+              <span id="textview2" class="money-lbl-red">মোট উত্তোলন</span>
+              <span id="total_withdraw_money" class="money-val">৳ 0.00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACCOUNT DETAILS CARD (cardview4 / linear118) -->
+        <div id="cardview4" class="info-card">
+          <div id="linear118">
+            <!-- EMAIL -->
+            <div id="textview3" class="field-heading">ইমেইল ঠিকানা</div>
+            <div id="linear119" class="field-line">
+              <div class="field-left">
+                <span id="email" class="field-val">লোড হচ্ছে...</span>
+                <img id="em_verified" class="ver-icon" src="assets/ic_unv.png" alt=""
+                     onerror="this.style.display='none'" />
+                <span id="textview5" class="verify-hint hidden">ভেরিফাই করতে ক্লিক করুন</span>
+              </div>
+            </div>
+
+            <div id="view6" class="hr-divider"></div>
+
+            <!-- NUMBER -->
+            <div id="textview4" class="field-heading">ভেরিফাইড নম্বর</div>
+            <div id="linear120" class="field-line">
+              <div class="field-left">
+                <span id="number" class="field-val">লোড হচ্ছে...</span>
+                <img id="num_verified" class="ver-icon" src="assets/ic_nmv.png" alt=""
+                     onerror="this.style.display='none'" />
+                <span id="textview6" class="verify-hint hidden">ভেরিফাই করতে ক্লিক করুন</span>
+              </div>
+              <div id="linear125">
+                <button id="linear126" type="button" class="edit-action-btn">
+                  <span id="textview17">সম্পাদনা</span>
+                  <img id="imageview45" class="edit-icon-img" src="assets/ic_etd.png" alt=""
+                       onerror="this.style.display='none'" />
+                </button>
+              </div>
+            </div>
+
+            <div id="view7" class="hr-divider"></div>
+
+            <!-- BIRTH DAY -->
+            <div id="textview9" class="field-heading">জন্ম তারিখ</div>
+            <div id="date" class="field-line">
+              <div class="field-left">
+                <span id="birth" class="field-val">লোড হচ্ছে...</span>
+                <img id="imageview43" class="ver-icon" src="assets/ic_nmv.png" alt=""
+                     onerror="this.style.display='none'" />
+                <span id="textview11" class="verify-hint hidden">ভেরিফাই করতে ক্লিক করুন</span>
+              </div>
+              <div id="linear124">
+                <button id="edit" type="button" class="edit-action-btn">
+                  <span id="textview12">সম্পাদনা</span>
+                  <img id="imageview44" class="edit-icon-img" src="assets/ic_etd.png" alt=""
+                       onerror="this.style.display='none'" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOLLOWERS / FOLLOWING / LIKES BOTTOM SHEET -->
+  <div id="follow-sheet-modal" class="sheet-backdrop" role="dialog" aria-modal="true">
+    <div class="sheet-panel">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h3 id="follow-sheet-title" class="sheet-title">ফলোয়ার্স তালিকা</h3>
+        <button id="close-follow-sheet" type="button" class="sheet-close-btn">✕ বন্ধ</button>
+      </div>
+      <div id="follow-sheet-status" class="sheet-sub">তালিকা লোড হচ্ছে...</div>
+      <div id="follow-list-container" class="follow-list"></div>
+      <div id="likes-detail-box" class="hidden" style="text-align:center;padding:18px 8px;">
+        <div style="font-size:15px;font-weight:800;color:#BE123C;">মোট প্রাপ্ত লাইক</div>
+        <div id="likes-exact-val" style="font-size:28px;font-weight:800;color:#0F172A;margin:10px 0 4px;">0</div>
+        <div id="likes-compact-val" style="font-size:13px;color:#64748B;">সংক্ষিপ্ত মান: 0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT FIELD BOTTOM SHEET (BIRTH DAY / NUMBER) -->
+  <div id="edit-field-modal" class="sheet-backdrop" role="dialog" aria-modal="true">
+    <div class="sheet-panel" style="max-width:460px;">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h3 id="edit-sheet-heading" class="sheet-title">পরিবর্তন করুন</h3>
+        <button id="close-edit-field-modal" type="button" class="sheet-close-btn">✕ বন্ধ</button>
+      </div>
+      <div style="margin-top:10px;">
+        <input id="edit-field-input" type="text" class="edit-form-input" placeholder="" />
+        <button id="edit-field-save-btn" type="button" class="edit-save-btn">সেইভ করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      onValue,
+      get,
+      set,
+      update,
+      remove,
+      runTransaction
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDUxNw-HNn-pIoCYx-hNhhp0OznFg02-2I",
+      authDomain: "gameid-bazaar.firebaseapp.com",
+      databaseURL: "https://gameid-bazaar-default-rtdb.firebaseio.com",
+      projectId: "gameid-bazaar",
+      storageBucket: "gameid-bazaar.firebasestorage.app",
+      messagingSenderId: "525280285138",
+      appId: "1:525280285138:web:447c25cd27cf3b9ba4380b",
+      measurementId: "G-TSBYFYXS8N"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    const ASSET_BASE = "assets/";
+    const DEFAULT_PROFILE_IMG = `${ASSET_BASE}profile.png`;
+    const DEFAULT_USER_AVATAR = `${ASSET_BASE}profile_user.png`;
+    const LAST_UID_KEY = "gameid_bazaar_last_uid";
+    const LEGACY_UID_KEY = "active_auth_uid_v1";
+    const LOGGED_OUT_FLAG_KEY = "user_logged_out_v1";
+    const PROFILE_SEC_PREFIX = "gib_profile_sec_v1_";
+    const PROFILE_SEC_SALT = "GIB_PROFILE_AUTH_9941_SECURE";
+
+    let bl = "";
+    let rd = "";
+    let gr = "";
+    let ver_status = "";
+    let myUid = "";
+
+    let liveFollowersNum = 0;
+    let liveFollowingNum = 0;
+    let liveTotalLikesNum = 0;
+    let latestBirthStr = "";
+    let latestNumberStr = "";
+    let activeEditMode = ""; // "birth" | "number"
+
+    const toastEl = document.getElementById("toast-bar");
+    const netModalEl = document.getElementById("net-error-modal");
+    const followModalEl = document.getElementById("follow-sheet-modal");
+    const editFieldModalEl = document.getElementById("edit-field-modal");
+
+    const profileImgEl = document.getElementById("profile");
+    const userNameEl = document.getElementById("user_name");
+    const badgeImgEl = document.getElementById("badge");
+    const followersCountEl = document.getElementById("profile_followers_count");
+    const followingCountEl = document.getElementById("profile_following_count");
+    const totalLikesCountEl = document.getElementById("profile_total_likes_count");
+    const addMoneyEl = document.getElementById("total_add_money");
+    const withdrawMoneyEl = document.getElementById("total_withdraw_money");
+    const emailEl = document.getElementById("email");
+    const emVerifiedEl = document.getElementById("em_verified");
+    const textview5El = document.getElementById("textview5");
+    const numberEl = document.getElementById("number");
+    const numVerifiedEl = document.getElementById("num_verified");
+    const textview6El = document.getElementById("textview6");
+    const textview11El = document.getElementById("textview11");
+    const birthEl = document.getElementById("birth");
+    const textview17El = document.getElementById("textview17");
+    const imageview45El = document.getElementById("imageview45");
+    const btnEditNumberEl = document.getElementById("linear126");
+    const textview12El = document.getElementById("textview12");
+    const imageview44El = document.getElementById("imageview44");
+    const btnEditBirthEl = document.getElementById("edit");
+
+    function showToast(msg, type = "info") {
+      toastEl.textContent = String(msg || "");
+      toastEl.classList.remove("err", "ok");
+      if (type === "error") toastEl.classList.add("err");
+      if (type === "success") toastEl.classList.add("ok");
+      toastEl.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2200);
+    }
+
+    function redirectToSplash() {
+      window.location.replace(new URL("../splash", window.location.href).href);
+    }
+
+    function getSessionUid() {
+      try {
+        if (localStorage.getItem(LOGGED_OUT_FLAG_KEY) === "1") return "";
+        return String(
+          (auth.currentUser && auth.currentUser.uid) ||
+          localStorage.getItem(LAST_UID_KEY) ||
+          localStorage.getItem(LEGACY_UID_KEY) ||
+          ""
+        ).trim();
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function computeIntegritySig(uid, payload) {
+      const raw = `${PROFILE_SEC_SALT}|${uid}|${JSON.stringify(payload)}`;
+      let h1 = 0x811c9dc5;
+      let h2 = 0x01000193;
+      for (let i = 0; i < raw.length; i++) {
+        const ch = raw.charCodeAt(i);
+        h1 ^= ch;
+        h1 = Math.imul(h1, 0x01000193);
+        h2 ^= (ch + i);
+        h2 = Math.imul(h2, 0x85ebca6b);
+      }
+      return `${(h1 >>> 0).toString(16)}_${(h2 >>> 0).toString(16)}`;
+    }
+
+    function saveSecureProfileCache(uid, stateObj) {
+      if (!uid) return;
+      try {
+        const sig = computeIntegritySig(uid, stateObj);
+        localStorage.setItem(
+          `${PROFILE_SEC_PREFIX}${uid}`,
+          JSON.stringify({ data: stateObj, sig, updatedAt: Date.now() })
+        );
+      } catch (_) {}
+    }
+
+    function loadSecureProfileCache(uid) {
+      if (!uid) return { data: null, tampered: false };
+      try {
+        const raw = localStorage.getItem(`${PROFILE_SEC_PREFIX}${uid}`);
+        if (!raw) return { data: null, tampered: false };
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.data || !parsed.sig) {
+          localStorage.removeItem(`${PROFILE_SEC_PREFIX}${uid}`);
+          return { data: null, tampered: true };
+        }
+        const expected = computeIntegritySig(uid, parsed.data);
+        if (expected !== parsed.sig) {
+          localStorage.removeItem(`${PROFILE_SEC_PREFIX}${uid}`);
+          return { data: null, tampered: true };
+        }
+        return { data: parsed.data, tampered: false };
+      } catch (_) {
+        try {
+          localStorage.removeItem(`${PROFILE_SEC_PREFIX}${uid}`);
+        } catch (__) {}
+        return { data: null, tampered: true };
+      }
+    }
+
+    function formatCompact(val) {
+      const n = Math.max(0, Math.floor(Number(val) || 0));
+      if (n >= 1e9) return `${(n / 1e9).toFixed(1).replace(/\.0$/, "")}B`;
+      if (n >= 1e6) return `${(n / 1e6).toFixed(1).replace(/\.0$/, "")}M`;
+      if (n >= 1e3) return `${(n / 1e3).toFixed(1).replace(/\.0$/, "")}K`;
+      return String(n);
+    }
+
+    function resolveImgUrl(raw, fallback = DEFAULT_PROFILE_IMG) {
+      const s = String(raw || "").trim();
+      if (!s || s.toLowerCase() === "null" || s.toLowerCase() === "undefined") return fallback;
+      if (/^(https?:\/\/|data:|blob:)/i.test(s)) return s;
+      if (s.startsWith("assets/")) return s;
+      return `${ASSET_BASE}${s.replace(/^\/+/, "")}`;
+    }
+
+    function loadBadgeImage() {
+      const status = String(ver_status || "").trim();
+      if (!status || status.toLowerCase() === "false" || status.toLowerCase() === "null") {
+        badgeImgEl.classList.add("hidden");
+        badgeImgEl.removeAttribute("src");
+        return;
+      }
+      let targetUrl = "";
+      if (status === "red" && rd) targetUrl = resolveImgUrl(rd, "");
+      else if (status === "green" && gr) targetUrl = resolveImgUrl(gr, "");
+      else if (status === "blue" && bl) targetUrl = resolveImgUrl(bl, "");
+      else if (/^(https?:\/\/|assets\/)/i.test(status)) targetUrl = resolveImgUrl(status, "");
+
+      if (targetUrl) {
+        badgeImgEl.src = targetUrl;
+        badgeImgEl.classList.remove("hidden");
+      } else {
+        badgeImgEl.classList.add("hidden");
+      }
+    }
+
+    function applyUserDataToUi(data) {
+      if (!data || typeof data !== "object") return;
+
+      const profVal = String(data.Profile || "").trim();
+      profileImgEl.dataset.fb = "";
+      profileImgEl.src = resolveImgUrl(profVal, DEFAULT_PROFILE_IMG);
+
+      const fName = String(data["Frist Name"] || data["First Name"] || "").trim();
+      const lName = String(data["Last Name"] || "").trim();
+      const cleanFirst = fName.toLowerCase() === "null" ? "" : fName;
+      const cleanLast = lName.toLowerCase() === "null" ? "" : lName;
+      userNameEl.textContent = `${cleanFirst} ${cleanLast}`.trim() || "ব্যবহারকারী";
+
+      const emailStr = String(data.Email || "").trim();
+      emailEl.textContent = emailStr;
+      emVerifiedEl.classList.remove("hidden");
+      if (emailStr.endsWith("@gmail.com") || emailStr.endsWith("@outlook.com") || emailStr.endsWith("@hotmail.com")) {
+        emVerifiedEl.src = `${ASSET_BASE}ic_nmv.png`;
+        textview5El.classList.add("hidden");
+      } else {
+        emVerifiedEl.src = `${ASSET_BASE}ic_unv.png`;
+        textview5El.classList.remove("hidden");
+      }
+
+      const numberStr = String(data.Number || "").trim();
+      latestNumberStr = numberStr;
+      numberEl.textContent = numberStr;
+      numVerifiedEl.classList.remove("hidden");
+      if (numberStr.startsWith("+8801")) {
+        numVerifiedEl.src = `${ASSET_BASE}ic_nmv.png`;
+        textview6El.classList.add("hidden");
+      } else {
+        numVerifiedEl.src = `${ASSET_BASE}ic_unv.png`;
+        textview6El.classList.remove("hidden");
+      }
+
+      const birthStr = String(data["Birth Day"] || "").trim();
+      latestBirthStr = birthStr;
+      birthEl.textContent = birthStr;
+      textview11El.classList.add("hidden");
+
+      const addMoneyStr = String(data["Add Money Tk"] ?? "0").trim() || "0";
+      const withdrawStr = String(data["Withdraw Tk"] ?? "0").trim() || "0";
+      addMoneyEl.textContent = `৳ ${addMoneyStr}.00`;
+      withdrawMoneyEl.textContent = `৳ ${withdrawStr}.00`;
+
+      const numVer = String(data["Number Verified"] ?? "false").trim();
+      if (numVer.toLowerCase() === "true") {
+        textview17El.textContent = "লক করা";
+        imageview45El.src = `${ASSET_BASE}ic_lkk.png`;
+        btnEditNumberEl.classList.add("locked");
+        btnEditNumberEl.disabled = true;
+      } else {
+        textview17El.textContent = "সম্পাদনা";
+        imageview45El.src = `${ASSET_BASE}ic_etd.png`;
+        btnEditNumberEl.classList.remove("locked");
+        btnEditNumberEl.disabled = false;
+      }
+
+      const emVer = String(data["Email Verified"] ?? "false").trim();
+      if (emVer.toLowerCase() === "true") {
+        textview12El.textContent = "লক করা";
+        imageview44El.src = `${ASSET_BASE}ic_lkk.png`;
+        btnEditBirthEl.classList.add("locked");
+        btnEditBirthEl.disabled = true;
+      } else {
+        textview12El.textContent = "সম্পাদনা";
+        imageview44El.src = `${ASSET_BASE}ic_etd.png`;
+        btnEditBirthEl.classList.remove("locked");
+        btnEditBirthEl.disabled = false;
+      }
+
+      const folNum = Math.max(0, Math.floor(Number(data.Followers) || 0));
+      const fingNum = Math.max(0, Math.floor(Number(data.Following) || 0));
+      const lkNum = Math.max(0, Math.floor(Number(data.Likes) || 0));
+
+      liveFollowersNum = folNum;
+      liveFollowingNum = fingNum;
+      liveTotalLikesNum = lkNum;
+
+      followersCountEl.textContent = formatCompact(folNum);
+      followingCountEl.textContent = formatCompact(fingNum);
+      totalLikesCountEl.textContent = formatCompact(lkNum);
+
+      if (data["Verified Badge"] !== undefined && data["Verified Badge"] !== null) {
+        ver_status = String(data["Verified Badge"]).trim();
+        loadBadgeImage();
+      }
+    }
+
+    async function verifyWithFirebase(uid, forceReRender = false) {
+      if (!uid) {
+        redirectToSplash();
+        return;
+      }
+      if (!navigator.onLine) {
+        netModalEl.classList.add("open");
+        return;
+      }
+      netModalEl.classList.remove("open");
+
+      try {
+        const [badgeSnap, userSnap] = await Promise.all([
+          get(ref(db, "Verified_Badge_73")).catch(() => null),
+          get(ref(db, `ibasu customer app/${uid}`)).catch(() => null)
+        ]);
+
+        if (badgeSnap && badgeSnap.exists()) {
+          const vBadge = badgeSnap.child("V Badge").val();
+          if (vBadge && typeof vBadge === "object") {
+            if (vBadge.blue) bl = String(vBadge.blue).trim();
+            if (vBadge.red) rd = String(vBadge.red).trim();
+            if (vBadge.green) gr = String(vBadge.green).trim();
+          }
+        }
+
+        if (userSnap && userSnap.exists()) {
+          const uData = userSnap.val() || {};
+          applyUserDataToUi(uData);
+          loadBadgeImage();
+          saveSecureProfileCache(uid, {
+            userData: uData,
+            badges: { bl, rd, gr, ver_status }
+          });
+        } else if (forceReRender) {
+          showToast("প্রোফাইল তথ্য পাওয়া যায়নি", "error");
+        }
+      } catch (_) {
+        if (!navigator.onLine) netModalEl.classList.add("open");
+      }
+    }
+
+    /* FOLLOWERS / FOLLOWING / LIKES SHEET */
+    const followSheetTitleEl = document.getElementById("follow-sheet-title");
+    const followSheetStatusEl = document.getElementById("follow-sheet-status");
+    const followListContainerEl = document.getElementById("follow-list-container");
+    const likesDetailBoxEl = document.getElementById("likes-detail-box");
+
+    document.getElementById("close-follow-sheet").addEventListener("click", () => {
+      followModalEl.classList.remove("open");
+    });
+
+    async function openFollowListSheet(isFollowersMode) {
+      if (!navigator.onLine) {
+        showToast("নেটওয়ার্ক সমস্যা হয়েছে", "error");
+        return;
+      }
+      if (!myUid) return;
+
+      likesDetailBoxEl.classList.add("hidden");
+      followListContainerEl.classList.remove("hidden");
+      followListContainerEl.innerHTML = "";
+      followSheetTitleEl.textContent = isFollowersMode ? "ফলোয়ার্স তালিকা" : "ফলোয়িং তালিকা";
+      followSheetStatusEl.textContent = "তালিকা লোড হচ্ছে...";
+      followModalEl.classList.add("open");
+
+      const primaryPath = isFollowersMode
+        ? `user_follows/${myUid}/followers`
+        : `user_follows/${myUid}/following`;
+      const backupPath = isFollowersMode
+        ? `ibasu customer app/${myUid}/Followers_Users`
+        : `ibasu customer app/${myUid}/Following_Users`;
+
+      const [edgeSnap, mapSnap] = await Promise.all([
+        get(ref(db, primaryPath)).catch(() => null),
+        get(ref(db, backupPath)).catch(() => null)
+      ]);
+
+      const targetUids = [];
+      [edgeSnap, mapSnap].forEach((snap) => {
+        if (snap && snap.exists()) {
+          snap.forEach((child) => {
+            const k = String(child.key || "").trim();
+            if (k && k !== myUid && !targetUids.includes(k)) {
+              targetUids.push(k);
+            }
+          });
+        }
+      });
+
+      if (!targetUids.length) {
+        followSheetStatusEl.textContent = isFollowersMode
+          ? "এখনও কেউ ফলো করেনি।"
+          : "আপনি এখনও কাউকে ফলো করছেন না।";
+        return;
+      }
+
+      followSheetStatusEl.textContent = `মোট: ${formatCompact(targetUids.length)} জন`;
+
+      for (const targetUid of targetUids) {
+        const row = document.createElement("div");
+        row.className = "follow-row";
+
+        const av = document.createElement("img");
+        av.className = "follow-av";
+        av.src = DEFAULT_PROFILE_IMG;
+        av.onerror = () => {
+          if (av.dataset.fb !== "1") {
+            av.dataset.fb = "1";
+            av.src = DEFAULT_USER_AVATAR;
+          }
+        };
+
+        const info = document.createElement("div");
+        info.className = "follow-info";
+
+        const nameDiv = document.createElement("div");
+        nameDiv.className = "follow-name";
+        nameDiv.textContent = "User";
+
+        const relDiv = document.createElement("div");
+        relDiv.className = "follow-rel";
+        relDiv.textContent = isFollowersMode ? "আপনাকে ফলো করছে" : "আপনি ফলো করছেন";
+
+        info.appendChild(nameDiv);
+        info.appendChild(relDiv);
+
+        const actionBtn = document.createElement("button");
+        actionBtn.type = "button";
+        actionBtn.className = "rel-action-btn";
+        actionBtn.textContent = isFollowersMode ? "ফলো" : "আনফলো";
+        actionBtn.style.background = isFollowersMode ? "#16A34A" : "#DC2626";
+
+        row.appendChild(av);
+        row.appendChild(info);
+        row.appendChild(actionBtn);
+        followListContainerEl.appendChild(row);
+
+        get(ref(db, `ibasu customer app/${targetUid}`)).then((uSnap) => {
+          if (!uSnap || !uSnap.exists()) return;
+          const uVal = uSnap.val() || {};
+          const fn = String(uVal["Frist Name"] || uVal["First Name"] || "").trim();
+          const ln = String(uVal["Last Name"] || "").trim();
+          const full = `${fn === "null" ? "" : fn} ${ln === "null" ? "" : ln}`.trim();
+          if (full) nameDiv.textContent = full;
+          if (uVal.Profile) av.src = resolveImgUrl(uVal.Profile, DEFAULT_PROFILE_IMG);
+        }).catch(() => {});
+
+        let iFollowTarget = !isFollowersMode;
+        const targetFollowsMe = isFollowersMode;
+
+        const renderRelUi = () => {
+          const isMutual = iFollowTarget && targetFollowsMe;
+          if (isMutual) {
+            relDiv.textContent = "ফ্রেন্ডস • ফলো-ফলোয়িং মিলেছে";
+            relDiv.className = "follow-rel friends";
+            actionBtn.textContent = "ফ্রেন্ডস";
+            actionBtn.style.background = "#059669";
+          } else if (iFollowTarget) {
+            relDiv.textContent = "আপনি ফলো করছেন";
+            relDiv.className = "follow-rel following";
+            actionBtn.textContent = isFollowersMode ? "ফলোয়িং" : "আনফলো";
+            actionBtn.style.background = isFollowersMode ? "#0284C7" : "#DC2626";
+          } else {
+            relDiv.textContent = "আপনাকে ফলো করছে";
+            relDiv.className = "follow-rel";
+            actionBtn.textContent = "ফলো";
+            actionBtn.style.background = "#16A34A";
+          }
+        };
+
+        get(ref(db, `ibasu customer app/${myUid}/Following_Users/${targetUid}`)).then((fSnap) => {
+          iFollowTarget = Boolean(fSnap && fSnap.exists() && fSnap.val() !== null);
+          renderRelUi();
+        }).catch(renderRelUi);
+
+        actionBtn.addEventListener("click", async () => {
+          if (!navigator.onLine) {
+            showToast("নেটওয়ার্ক সমস্যা হয়েছে", "error");
+            return;
+          }
+          const willFollowNow = !iFollowTarget;
+          iFollowTarget = willFollowNow;
+          renderRelUi();
+
+          if (willFollowNow) {
+            await Promise.all([
+              update(ref(db, `ibasu customer app/${myUid}/Following_Users/${targetUid}`), {
+                Uid: targetUid,
+                following: true,
+                time: Date.now()
+              }),
+              set(ref(db, `user_follows/${myUid}/following/${targetUid}`), true),
+              set(ref(db, `user_follows/${targetUid}/followers/${myUid}`), true),
+              set(ref(db, `ibasu customer app/${targetUid}/Followers_Users/${myUid}`), true)
+            ]);
+          } else {
+            await Promise.all([
+              remove(ref(db, `ibasu customer app/${myUid}/Following_Users/${targetUid}`)),
+              remove(ref(db, `user_follows/${myUid}/following/${targetUid}`)),
+              remove(ref(db, `user_follows/${targetUid}/followers/${myUid}`)),
+              remove(ref(db, `ibasu customer app/${targetUid}/Followers_Users/${myUid}`))
+            ]);
+          }
+
+          const delta = willFollowNow ? 1 : -1;
+          await Promise.all([
+            runTransaction(ref(db, `ibasu customer app/${myUid}/Followers`), (curVal) => {
+              const cur = Math.max(0, Math.floor(Number(curVal) || 0));
+              return String(Math.max(0, isFollowersMode ? cur : cur));
+            }).catch(() => {}),
+            runTransaction(ref(db, `ibasu customer app/${myUid}/Following`), (curVal) => {
+              const cur = Math.max(0, Math.floor(Number(curVal) || 0));
+              return String(Math.max(0, cur + delta));
+            }).catch(() => {}),
+            runTransaction(ref(db, `ibasu customer app/${targetUid}/Followers`), (curVal) => {
+              const cur = Math.max(0, Math.floor(Number(curVal) || 0));
+              return String(Math.max(0, cur + delta));
+            }).catch(() => {})
+          ]);
+        });
+      }
+    }
+
+    document.getElementById("card_profile_followers").addEventListener("click", () => openFollowListSheet(true));
+    document.getElementById("card_profile_following").addEventListener("click", () => openFollowListSheet(false));
+
+    document.getElementById("card_profile_likes").addEventListener("click", () => {
+      followListContainerEl.classList.add("hidden");
+      followSheetStatusEl.textContent = "";
+      followSheetTitleEl.textContent = "সর্বমোট লাইক";
+      document.getElementById("likes-exact-val").textContent = liveTotalLikesNum.toLocaleString("en-US");
+      document.getElementById("likes-compact-val").textContent = `সংক্ষিপ্ত মান: ${formatCompact(liveTotalLikesNum)}`;
+      likesDetailBoxEl.classList.remove("hidden");
+      followModalEl.classList.add("open");
+    });
+
+    /* EDIT BIRTH DAY & NUMBER MODAL */
+    const editHeadingEl = document.getElementById("edit-sheet-heading");
+    const editFieldInputEl = document.getElementById("edit-field-input");
+
+    document.getElementById("close-edit-field-modal").addEventListener("click", () => {
+      editFieldModalEl.classList.remove("open");
+    });
+
+    btnEditBirthEl.addEventListener("click", () => {
+      if (btnEditBirthEl.disabled) return;
+      activeEditMode = "birth";
+      editHeadingEl.textContent = "জন্ম তারিখ পরিবর্তন করুন";
+      editFieldInputEl.type = "date";
+      editFieldInputEl.placeholder = "YYYY-MM-DD";
+      editFieldInputEl.value = latestBirthStr;
+      editFieldModalEl.classList.add("open");
+    });
+
+    btnEditNumberEl.addEventListener("click", () => {
+      if (btnEditNumberEl.disabled) return;
+      activeEditMode = "number";
+      editHeadingEl.textContent = "নাম্বার পরিবর্তন করুন";
+      editFieldInputEl.type = "tel";
+      editFieldInputEl.placeholder = "+8801XXXXXXXXX";
+      editFieldInputEl.value = latestNumberStr;
+      editFieldModalEl.classList.add("open");
+      editFieldInputEl.focus();
+    });
+
+    document.getElementById("edit-field-save-btn").addEventListener("click", async () => {
+      const val = editFieldInputEl.value.trim();
+      if (!val) {
+        showToast(activeEditMode === "birth" ? "জন্ম তারিখ লিখুন" : "নাম্বার লিখুন", "error");
+        return;
+      }
+      if (!navigator.onLine) {
+        showToast("নেটওয়ার্ক সমস্যা হয়েছে", "error");
+        return;
+      }
+      if (!myUid) return;
+
+      const patch = activeEditMode === "birth"
+        ? { "Birth Day": val }
+        : { Number: val };
+
+      await update(ref(db, `ibasu customer app/${myUid}`), patch);
+      editFieldModalEl.classList.remove("open");
+      showToast("সফলভাবে পরিবর্তন হয়েছে", "success");
+      await verifyWithFirebase(myUid, true);
+    });
+
+    /* NAVIGATION & NETWORK RETRY */
+    document.getElementById("btn-back-menu").addEventListener("click", () => {
+      window.location.href = new URL("../menu", window.location.href).href;
+    });
+    document.getElementById("b1").addEventListener("click", () => {
+      window.location.href = new URL("../menu", window.location.href).href;
+    });
+    document.getElementById("b2").addEventListener("click", () => {
+      verifyWithFirebase(myUid || getSessionUid(), true);
+    });
+
+    /* INITIALIZE WITH SIGNED CACHE + FIREBASE VERIFICATION */
+    const bootUid = getSessionUid();
+    if (!bootUid) {
+      redirectToSplash();
+    } else {
+      myUid = bootUid;
+      const cacheResult = loadSecureProfileCache(myUid);
+
+      if (cacheResult.tampered) {
+        showToast("লোকাল ডেটা পরিবর্তন শনাক্ত হয়েছে — সার্ভার থেকে যাচাই করা হচ্ছে", "error");
+      } else if (cacheResult.data) {
+        if (cacheResult.data.badges) {
+          bl = cacheResult.data.badges.bl || "";
+          rd = cacheResult.data.badges.rd || "";
+          gr = cacheResult.data.badges.gr || "";
+          ver_status = cacheResult.data.badges.ver_status || "";
+        }
+        if (cacheResult.data.userData) {
+          applyUserDataToUi(cacheResult.data.userData);
+          loadBadgeImage();
+        }
+      }
+
+      verifyWithFirebase(myUid, false);
+
+      onValue(ref(db, "Verified_Badge_73"), (snap) => {
+        if (!snap.exists()) return;
+        const vBadge = snap.child("V Badge").val();
+        if (vBadge && typeof vBadge === "object") {
+          if (vBadge.blue !== undefined) bl = String(vBadge.blue).trim();
+          if (vBadge.red !== undefined) rd = String(vBadge.red).trim();
+          if (vBadge.green !== undefined) gr = String(vBadge.green).trim();
+          loadBadgeImage();
+          const curCache = loadSecureProfileCache(myUid).data || {};
+          saveSecureProfileCache(myUid, {
+            userData: curCache.userData || {},
+            badges: { bl, rd, gr, ver_status }
+          });
+        }
+      });
+
+      onValue(ref(db, `ibasu customer app/${myUid}`), (snap) => {
+        if (!snap.exists()) return;
+        const uData = snap.val() || {};
+        applyUserDataToUi(uData);
+        loadBadgeImage();
+        saveSecureProfileCache(myUid, {
+          userData: uData,
+          badges: { bl, rd, gr, ver_status }
+        });
+      });
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (user && user.uid) {
+        const authedUid = String(user.uid).trim();
+        try {
+          if (localStorage.getItem(LOGGED_OUT_FLAG_KEY) === "1") {
+            redirectToSplash();
+            return;
+          }
+          localStorage.setItem(LAST_UID_KEY, authedUid);
+          localStorage.setItem(LEGACY_UID_KEY, authedUid);
+        } catch (_) {}
+        myUid = authedUid;
+        verifyWithFirebase(myUid, false);
+      } else if (!getSessionUid()) {
+        redirectToSplash();
+      }
+    });
+  </script>
+</body>
+</html>
