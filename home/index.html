@@ -6,92 +6,23 @@
   <title>GameID Bazaar — Home</title>
   <script>
     (function () {
-      var SPLASH_URL = new URL("../splash", window.location.href).href;
-      var UID_KEYS = ["gameid_bazaar_last_uid", "active_auth_uid_v1"];
-      var DEV_KEYS = ["gameid_bazaar_web_device_id", "kjmaf_device_id_v1"];
-      var SIG_KEY = "gameid_bazaar_auth_sig_v1";
-
-      function readFirst(keys) {
-        for (var i = 0; i < keys.length; i++) {
-          var v = String(localStorage.getItem(keys[i]) || "").trim();
-          if (v) return v;
-        }
-        return "";
-      }
-
-      function computeGuardSig(uid, devId, loggedOut) {
-        var raw = String(uid || "") + "|" + String(devId || "") + "|" + (loggedOut ? "1" : "0") + "|gidb_sec_v2";
-        var h1 = 0x811c9dc5;
-        var h2 = 0x01000193;
-        for (var i = 0; i < raw.length; i++) {
-          var code = raw.charCodeAt(i);
-          h1 ^= code;
-          h1 = Math.imul(h1, 0x01000193) >>> 0;
-          h2 = (Math.imul(h2, 31) + code + i) >>> 0;
-        }
-        return h1.toString(16).padStart(8, "0") + h2.toString(16).padStart(8, "0");
-      }
-
-      function purgeAllLocalAuthData() {
-        try {
-          var toDel = [];
-          for (var i = 0; i < localStorage.length; i++) {
-            var k = localStorage.key(i);
-            if (!k) continue;
-            if (
-              k === SIG_KEY ||
-              k === "user_logged_out_v1" ||
-              k === "gameid_bazaar_last_uid" ||
-              k === "active_auth_uid_v1" ||
-              k === "gameid_bazaar_web_device_id" ||
-              k === "kjmaf_device_id_v1" ||
-              k === "creator_status_v1" ||
-              k === "account_suspended_v1" ||
-              k === "gameid_bazaar_badges_v1" ||
-              k.indexOf("kjmaf_home_cache_") === 0 ||
-              k.indexOf("id_upload_prefs_") === 0 ||
-              k.indexOf("nxuri_like_cache_") === 0 ||
-              k.indexOf("nxuri_like_counts_") === 0 ||
-              k.indexOf("nxuri_follow_cache_") === 0
-            ) {
-              toDel.push(k);
-            }
-          }
-          for (var j = 0; j < toDel.length; j++) {
-            localStorage.removeItem(toDel[j]);
-          }
-        } catch (_) {}
-      }
-
-      function redirectSplash(tampered) {
-        if (tampered) purgeAllLocalAuthData();
-        window.location.replace(SPLASH_URL);
-      }
-
       try {
         var loggedOut = localStorage.getItem("user_logged_out_v1") === "1";
-        var u1 = String(localStorage.getItem("gameid_bazaar_last_uid") || "").trim();
-        var u2 = String(localStorage.getItem("active_auth_uid_v1") || "").trim();
-        var d1 = String(localStorage.getItem("gameid_bazaar_web_device_id") || "").trim();
-        var d2 = String(localStorage.getItem("kjmaf_device_id_v1") || "").trim();
-        var sig = String(localStorage.getItem(SIG_KEY) || "").trim();
-
-        var uid = readFirst(UID_KEYS);
-        var devId = readFirst(DEV_KEYS);
-
-        if (loggedOut || !uid || uid.length < 10 || !devId || devId.length < 6) {
-          redirectSplash(true);
-          return;
-        }
-        if ((u1 && u2 && u1 !== u2) || (d1 && d2 && d1 !== d2)) {
-          redirectSplash(true);
-          return;
-        }
-        if (!sig || sig !== computeGuardSig(uid, devId, false)) {
-          window.__GIDB_NEEDS_FIREBASE_VERIFY__ = true;
+        var lastUid = String(
+          localStorage.getItem("gameid_bazaar_last_uid") ||
+          localStorage.getItem("active_auth_uid_v1") ||
+          ""
+        ).trim();
+        var devId = String(
+          localStorage.getItem("gameid_bazaar_web_device_id") ||
+          localStorage.getItem("kjmaf_device_id_v1") ||
+          ""
+        ).trim();
+        if (loggedOut || !lastUid || lastUid.length < 10 || !devId) {
+          window.location.replace(new URL("../splash", window.location.href).href);
         }
       } catch (e) {
-        redirectSplash(true);
+        window.location.replace(new URL("../splash", window.location.href).href);
       }
     })();
   </script>
@@ -115,7 +46,7 @@
       display: none !important;
     }
 
-    /* ROUNDED RIPPLE EFFECT FOR ALL BUTTONS & PILLS */
+    /* ROUNDED RIPPLE EFFECT FOR ALL BUTTONS & PILLS (NO SQUARE SHADOW) */
     .ripple-host {
       position: relative;
       overflow: hidden;
@@ -184,7 +115,7 @@
       border-left-color: #f59e0b;
     }
 
-    /* MAIN SHELL (MOBILE + SECURE DESKTOP MODE) */
+    /* MAIN SHELL + DESKTOP MODE ENHANCEMENTS */
     .app-shell {
       width: 100%;
       max-width: 680px;
@@ -195,49 +126,48 @@
     @media (min-width: 768px) {
       body {
         background: #e2e8f0;
-        padding-bottom: 88px;
+        padding-bottom: 92px;
       }
       .app-shell {
-        max-width: 1160px;
-        padding: 0 20px 28px;
+        max-width: 1240px;
+        padding: 0 24px 32px;
         background: transparent;
       }
       .top-search-bar {
-        border-radius: 0 0 16px 16px;
-        padding: 10px 14px;
-        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+        border-radius: 0 0 18px 18px;
+        padding: 12px 18px;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
       }
-      .toggle-slider-row {
-        margin-top: 10px;
-        border-radius: 12px;
-        border: 1px solid #e2e8f0;
-      }
+      .toggle-slider-row,
       .slider-wrap {
-        margin-top: 8px;
         border-radius: 16px;
-        border: 1px solid #e2e8f0;
-        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+        margin-top: 10px;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
       }
       .slider-card {
-        height: 240px;
+        height: 250px !important;
       }
       #posts-feed {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 16px;
-        margin-top: 14px;
+        gap: 18px;
+        margin-top: 16px;
       }
       #posts-feed .post-card {
         margin-top: 0;
-        border-radius: 16px;
+        border-radius: 18px;
         border: 1px solid #e2e8f0;
         overflow: hidden;
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+      }
+      #posts-feed .post-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
       }
     }
-    @media (min-width: 1180px) {
+    @media (min-width: 1120px) {
       #posts-feed {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 18px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
 
@@ -356,6 +286,11 @@
       background: #0f172a;
       touch-action: pan-y;
       user-select: none;
+    }
+    @media (min-width: 768px) {
+      .slider-card {
+        height: 220px;
+      }
     }
     .slider-track {
       display: flex;
@@ -768,8 +703,10 @@
     }
     @media (min-width: 768px) {
       .bottom-nav {
-        max-width: 1160px;
+        max-width: 1240px;
         border-radius: 18px 18px 0 0;
+        height: 68px;
+        box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.1);
       }
     }
     .nav-item {
@@ -1152,7 +1089,7 @@
   <!-- FLOATING TOAST -->
   <div id="floating-toast" class="floating-toast" role="alert" aria-live="polite"></div>
 
-  <!-- HOME SHELL -->
+  <!-- KAJMAF838 HOME SHELL -->
   <div id="home-shell" class="app-shell">
     <div id="suspend-banner" class="suspend-banner">
       🚫 আপনার অ্যাকাউন্টটি সাসপেন্ড করা হয়েছে। সব কার্যক্রম সাময়িকভাবে বন্ধ রাখা হয়েছে।
@@ -1442,7 +1379,7 @@
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    /* ROUNDED RIPPLE DISPATCHER */
+    /* ROUNDED RIPPLE DISPATCHER (NO SQUARE SHADOW) */
     document.addEventListener("pointerdown", (e) => {
       const host = e.target.closest(".ripple-host");
       if (!host) return;
@@ -1528,65 +1465,68 @@
     const LEGACY_UID_KEY = "active_auth_uid_v1";
     const DEVICE_ID_KEY = "gameid_bazaar_web_device_id";
     const LEGACY_DEVICE_ID_KEY = "kjmaf_device_id_v1";
-    const AUTH_SIG_KEY = "gameid_bazaar_auth_sig_v1";
     const LOCAL_LIKES_PREFIX = "nxuri_like_cache_";
     const LOCAL_LIKE_COUNTS_PREFIX = "nxuri_like_counts_v1_";
     const LOCAL_FOLLOW_PREFIX = "nxuri_follow_cache_";
     const GLOBAL_BADGE_CACHE_KEY = "gameid_bazaar_badges_v1";
-    const USER_BADGE_MAP_PREFIX = "gameid_bazaar_user_badges_v1_";
+    const INTEGRITY_SALT = "GIB_SECURE_V2_9841";
 
     try { localStorage.removeItem(LEGACY_HOME_CACHE_KEY); } catch (_) {}
 
-    function computeAuthGuardSignature(uid, devId, loggedOut) {
-      const raw = `${String(uid || "").trim()}|${String(devId || "").trim()}|${loggedOut ? "1" : "0"}|gidb_sec_v2`;
+    /* TAMPER-PROOF INTEGRITY SIGNING FOR LOCAL STORAGE */
+    function computeIntegritySig(payloadStr, uidScope = "") {
+      const raw = `${INTEGRITY_SALT}|${String(uidScope || "")}|${String(payloadStr || "")}`;
       let h1 = 0x811c9dc5;
       let h2 = 0x01000193;
       for (let i = 0; i < raw.length; i++) {
-        const code = raw.charCodeAt(i);
-        h1 ^= code;
-        h1 = Math.imul(h1, 0x01000193) >>> 0;
-        h2 = (Math.imul(h2, 31) + code + i) >>> 0;
+        const ch = raw.charCodeAt(i);
+        h1 ^= ch;
+        h1 = Math.imul(h1, 0x01000193);
+        h2 ^= (ch + i * 17);
+        h2 = Math.imul(h2, 0x85ebca6b);
       }
-      return h1.toString(16).padStart(8, "0") + h2.toString(16).padStart(8, "0");
+      return `${(h1 >>> 0).toString(16)}_${(h2 >>> 0).toString(16)}`;
     }
 
-    function syncAuthGuardSignature(uid = "", devId = "") {
+    function writeSignedStorage(key, dataObj, uidScope = "") {
       try {
-        const u = String(uid || getLastKnownUid() || "").trim();
-        const d = String(devId || getCurrentLocalDeviceId() || "").trim();
-        const lo = isLoggedOutFlag();
-        if (!u || !d || lo) {
-          localStorage.removeItem(AUTH_SIG_KEY);
-          return;
-        }
-        localStorage.setItem(AUTH_SIG_KEY, computeAuthGuardSignature(u, d, false));
+        const serialized = JSON.stringify(dataObj);
+        const envelope = {
+          uid: String(uidScope || ""),
+          sig: computeIntegritySig(serialized, uidScope),
+          data: dataObj
+        };
+        localStorage.setItem(key, JSON.stringify(envelope));
       } catch (_) {}
     }
 
-    function hasLocalStorageBeenTampered() {
+    function readSignedStorage(key, expectedUid = "") {
       try {
-        const lo = localStorage.getItem(LOGGED_OUT_FLAG_KEY) === "1";
-        const u1 = String(localStorage.getItem(LAST_UID_KEY) || "").trim();
-        const u2 = String(localStorage.getItem(LEGACY_UID_KEY) || "").trim();
-        const d1 = String(localStorage.getItem(DEVICE_ID_KEY) || "").trim();
-        const d2 = String(localStorage.getItem(LEGACY_DEVICE_ID_KEY) || "").trim();
-        const uid = u1 || u2;
-        const dev = d1 || d2;
-
-        if (lo || !uid || uid.length < 10 || !dev || dev.length < 6) {
-          return true;
+        const raw = localStorage.getItem(key);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") {
+          localStorage.removeItem(key);
+          return null;
         }
-        if ((u1 && u2 && u1 !== u2) || (d1 && d2 && d1 !== d2)) {
-          return true;
+        if (parsed.data !== undefined && typeof parsed.sig === "string") {
+          const boundUid = String(parsed.uid || "");
+          if (expectedUid && boundUid && boundUid !== expectedUid) {
+            localStorage.removeItem(key);
+            return null;
+          }
+          const serialized = JSON.stringify(parsed.data);
+          const expectedSig = computeIntegritySig(serialized, boundUid);
+          if (parsed.sig !== expectedSig) {
+            localStorage.removeItem(key);
+            return null;
+          }
+          return parsed.data;
         }
-        const sig = String(localStorage.getItem(AUTH_SIG_KEY) || "").trim();
-        const expectedSig = computeAuthGuardSignature(uid, dev, false);
-        if (!sig || sig !== expectedSig) {
-          return true;
-        }
-        return false;
+        return null;
       } catch (_) {
-        return true;
+        try { localStorage.removeItem(key); } catch (__){}
+        return null;
       }
     }
 
@@ -1845,12 +1785,9 @@
       return "";
     }
 
-    function goSplashPage(deleteLocalFirst = false) {
+    function goSplashPage() {
       if (isSplashRedirecting) return;
       isSplashRedirecting = true;
-      if (deleteLocalFirst) {
-        purgeAccountLocalData(getLastKnownUid());
-      }
       const splashUrl = new URL("../splash", window.location.href).href;
       window.location.replace(splashUrl);
     }
@@ -1860,14 +1797,12 @@
       try {
         localStorage.removeItem(LEGACY_HOME_CACHE_KEY);
         localStorage.removeItem("id_upload_prefs_v1");
-        localStorage.removeItem(AUTH_SIG_KEY);
         if (cleanUid) {
           localStorage.removeItem(`${HOME_CACHE_PREFIX}${cleanUid}`);
           localStorage.removeItem(`${POST_LIMIT_PREFS_PREFIX}${cleanUid}`);
           localStorage.removeItem(`${LOCAL_LIKES_PREFIX}${cleanUid}`);
           localStorage.removeItem(`${LOCAL_LIKE_COUNTS_PREFIX}${cleanUid}`);
           localStorage.removeItem(`${LOCAL_FOLLOW_PREFIX}${cleanUid}`);
-          localStorage.removeItem(`${USER_BADGE_MAP_PREFIX}${cleanUid}`);
         }
         const keysToRemove = [];
         for (let i = 0; i < localStorage.length; i++) {
@@ -1878,8 +1813,7 @@
             k.startsWith(POST_LIMIT_PREFS_PREFIX) ||
             k.startsWith(LOCAL_LIKES_PREFIX) ||
             k.startsWith(LOCAL_LIKE_COUNTS_PREFIX) ||
-            k.startsWith(LOCAL_FOLLOW_PREFIX) ||
-            k.startsWith(USER_BADGE_MAP_PREFIX)
+            k.startsWith(LOCAL_FOLLOW_PREFIX)
           ) {
             keysToRemove.push(k);
           }
@@ -1899,7 +1833,6 @@
       attachedFollowListeners.clear();
       Object.keys(likedCache).forEach((k) => delete likedCache[k]);
       Object.keys(commentsCache).forEach((k) => delete commentsCache[k]);
-      Object.keys(firebaseVerifiedUserBadges).forEach((k) => delete firebaseVerifiedUserBadges[k]);
       hideSliderStage();
       noticeText.textContent = "";
       noticeStrip.classList.add("hidden");
@@ -1931,7 +1864,7 @@
         try {
           await signOut(auth);
         } catch (_) {}
-        goSplashPage(true);
+        goSplashPage();
         return true;
       }
 
@@ -2013,34 +1946,31 @@
         if (clean) {
           localStorage.setItem(LAST_UID_KEY, clean);
           localStorage.setItem(LEGACY_UID_KEY, clean);
-          syncAuthGuardSignature(clean, getCurrentLocalDeviceId());
         } else {
           localStorage.removeItem(LAST_UID_KEY);
           localStorage.removeItem(LEGACY_UID_KEY);
-          localStorage.removeItem(AUTH_SIG_KEY);
         }
       } catch (_) {}
     }
 
     function setLoggedOutFlag(val) {
       try {
-        if (val) {
-          localStorage.setItem(LOGGED_OUT_FLAG_KEY, "1");
-          localStorage.removeItem(AUTH_SIG_KEY);
-        } else {
-          localStorage.removeItem(LOGGED_OUT_FLAG_KEY);
-          syncAuthGuardSignature(getLastKnownUid(), getCurrentLocalDeviceId());
-        }
+        if (val) localStorage.setItem(LOGGED_OUT_FLAG_KEY, "1");
+        else localStorage.removeItem(LOGGED_OUT_FLAG_KEY);
       } catch (_) {}
     }
     function isLoggedOutFlag() {
       try { return localStorage.getItem(LOGGED_OUT_FLAG_KEY) === "1"; } catch (_) { return false; }
     }
 
+    /* STRICT UID MATCH: ONLY RETURN VERIFIED AUTH UID WHEN CONFIRMED, OR MATCHED LAST UID */
     function getScopedUid() {
       if (isLoggedOutFlag()) return "";
-      const uid = String(currentUser?.uid || auth.currentUser?.uid || getLastKnownUid() || "").trim();
-      return uid;
+      const authUid = String(currentUser?.uid || auth.currentUser?.uid || "").trim();
+      const savedUid = getLastKnownUid();
+      if (authConfirmedByFirebase && !authUid) return "";
+      if (authUid && savedUid && authUid !== savedUid) return "";
+      return authUid || savedUid;
     }
 
     function getLocalLikeStorageKey(uid = "") {
@@ -2050,24 +1980,13 @@
 
     function readLocalLikedSet(uid = "") {
       try {
-        const key = getLocalLikeStorageKey(uid);
-        if (!key) return new Set();
-        const raw = localStorage.getItem(key);
-        if (!raw) return new Set();
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          return new Set(parsed.map((k) => String(k || "").trim()).filter(Boolean));
-        }
-        if (parsed && typeof parsed === "object") {
-          if (Array.isArray(parsed.liked_post_keys)) {
-            return new Set(parsed.liked_post_keys.map((k) => String(k || "").trim()).filter(Boolean));
-          }
-          return new Set(
-            Object.entries(parsed)
-              .filter(([, v]) => Boolean(v))
-              .map(([k]) => String(k || "").trim())
-              .filter(Boolean)
-          );
+        const cleanUid = String(uid || getScopedUid()).trim();
+        const key = getLocalLikeStorageKey(cleanUid);
+        if (!key || !cleanUid) return new Set();
+        const parsed = readSignedStorage(key, cleanUid);
+        if (!parsed) return new Set();
+        if (Array.isArray(parsed.liked_post_keys)) {
+          return new Set(parsed.liked_post_keys.map((k) => String(k || "").trim()).filter(Boolean));
         }
       } catch (_) {}
       return new Set();
@@ -2075,10 +1994,11 @@
 
     function writeLocalLikedSet(likedSet, uid = "") {
       try {
-        const key = getLocalLikeStorageKey(uid);
-        if (!key) return;
+        const cleanUid = String(uid || getScopedUid()).trim();
+        const key = getLocalLikeStorageKey(cleanUid);
+        if (!key || !cleanUid) return;
         const arr = Array.from(likedSet || []).map((k) => String(k || "").trim()).filter(Boolean);
-        localStorage.setItem(key, JSON.stringify({ liked_post_keys: arr }));
+        writeSignedStorage(key, { liked_post_keys: arr }, cleanUid);
       } catch (_) {}
     }
 
@@ -2086,9 +2006,7 @@
       try {
         const cleanUid = String(uid || getScopedUid()).trim();
         if (!cleanUid) return {};
-        const raw = localStorage.getItem(`${LOCAL_LIKE_COUNTS_PREFIX}${cleanUid}`);
-        if (!raw) return {};
-        const parsed = JSON.parse(raw);
+        const parsed = readSignedStorage(`${LOCAL_LIKE_COUNTS_PREFIX}${cleanUid}`, cleanUid);
         return parsed && typeof parsed === "object" ? parsed : {};
       } catch (_) {
         return {};
@@ -2102,20 +2020,21 @@
         if (!cleanUid || !cleanKey) return;
         const mapObj = readLocalLikeCountsMap(cleanUid);
         mapObj[cleanKey] = Math.max(0, Math.floor(Number(countVal || 0) || 0));
-        localStorage.setItem(`${LOCAL_LIKE_COUNTS_PREFIX}${cleanUid}`, JSON.stringify(mapObj));
+        writeSignedStorage(`${LOCAL_LIKE_COUNTS_PREFIX}${cleanUid}`, mapObj, cleanUid);
       } catch (_) {}
     }
 
     function setLocalPostLikedState(postKey, liked, uid = "", synced = false) {
       const cleanKey = String(postKey || "").trim();
-      if (!cleanKey) return;
-      const setObj = readLocalLikedSet(uid);
+      const cleanUid = String(uid || getScopedUid()).trim();
+      if (!cleanKey || !cleanUid) return;
+      const setObj = readLocalLikedSet(cleanUid);
       if (liked) {
         setObj.add(cleanKey);
       } else {
         setObj.delete(cleanKey);
       }
-      writeLocalLikedSet(setObj, uid);
+      writeLocalLikedSet(setObj, cleanUid);
       if (!likedCache[cleanKey]) {
         likedCache[cleanKey] = {
           likedByMe: Boolean(liked),
@@ -2131,11 +2050,12 @@
 
     function isPostLikedLocally(postKey, uid = "") {
       const cleanKey = String(postKey || "").trim();
-      if (!cleanKey) return false;
+      const cleanUid = String(uid || getScopedUid()).trim();
+      if (!cleanKey || !cleanUid) return false;
       if (likedCache[cleanKey] && typeof likedCache[cleanKey].likedByMe === "boolean") {
         return likedCache[cleanKey].likedByMe;
       }
-      const setObj = readLocalLikedSet(uid);
+      const setObj = readLocalLikedSet(cleanUid);
       const val = setObj.has(cleanKey);
       likedCache[cleanKey] = { likedByMe: val, synced: false, inFlight: false, lastActionAt: 0 };
       return val;
@@ -2178,10 +2098,10 @@
       try {
         const cleanUid = String(uid || getScopedUid()).trim();
         if (!cleanUid) return;
-        localStorage.setItem(`${LOCAL_FOLLOW_PREFIX}${cleanUid}`, JSON.stringify({
+        writeSignedStorage(`${LOCAL_FOLLOW_PREFIX}${cleanUid}`, {
           following_uids: Array.from(followingCache),
           friends_uids: Array.from(friendsCache)
-        }));
+        }, cleanUid);
       } catch (_) {}
     }
 
@@ -2189,9 +2109,7 @@
       try {
         const cleanUid = String(uid || getScopedUid()).trim();
         if (!cleanUid) return;
-        const raw = localStorage.getItem(`${LOCAL_FOLLOW_PREFIX}${cleanUid}`);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
+        const parsed = readSignedStorage(`${LOCAL_FOLLOW_PREFIX}${cleanUid}`, cleanUid);
         if (parsed && typeof parsed === "object") {
           if (Array.isArray(parsed.following_uids)) {
             parsed.following_uids.forEach((u) => {
@@ -2211,129 +2129,87 @@
     }
 
     function saveCreatorCache(uid, isCreator) {
-      try {
-        const cur = JSON.parse(localStorage.getItem(CREATOR_CACHE_KEY) || "{}");
-        if (uid) {
-          cur[uid] = Boolean(isCreator);
-          localStorage.setItem(CREATOR_CACHE_KEY, JSON.stringify(cur));
-        }
-      } catch (_) {}
+      const cleanUid = String(uid || "").trim();
+      if (!cleanUid) return;
+      const cur = readSignedStorage(CREATOR_CACHE_KEY, cleanUid) || {};
+      cur[cleanUid] = Boolean(isCreator);
+      writeSignedStorage(CREATOR_CACHE_KEY, cur, cleanUid);
     }
     function getCachedCreator(uid) {
-      if (!uid) return false;
-      try {
-        const cur = JSON.parse(localStorage.getItem(CREATOR_CACHE_KEY) || "{}");
-        return Boolean(cur[uid]);
-      } catch (_) { return false; }
+      const cleanUid = String(uid || "").trim();
+      if (!cleanUid) return false;
+      const cur = readSignedStorage(CREATOR_CACHE_KEY, cleanUid);
+      return Boolean(cur && cur[cleanUid]);
     }
 
     function saveSuspendedCache(uid, isSuspended) {
-      try {
-        const cur = JSON.parse(localStorage.getItem(SUSPENDED_CACHE_KEY) || "{}");
-        if (uid) {
-          cur[uid] = Boolean(isSuspended);
-          localStorage.setItem(SUSPENDED_CACHE_KEY, JSON.stringify(cur));
-        }
-      } catch (_) {}
+      const cleanUid = String(uid || "").trim();
+      if (!cleanUid) return;
+      const cur = readSignedStorage(SUSPENDED_CACHE_KEY, cleanUid) || {};
+      cur[cleanUid] = Boolean(isSuspended);
+      writeSignedStorage(SUSPENDED_CACHE_KEY, cur, cleanUid);
     }
     function getCachedSuspended(uid) {
-      if (!uid) return false;
-      try {
-        const cur = JSON.parse(localStorage.getItem(SUSPENDED_CACHE_KEY) || "{}");
-        return Boolean(cur[uid]);
-      } catch (_) { return false; }
+      const cleanUid = String(uid || "").trim();
+      if (!cleanUid) return false;
+      const cur = readSignedStorage(SUSPENDED_CACHE_KEY, cleanUid);
+      return Boolean(cur && cur[cleanUid]);
     }
 
+    /* FAST BADGE RESOLUTION WITH LOCAL CACHE + FIREBASE VERIFICATION */
     let firebaseBadgeVerified = false;
     const firebaseVerifiedUserBadges = {};
 
     function saveGlobalBadgeCache(badgesObj) {
       try {
         if (badgesObj && typeof badgesObj === "object") {
-          localStorage.setItem(GLOBAL_BADGE_CACHE_KEY, JSON.stringify({
+          const payload = {
             blue: String(badgesObj.blue || "").trim(),
             red: String(badgesObj.red || "").trim(),
             green: String(badgesObj.green || "").trim(),
             verifiedFromFirebase: Boolean(firebaseBadgeVerified)
-          }));
+          };
+          writeSignedStorage(GLOBAL_BADGE_CACHE_KEY, payload, "GLOBAL_BADGES");
         }
       } catch (_) {}
     }
 
     function loadVerifiedFirebaseBadgeCache() {
       try {
-        const raw = localStorage.getItem(GLOBAL_BADGE_CACHE_KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
+        const parsed = readSignedStorage(GLOBAL_BADGE_CACHE_KEY, "GLOBAL_BADGES");
         if (!parsed || typeof parsed !== "object") return null;
-        if (!parsed.verifiedFromFirebase) return null;
         return {
           blue: String(parsed.blue || "").trim(),
           red: String(parsed.red || "").trim(),
-          green: String(parsed.green || "").trim()
+          green: String(parsed.green || "").trim(),
+          verified: Boolean(parsed.verifiedFromFirebase)
         };
       } catch (_) {
         return null;
       }
     }
 
-    function persistUserBadgeMapForOwner(uid = "") {
-      try {
-        const cleanUid = String(uid || getScopedUid()).trim();
-        if (!cleanUid) return;
-        localStorage.setItem(`${USER_BADGE_MAP_PREFIX}${cleanUid}`, JSON.stringify(firebaseVerifiedUserBadges));
-      } catch (_) {}
-    }
-
-    function hydrateUserBadgeMapForOwner(uid = "") {
-      try {
-        const cleanUid = String(uid || getScopedUid()).trim();
-        if (!cleanUid) return;
-        const raw = localStorage.getItem(`${USER_BADGE_MAP_PREFIX}${cleanUid}`);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === "object") {
-          Object.entries(parsed).forEach(([k, v]) => {
-            const uk = String(k || "").trim();
-            const bv = String(v || "").trim();
-            if (uk && bv) {
-              firebaseVerifiedUserBadges[uk] = bv;
-              vb[uk] = bv;
-            }
-          });
-        }
-      } catch (_) {}
-    }
-
     function getPostLimitPrefs(uid = "") {
-      try {
-        const cleanUid = String(uid || getScopedUid()).trim();
-        if (!cleanUid) return {};
-        return JSON.parse(localStorage.getItem(`${POST_LIMIT_PREFS_PREFIX}${cleanUid}`) || "{}");
-      } catch (_) { return {}; }
+      const cleanUid = String(uid || getScopedUid()).trim();
+      if (!cleanUid) return {};
+      return readSignedStorage(`${POST_LIMIT_PREFS_PREFIX}${cleanUid}`, cleanUid) || {};
     }
     function savePostLimitPrefs(obj, uid = "") {
-      try {
-        const cleanUid = String(uid || getScopedUid()).trim();
-        if (!cleanUid) return;
-        localStorage.setItem(`${POST_LIMIT_PREFS_PREFIX}${cleanUid}`, JSON.stringify(obj));
-      } catch (_) {}
+      const cleanUid = String(uid || getScopedUid()).trim();
+      if (!cleanUid) return;
+      writeSignedStorage(`${POST_LIMIT_PREFS_PREFIX}${cleanUid}`, obj, cleanUid);
     }
 
     function getHomeCache(uid = "") {
-      try {
-        const cleanUid = String(uid || getScopedUid()).trim();
-        if (!cleanUid) return {};
-        return JSON.parse(localStorage.getItem(`${HOME_CACHE_PREFIX}${cleanUid}`) || "{}");
-      } catch (_) { return {}; }
+      const cleanUid = String(uid || getScopedUid()).trim();
+      if (!cleanUid) return {};
+      return readSignedStorage(`${HOME_CACHE_PREFIX}${cleanUid}`, cleanUid) || {};
     }
     function saveHomeCache(partial, uid = "") {
-      try {
-        const cleanUid = String(uid || getScopedUid()).trim();
-        if (!cleanUid || !hasActiveLoginSession() || hasLocalStorageBeenTampered()) return;
-        const cur = getHomeCache(cleanUid);
-        localStorage.setItem(`${HOME_CACHE_PREFIX}${cleanUid}`, JSON.stringify({ ...cur, ...partial }));
-      } catch (_) {}
+      const cleanUid = String(uid || getScopedUid()).trim();
+      if (!cleanUid || !hasActiveLoginSession()) return;
+      const cur = getHomeCache(cleanUid);
+      writeSignedStorage(`${HOME_CACHE_PREFIX}${cleanUid}`, { ...cur, ...partial, boundUid: cleanUid }, cleanUid);
     }
 
     let isSliderVisible = true;
@@ -2357,68 +2233,22 @@
       if (isLoggedOutFlag()) return false;
       if (currentUser && currentUser.uid) return true;
       if (auth.currentUser && auth.currentUser.uid) return true;
+      if (authConfirmedByFirebase && !currentUser && !auth.currentUser) return false;
       const lastU = getLastKnownUid();
       const devU = getCurrentLocalDeviceId();
       if (lastU && lastU.length >= 10 && devU) return true;
       return false;
     }
 
-    async function verifyLocalStorageAndFirebaseUid(actionName = "এই কাজটি") {
+    async function verifySecureUserAgainstFirebase(actionName = "এই কাজটি") {
       const uid = getActiveOwnerUid();
-      const devId = getCurrentLocalDeviceId();
-      const tampered = hasLocalStorageBeenTampered();
-
-      if (isLoggedOutFlag() || !uid || uid.length < 10 || !devId) {
+      if (!uid || isLoggedOutFlag() || !getCurrentLocalDeviceId()) {
         purgeAccountLocalData(uid);
         setLoggedOutFlag(true);
         setLastKnownUid("");
-        showToast("লগইন সেশন পাওয়া যায়নি", "error");
-        goSplashPage(true);
+        showToast("আগে লগইন করুন", "error");
+        goSplashPage();
         return false;
-      }
-
-      if (tampered && !navigator.onLine) {
-        purgeAccountLocalData(uid);
-        setLoggedOutFlag(true);
-        setLastKnownUid("");
-        showToast("লোকাল স্টোরেজ পরিবর্তিত হয়েছে। আবার লগইন করুন।", "error");
-        goSplashPage(true);
-        return false;
-      }
-
-      if (navigator.onLine) {
-        try {
-          const snap = await get(ref(db, `ibasu customer app/${uid}`));
-          const authUid = String((auth.currentUser || currentUser)?.uid || "").trim();
-
-          if (authUid && authUid !== uid) {
-            purgeAccountLocalData(uid);
-            purgeAccountLocalData(authUid);
-            setLoggedOutFlag(true);
-            setLastKnownUid("");
-            try { await signOut(auth); } catch (_) {}
-            showToast("UID মেলেনি! লগইন পেজে পাঠানো হচ্ছে।", "error");
-            goSplashPage(true);
-            return false;
-          }
-
-          if (!snap.exists()) {
-            if (authConfirmedByFirebase && authUid === uid) {
-              purgeAccountLocalData(uid);
-              setLoggedOutFlag(true);
-              setLastKnownUid("");
-              try { await signOut(auth); } catch (_) {}
-              goSplashPage(true);
-              return false;
-            }
-          } else {
-            const userData = snap.val() || {};
-            const loggedOutByDevice = await enforceDeviceIdMatchOrLogout(uid, userData);
-            if (loggedOutByDevice) return false;
-            syncAuthGuardSignature(uid, devId);
-            applyUserData(uid, userData);
-          }
-        } catch (_) {}
       }
 
       if (myProfile.isSuspended || getCachedSuspended(uid)) {
@@ -2427,56 +2257,60 @@
         return false;
       }
 
-      return true;
-    }
+      if (navigator.onLine) {
+        try {
+          const snap = await get(ref(db, `ibasu customer app/${uid}`));
+          if (snap.exists()) {
+            const userData = snap.val() || {};
+            const loggedOutByDevice = await enforceDeviceIdMatchOrLogout(uid, userData);
+            if (loggedOutByDevice) return false;
+            applyUserData(uid, userData);
 
-    async function verifySecureUserAgainstFirebase(actionName = "এই কাজটি") {
-      return verifyLocalStorageAndFirebaseUid(actionName);
+            if (myProfile.isSuspended) {
+              openSuspendModal();
+              showToast("আপনার অ্যাকাউন্টটি সাসপেন্ড করা হয়েছে।", "error");
+              return false;
+            }
+          } else if (authConfirmedByFirebase && currentUser && currentUser.uid === uid) {
+            purgeAccountLocalData(uid);
+            setLoggedOutFlag(true);
+            setLastKnownUid("");
+            try { await signOut(auth); } catch (_) {}
+            goSplashPage();
+            return false;
+          }
+        } catch (_) {}
+      }
+
+      return true;
     }
 
     function requireLoginOrPrompt(actionName = "এই কাজটি") {
       const uid = getActiveOwnerUid();
-      const devId = getCurrentLocalDeviceId();
-      if (isLoggedOutFlag() || !uid || uid.length < 10 || !devId) {
-        purgeAccountLocalData(uid);
-        showToast("আগে লগইন করুন", "error");
-        goSplashPage(true);
-        return false;
-      }
-      if (hasLocalStorageBeenTampered() && !navigator.onLine) {
-        purgeAccountLocalData(uid);
-        showToast("লোকাল স্টোরেজ পরিবর্তিত হয়েছে। আবার লগইন করুন।", "error");
-        goSplashPage(true);
-        return false;
-      }
       if (myProfile.isSuspended || (uid && getCachedSuspended(uid))) {
         openSuspendModal();
         showToast("আপনার অ্যাকাউন্টটি সাসপেন্ড করা হয়েছে।", "error");
         return false;
       }
+      if (!hasActiveLoginSession()) {
+        purgeAccountLocalData();
+        showToast("আগে লগইন করুন", "error");
+        goSplashPage();
+        return false;
+      }
       if (uid && navigator.onLine) {
         get(ref(db, `ibasu customer app/${uid}`)).then(async (snap) => {
-          const authUid = String((auth.currentUser || currentUser)?.uid || "").trim();
-          if (authUid && authUid !== uid) {
-            purgeAccountLocalData(uid);
-            setLoggedOutFlag(true);
-            setLastKnownUid("");
-            try { await signOut(auth); } catch (_) {}
-            goSplashPage(true);
-            return;
-          }
           if (snap.exists()) {
             const d = snap.val() || {};
             const loggedOutByDevice = await enforceDeviceIdMatchOrLogout(uid, d);
             if (loggedOutByDevice) return;
-            syncAuthGuardSignature(uid, getCurrentLocalDeviceId());
             applyUserData(uid, d);
-          } else if (authConfirmedByFirebase && authUid === uid) {
+          } else if (authConfirmedByFirebase && currentUser && currentUser.uid === uid) {
             purgeAccountLocalData(uid);
             setLoggedOutFlag(true);
             setLastKnownUid("");
             try { await signOut(auth); } catch (_) {}
-            goSplashPage(true);
+            goSplashPage();
           }
         }).catch(() => {});
       }
@@ -2492,7 +2326,7 @@
       }
       if (!hasActiveLoginSession()) {
         purgeAccountLocalData();
-        goSplashPage(true);
+        goSplashPage();
         return;
       }
       const targetUrl = new URL(folderOrPath, window.location.href);
@@ -2706,7 +2540,6 @@
     let activeUserProfileUid = "";
 
     const savedVerifiedBadges = loadVerifiedFirebaseBadgeCache();
-    let firebaseBadgeVerified = Boolean(savedVerifiedBadges);
     let badgeAssets = {
       blue: savedVerifiedBadges?.blue || "",
       red: savedVerifiedBadges?.red || "",
@@ -2754,9 +2587,9 @@
     const postsFeed = document.getElementById("posts-feed");
     const emptyFeed = document.getElementById("empty-feed");
 
-    if (isLoggedOutFlag() || !getLastKnownUid() || !getCurrentLocalDeviceId() || (hasLocalStorageBeenTampered() && !navigator.onLine)) {
-      purgeAccountLocalData(getLastKnownUid());
-      goSplashPage(true);
+    if (isLoggedOutFlag() || !getLastKnownUid() || !getCurrentLocalDeviceId()) {
+      purgeAccountLocalData();
+      goSplashPage();
     } else {
       document.body.classList.add("auth-verified");
     }
@@ -2907,14 +2740,19 @@
       setCreatorNavState(false);
       suspendBanner.style.display = "none";
       suspendModal?.classList.add("hidden");
-      goSplashPage(true);
+      goSplashPage();
     });
 
     function hydrateCacheForAccount(uid) {
       const cleanUid = String(uid || "").trim();
       if (!cleanUid || isLoggedOutFlag()) return;
 
-      hydrateUserBadgeMapForOwner(cleanUid);
+      const cached = getHomeCache(cleanUid);
+      if (cached && cached.boundUid && String(cached.boundUid).trim() !== cleanUid) {
+        purgeAccountLocalData(cached.boundUid);
+        return;
+      }
+
       hydrateLocalLikesForUid(cleanUid);
       hydrateLocalFollowPrefs(cleanUid);
 
@@ -2925,20 +2763,19 @@
         setCreatorNavState(true);
       }
 
-      const cached = getHomeCache(cleanUid);
       const localCountsMap = readLocalLikeCountsMap(cleanUid);
 
       if (cached.users && typeof cached.users === "object") {
         Object.entries(cached.users).forEach(([uId, uObj]) => {
           if (uObj && typeof uObj === "object") {
-            const bCode = firebaseVerifiedUserBadges[uId] || uObj.badge || "";
-            if (bCode) {
-              firebaseVerifiedUserBadges[uId] = bCode;
-              vb[uId] = bCode;
+            const uBadge = String(uObj.badge || firebaseVerifiedUserBadges[uId] || "").trim();
+            if (uBadge) {
+              firebaseVerifiedUserBadges[uId] = uBadge;
+              vb[uId] = uBadge;
             }
             usersCache[uId] = {
               ...uObj,
-              badge: bCode
+              badge: uBadge
             };
             if (uObj.avatar && uObj.avatar !== DEFAULT_USER_AVATAR) Pt[uId] = uObj.avatar;
           }
@@ -2989,11 +2826,7 @@
 
     (function initHydrateFromCacheAndFastBoot() {
       const lastUid = getLastKnownUid();
-      const devId = getCurrentLocalDeviceId();
-      if (!isLoggedOutFlag() && lastUid && devId) {
-        if (!hasLocalStorageBeenTampered()) {
-          syncAuthGuardSignature(lastUid, devId);
-        }
+      if (!isLoggedOutFlag() && lastUid && getCurrentLocalDeviceId()) {
         if (getCachedSuspended(lastUid)) {
           applySuspensionEnforcement(true);
         }
@@ -3008,7 +2841,6 @@
     function persistEngagementCache() {
       const actUid = getScopedUid();
       if (!actUid) return;
-      persistUserBadgeMapForOwner(actUid);
       const slimComments = {};
       Object.entries(commentsCache).forEach(([k, v]) => {
         if (v && Array.isArray(v.items) && v.items.length) {
@@ -3076,9 +2908,11 @@
 
     function getActiveOwnerUid() {
       if (isLoggedOutFlag()) return "";
-      if (currentUser && currentUser.uid) return String(currentUser.uid).trim();
-      if (auth.currentUser && auth.currentUser.uid) return String(auth.currentUser.uid).trim();
-      return getLastKnownUid();
+      const authUid = String(currentUser?.uid || auth.currentUser?.uid || "").trim();
+      const savedUid = getLastKnownUid();
+      if (authConfirmedByFirebase && !authUid) return "";
+      if (authUid && savedUid && authUid !== savedUid) return "";
+      return authUid || savedUid;
     }
 
     function isOwnPost(post) {
@@ -3208,22 +3042,6 @@
       }
 
       postsRaw = mergePostsList(rawData, actUid);
-
-      const uniqueSellerUids = Array.from(
-        new Set(postsRaw.map((p) => String(p?.Uid || "").trim()).filter((u) => u && u !== actUid))
-      );
-      if (uniqueSellerUids.length && navigator.onLine) {
-        await Promise.all(
-          uniqueSellerUids.map((sUid) =>
-            get(ref(db, `ibasu customer app/${sUid}`))
-              .then((sSnap) => {
-                if (sSnap && sSnap.exists()) applyUserData(sUid, sSnap.val());
-              })
-              .catch(() => {})
-          )
-        );
-      }
-
       saveHomeCache({
         posts: postsRaw.slice(0, 20),
         following: Array.from(followingCache),
@@ -3588,29 +3406,15 @@
 
     onAuthStateChanged(auth, async (user) => {
       authConfirmedByFirebase = true;
-      const savedUid = getLastKnownUid();
-      const savedDev = getCurrentLocalDeviceId();
-
       if (user && user.uid) {
-        if (savedUid && savedUid !== user.uid) {
-          purgeAccountLocalData(savedUid);
-          purgeAccountLocalData(user.uid);
-          setLoggedOutFlag(true);
-          setLastKnownUid("");
-          try { await signOut(auth); } catch (_) {}
-          showToast("UID মেলেনি! লগইন পেজে পাঠানো হচ্ছে।", "error");
-          goSplashPage(true);
-          return;
-        }
-
-        if (isLoggedOutFlag()) {
-          purgeAccountLocalData(user.uid);
+        const previousUid = getLastKnownUid();
+        if (isLoggedOutFlag() || (previousUid && previousUid !== user.uid)) {
+          purgeAccountLocalData(previousUid);
         }
 
         currentUser = user;
         setLoggedOutFlag(false);
         setLastKnownUid(user.uid);
-        syncAuthGuardSignature(user.uid, getCurrentLocalDeviceId());
         document.body.classList.add("auth-verified");
 
         if (getCachedSuspended(user.uid)) {
@@ -3633,15 +3437,17 @@
           if (p.Uid) checkMutualFriendsStatus(String(p.Uid), user.uid);
         });
       } else {
-        if (isLoggedOutFlag() || !savedUid || savedUid.length < 10 || !savedDev || hasLocalStorageBeenTampered()) {
+        const savedUid = getLastKnownUid();
+        const savedDev = getCurrentLocalDeviceId();
+        if (isLoggedOutFlag() || !savedUid || !savedDev) {
           currentUser = null;
           markUserOfflineImmediately("no_auth");
-          purgeAccountLocalData(savedUid);
+          purgeAccountLocalData();
           setLoggedOutFlag(true);
           setLastKnownUid("");
           setCreatorNavState(false);
           applySuspensionEnforcement(false);
-          goSplashPage(true);
+          goSplashPage();
           return;
         }
       }
@@ -3677,7 +3483,7 @@
           setLoggedOutFlag(true);
           setLastKnownUid("");
           try { await signOut(auth); } catch (_) {}
-          goSplashPage(true);
+          goSplashPage();
         }
       }, () => {});
     }
@@ -3806,7 +3612,6 @@
         setCHT = chatAllowed ? "true" : "false";
 
         Device_Id = resolveDeviceId();
-        syncAuthGuardSignature(cleanUid, Device_Id);
 
         pt0Value = idPostStr;
         mnValue = balStr;
@@ -3853,7 +3658,7 @@
           setLoggedOutFlag(true);
           setLastKnownUid("");
           try { await signOut(auth); } catch (_) {}
-          goSplashPage(true);
+          goSplashPage();
           return;
         }
         const fSnap = await get(ref(db, `ibasu customer app/${uid}/Following_Users`)).catch(() => null);
@@ -3985,10 +3790,9 @@
           if (n && n.exists()) applyNoticeRaw(n.val());
         }).catch(() => {});
 
-        get(ref(db, "Nxuri_Publish")).then(async (p) => {
-          if (p && p.exists()) {
-            await _loadPublishData(p.val());
-          } else {
+        get(ref(db, "Nxuri_Publish")).then((p) => {
+          if (p && p.exists()) applyPostsRaw(p.val());
+          else {
             postsRaw = [];
             renderPosts();
           }
@@ -4232,9 +4036,10 @@
       }
     }
 
+    /* INSTANT VERIFIED BADGE RESOLVER (CACHED + REALTIME SYNCED) */
     function resolveVerifiedBadgeUrlFromFirebase(badgeCode, targetUid = "") {
       const cleanUid = String(targetUid || "").trim();
-      const dbUserBadge = cleanUid ? String(firebaseVerifiedUserBadges[cleanUid] || "").trim() : "";
+      const dbUserBadge = cleanUid ? String(firebaseVerifiedUserBadges[cleanUid] || usersCache[cleanUid]?.badge || "").trim() : "";
       const rawCode = String(dbUserBadge || badgeCode || "").trim();
       if (!rawCode) return "";
 
@@ -4243,17 +4048,13 @@
         return "";
       }
 
-      const redUrl = String(badgeAssets.red || rd || "").trim();
-      const greenUrl = String(badgeAssets.green || gr || "").trim();
-      const blueUrl = String(badgeAssets.blue || bl || "").trim();
-
       let matchedUrl = "";
       if (lower === "red") {
-        matchedUrl = redUrl;
+        matchedUrl = String(badgeAssets.red || rd || "").trim();
       } else if (lower === "green") {
-        matchedUrl = greenUrl;
+        matchedUrl = String(badgeAssets.green || gr || "").trim();
       } else if (lower === "blue") {
-        matchedUrl = blueUrl;
+        matchedUrl = String(badgeAssets.blue || bl || "").trim();
       } else if (rawCode.startsWith("http://") || rawCode.startsWith("https://")) {
         matchedUrl = rawCode;
       }
@@ -4269,7 +4070,7 @@
       if (!verifiedUrl) {
         return "";
       }
-      return `<img class="badge-only-img" src="${esc(verifiedUrl)}" onerror="this.onerror=null;this.remove()" alt="" />`;
+      return `<img class="badge-only-img" src="${esc(verifiedUrl)}" decoding="async" fetchpriority="high" onerror="this.onerror=null;this.remove()" alt="" />`;
     }
 
     function fetchSellerInfo(sellerUid) {
@@ -4412,7 +4213,7 @@
         ? mapCombinedName
         : ((cachedSeller && cachedSeller.name) || p.Nxuri_User_Name || "User");
       const sellerAvatar = resolveAvatar(Pt[sellerUid] || (cachedSeller && cachedSeller.avatar) || p.Nxuri_Profile_User);
-      const sellerBadge = firebaseVerifiedUserBadges[sellerUid] || cachedSeller?.badge || "";
+      const sellerBadge = firebaseVerifiedUserBadges[sellerUid] || (cachedSeller && cachedSeller.badge) || "";
 
       let rawPrice = 0;
       let rawDisc = 0;
@@ -4548,7 +4349,7 @@
         <div class="last-comment-box ripple-host ${lastCmt ? "has-cmt" : ""}">
           ${lastCmt ? `
             <div class="last-comment-header-row">
-              <img class="last-comment-av" loading="lazy" src="${esc(resolveAvatar(lastCmt.userAvatar))}" onerror="this.onerror=null;this.src='${DEFAULT_USER_AVATAR}'" alt="" />
+              <img class="last-comment-av" loading="eager" src="${esc(resolveAvatar(lastCmt.userAvatar))}" onerror="this.onerror=null;this.src='${DEFAULT_USER_AVATAR}'" alt="" />
               <strong style="color:#0f172a;">${esc(String(lastCmt.userName || "ইউজার"))}</strong>
               ${getBadgeHtml(lastCmt.userBadge || "", lastCmtUid)}
               ${isLastBySeller ? `<span class="seller-pill">সেলার</span>` : ""}
