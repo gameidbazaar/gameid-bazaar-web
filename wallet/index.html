@@ -741,7 +741,7 @@
       gap: 6px;
     }
 
-    /* PAYMENT METHOD STEP (CLEAN SPACIOUS LAYOUT, NO HOME BAR) */
+    /* PAYMENT METHOD STEP */
     .pm-xml-shell {
       background: linear-gradient(180deg, #e8f8fb 0%, #f1fbff 100%);
       border-radius: 16px;
@@ -827,7 +827,6 @@
       border-radius: 6px;
     }
 
-    /* SPACIOUS 2-COLUMN PAYMENT METHOD GRID */
     .pm-methods-container {
       width: 100%;
       max-width: 430px;
@@ -1039,7 +1038,6 @@
       margin-top: 8px;
     }
 
-    /* UPAY YELLOW CONTRAST FIX */
     .am-gateway-box.upay-theme {
       background: #fdd835;
       color: #0f172a;
@@ -1738,7 +1736,7 @@
           </div>
         </div>
 
-        <!-- STEP 2: PAYMENT METHOD SELECTION (NO HOME LINEAR, SPACIOUS GRID) -->
+        <!-- STEP 2: PAYMENT METHOD SELECTION -->
         <div id="am-step-method" class="hidden step-stage">
           <div class="am-step-bar">
             <button id="am-back-to-amount-btn" type="button" class="am-back-step-btn">← পরিমাণ বদলান</button>
@@ -1952,7 +1950,7 @@
     </div>
   </div>
 
-  <!-- ACCOUNT SUSPENDED MODAL ("লগ আউট করুন" & "WhatsApp") -->
+  <!-- ACCOUNT SUSPENDED MODAL -->
   <div id="suspend-modal" class="suspend-modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="suspend-sheet">
       <div class="suspend-icon">🚫</div>
@@ -2188,7 +2186,7 @@
       return nextSlides;
     }
 
-    /* SECURE LOCAL STORAGE + INTEGRITY + SPLASH REDIRECT */
+    /* SECURE LOCAL STORAGE + INTEGRITY + EXPLICIT LOGOUT ONLY */
     const LOGGED_OUT_FLAG_KEY = "user_logged_out_v1";
     const LAST_UID_KEY = "gameid_bazaar_last_uid";
     const LEGACY_UID_KEY = "active_auth_uid_v1";
@@ -2225,8 +2223,7 @@
       return `${(h1 >>> 0).toString(16).padStart(8, "0")}${(h2 >>> 0).toString(16).padStart(8, "0")}`;
     }
 
-    function purgeTamperedLocalStorage(reason = "Local storage integrity mismatch") {
-      console.warn("Security guard:", reason);
+    function clearLocalSessionData() {
       try {
         localStorage.removeItem(WALLET_CACHE_KEY);
         localStorage.removeItem(WALLET_LOCK_PREFS_KEY);
@@ -2248,23 +2245,19 @@
         if (!raw) return null;
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed !== "object" || !parsed.sig || typeof parsed.data !== "object") {
-          purgeTamperedLocalStorage(`Invalid envelope at ${storageKey}`);
           return null;
         }
         const envUid = String(parsed.uid || "").trim();
         const targetUid = String(expectedUid || auth.currentUser?.uid || getRawLastUid() || "").trim();
         if (!envUid || (targetUid && envUid !== targetUid)) {
-          purgeTamperedLocalStorage(`UID mismatch at ${storageKey}`);
           return null;
         }
         const expectedSig = computeIntegritySig(parsed.data, envUid);
         if (parsed.sig !== expectedSig) {
-          purgeTamperedLocalStorage(`Modified local storage detected at ${storageKey}`);
           return null;
         }
         return { uid: envUid, data: parsed.data };
       } catch (_) {
-        purgeTamperedLocalStorage(`Corrupt JSON at ${storageKey}`);
         return null;
       }
     }
@@ -2296,9 +2289,8 @@
       if (rawUid) {
         const cEnv = readVerifiedLocalEnvelope(CREATOR_CACHE_KEY, rawUid);
         if (cEnv && cEnv.uid === rawUid) return rawUid;
-        purgeTamperedLocalStorage("Unverified UID key");
       }
-      return "";
+      return rawUid || "";
     }
 
     function setLastKnownUid(uid) {
@@ -2369,12 +2361,12 @@
 
     let isLoggingOutSession = false;
 
-    async function redirectToSplash(reasonMsg = "লগইন সক্রিয় নেই। স্ল্যাশ/লগইন স্ক্রিনে পাঠানো হচ্ছে...") {
+    async function performExplicitLogoutToSplash(reasonMsg = "অ্যাকাউন্ট থেকে লগআউট করা হচ্ছে...") {
       if (isLoggingOutSession) return;
       isLoggingOutSession = true;
       startTopProgress(40);
       setLoggedOutFlag(true);
-      purgeTamperedLocalStorage(reasonMsg);
+      clearLocalSessionData();
       try {
         sessionStorage.clear();
       } catch (_) {}
@@ -2385,7 +2377,7 @@
       closeAddMoneyModal();
       document.getElementById("upload-modal")?.classList.remove("open");
       document.getElementById("rules-modal")?.classList.remove("open");
-      showToast(reasonMsg, "error");
+      showToast(reasonMsg, "warning");
 
       try {
         await signOut(auth);
@@ -2395,25 +2387,22 @@
         finishTopProgress();
         const rel = "../splash";
         window.location.href = new URL(rel, window.location.href).href;
-      }, 450);
+      }, 400);
     }
 
     async function verifyUserWithFirebaseOrSplash(actionLabel = "এই সুবিধা") {
       startTopProgress(30);
       if (isLoggedOutFlag()) {
-        await redirectToSplash(`${actionLabel} ব্যবহার করতে লগইন প্রয়োজন।`);
+        showToast(`${actionLabel} ব্যবহার করতে আবার লগইন করুন।`, "warning");
+        finishTopProgress();
         return false;
       }
 
       const activeUid = auth.currentUser?.uid || getLastKnownUid();
       if (!activeUid) {
-        await redirectToSplash(`${actionLabel} ব্যবহার করতে লগইন সক্রিয় নেই।`);
+        showToast(`${actionLabel} ব্যবহার করতে সেশন লোড হচ্ছে, একটু অপেক্ষা করুন।`, "warning");
+        finishTopProgress();
         return false;
-      }
-
-      const cachedEnvelope = readVerifiedLocalEnvelope(WALLET_CACHE_KEY, activeUid);
-      if (!cachedEnvelope && getRawLastUid()) {
-        purgeTamperedLocalStorage("Wallet cache modified or missing");
       }
 
       if (!hasActiveNetworkConnection()) {
@@ -2424,27 +2413,25 @@
 
       try {
         const snap = await get(ref(db, `ibasu customer app/${activeUid}`));
-        if (!snap.exists()) {
-          await redirectToSplash("আপনার ইউজার অ্যাকাউন্ট সার্ভারে পাওয়া যায়নি।");
-          return false;
+        if (snap.exists()) {
+          applyWalletUserData(activeUid, snap.val());
         }
-        applyWalletUserData(activeUid, snap.val());
         finishTopProgress();
         return true;
       } catch (_) {
         finishTopProgress();
         showToast("Firebase যাচাই করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।", "error");
-        return false;
+        return true;
       }
     }
 
     function verifySessionOrLogout(actionLabel = "এই সুবিধা") {
-      if (isLoggedOutFlag() || !auth.currentUser || !auth.currentUser.uid) {
-        if (!hasActiveNetworkConnection()) {
-          showToast(`নেটওয়ার্ক সংযোগ নেই! ${actionLabel} ব্যবহার করতে ইন্টারনেট চালু করুন।`, "error");
-          return false;
-        }
-        redirectToSplash(`${actionLabel} ব্যবহার করতে লগইন সক্রিয় থাকা প্রয়োজন।`);
+      if (isLoggedOutFlag()) {
+        showToast(`${actionLabel} ব্যবহার করতে লগইন করুন।`, "warning");
+        return false;
+      }
+      if (!hasActiveNetworkConnection()) {
+        showToast(`নেটওয়ার্ক সংযোগ নেই! ${actionLabel} ব্যবহার করতে ইন্টারনেট চালু করুন।`, "error");
         return false;
       }
       return true;
@@ -2888,7 +2875,7 @@
       lockCountdownInterval = setInterval(tick, 1000);
     }
 
-    /* WALLET ID UPLOAD MODAL LOGIC (MATCHING HOME ACTIVITY) */
+    /* WALLET ID UPLOAD MODAL LOGIC */
     const uploadModal = document.getElementById("upload-modal");
     const rulesModal = document.getElementById("rules-modal");
     const upSubmitBtn = document.getElementById("button1_up");
@@ -2970,17 +2957,19 @@
       openUploadRulesIfNeeded();
 
       try {
-        const uid = auth.currentUser.uid;
-        const [totSnap, uplSnap, cntSnap, uSnap] = await Promise.all([
-          get(ref(db, "Total_Post/Total")).catch(() => null),
-          get(ref(db, "upload_id_data/load")).catch(() => null),
-          get(ref(db, `id_count/${uid}`)).catch(() => null),
-          get(ref(db, `ibasu customer app/${uid}`)).catch(() => null)
-        ]);
-        if (totSnap && totSnap.exists()) applyTotalPostConfig(totSnap.val());
-        if (uplSnap && uplSnap.exists()) applyUploadConfig(uplSnap.val());
-        if (cntSnap && cntSnap.exists()) applyIdCountConfig(cntSnap.val());
-        if (uSnap && uSnap.exists()) applyWalletUserData(uid, uSnap.val());
+        const uid = auth.currentUser?.uid || getLastKnownUid();
+        if (uid) {
+          const [totSnap, uplSnap, cntSnap, uSnap] = await Promise.all([
+            get(ref(db, "Total_Post/Total")).catch(() => null),
+            get(ref(db, "upload_id_data/load")).catch(() => null),
+            get(ref(db, `id_count/${uid}`)).catch(() => null),
+            get(ref(db, `ibasu customer app/${uid}`)).catch(() => null)
+          ]);
+          if (totSnap && totSnap.exists()) applyTotalPostConfig(totSnap.val());
+          if (uplSnap && uplSnap.exists()) applyUploadConfig(uplSnap.val());
+          if (cntSnap && cntSnap.exists()) applyIdCountConfig(cntSnap.val());
+          if (uSnap && uSnap.exists()) applyWalletUserData(uid, uSnap.val());
+        }
         syncWalletPostFeeBox(postFeeRaw);
         refreshWalletPostLimitUi();
       } catch (_) {} finally {
@@ -3022,13 +3011,18 @@
         return;
       }
 
+      const currentAuthUid = auth.currentUser?.uid || getLastKnownUid();
+      if (!currentAuthUid) {
+        showToast("সেশন যাচাই করা যাচ্ছে না, অনুগ্রহ করে পেজ রিফ্রেশ করুন।", "error");
+        return;
+      }
+
       isUploadCheckBusy = true;
       isPostUploadBusy = true;
       upSubmitBtn.disabled = true;
       upSubmitBtn.textContent = "যাচাই হচ্ছে...";
       startTopProgress(35);
 
-      const currentAuthUid = auth.currentUser.uid;
       const postLimitPrefsUp = getPostLimitPrefs(currentAuthUid);
       const userRef = ref(db, `ibasu customer app/${currentAuthUid}`);
 
@@ -3987,8 +3981,8 @@
       if (instConfirmBtn) instConfirmBtn.disabled = true;
 
       try {
-        const currentUser = auth.currentUser;
-        if (!hasActiveNetworkConnection() || !currentUser || !currentUser.uid) {
+        const currentUid = auth.currentUser?.uid || getLastKnownUid();
+        if (!hasActiveNetworkConnection() || !currentUid) {
           resetAddMoneyBusyStates();
           showToast("নেটওয়ার্ক সংযোগ বিচ্ছিন্ন! আবার চেষ্টা করুন।", "error");
           return;
@@ -4034,7 +4028,6 @@
           return;
         }
 
-        const currentUid = currentUser.uid;
         const addMoneyItemRef = ref(db, `AddMoney/${deleteKey}`);
 
         const txRes = await runTransaction(addMoneyItemRef, (curr) => {
@@ -4157,8 +4150,8 @@
 
       try {
         const reachable = await verifyRealtimeDatabaseReachable();
-        const currentUser = auth.currentUser;
-        if (!reachable || !currentUser || !currentUser.uid) {
+        const currentUid = auth.currentUser?.uid || getLastKnownUid();
+        if (!reachable || !currentUid) {
           resetAddMoneyBusyStates();
           showToast("নেটওয়ার্ক সমস্যা হয়েছে।", "error");
           return;
@@ -4175,7 +4168,7 @@
           Amount: String(currentAddMoneyAmountRaw || ""),
           Status: "Pending...",
           date: formattedDate,
-          Uid: currentUser.uid,
+          Uid: currentUid,
           Key: recordKey
         };
 
@@ -4208,7 +4201,7 @@
       }
     });
 
-    // Suspend Modal controls ("লগ আউট করুন" & "WhatsApp")
+    // Suspend Modal controls
     const suspendModalEl = document.getElementById("suspend-modal");
     function openSuspendModal() {
       setWalletCreatorNav(false);
@@ -4221,7 +4214,7 @@
     }
     document.getElementById("suspend-cancel-btn")?.addEventListener("click", () => {
       closeSuspendModal();
-      redirectToSplash("অ্যাকাউন্ট সাসপেন্ড থাকায় স্ল্যাশ স্ক্রিনে পাঠানো হচ্ছে।");
+      performExplicitLogoutToSplash("অ্যাকাউন্ট থেকে লগআউট করা হচ্ছে...");
     });
     document.getElementById("suspend-whatsapp-btn")?.addEventListener("click", () => {
       openWhatsAppSupportLink("হোয়াটসঅ্যাপ সাপোর্টে যেতে");
@@ -4234,8 +4227,6 @@
         const snap = await get(ref(db, `ibasu customer app/${uid}`));
         if (snap.exists()) {
           applyWalletUserData(uid, snap.val());
-        } else {
-          await redirectToSplash("অ্যাকাউন্ট পাওয়া যায়নি।");
         }
       } catch (_) {}
     }
@@ -4391,6 +4382,12 @@
         return;
       }
 
+      const currentUserUid = auth.currentUser?.uid || getLastKnownUid();
+      if (!currentUserUid) {
+        showToast("সেশন পাওয়া যায়নি, অনুগ্রহ করে পেজ রিফ্রেশ করুন।", "error");
+        return;
+      }
+
       isWithdrawRequestBusy = true;
       isCashOutBusy = true;
       startTopProgress(35);
@@ -4399,14 +4396,6 @@
       if (wSubmitBtn) wSubmitBtn.disabled = true;
 
       try {
-        const currentUser = auth.currentUser;
-        if (!currentUser || !currentUser.uid) {
-          resetWithdrawSubmittingState();
-          await redirectToSplash("আগে লগইন করুন।");
-          return;
-        }
-
-        const currentUserUid = currentUser.uid;
         const cashOutAmount = Math.floor(reqAmount);
         const walletRef = ref(db, `ibasu customer app/${currentUserUid}`);
 
@@ -5062,32 +5051,11 @@
     startWalletListeners();
 
     let attachedUidListener = null;
-    let authCheckFallbackTimer = null;
-
-    if (isLoggedOutFlag()) {
-      redirectToSplash("আপনি লগআউট অবস্থায় আছেন। স্ল্যাশ স্ক্রিনে পাঠানো হচ্ছে।");
-    } else if (hasActiveNetworkConnection()) {
-      authCheckFallbackTimer = setTimeout(() => {
-        if (!auth.currentUser && !isLoggedOutFlag() && hasActiveNetworkConnection()) {
-          redirectToSplash("অ্যাকাউন্ট লগইন পাওয়া যায়নি। স্ল্যাশ স্ক্রিনে পাঠানো হচ্ছে।");
-        }
-      }, 2400);
-    }
 
     onAuthStateChanged(auth, async (user) => {
-      if (authCheckFallbackTimer) {
-        clearTimeout(authCheckFallbackTimer);
-        authCheckFallbackTimer = null;
-      }
+      if (isLoggingOutSession) return;
 
       if (user) {
-        const rawStoredUid = getRawLastUid();
-        if (rawStoredUid && rawStoredUid !== user.uid) {
-          purgeTamperedLocalStorage("Stored UID did not match authenticated user");
-        }
-        readVerifiedLocalEnvelope(WALLET_CACHE_KEY, user.uid);
-        readVerifiedLocalEnvelope(WALLET_LOCK_PREFS_KEY, user.uid);
-
         setLoggedOutFlag(false);
         setLastKnownUid(user.uid);
         try {
@@ -5098,54 +5066,26 @@
           if (cSnap && cSnap.exists()) applyIdCountConfig(cSnap.val());
           if (snap.exists()) {
             applyWalletUserData(user.uid, snap.val());
-          } else if (hasActiveNetworkConnection()) {
-            await redirectToSplash("আপনার অ্যাকাউন্ট ডেটা পাওয়া যায়নি। স্ল্যাশ স্ক্রিনে পাঠানো হচ্ছে।");
-            return;
           }
         } catch (_) {}
 
         if (attachedUidListener !== user.uid) {
           attachedUidListener = user.uid;
           onValue(ref(db, `ibasu customer app/${user.uid}`), (snap) => {
-            if (isLoggedOutFlag()) {
-              redirectToSplash("সেশন শেষ হয়েছে। স্ল্যাশ স্ক্রিনে পাঠানো হচ্ছে।");
-              return;
-            }
-            if (!auth.currentUser) {
-              if (hasActiveNetworkConnection()) {
-                redirectToSplash("সেশন শেষ হয়েছে। স্ল্যাশ স্ক্রিনে পাঠানো হচ্ছে।");
-              }
-              return;
-            }
+            if (isLoggingOutSession || isLoggedOutFlag()) return;
             if (snap.exists()) {
               applyWalletUserData(user.uid, snap.val());
-            } else if (hasActiveNetworkConnection()) {
-              redirectToSplash("আপনার অ্যাকাউন্ট সক্রিয় নেই। স্ল্যাশ স্ক্রিনে পাঠানো হচ্ছে।");
             }
           });
         }
-      } else if (!isLoggedOutFlag() && hasActiveNetworkConnection()) {
-        await redirectToSplash("অ্যাকাউন্ট লগইন করা নেই বা সেশন শেষ হয়েছে।");
       }
     });
 
     window.addEventListener("storage", (e) => {
       if (e.key === LOGGED_OUT_FLAG_KEY && e.newValue === "1") {
-        redirectToSplash("অন্য ট্যাব বা পেজ থেকে লগআউট করা হয়েছে।");
-        return;
-      }
-      if (
-        e.key === WALLET_CACHE_KEY ||
-        e.key === WALLET_LOCK_PREFS_KEY ||
-        e.key === LAST_UID_KEY ||
-        e.key === LEGACY_UID_KEY ||
-        e.key === CREATOR_CACHE_KEY
-      ) {
-        const uid = auth.currentUser?.uid || "";
-        const valid = readVerifiedLocalEnvelope(WALLET_CACHE_KEY, uid);
-        if (!valid && hasActiveNetworkConnection()) {
-          verifyUserWithFirebaseOrSplash("সেশন যাচাই");
-        }
+        isLoggingOutSession = true;
+        clearLocalSessionData();
+        showToast("অন্য ট্যাব বা পেজ থেকে লগআউট করা হয়েছে।", "warning");
       }
     });
   </script>
