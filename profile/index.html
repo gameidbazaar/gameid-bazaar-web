@@ -129,6 +129,7 @@
       justify-content: center;
       background: #FFFFFF;
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+      flex-shrink: 0;
     }
     .profile-avatar-card {
       width: 90px;
@@ -140,6 +141,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
     .profile-avatar-card img {
       width: 100%;
@@ -149,6 +151,7 @@
     }
     .name-row {
       margin-top: 6px;
+      min-height: 28px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -164,6 +167,14 @@
     .badge-img {
       width: 18px;
       height: 18px;
+      object-fit: contain;
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+    .list-badge-img {
+      width: 15px;
+      height: 15px;
       object-fit: contain;
       display: inline-block;
       vertical-align: middle;
@@ -198,6 +209,7 @@
       font-size: 17px;
       font-weight: 800;
       color: #050505;
+      font-variant-numeric: tabular-nums;
     }
     .stat-num.blue {
       color: #1877F2;
@@ -241,6 +253,7 @@
       font-size: 16px;
       font-weight: 800;
       color: #050505;
+      font-variant-numeric: tabular-nums;
     }
 
     /* INFO CARD */
@@ -429,6 +442,12 @@
     .follow-info {
       flex: 1;
       min-width: 0;
+    }
+    .follow-name-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      max-width: 100%;
     }
     .follow-name {
       font-size: 14.5px;
@@ -624,7 +643,7 @@
             </div>
 
             <div id="linear117" class="name-row">
-              <span id="user_name" class="user-name-tv">লোড হচ্ছে...</span>
+              <span id="user_name" class="user-name-tv"></span>
               <img id="badge" class="badge-img hidden" src="" alt="Badge" />
             </div>
           </div>
@@ -677,7 +696,7 @@
             <div id="textview3" class="field-heading">ইমেইল ঠিকানা</div>
             <div id="linear119" class="field-line">
               <div class="field-left">
-                <span id="email" class="field-val">লোড হচ্ছে...</span>
+                <span id="email" class="field-val"></span>
                 <img id="em_verified" class="ver-icon" src="assets/ic_unv.png" alt=""
                      onerror="this.style.display='none'" />
                 <span id="textview5" class="verify-hint hidden">ভেরিফাই করতে ক্লিক করুন</span>
@@ -690,7 +709,7 @@
             <div id="textview4" class="field-heading">ভেরিফাইড নম্বর</div>
             <div id="linear120" class="field-line">
               <div class="field-left">
-                <span id="number" class="field-val">লোড হচ্ছে...</span>
+                <span id="number" class="field-val"></span>
                 <img id="num_verified" class="ver-icon" src="assets/ic_nmv.png" alt=""
                      onerror="this.style.display='none'" />
                 <span id="textview6" class="verify-hint hidden">ভেরিফাই করতে ক্লিক করুন</span>
@@ -710,7 +729,7 @@
             <div id="textview9" class="field-heading">জন্ম তারিখ</div>
             <div id="date" class="field-line">
               <div class="field-left">
-                <span id="birth" class="field-val">লোড হচ্ছে...</span>
+                <span id="birth" class="field-val"></span>
                 <img id="imageview43" class="ver-icon" src="assets/ic_nmv.png" alt=""
                      onerror="this.style.display='none'" />
                 <span id="textview11" class="verify-hint hidden">ভেরিফাই করতে ক্লিক করুন</span>
@@ -812,6 +831,24 @@
     let latestBirthStr = "";
     let latestNumberStr = "";
     let activeEditMode = "";
+
+    const lastRendered = {
+      profileSrc: "",
+      userName: "",
+      badgeKey: "",
+      followers: "",
+      following: "",
+      likes: "",
+      addMoney: "",
+      withdraw: "",
+      email: "",
+      emVerSrc: "",
+      number: "",
+      numVerSrc: "",
+      birth: "",
+      numLocked: null,
+      emLocked: null
+    };
 
     const toastEl = document.getElementById("toast-bar");
     const netModalEl = document.getElementById("net-error-modal");
@@ -959,8 +996,8 @@
       }
     }
 
-    function loadBadgeImage() {
-      const rawStatus = String(ver_status || "").trim();
+    function getBadgeAssetForStatus(statusVal) {
+      const rawStatus = String(statusVal || "").trim();
       const lower = rawStatus.toLowerCase();
 
       if (
@@ -970,113 +1007,157 @@
         lower === "none" ||
         lower === "0"
       ) {
-        badgeImgEl.classList.add("hidden");
-        badgeImgEl.removeAttribute("src");
-        return;
+        return { show: false, src: "", fallback: "" };
       }
-
-      let targetUrl = "";
-      let fallbackUri = "";
 
       if (lower === "red") {
-        fallbackUri = createFallbackBadgeDataUri("#EF4444");
-        targetUrl = rd ? resolveImgUrl(rd, fallbackUri) : fallbackUri;
-      } else if (lower === "green") {
-        fallbackUri = createFallbackBadgeDataUri("#16A34A");
-        targetUrl = gr ? resolveImgUrl(gr, fallbackUri) : fallbackUri;
-      } else if (lower === "blue" || lower === "true" || lower === "verified") {
-        fallbackUri = createFallbackBadgeDataUri("#1877F2");
-        targetUrl = bl ? resolveImgUrl(bl, fallbackUri) : fallbackUri;
-      } else if (/^(https?:\/\/|data:|assets\/)/i.test(rawStatus)) {
-        fallbackUri = createFallbackBadgeDataUri("#1877F2");
-        targetUrl = resolveImgUrl(rawStatus, fallbackUri);
-      } else {
-        fallbackUri = createFallbackBadgeDataUri("#1877F2");
-        targetUrl = fallbackUri;
+        const fb = createFallbackBadgeDataUri("#EF4444");
+        return { show: true, src: rd ? resolveImgUrl(rd, fb) : fb, fallback: fb };
       }
+      if (lower === "green") {
+        const fb = createFallbackBadgeDataUri("#16A34A");
+        return { show: true, src: gr ? resolveImgUrl(gr, fb) : fb, fallback: fb };
+      }
+      if (lower === "blue" || lower === "true" || lower === "verified") {
+        const fb = createFallbackBadgeDataUri("#1877F2");
+        return { show: true, src: bl ? resolveImgUrl(bl, fb) : fb, fallback: fb };
+      }
+      if (/^(https?:\/\/|data:|assets\/)/i.test(rawStatus)) {
+        const fb = createFallbackBadgeDataUri("#1877F2");
+        return { show: true, src: resolveImgUrl(rawStatus, fb), fallback: fb };
+      }
+      const fb = createFallbackBadgeDataUri("#1877F2");
+      return { show: true, src: fb, fallback: fb };
+    }
 
-      badgeImgEl.onerror = function () {
-        if (fallbackUri && badgeImgEl.src !== fallbackUri) {
-          badgeImgEl.src = fallbackUri;
+    function applyBadgeToElement(imgEl, statusVal) {
+      const cfg = getBadgeAssetForStatus(statusVal);
+      if (!cfg.show) {
+        imgEl.classList.add("hidden");
+        return;
+      }
+      imgEl.classList.remove("hidden");
+      if (imgEl.dataset.appliedSrc === cfg.src) return;
+      imgEl.dataset.appliedSrc = cfg.src;
+      imgEl.onerror = function () {
+        if (cfg.fallback && imgEl.dataset.fbDone !== "1") {
+          imgEl.dataset.fbDone = "1";
+          imgEl.src = cfg.fallback;
         } else {
-          badgeImgEl.classList.add("hidden");
+          imgEl.classList.add("hidden");
         }
       };
+      imgEl.dataset.fbDone = "";
+      imgEl.src = cfg.src;
+    }
 
-      badgeImgEl.src = targetUrl;
-      badgeImgEl.classList.remove("hidden");
+    function loadBadgeImage() {
+      const key = `${ver_status}|${bl}|${rd}|${gr}`;
+      if (lastRendered.badgeKey === key) return;
+      lastRendered.badgeKey = key;
+      applyBadgeToElement(badgeImgEl, ver_status);
     }
 
     function applyUserDataToUi(data) {
       if (!data || typeof data !== "object") return;
 
-      const profVal = String(data.Profile || "").trim();
-      profileImgEl.dataset.fb = "";
-      profileImgEl.src = resolveImgUrl(profVal, DEFAULT_PROFILE_IMG);
+      const profSrc = resolveImgUrl(String(data.Profile || "").trim(), DEFAULT_PROFILE_IMG);
+      if (lastRendered.profileSrc !== profSrc) {
+        lastRendered.profileSrc = profSrc;
+        profileImgEl.dataset.fb = "";
+        profileImgEl.src = profSrc;
+      }
 
       const fName = String(data["Frist Name"] || data["First Name"] || "").trim();
       const lName = String(data["Last Name"] || "").trim();
       const cleanFirst = fName.toLowerCase() === "null" ? "" : fName;
       const cleanLast = lName.toLowerCase() === "null" ? "" : lName;
-      userNameEl.textContent = `${cleanFirst} ${cleanLast}`.trim() || "ব্যবহারকারী";
+      const fullName = `${cleanFirst} ${cleanLast}`.trim() || "ব্যবহারকারী";
+      if (lastRendered.userName !== fullName) {
+        lastRendered.userName = fullName;
+        userNameEl.textContent = fullName;
+      }
 
       const emailStr = String(data.Email || "").trim();
-      emailEl.textContent = emailStr;
-      emVerifiedEl.classList.remove("hidden");
-      if (emailStr.endsWith("@gmail.com") || emailStr.endsWith("@outlook.com") || emailStr.endsWith("@hotmail.com")) {
-        emVerifiedEl.src = `${ASSET_BASE}ic_nmv.png`;
-        textview5El.classList.add("hidden");
-      } else {
-        emVerifiedEl.src = `${ASSET_BASE}ic_unv.png`;
-        textview5El.classList.remove("hidden");
+      if (lastRendered.email !== emailStr) {
+        lastRendered.email = emailStr;
+        emailEl.textContent = emailStr;
       }
+      emVerifiedEl.classList.remove("hidden");
+      const emOk = emailStr.endsWith("@gmail.com") || emailStr.endsWith("@outlook.com") || emailStr.endsWith("@hotmail.com");
+      const nextEmSrc = `${ASSET_BASE}${emOk ? "ic_nmv.png" : "ic_unv.png"}`;
+      if (lastRendered.emVerSrc !== nextEmSrc) {
+        lastRendered.emVerSrc = nextEmSrc;
+        emVerifiedEl.src = nextEmSrc;
+      }
+      textview5El.classList.toggle("hidden", emOk);
 
       const numberStr = String(data.Number || "").trim();
       latestNumberStr = numberStr;
-      numberEl.textContent = numberStr;
-      numVerifiedEl.classList.remove("hidden");
-      if (numberStr.startsWith("+8801")) {
-        numVerifiedEl.src = `${ASSET_BASE}ic_nmv.png`;
-        textview6El.classList.add("hidden");
-      } else {
-        numVerifiedEl.src = `${ASSET_BASE}ic_unv.png`;
-        textview6El.classList.remove("hidden");
+      if (lastRendered.number !== numberStr) {
+        lastRendered.number = numberStr;
+        numberEl.textContent = numberStr;
       }
+      numVerifiedEl.classList.remove("hidden");
+      const numOk = numberStr.startsWith("+8801");
+      const nextNumSrc = `${ASSET_BASE}${numOk ? "ic_nmv.png" : "ic_unv.png"}`;
+      if (lastRendered.numVerSrc !== nextNumSrc) {
+        lastRendered.numVerSrc = nextNumSrc;
+        numVerifiedEl.src = nextNumSrc;
+      }
+      textview6El.classList.toggle("hidden", numOk);
 
       const birthStr = String(data["Birth Day"] || "").trim();
       latestBirthStr = birthStr;
-      birthEl.textContent = birthStr;
+      if (lastRendered.birth !== birthStr) {
+        lastRendered.birth = birthStr;
+        birthEl.textContent = birthStr;
+      }
       textview11El.classList.add("hidden");
 
       const addMoneyStr = String(data["Add Money Tk"] ?? "0").trim() || "0";
       const withdrawStr = String(data["Withdraw Tk"] ?? "0").trim() || "0";
-      addMoneyEl.textContent = `৳ ${addMoneyStr}.00`;
-      withdrawMoneyEl.textContent = `৳ ${withdrawStr}.00`;
-
-      const numVer = String(data["Number Verified"] ?? "false").trim();
-      if (numVer.toLowerCase() === "true") {
-        textview17El.textContent = "লক করা";
-        imageview45El.src = `${ASSET_BASE}ic_lkk.png`;
-        btnEditNumberEl.classList.add("locked");
-        btnEditNumberEl.disabled = true;
-      } else {
-        textview17El.textContent = "সম্পাদনা";
-        imageview45El.src = `${ASSET_BASE}ic_etd.png`;
-        btnEditNumberEl.classList.remove("locked");
-        btnEditNumberEl.disabled = false;
+      const addFormatted = `৳ ${addMoneyStr}.00`;
+      const withFormatted = `৳ ${withdrawStr}.00`;
+      if (lastRendered.addMoney !== addFormatted) {
+        lastRendered.addMoney = addFormatted;
+        addMoneyEl.textContent = addFormatted;
+      }
+      if (lastRendered.withdraw !== withFormatted) {
+        lastRendered.withdraw = withFormatted;
+        withdrawMoneyEl.textContent = withFormatted;
       }
 
-      const emVer = String(data["Email Verified"] ?? "false").trim();
-      if (emVer.toLowerCase() === "true") {
-        textview12El.textContent = "লক করা";
-        imageview44El.src = `${ASSET_BASE}ic_lkk.png`;
-        btnEditBirthEl.classList.add("locked");
-        btnEditBirthEl.disabled = true;
-      } else {
-        textview12El.textContent = "সম্পাদনা";
-        imageview44El.src = `${ASSET_BASE}ic_etd.png`;
-        btnEditBirthEl.classList.remove("locked");
-        btnEditBirthEl.disabled = false;
+      const numLocked = String(data["Number Verified"] ?? "false").trim().toLowerCase() === "true";
+      if (lastRendered.numLocked !== numLocked) {
+        lastRendered.numLocked = numLocked;
+        if (numLocked) {
+          textview17El.textContent = "লক করা";
+          imageview45El.src = `${ASSET_BASE}ic_lkk.png`;
+          btnEditNumberEl.classList.add("locked");
+          btnEditNumberEl.disabled = true;
+        } else {
+          textview17El.textContent = "সম্পাদনা";
+          imageview45El.src = `${ASSET_BASE}ic_etd.png`;
+          btnEditNumberEl.classList.remove("locked");
+          btnEditNumberEl.disabled = false;
+        }
+      }
+
+      const emLocked = String(data["Email Verified"] ?? "false").trim().toLowerCase() === "true";
+      if (lastRendered.emLocked !== emLocked) {
+        lastRendered.emLocked = emLocked;
+        if (emLocked) {
+          textview12El.textContent = "লক করা";
+          imageview44El.src = `${ASSET_BASE}ic_lkk.png`;
+          btnEditBirthEl.classList.add("locked");
+          btnEditBirthEl.disabled = true;
+        } else {
+          textview12El.textContent = "সম্পাদনা";
+          imageview44El.src = `${ASSET_BASE}ic_etd.png`;
+          btnEditBirthEl.classList.remove("locked");
+          btnEditBirthEl.disabled = false;
+        }
       }
 
       const folNum = Math.max(0, Math.floor(Number(data.Followers) || 0));
@@ -1087,16 +1168,25 @@
       liveFollowingNum = fingNum;
       liveTotalLikesNum = lkNum;
 
-      followersCountEl.textContent = formatCompact(folNum);
-      followingCountEl.textContent = formatCompact(fingNum);
-      totalLikesCountEl.textContent = formatCompact(lkNum);
+      const folCompact = formatCompact(folNum);
+      const fingCompact = formatCompact(fingNum);
+      const lkCompact = formatCompact(lkNum);
+
+      if (lastRendered.followers !== folCompact) {
+        lastRendered.followers = folCompact;
+        followersCountEl.textContent = folCompact;
+      }
+      if (lastRendered.following !== fingCompact) {
+        lastRendered.following = fingCompact;
+        followingCountEl.textContent = fingCompact;
+      }
+      if (lastRendered.likes !== lkCompact) {
+        lastRendered.likes = lkCompact;
+        totalLikesCountEl.textContent = lkCompact;
+      }
 
       const badgeField = data["Verified Badge"] ?? data["Verified_Badge"] ?? data["verified_badge"] ?? data["badge"];
-      if (badgeField !== undefined && badgeField !== null) {
-        ver_status = String(badgeField).trim();
-      } else {
-        ver_status = "";
-      }
+      ver_status = (badgeField !== undefined && badgeField !== null) ? String(badgeField).trim() : "";
       loadBadgeImage();
     }
 
@@ -1160,17 +1250,15 @@
       followSheetStatusEl.textContent = "তালিকা লোড হচ্ছে...";
       followModalEl.classList.add("open");
 
-      const primaryPath = isFollowersMode
-        ? `user_follows/${myUid}/followers`
-        : `user_follows/${myUid}/following`;
-      const backupPath = isFollowersMode
-        ? `ibasu customer app/${myUid}/Followers_Users`
-        : `ibasu customer app/${myUid}/Following_Users`;
-
-      const [edgeSnap, mapSnap] = await Promise.all([
-        get(ref(db, primaryPath)).catch(() => null),
-        get(ref(db, backupPath)).catch(() => null)
+      const [badgeRootSnap, edgeSnap, mapSnap] = await Promise.all([
+        get(ref(db, "Verified_Badge_73")).catch(() => null),
+        get(ref(db, isFollowersMode ? `user_follows/${myUid}/followers` : `user_follows/${myUid}/following`)).catch(() => null),
+        get(ref(db, isFollowersMode ? `ibasu customer app/${myUid}/Followers_Users` : `ibasu customer app/${myUid}/Following_Users`)).catch(() => null)
       ]);
+
+      if (badgeRootSnap && badgeRootSnap.exists()) {
+        parseBadgeSnap(badgeRootSnap.val());
+      }
 
       const targetUids = [];
       [edgeSnap, mapSnap].forEach((snap) => {
@@ -1210,15 +1298,25 @@
         const info = document.createElement("div");
         info.className = "follow-info";
 
-        const nameDiv = document.createElement("div");
+        const nameLine = document.createElement("div");
+        nameLine.className = "follow-name-line";
+
+        const nameDiv = document.createElement("span");
         nameDiv.className = "follow-name";
         nameDiv.textContent = "User";
+
+        const rowBadge = document.createElement("img");
+        rowBadge.className = "list-badge-img hidden";
+        rowBadge.alt = "Badge";
+
+        nameLine.appendChild(nameDiv);
+        nameLine.appendChild(rowBadge);
 
         const relDiv = document.createElement("div");
         relDiv.className = "follow-rel";
         relDiv.textContent = isFollowersMode ? "আপনাকে ফলো করছে" : "আপনি ফলো করছেন";
 
-        info.appendChild(nameDiv);
+        info.appendChild(nameLine);
         info.appendChild(relDiv);
 
         const actionBtn = document.createElement("button");
@@ -1240,6 +1338,9 @@
           const full = `${fn === "null" ? "" : fn} ${ln === "null" ? "" : ln}`.trim();
           if (full) nameDiv.textContent = full;
           if (uVal.Profile) av.src = resolveImgUrl(uVal.Profile, DEFAULT_PROFILE_IMG);
+
+          const uBadgeStatus = uVal["Verified Badge"] ?? uVal["Verified_Badge"] ?? uVal["verified_badge"] ?? uVal["badge"] ?? "";
+          applyBadgeToElement(rowBadge, String(uBadgeStatus).trim());
         }).catch(() => {});
 
         let iFollowTarget = !isFollowersMode;
@@ -1446,7 +1547,9 @@
           localStorage.setItem(LAST_UID_KEY, authedUid);
           localStorage.setItem(LEGACY_UID_KEY, authedUid);
         } catch (_) {}
-        myUid = authedUid;
+        if (myUid !== authedUid) {
+          myUid = authedUid;
+        }
         verifyWithFirebase(myUid, false);
       } else if (!getSessionUid()) {
         redirectToSplash();
