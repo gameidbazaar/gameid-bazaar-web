@@ -1197,7 +1197,7 @@
     const ASSET_BASE = "assets/";
     const DEFAULT_BANNER = `${ASSET_BASE}idd.png`;
     const DEFAULT_USER_AVATAR = `${ASSET_BASE}profile_user.png`;
-    const DEFAULT_SELLER_AVATAR = `${ASSET_BASE}profile.png`;
+    const DEFAULT_SELLER_AVATAR = `${ASSET_BASE}profile_user.png`;
     const LAST_UID_KEY = "gameid_bazaar_last_uid";
     const LEGACY_UID_KEY = "active_auth_uid_v1";
     const LOGGED_OUT_FLAG_KEY = "user_logged_out_v1";
@@ -1456,8 +1456,12 @@
         return "";
       }
       if (/^(https?:\/\/|data:|blob:)/i.test(s)) return s;
-      if (s.startsWith("assets/")) return s;
-      return `${ASSET_BASE}${s.replace(/^\/+/, "")}`;
+      const cleaned = s.replace(/^\/+/, "");
+      const normalizedAsset = cleaned.startsWith("assets/") ? cleaned : `${ASSET_BASE}${cleaned}`;
+      if (normalizedAsset.toLowerCase() === `${ASSET_BASE}profile.png`.toLowerCase()) {
+        return DEFAULT_USER_AVATAR;
+      }
+      return normalizedAsset;
     }
 
     function resolveBanner(raw) {
@@ -1520,11 +1524,11 @@
     }
 
     function renderAvatarHtml(rawUrl, fallbackAsset = DEFAULT_SELLER_AVATAR) {
-      const safeFallback = resolveOptionalImg(fallbackAsset) || DEFAULT_SELLER_AVATAR;
+      const safeFallback = resolveOptionalImg(fallbackAsset) || DEFAULT_USER_AVATAR;
       const primaryUrl = resolveOptionalImg(rawUrl) || safeFallback;
       return `
         <div class="avatar-ring">
-          <img src="${escapeHtml(primaryUrl)}" data-fb-src="${escapeHtml(safeFallback)}" data-def-src="${escapeHtml(DEFAULT_SELLER_AVATAR)}" onerror="if(this.dataset.step!=='1'){this.dataset.step='1';this.src=this.dataset.fbSrc;}else if(this.dataset.step!=='2'){this.dataset.step='2';this.src=this.dataset.defSrc;}" alt="Profile" />
+          <img src="${escapeHtml(primaryUrl)}" data-fb-src="${escapeHtml(safeFallback)}" data-def-src="${escapeHtml(DEFAULT_USER_AVATAR)}" onerror="if(this.dataset.step!=='1'){this.dataset.step='1';this.src=this.dataset.fbSrc;}else if(this.dataset.step!=='2'){this.dataset.step='2';this.src=this.dataset.defSrc;}" alt="Profile" />
         </div>
       `;
     }
@@ -2104,7 +2108,6 @@
       isDeletingPost = true;
       setLoading(true, "ডিলেট হচ্ছে...", 3500);
 
-      // ১. লোকাল স্টেট ও UI সাথে সাথে আপডেট করে দেওয়া
       myPosts = myPosts.filter((item, i) => {
         const itemKey = getPostKey(item);
         if (idx >= 0 && i === idx && itemKey === postKey) return false;
@@ -2123,10 +2126,8 @@
       persistCurrentCache();
 
       try {
-        // ২. মূল পোস্ট ডিলিট (টাইমআউটসহ)
         await withTimeout(remove(ref(db, `Nxuri_Publish/${postKey}`)), 3000);
 
-        // ৩. সহায়ক পাথ ও কাউন্টারগুলো আলাদাভাবে safe কল করা (একটা আটকে গেলেও বাকিগুলো থামবে না)
         await Promise.allSettled([
           withTimeout(remove(ref(db, `post_comments/${postKey}`)), 2000),
           withTimeout(remove(ref(db, `post_likes/${postKey}`)), 2000),
