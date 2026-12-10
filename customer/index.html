@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GameID Bazaar — Customer Orders</title>
+  <title>GameID Bazaar — কাস্টমার তালিকা</title>
   <script>
     (function () {
       try {
@@ -35,7 +35,7 @@
       display: none !important;
     }
 
-    /* TOP BAR (linear1) */
+    /* TOP BAR: LEFT ← মেনু, CENTER কাস্টমার তালিকা, RIGHT ↻ রিফ্রেশ */
     .top-bar {
       height: 60px;
       background: #FFFFFF;
@@ -53,19 +53,24 @@
     .top-left {
       display: flex;
       align-items: center;
-      gap: 10px;
-      min-width: 0;
+      gap: 8px;
+      flex-shrink: 0;
     }
-    .brand-logo {
-      width: 165px;
-      height: 46px;
-      object-fit: cover;
-      display: block;
+    .top-center-title {
+      flex: 1;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 800;
+      color: #0F172A;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .top-right {
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-shrink: 0;
     }
     .top-pill-btn {
       border: 1px solid #CBD5E1;
@@ -77,9 +82,15 @@
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
     .top-pill-btn:hover {
       background: #EEF2F6;
+    }
+    .top-pill-btn:active {
+      background: #E2E8F0;
     }
     .top-pill-btn.refreshing {
       opacity: 0.7;
@@ -117,6 +128,9 @@
       }
       .top-bar {
         padding: 0 20px;
+      }
+      .top-center-title {
+        font-size: 18px;
       }
       .orders-list {
         display: grid;
@@ -771,15 +785,14 @@
 
   <!-- MAIN SHELL -->
   <div class="app-shell">
-    <!-- TOP BAR -->
+    <!-- TOP BAR: LEFT ← মেনু, CENTER কাস্টমার তালিকা, RIGHT ↻ রিফ্রেশ -->
     <div id="linear1" class="top-bar">
       <div class="top-left">
-        <img id="imageview39" class="brand-logo" src="assets/ic_bl.png" alt="GameID Bazaar"
-             onerror="this.style.display='none'" />
+        <button id="btn-back" type="button" class="top-pill-btn">← মেনু</button>
       </div>
+      <div id="top-center-title" class="top-center-title">কাস্টমার তালিকা</div>
       <div id="linear111" class="top-right">
         <button id="btn-refresh" type="button" class="top-pill-btn">↻ রিফ্রেশ</button>
-        <button id="btn-back" type="button" class="top-pill-btn">← ব্যাক</button>
       </div>
     </div>
 
@@ -879,6 +892,7 @@
     const expiredHandledOrders = new Set();
     let activeCountdownTimers = [];
     let isSellerActionBusy = false;
+    let isRedirecting = false;
 
     let sheetMode = "sell"; // "sell" | "changer"
     let activeOrderItem = null;
@@ -896,12 +910,22 @@
     const b1El = document.getElementById("b1");
 
     function redirectToSplash() {
+      if (isRedirecting) return;
+      isRedirecting = true;
       window.location.replace(new URL("../splash", window.location.href).href);
     }
 
-    function getSessionUid() {
+    function isLoggedOut() {
       try {
-        if (localStorage.getItem(LOGGED_OUT_FLAG_KEY) === "1") return "";
+        return localStorage.getItem(LOGGED_OUT_FLAG_KEY) === "1";
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function getSessionUid() {
+      if (isLoggedOut()) return "";
+      try {
         return String(
           (auth.currentUser && auth.currentUser.uid) ||
           localStorage.getItem(LAST_UID_KEY) ||
@@ -938,7 +962,7 @@
       }, 2000);
     }
 
-    /* SIGNED LOCAL STORAGE INTEGRITY */
+    /* SIGNED LOCAL STORAGE INTEGRITY + STRICT UID CHECK */
     function computeIntegritySig(uid, payload) {
       const raw = `${CUSTOMER_SEC_SALT}|${uid}|${JSON.stringify(payload)}`;
       let h1 = 0x811c9dc5;
@@ -950,38 +974,93 @@
         h2 ^= (ch + i);
         h2 = Math.imul(h2, 0x85ebca6b);
       }
-      return `${(h1 >>> 0).toString(16)}_${(h2 >>> 0).toString(16)}`;
+      return `${(h1 >>> 0).toString(16)}_${(h2 >>> 0).toString(16)}_${raw.length}`;
+    }
+
+    function purgeForeignCustomerCaches(validUid) {
+      try {
+        const keepKey = validUid ? `${CUSTOMER_SEC_PREFIX}${validUid}` : "";
+        const toRemove = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith(CUSTOMER_SEC_PREFIX) && k !== keepKey) {
+            toRemove.push(k);
+          }
+        }
+        toRemove.forEach((k) => localStorage.removeItem(k));
+      } catch (_) {}
+    }
+
+    function filterOwnedOrdersOnly(ordersArr, uid) {
+      const cleanUid = String(uid || "").trim();
+      if (!cleanUid || !Array.isArray(ordersArr)) return [];
+      return ordersArr.filter((item) => {
+        if (!item || typeof item !== "object") return false;
+        return String(item.Uid ?? "").trim() === cleanUid;
+      });
     }
 
     function saveSecureCustomerCache(uid, payload) {
-      if (!uid) return;
+      const cleanUid = String(uid || "").trim();
+      if (!cleanUid || isLoggedOut()) return;
+      purgeForeignCustomerCaches(cleanUid);
+
+      const safePayload = {
+        uid: cleanUid,
+        orders: filterOwnedOrdersOnly(payload && payload.orders, cleanUid),
+        users: (payload && payload.users) || { vb: {}, Pt: {}, Nkm: {}, Km: {}, Mn: "0", setWbln: "0" },
+        badges: (payload && payload.badges) || { bl: "", rd: "", gr: "" }
+      };
+
       try {
-        const sig = computeIntegritySig(uid, payload);
+        const sig = computeIntegritySig(cleanUid, safePayload);
         localStorage.setItem(
-          `${CUSTOMER_SEC_PREFIX}${uid}`,
-          JSON.stringify({ data: payload, sig, updatedAt: Date.now() })
+          `${CUSTOMER_SEC_PREFIX}${cleanUid}`,
+          JSON.stringify({ data: safePayload, sig, updatedAt: Date.now() })
         );
       } catch (_) {}
     }
 
     function loadSecureCustomerCache(uid) {
-      if (!uid) return { data: null, tampered: false };
+      const cleanUid = String(uid || "").trim();
+      if (!cleanUid || isLoggedOut()) return { data: null, tampered: false };
+      purgeForeignCustomerCaches(cleanUid);
+
+      const storageKey = `${CUSTOMER_SEC_PREFIX}${cleanUid}`;
       try {
-        const raw = localStorage.getItem(`${CUSTOMER_SEC_PREFIX}${uid}`);
+        const raw = localStorage.getItem(storageKey);
         if (!raw) return { data: null, tampered: false };
         const parsed = JSON.parse(raw);
-        if (!parsed || !parsed.data || !parsed.sig) {
-          localStorage.removeItem(`${CUSTOMER_SEC_PREFIX}${uid}`);
+        if (!parsed || typeof parsed !== "object" || !parsed.data || !parsed.sig) {
+          localStorage.removeItem(storageKey);
           return { data: null, tampered: true };
         }
-        if (computeIntegritySig(uid, parsed.data) !== parsed.sig) {
-          localStorage.removeItem(`${CUSTOMER_SEC_PREFIX}${uid}`);
+        if (String(parsed.data.uid || "").trim() !== cleanUid) {
+          localStorage.removeItem(storageKey);
           return { data: null, tampered: true };
         }
-        return { data: parsed.data, tampered: false };
+        if (computeIntegritySig(cleanUid, parsed.data) !== parsed.sig) {
+          localStorage.removeItem(storageKey);
+          return { data: null, tampered: true };
+        }
+
+        const rawOrders = Array.isArray(parsed.data.orders) ? parsed.data.orders : [];
+        const ownedOrders = filterOwnedOrdersOnly(rawOrders, cleanUid);
+        if (ownedOrders.length !== rawOrders.length) {
+          localStorage.removeItem(storageKey);
+          return { data: null, tampered: true };
+        }
+
+        return {
+          data: {
+            ...parsed.data,
+            orders: ownedOrders
+          },
+          tampered: false
+        };
       } catch (_) {
         try {
-          localStorage.removeItem(`${CUSTOMER_SEC_PREFIX}${uid}`);
+          localStorage.removeItem(storageKey);
         } catch (__) {}
         return { data: null, tampered: true };
       }
@@ -1113,7 +1192,7 @@
           let currentBalance = Math.max(0, Number(currentData["Withraw Balance"]) || 0);
           const addedOrders = currentData.addedOrders || {};
           if (addedOrders[orderKey]) {
-            return; // abort: already refunded
+            return;
           }
           const updatedBalance = Math.max(0, Math.floor(currentBalance + priceValue));
           currentData["Withraw Balance"] = String(updatedBalance);
@@ -1138,6 +1217,12 @@
 
     /* RENDER ORDERS LIST */
     function renderOrders() {
+      const activeUid = currentUid || getSessionUid();
+      if (!activeUid || isLoggedOut()) {
+        redirectToSplash();
+        return;
+      }
+
       clearCountdownTimers();
       listviewEl.innerHTML = "";
 
@@ -1146,7 +1231,7 @@
       const validItems = [];
 
       for (const item of idList) {
-        if (!item || String(item.Uid || "").trim() !== currentUid) continue;
+        if (!item || String(item.Uid ?? "").trim() !== activeUid) continue;
         const orderKy = String(item.ky || "").trim();
         const createdMillis = parseCreatedDateMillis(item.Date, item["Office Time"]);
         if (createdMillis > 0 && (nowMillis - createdMillis) >= thirtyDaysMillis && orderKy) {
@@ -1170,7 +1255,6 @@
       validItems.forEach((item) => {
         const status = String(item.Status || "").trim();
         const buyerUidKey = String(item["id Buyer"] || "").trim();
-        const orderKy = String(item.ky || "").trim();
 
         if (status === "Cancel") {
           processCancelRefundForOrder(item);
@@ -1774,13 +1858,18 @@
 
     /* FIREBASE DATA FETCH & SYNC */
     async function loadAllDataFromFirebase(showLoader = true) {
-      if (!currentUid) {
+      const targetUid = String(currentUid || getSessionUid() || "").trim();
+      if (!targetUid || isLoggedOut()) {
         redirectToSplash();
         return;
       }
+      currentUid = targetUid;
+
       if (!navigator.onLine) {
         setLoading(false);
-        netModalEl.classList.add("open");
+        if (!idList.length) {
+          netModalEl.classList.add("open");
+        }
         return;
       }
 
@@ -1808,7 +1897,7 @@
           Object.keys(allUsers).forEach((k) => {
             const u = allUsers[k] || {};
             const uid = String(u.Uid || k).trim();
-            if (k === currentUid || uid === currentUid) {
+            if (k === targetUid || uid === targetUid) {
               Mn = String(u.Balance ?? "0");
               setWbln = String(u["Withraw Balance"] ?? "0");
             }
@@ -1823,15 +1912,15 @@
         if (ordersSnap && ordersSnap.exists()) {
           ordersSnap.forEach((child) => {
             const val = child.val() || {};
-            if (val.Uid && String(val.Uid).trim() === currentUid) {
+            if (val.Uid && String(val.Uid).trim() === targetUid) {
               if (!val.ky) val.ky = child.key;
               freshList.unshift(val);
             }
           });
         }
 
-        idList = freshList;
-        saveSecureCustomerCache(currentUid, {
+        idList = filterOwnedOrdersOnly(freshList, targetUid);
+        saveSecureCustomerCache(targetUid, {
           orders: idList,
           users: { vb, Pt, Nkm, Km, Mn, setWbln },
           badges: { bl, rd, gr }
@@ -1839,7 +1928,7 @@
 
         renderOrders();
       } catch (_) {
-        if (!navigator.onLine) netModalEl.classList.add("open");
+        if (!navigator.onLine && !idList.length) netModalEl.classList.add("open");
       } finally {
         setLoading(false);
       }
@@ -1847,18 +1936,31 @@
 
     /* NAVIGATION & BUTTON EVENTS */
     document.getElementById("btn-back").addEventListener("click", () => {
+      if (!getSessionUid() || isLoggedOut()) {
+        redirectToSplash();
+        return;
+      }
       window.location.href = new URL("../menu", window.location.href).href;
     });
 
     document.getElementById("btn-refresh").addEventListener("click", async () => {
+      const uid = getSessionUid();
+      if (!uid || isLoggedOut()) {
+        redirectToSplash();
+        return;
+      }
       const btn = document.getElementById("btn-refresh");
       btn.classList.add("refreshing");
       await loadAllDataFromFirebase(false);
       btn.classList.remove("refreshing");
-      showCustomToast("রিফ্রেশ সম্পন্ন হয়েছে");
+      showCustomToast("রিফ্রেশ ও যাচাই সম্পন্ন হয়েছে");
     });
 
     document.getElementById("linear114").addEventListener("click", () => {
+      if (!getSessionUid() || isLoggedOut()) {
+        redirectToSplash();
+        return;
+      }
       window.location.href = new URL("../post", window.location.href).href;
     });
 
@@ -1870,9 +1972,35 @@
       loadAllDataFromFirebase(true);
     });
 
+    /* DETECT LOCAL STORAGE TAMPERING IN ANOTHER TAB/WINDOW */
+    window.addEventListener("storage", async (e) => {
+      if (e.key === LOGGED_OUT_FLAG_KEY && e.newValue === "1") {
+        redirectToSplash();
+        return;
+      }
+      const uid = getSessionUid();
+      if (!uid || isLoggedOut()) {
+        redirectToSplash();
+        return;
+      }
+      if (e.key && e.key.startsWith(CUSTOMER_SEC_PREFIX)) {
+        const check = loadSecureCustomerCache(uid);
+        if (check.tampered) {
+          idList = [];
+          renderOrders();
+          showCustomToast("লোকাল ডেটা পরিবর্তন শনাক্ত হয়েছে — Firebase যাচাই হচ্ছে");
+          await loadAllDataFromFirebase(false);
+        } else if (check.data) {
+          idList = check.data.orders || [];
+          renderOrders();
+          await loadAllDataFromFirebase(false);
+        }
+      }
+    });
+
     /* BOOTSTRAP WITH SIGNED LOCAL STORAGE + FIREBASE LIVE VERIFICATION */
     const bootUid = getSessionUid();
-    if (!bootUid) {
+    if (!bootUid || isLoggedOut()) {
       redirectToSplash();
     } else {
       currentUid = bootUid;
@@ -1895,7 +2023,7 @@
           setWbln = cacheRes.data.users.setWbln || "0";
         }
         if (Array.isArray(cacheRes.data.orders)) {
-          idList = cacheRes.data.orders;
+          idList = filterOwnedOrdersOnly(cacheRes.data.orders, currentUid);
           renderOrders();
         }
       }
@@ -1903,6 +2031,10 @@
       loadAllDataFromFirebase(!cacheRes.data);
 
       onValue(ref(db, "Id_Buy_User_ibu"), () => {
+        if (!getSessionUid() || isLoggedOut()) {
+          redirectToSplash();
+          return;
+        }
         loadAllDataFromFirebase(false);
       });
     }
