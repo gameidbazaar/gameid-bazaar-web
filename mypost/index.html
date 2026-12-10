@@ -1221,6 +1221,7 @@
     let currentUid = "";
     let myPosts = [];
     let isRedirecting = false;
+    let isDeletingPost = false;
     let activeEditPost = null;
     let activeEditDiscount = "0";
     let activeDiscountPost = null;
@@ -1608,8 +1609,10 @@
           });
         }
 
-        myPosts = filterOwnedPostsOnly(list, cleanUid);
-        renderPostsList();
+        if (!isDeletingPost) {
+          myPosts = filterOwnedPostsOnly(list, cleanUid);
+          renderPostsList();
+        }
 
         await Promise.all(
           myPosts.map(async (p) => {
@@ -1644,7 +1647,7 @@
       const ownedPosts = filterOwnedPostsOnly(myPosts, activeUid);
       myPosts = ownedPosts;
 
-      const displayCount = Math.max(ownedPosts.length, Math.floor(Number(co) || 0));
+      const displayCount = ownedPosts.length;
       countPillEl.textContent = `মোট পোস্ট: ${displayCount} টি`;
 
       if (!ownedPosts.length) {
@@ -2042,35 +2045,67 @@
     });
 
     /* DELETE POST LOGIC */
-    async function deletePostItem(post) {
-      if (!navigator.onLine) return showToast("নেটওয়ার্ক সমস্যা হয়েছে।", "error");
+    async function deletePostItem(post, idx = -1) {
+      if (isDeletingPost) return;
+      if (!navigator.onLine) {
+        showToast("নেটওয়ার্ক সমস্যা হয়েছে।", "error");
+        return;
+      }
+      if (!post || typeof post !== "object") {
+        showToast("পোস্টের তথ্য পাওয়া যায় নি।", "error");
+        return;
+      }
+
+      const postKey = String(post.Key || post.ky || "").trim();
+      const activeUid = String(currentUid || getSessionUid() || "").trim();
+      if (!postKey) {
+        showToast("পোস্ট কি (Key) পাওয়া যায় নি।", "error");
+        return;
+      }
+
+      isDeletingPost = true;
       setLoading(true, "ডিলেট হচ্ছে...");
+
       try {
-        const postKey = String(post.Key || post.ky || "").trim();
-        if (postKey) {
-          await Promise.all([
-            remove(ref(db, `Nxuri_Publish/${postKey}`)),
-            remove(ref(db, `post_comments/${postKey}`)),
-            remove(ref(db, `post_likes/${postKey}`))
-          ]);
-          updateCommentPreviewDom(postKey, {});
+        const removeTasks = [
+          remove(ref(db, `Nxuri_Publish/${postKey}`)).catch(() => null),
+          remove(ref(db, `post_comments/${postKey}`)).catch(() => null),
+          remove(ref(db, `post_likes/${postKey}`)).catch(() => null)
+        ];
+        await Promise.all(removeTasks);
+
+        myPosts = myPosts.filter((item, i) => {
+          const itemKey = String((item && (item.Key || item.ky)) || "").trim();
+          if (idx >= 0 && i === idx && itemKey === postKey) return false;
+          return itemKey !== postKey;
+        });
+
+        postCommentsCache.delete(postKey);
+        updateCommentPreviewDom(postKey, {});
+
+        const nextCo = String(Math.max(0, myPosts.length));
+        const nextPose = String(Math.max(0, (Math.floor(Number(pose) || 0) - 1)));
+        co = nextCo;
+        pose = nextPose;
+
+        if (activeUid) {
+          await set(ref(db, `id_count/${activeUid}`), { id: co }).catch(() => null);
         }
-        const nextCo = Math.max(0, (Math.floor(Number(co) || 0) - 1));
-        const nextPose = Math.max(0, (Math.floor(Number(pose) || 0) - 1));
-        co = String(nextCo);
-        pose = String(nextPose);
+        await set(ref(db, "Total_Post/Total"), { id: pose }).catch(() => null);
 
-        await Promise.all([
-          update(ref(db, `id_count/${currentUid}`), { id: co }).catch(() => {}),
-          update(ref(db, "Total_Post/Total"), { id: pose }).catch(() => {})
-        ]);
-
+        renderPostsList();
+        persistCurrentCache();
         showToast("ডিলেট করা হয়েছে", "success");
-        await syncFromFirebaseAndCache(currentUid);
-      } catch (_) {
+      } catch (err) {
+        console.warn("Delete error:", err);
         showToast("ডিলেট করতে সমস্যা হয়েছে।", "error");
       } finally {
+        isDeletingPost = false;
         setLoading(false);
+      }
+
+      if (activeUid) {
+        syncFromFirebaseAndCache(activeUid).catch(() => {});
       }
     }
 
@@ -2444,7 +2479,7 @@
         if (!post) return;
         if (action === "edit") openEditPopup(post);
         else if (action === "discount") openDiscountPopup(post);
-        else if (action === "delete") deletePostItem(post);
+        else if (action === "delete") deletePostItem(post, idx);
         return;
       }
 
@@ -2574,6 +2609,7 @@
     });
 
     onAuthStateChanged(auth, (user) => {
+      if (isDeletingPost) return;
       if (user && user.uid) {
         currentUid = String(user.uid).trim();
         try {
