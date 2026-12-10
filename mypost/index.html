@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GameID Bazaar — My Posts</title>
+  <title>GameID Bazaar — আমার পোস্ট</title>
   <script>
     (function () {
       try {
@@ -35,7 +35,7 @@
       display: none !important;
     }
 
-    /* TOP BAR (linear1) */
+    /* TOP BAR (linear1): LEFT ← মেনু, CENTER আমার পোস্ট, RIGHT মোট পোস্ট */
     .top-bar {
       background: #FFFFFF;
       border: 2px solid #EEEEEE;
@@ -52,6 +52,17 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      flex-shrink: 0;
+    }
+    .top-center-title {
+      flex: 1;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 800;
+      color: #0F172A;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .back-btn {
       border: 1px solid #CBD5E1;
@@ -62,6 +73,7 @@
       font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
+      white-space: nowrap;
     }
     .back-btn:hover {
       background: #EEF2F6;
@@ -74,6 +86,7 @@
       padding: 6px 12px;
       border-radius: 999px;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     /* PAGE CONTAINER */
@@ -105,6 +118,9 @@
         padding: 10px 20px;
         border: none;
         border-bottom: 1px solid #E2E8F0;
+      }
+      .top-center-title {
+        font-size: 18px;
       }
       .swipe-area {
         background: #F4F6FA !important;
@@ -1003,11 +1019,12 @@
   </div>
 
   <div id="mypost_main" class="mypost-shell">
-    <!-- TOP BAR (linear1) -->
+    <!-- TOP BAR (linear1): LEFT ← মেনু, CENTER আমার পোস্ট, RIGHT মোট পোস্ট -->
     <div id="linear1" class="top-bar">
       <div class="brand-left">
         <button id="btn-back-home" type="button" class="back-btn">← মেনু</button>
       </div>
+      <div id="top-center-title" class="top-center-title">আমার পোস্ট</div>
       <div id="linear111">
         <span id="my-post-count-pill" class="top-right-pill">মোট পোস্ট: 0 টি</span>
       </div>
@@ -1206,6 +1223,7 @@
 
     let currentUid = "";
     let myPosts = [];
+    let isRedirecting = false;
     let activeEditPost = null;
     let activeEditDiscount = "0";
     let activeDiscountPost = null;
@@ -1241,12 +1259,22 @@
     }
 
     function redirectSplash() {
+      if (isRedirecting) return;
+      isRedirecting = true;
       window.location.replace(new URL("../splash", window.location.href).href);
     }
 
-    function getSessionUid() {
+    function isLoggedOut() {
       try {
-        if (localStorage.getItem(LOGGED_OUT_FLAG_KEY) === "1") return "";
+        return localStorage.getItem(LOGGED_OUT_FLAG_KEY) === "1";
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function getSessionUid() {
+      if (isLoggedOut()) return "";
+      try {
         return String(
           (auth.currentUser && auth.currentUser.uid) ||
           localStorage.getItem(LAST_UID_KEY) ||
@@ -1269,7 +1297,30 @@
         h2 ^= (ch + i);
         h2 = Math.imul(h2, 0x85ebca6b);
       }
-      return `${(h1 >>> 0).toString(16)}_${(h2 >>> 0).toString(16)}`;
+      return `${(h1 >>> 0).toString(16)}_${(h2 >>> 0).toString(16)}_${str.length}`;
+    }
+
+    function purgeForeignMyPostCaches(validUid) {
+      try {
+        const keepKey = validUid ? `${MYPOST_CACHE_PREFIX}${validUid}` : "";
+        const toRemove = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith(MYPOST_CACHE_PREFIX) && k !== keepKey) {
+            toRemove.push(k);
+          }
+        }
+        toRemove.forEach((k) => localStorage.removeItem(k));
+      } catch (_) {}
+    }
+
+    function filterOwnedPostsOnly(postsArr, uid) {
+      const cleanUid = String(uid || "").trim();
+      if (!cleanUid || !Array.isArray(postsArr)) return [];
+      return postsArr.filter((item) => {
+        if (!item || typeof item !== "object") return false;
+        return String(item.Uid ?? "").trim() === cleanUid;
+      });
     }
 
     function serializeMaps() {
@@ -1294,36 +1345,71 @@
     }
 
     function writeSignedCache(uid, dataObj) {
-      if (!uid) return;
+      const cleanUid = String(uid || "").trim();
+      if (!cleanUid || isLoggedOut()) return;
+      purgeForeignMyPostCaches(cleanUid);
+
+      const safeObj = {
+        ...dataObj,
+        uid: cleanUid,
+        posts: filterOwnedPostsOnly(dataObj && dataObj.posts, cleanUid)
+      };
+
       try {
-        const sig = computeSig(uid, dataObj);
-        localStorage.setItem(`${MYPOST_CACHE_PREFIX}${uid}`, JSON.stringify({ data: dataObj, sig, ts: Date.now() }));
+        const sig = computeSig(cleanUid, safeObj);
+        localStorage.setItem(`${MYPOST_CACHE_PREFIX}${cleanUid}`, JSON.stringify({ data: safeObj, sig, ts: Date.now() }));
       } catch (_) {}
     }
 
     function readSignedCache(uid) {
-      if (!uid) return null;
+      const cleanUid = String(uid || "").trim();
+      if (!cleanUid || isLoggedOut()) return { data: null, tampered: false };
+      purgeForeignMyPostCaches(cleanUid);
+
+      const storageKey = `${MYPOST_CACHE_PREFIX}${cleanUid}`;
       try {
-        const raw = localStorage.getItem(`${MYPOST_CACHE_PREFIX}${uid}`);
-        if (!raw) return null;
+        const raw = localStorage.getItem(storageKey);
+        if (!raw) return { data: null, tampered: false };
         const parsed = JSON.parse(raw);
-        if (!parsed || !parsed.data || !parsed.sig) {
-          localStorage.removeItem(`${MYPOST_CACHE_PREFIX}${uid}`);
-          return null;
+        if (!parsed || typeof parsed !== "object" || !parsed.data || !parsed.sig) {
+          localStorage.removeItem(storageKey);
+          return { data: null, tampered: true };
         }
-        if (computeSig(uid, parsed.data) !== parsed.sig) {
-          localStorage.removeItem(`${MYPOST_CACHE_PREFIX}${uid}`);
-          return null;
+        if (String(parsed.data.uid || "").trim() !== cleanUid) {
+          localStorage.removeItem(storageKey);
+          return { data: null, tampered: true };
         }
-        return parsed.data;
+        if (computeSig(cleanUid, parsed.data) !== parsed.sig) {
+          localStorage.removeItem(storageKey);
+          return { data: null, tampered: true };
+        }
+
+        const rawPosts = Array.isArray(parsed.data.posts) ? parsed.data.posts : [];
+        const ownedPosts = filterOwnedPostsOnly(rawPosts, cleanUid);
+        if (ownedPosts.length !== rawPosts.length) {
+          localStorage.removeItem(storageKey);
+          return { data: null, tampered: true };
+        }
+
+        return {
+          data: {
+            ...parsed.data,
+            posts: ownedPosts
+          },
+          tampered: false
+        };
       } catch (_) {
-        return null;
+        try {
+          localStorage.removeItem(storageKey);
+        } catch (__) {}
+        return { data: null, tampered: true };
       }
     }
 
     function persistCurrentCache() {
-      if (!currentUid) return;
-      writeSignedCache(currentUid, {
+      const activeUid = currentUid || getSessionUid();
+      if (!activeUid || isLoggedOut()) return;
+      writeSignedCache(activeUid, {
         co,
         pose,
         bl,
@@ -1445,11 +1531,17 @@
     }
 
     async function syncFromFirebaseAndCache(uid) {
-      if (!uid) return;
+      const cleanUid = String(uid || getSessionUid() || "").trim();
+      if (!cleanUid || isLoggedOut()) {
+        redirectSplash();
+        return;
+      }
+      currentUid = cleanUid;
+
       try {
         const [pubSnap, cntSnap, usersSnap, badgeSnap, totalSnap] = await Promise.all([
           get(ref(db, "Nxuri_Publish")).catch(() => null),
-          get(ref(db, `id_count/${uid}`)).catch(() => null),
+          get(ref(db, `id_count/${cleanUid}`)).catch(() => null),
           get(ref(db, "ibasu customer app")).catch(() => null),
           get(ref(db, "Verified_Badge_73")).catch(() => null),
           get(ref(db, "Total_Post/Total")).catch(() => null)
@@ -1480,18 +1572,18 @@
           pubSnap.forEach((child) => {
             const item = child.val();
             if (!item || typeof item !== "object") return;
-            const postUid = String(item.Uid || "").trim();
+            const postUid = String(item.Uid ?? "").trim();
             const key = String(item.Key || item.ky || child.key || "").trim();
             if (item.comments && typeof item.comments === "object" && key) {
               postCommentsCache.set(key, item.comments);
             }
-            if (postUid === uid) {
-              list.unshift({ ...item, Key: key, ky: key });
+            if (postUid === cleanUid) {
+              list.unshift({ ...item, Uid: postUid, Key: key, ky: key });
             }
           });
         }
 
-        myPosts = list;
+        myPosts = filterOwnedPostsOnly(list, cleanUid);
         renderPostsList();
 
         await Promise.all(
@@ -1518,10 +1610,19 @@
     }
 
     function renderPostsList() {
-      const displayCount = Math.max(myPosts.length, Math.floor(Number(co) || 0));
+      const activeUid = currentUid || getSessionUid();
+      if (!activeUid || isLoggedOut()) {
+        redirectSplash();
+        return;
+      }
+
+      const ownedPosts = filterOwnedPostsOnly(myPosts, activeUid);
+      myPosts = ownedPosts;
+
+      const displayCount = Math.max(ownedPosts.length, Math.floor(Number(co) || 0));
       countPillEl.textContent = `মোট পোস্ট: ${displayCount} টি`;
 
-      if (!myPosts.length) {
+      if (!ownedPosts.length) {
         recyclerviewEl.innerHTML = "";
         recyclerviewEl.classList.add("hidden");
         emptyEl.classList.remove("hidden");
@@ -1533,8 +1634,8 @@
       linear43El.classList.add("hidden");
       recyclerviewEl.classList.remove("hidden");
 
-      recyclerviewEl.innerHTML = myPosts.map((post, idx) => {
-        const pUid = String(post.Uid || currentUid || "").trim();
+      recyclerviewEl.innerHTML = ownedPosts.map((post, idx) => {
+        const pUid = String(post.Uid || activeUid || "").trim();
         const pKey = String(post.Key || post.ky || "").trim();
         const fullName = (Nkm.has(pUid) && Km.has(pUid))
           ? `${Nkm.get(pUid)} ${Km.get(pUid)}`.trim()
@@ -1676,7 +1777,7 @@
         `;
       }).join("");
 
-      myPosts.forEach((post) => {
+      ownedPosts.forEach((post) => {
         const key = String(post.Key || post.ky || "").trim();
         if (!key) return;
         const cachedComments = postCommentsCache.get(key);
@@ -2339,41 +2440,86 @@
     });
 
     document.getElementById("btn-back-home").addEventListener("click", () => {
+      if (!getSessionUid() || isLoggedOut()) {
+        redirectSplash();
+        return;
+      }
       window.location.href = new URL("../menu", window.location.href).href;
     });
     document.getElementById("btn-refresh-posts").addEventListener("click", async () => {
-      setLoading(true, "রিফ্রেশ হচ্ছে...");
-      await syncFromFirebaseAndCache(currentUid);
+      const uid = getSessionUid();
+      if (!uid || isLoggedOut()) {
+        redirectSplash();
+        return;
+      }
+      setLoading(true, "রিফ্রেশ ও যাচাই হচ্ছে...");
+      await syncFromFirebaseAndCache(uid);
       setLoading(false);
       showToast("আপডেট হয়েছে", "success");
     });
     document.getElementById("linear114").addEventListener("click", () => {
+      if (!getSessionUid() || isLoggedOut()) {
+        redirectSplash();
+        return;
+      }
       window.location.href = new URL("../menu", window.location.href).href;
+    });
+
+    /* DETECT LOCAL STORAGE TAMPERING IN ANOTHER TAB/WINDOW */
+    window.addEventListener("storage", async (e) => {
+      if (e.key === LOGGED_OUT_FLAG_KEY && e.newValue === "1") {
+        redirectSplash();
+        return;
+      }
+      const uid = getSessionUid();
+      if (!uid || isLoggedOut()) {
+        redirectSplash();
+        return;
+      }
+      if (e.key && e.key.startsWith(MYPOST_CACHE_PREFIX)) {
+        const check = readSignedCache(uid);
+        if (check.tampered) {
+          myPosts = [];
+          renderPostsList();
+          showToast("লোকাল ডেটা পরিবর্তন শনাক্ত হয়েছে — Firebase যাচাই হচ্ছে", "error");
+          await syncFromFirebaseAndCache(uid);
+        } else if (check.data) {
+          myPosts = filterOwnedPostsOnly(check.data.posts, uid);
+          renderPostsList();
+          await syncFromFirebaseAndCache(uid);
+        }
+      }
     });
 
     /* INIT & AUTH GUARD */
     const initialUid = getSessionUid();
-    if (!initialUid) {
+    if (!initialUid || isLoggedOut()) {
       redirectSplash();
     } else {
       currentUid = initialUid;
-      const cached = readSignedCache(currentUid);
-      if (cached) {
-        co = cached.co || "0";
-        pose = cached.pose || "0";
-        bl = cached.bl || "";
-        rd = cached.rd || "";
-        gr = cached.gr || "";
-        Nk = cached.Nk || "";
-        Pik = cached.Pik || "";
-        hydrateMaps(cached.maps);
-        myPosts = Array.isArray(cached.posts) ? cached.posts : [];
+      const cacheRes = readSignedCache(currentUid);
+      if (cacheRes.tampered) {
+        showToast("লোকাল ডেটা পরিবর্তন শনাক্ত হয়েছে — সার্ভার থেকে যাচাই হচ্ছে", "error");
+      } else if (cacheRes.data) {
+        co = cacheRes.data.co || "0";
+        pose = cacheRes.data.pose || "0";
+        bl = cacheRes.data.bl || "";
+        rd = cacheRes.data.rd || "";
+        gr = cacheRes.data.gr || "";
+        Nk = cacheRes.data.Nk || "";
+        Pik = cacheRes.data.Pik || "";
+        hydrateMaps(cacheRes.data.maps);
+        myPosts = filterOwnedPostsOnly(cacheRes.data.posts, currentUid);
         renderPostsList();
       }
       syncFromFirebaseAndCache(currentUid);
     }
 
     onValue(ref(db, "Verified_Badge_73"), (snap) => {
+      if (!getSessionUid() || isLoggedOut()) {
+        redirectSplash();
+        return;
+      }
       if (!snap.exists()) return;
       const vBadge = snap.child("V Badge").val();
       if (vBadge && typeof vBadge === "object") {
@@ -2389,6 +2535,10 @@
     });
 
     onValue(ref(db, "ibasu customer app"), (snap) => {
+      if (!getSessionUid() || isLoggedOut()) {
+        redirectSplash();
+        return;
+      }
       if (!snap.exists()) return;
       applyUserMapsFromSnapshot(snap);
       persistCurrentCache();
