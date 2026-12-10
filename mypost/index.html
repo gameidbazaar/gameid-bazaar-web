@@ -39,10 +39,11 @@
     .top-bar {
       background: #FFFFFF;
       border: 2px solid #EEEEEE;
-      padding: 6px 12px 6px 8px;
+      padding: 8px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       position: sticky;
       top: 0;
       z-index: 25;
@@ -57,19 +58,13 @@
       background: #F8FAFC;
       color: #0F172A;
       border-radius: 10px;
-      padding: 6px 11px;
-      font-size: 12px;
+      padding: 7px 12px;
+      font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
     }
     .back-btn:hover {
       background: #EEF2F6;
-    }
-    .brand-logo {
-      width: 180px;
-      height: 50px;
-      object-fit: cover;
-      display: block;
     }
     .top-right-pill {
       background: #EEF4FF;
@@ -188,8 +183,14 @@
       border-radius: 999px;
       border: 1.5px solid #2563EB;
       overflow: hidden;
-      background: #FFFFFF;
+      background: #EFF6FF;
       flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1D4ED8;
+      font-weight: 800;
+      font-size: 16px;
     }
     .avatar-ring img {
       width: 100%;
@@ -219,6 +220,7 @@
       height: 16px;
       object-fit: contain;
       flex-shrink: 0;
+      display: inline-block;
     }
     .seller-sub {
       font-size: 11px;
@@ -591,7 +593,7 @@
       cursor: pointer;
     }
 
-    /* MODAL / POPUP DIALOGS (EDIT, DISCOUNT, COMMENTS, LOADING) */
+    /* MODAL / POPUP DIALOGS */
     .modal-bg {
       position: fixed;
       inset: 0;
@@ -879,7 +881,6 @@
     <div id="linear1" class="top-bar">
       <div class="brand-left">
         <button id="btn-back-home" type="button" class="back-btn">← মেনু</button>
-        <img id="imageview39" class="brand-logo" src="assets/ic_bl.png" onerror="this.onerror=null;this.src='assets/profile_user.png'" alt="GameID Bazaar" />
       </div>
       <div id="linear111">
         <span id="my-post-count-pill" class="top-right-pill">মোট পোস্ট: 0 টি</span>
@@ -1037,13 +1038,12 @@
     const db = getDatabase(app);
 
     const ASSET_BASE = "assets/";
-    const DEFAULT_AVATAR = `${ASSET_BASE}profile_user.png`;
     const DEFAULT_BANNER = `${ASSET_BASE}idd.png`;
     const LAST_UID_KEY = "gameid_bazaar_last_uid";
     const LEGACY_UID_KEY = "active_auth_uid_v1";
     const LOGGED_OUT_FLAG_KEY = "user_logged_out_v1";
-    const MYPOST_CACHE_PREFIX = "gib_mypost_signed_v1_";
-    const CACHE_SALT = "GIB_MYPOST_8K42_SAFE";
+    const MYPOST_CACHE_PREFIX = "gib_mypost_signed_v2_";
+    const CACHE_SALT = "GIB_MYPOST_9X71_BADGE_SAFE";
 
     let co = "0";
     let pose = "0";
@@ -1057,6 +1057,7 @@
     const Pt = new Map();
     const Nkm = new Map();
     const Km = new Map();
+    const postCommentsCache = new Map();
 
     let currentUid = "";
     let myPosts = [];
@@ -1123,6 +1124,27 @@
       return `${(h1 >>> 0).toString(16)}_${(h2 >>> 0).toString(16)}`;
     }
 
+    function serializeMaps() {
+      return {
+        vb: Array.from(vb.entries()),
+        Pt: Array.from(Pt.entries()),
+        Nkm: Array.from(Nkm.entries()),
+        Km: Array.from(Km.entries()),
+        comments: Array.from(postCommentsCache.entries())
+      };
+    }
+
+    function hydrateMaps(saved) {
+      if (!saved || typeof saved !== "object") return;
+      if (Array.isArray(saved.vb)) saved.vb.forEach(([k, v]) => vb.set(String(k), String(v)));
+      if (Array.isArray(saved.Pt)) saved.Pt.forEach(([k, v]) => Pt.set(String(k), String(v)));
+      if (Array.isArray(saved.Nkm)) saved.Nkm.forEach(([k, v]) => Nkm.set(String(k), String(v)));
+      if (Array.isArray(saved.Km)) saved.Km.forEach(([k, v]) => Km.set(String(k), String(v)));
+      if (Array.isArray(saved.comments)) {
+        saved.comments.forEach(([k, v]) => postCommentsCache.set(String(k), v || {}));
+      }
+    }
+
     function writeSignedCache(uid, dataObj) {
       if (!uid) return;
       try {
@@ -1151,6 +1173,21 @@
       }
     }
 
+    function persistCurrentCache() {
+      if (!currentUid) return;
+      writeSignedCache(currentUid, {
+        co,
+        pose,
+        bl,
+        rd,
+        gr,
+        Nk,
+        Pik,
+        posts: myPosts,
+        maps: serializeMaps()
+      });
+    }
+
     function formatCompact(val) {
       const n = Math.max(0, Math.floor(Number(val) || 0));
       if (n >= 1e9) return `${(n / 1e9).toFixed(1).replace(/\.0$/, "")}B`;
@@ -1159,21 +1196,54 @@
       return String(n);
     }
 
-    function resolveImg(raw, fallback = DEFAULT_AVATAR) {
+    function resolveOptionalImg(raw) {
       const s = String(raw || "").trim();
-      if (!s || s.toLowerCase() === "null" || s.toLowerCase() === "undefined") return fallback;
+      if (!s || s.toLowerCase() === "null" || s.toLowerCase() === "undefined") return "";
       if (/^(https?:\/\/|data:|blob:)/i.test(s)) return s;
       if (s.startsWith("assets/")) return s;
       return `${ASSET_BASE}${s.replace(/^\/+/, "")}`;
     }
 
+    function resolveBanner(raw) {
+      const resolved = resolveOptionalImg(raw);
+      return resolved || DEFAULT_BANNER;
+    }
+
     function resolveBadge(code) {
       const b = String(code || "").trim().toLowerCase();
-      if (!b || b === "false" || b === "null") return "";
+      if (!b || b === "false" || b === "null" || b === "none" || b === "0") return "";
       if (b === "red") return rd || `${ASSET_BASE}ic_badge_red.png`;
       if (b === "green") return gr || `${ASSET_BASE}ic_badge_green.png`;
-      if (b === "blue") return bl || `${ASSET_BASE}ic_badge_blue.png`;
-      return resolveImg(code, "");
+      if (b === "blue" || b === "true") return bl || `${ASSET_BASE}ic_badge_blue.png`;
+      return resolveOptionalImg(code);
+    }
+
+    function getUserBadgeCode(uid, fallbackBadge = "") {
+      const u = String(uid || "").trim();
+      if (u && vb.has(u)) {
+        const mapped = String(vb.get(u) || "").trim();
+        if (mapped) return mapped;
+      }
+      return String(fallbackBadge || "").trim();
+    }
+
+    function renderBadgeHtml(uid, fallbackBadge = "") {
+      const badgeUrl = resolveBadge(getUserBadgeCode(uid, fallbackBadge));
+      if (!badgeUrl) return "";
+      return `<img class="badge-icon" src="${escapeHtml(badgeUrl)}" onerror="this.style.display='none'" alt="" />`;
+    }
+
+    function renderAvatarHtml(rawUrl, fallbackName = "U") {
+      const url = resolveOptionalImg(rawUrl);
+      const initial = String(fallbackName || "U").trim().charAt(0).toUpperCase() || "U";
+      if (!url) {
+        return `<div class="avatar-ring"><span>${escapeHtml(initial)}</span></div>`;
+      }
+      return `
+        <div class="avatar-ring">
+          <img src="${escapeHtml(url)}" onerror="this.parentElement.innerHTML='<span>${escapeHtml(initial)}</span>'" alt="" />
+        </div>
+      `;
     }
 
     function escapeHtml(s) {
@@ -1192,7 +1262,13 @@
         const uidVal = String(val.Uid || child.key || "").trim();
         if (!uidVal) return;
 
-        if (val["Verified Badge"] !== undefined) vb.set(uidVal, String(val["Verified Badge"]));
+        const rawBadge = val["Verified Badge"] !== undefined
+          ? val["Verified Badge"]
+          : (val.Verified_Badge !== undefined ? val.Verified_Badge : val.badge);
+        if (rawBadge !== undefined && rawBadge !== null && String(rawBadge).trim() !== "") {
+          vb.set(uidVal, String(rawBadge).trim());
+        }
+
         if (val.Profile !== undefined) Pt.set(uidVal, String(val.Profile));
         const fn = val["Frist Name"] !== undefined ? val["Frist Name"] : val["First Name"];
         if (fn !== undefined) Nkm.set(uidVal, String(fn));
@@ -1244,25 +1320,37 @@
             const item = child.val();
             if (!item || typeof item !== "object") return;
             const postUid = String(item.Uid || "").trim();
+            const key = String(item.Key || item.ky || child.key || "").trim();
+            if (item.comments && typeof item.comments === "object" && key) {
+              postCommentsCache.set(key, item.comments);
+            }
             if (postUid === uid) {
-              const key = String(item.Key || item.ky || child.key || "").trim();
               list.unshift({ ...item, Key: key, ky: key });
             }
           });
         }
 
         myPosts = list;
-        writeSignedCache(uid, {
-          co,
-          pose,
-          bl,
-          rd,
-          gr,
-          Nk,
-          Pik,
-          posts: myPosts
-        });
         renderPostsList();
+
+        await Promise.all(
+          myPosts.map(async (p) => {
+            const key = String(p.Key || p.ky || "").trim();
+            if (!key) return;
+            const cSnap = await get(ref(db, `Nxuri_Publish/${key}/comments`)).catch(() => null);
+            if (cSnap && cSnap.exists() && cSnap.size > 0) {
+              postCommentsCache.set(key, cSnap.val());
+              updateCommentPreviewDom(key, cSnap.val());
+            } else {
+              const legSnap = await get(ref(db, `post_comments/${key}`)).catch(() => null);
+              const legVal = legSnap && legSnap.exists() ? legSnap.val() : {};
+              postCommentsCache.set(key, legVal);
+              updateCommentPreviewDom(key, legVal);
+            }
+          })
+        );
+
+        persistCurrentCache();
       } catch (err) {
         console.warn("Firebase sync error:", err);
       }
@@ -1290,10 +1378,9 @@
         const fullName = (Nkm.has(pUid) && Km.has(pUid))
           ? `${Nkm.get(pUid)} ${Km.get(pUid)}`.trim()
           : (Nk || String(post.Nxuri_User_Name || "User Name").trim());
-        const avatarUrl = resolveImg(Pt.get(pUid) || post.Nxuri_Profile_User || Pik, DEFAULT_AVATAR);
-        const badgeCode = vb.get(pUid) || post["Verified Badge"] || "";
-        const badgeUrl = resolveBadge(badgeCode);
-        const bannerUrl = resolveImg(post.Nxuri_Banner, DEFAULT_BANNER);
+        const avatarRaw = Pt.get(pUid) || post.Nxuri_Profile_User || Pik || "";
+        const badgeHtml = renderBadgeHtml(pUid, post["Verified Badge"] || "");
+        const bannerUrl = resolveBanner(post.Nxuri_Banner);
 
         const rawPrice = Number(post.Nxuri_Gm_Price || 0) || 0;
         const rawDiscount = Number(post.Nxuri_Discount || 0) || 0;
@@ -1308,13 +1395,11 @@
           <div class="post-card" data-post-index="${idx}">
             <div class="post-head">
               <div class="post-author-wrap">
-                <div class="avatar-ring">
-                  <img src="${escapeHtml(avatarUrl)}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}'" alt="" />
-                </div>
+                ${renderAvatarHtml(avatarRaw, fullName)}
                 <div class="author-meta">
                   <div class="author-name-line">
                     <span class="author-name">${escapeHtml(fullName)}</span>
-                    ${badgeUrl ? `<img class="badge-icon" src="${escapeHtml(badgeUrl)}" onerror="this.style.display='none'" alt="" />` : ""}
+                    ${badgeHtml}
                   </div>
                   <div class="seller-sub">সেলার পোস্ট অ্যানালিটিক্স</div>
                 </div>
@@ -1367,10 +1452,11 @@
 
               <div class="last-cmt-card" data-last-cmt-card="${escapeHtml(pKey)}" data-open-comments="${escapeHtml(pKey)}" data-post-title="${escapeHtml(post.Nxuri_Id_Title || "কমেন্টস")}">
                 <div class="last-cmt-bar hidden" data-last-bar="${escapeHtml(pKey)}"></div>
-                <img class="last-cmt-av hidden" data-last-av="${escapeHtml(pKey)}" src="${DEFAULT_AVATAR}" alt="" />
+                <img class="last-cmt-av hidden" data-last-av="${escapeHtml(pKey)}" src="" alt="" />
                 <div class="last-cmt-body">
                   <div class="last-cmt-head hidden" data-last-head="${escapeHtml(pKey)}">
                     <span data-last-user="${escapeHtml(pKey)}">শেষ কমেন্টকারী</span>
+                    <span data-last-badge="${escapeHtml(pKey)}"></span>
                     <span class="last-cmt-tag">সর্বশেষ কমেন্ট</span>
                   </div>
                   <div class="last-cmt-txt" data-last-txt="${escapeHtml(pKey)}">কোনো কমেন্ট পাওয়া যায় নি।</div>
@@ -1430,20 +1516,12 @@
 
       myPosts.forEach((post) => {
         const key = String(post.Key || post.ky || "").trim();
-        if (key) subscribePostCommentsPreview(key);
-      });
-    }
-
-    function subscribePostCommentsPreview(postKey) {
-      get(ref(db, `Nxuri_Publish/${postKey}/comments`)).then((snap) => {
-        if (snap && snap.exists() && snap.size > 0) {
-          updateCommentPreviewDom(postKey, snap.val());
-        } else {
-          get(ref(db, `post_comments/${postKey}`)).then((legSnap) => {
-            updateCommentPreviewDom(postKey, legSnap && legSnap.exists() ? legSnap.val() : {});
-          }).catch(() => {});
+        if (!key) return;
+        const cachedComments = postCommentsCache.get(key);
+        if (cachedComments) {
+          updateCommentPreviewDom(key, cachedComments);
         }
-      }).catch(() => {});
+      });
     }
 
     function updateCommentPreviewDom(postKey, commentsObj) {
@@ -1462,6 +1540,7 @@
       const avEl = document.querySelector(`[data-last-av="${CSS.escape(postKey)}"]`);
       const headEl = document.querySelector(`[data-last-head="${CSS.escape(postKey)}"]`);
       const userEl = document.querySelector(`[data-last-user="${CSS.escape(postKey)}"]`);
+      const badgeSlotEl = document.querySelector(`[data-last-badge="${CSS.escape(postKey)}"]`);
       const txtEl = document.querySelector(`[data-last-txt="${CSS.escape(postKey)}"]`);
       if (!txtEl) return;
 
@@ -1470,6 +1549,7 @@
         barEl?.classList.add("hidden");
         avEl?.classList.add("hidden");
         headEl?.classList.add("hidden");
+        if (badgeSlotEl) badgeSlotEl.innerHTML = "";
         txtEl.textContent = "কোনো কমেন্ট পাওয়া যায় নি।";
         txtEl.className = "last-cmt-txt";
         return;
@@ -1477,18 +1557,28 @@
 
       entries.sort((a, b) => (Number(a[1].timestamp) || 0) - (Number(b[1].timestamp) || 0));
       const lastCmt = entries[entries.length - 1][1];
-      const isSeller = String(lastCmt.uid || "").trim() === currentUid;
+      const cmtUid = String(lastCmt.uid || "").trim();
+      const isSeller = cmtUid === currentUid;
       const rName = String(lastCmt.replyToName || "").trim();
       const bodyTxt = String(lastCmt.comment || "").trim();
+      const avUrl = resolveOptionalImg(lastCmt.userAvatar || (cmtUid ? Pt.get(cmtUid) : ""));
 
       cardEl?.classList.add("has-cmt");
       barEl?.classList.remove("hidden");
       if (avEl) {
-        avEl.src = resolveImg(lastCmt.userAvatar, DEFAULT_AVATAR);
-        avEl.classList.remove("hidden");
+        if (avUrl) {
+          avEl.src = avUrl;
+          avEl.onerror = () => avEl.classList.add("hidden");
+          avEl.classList.remove("hidden");
+        } else {
+          avEl.classList.add("hidden");
+        }
       }
       if (headEl && userEl) {
         userEl.textContent = String(lastCmt.userName || "ইউজার").trim();
+        if (badgeSlotEl) {
+          badgeSlotEl.innerHTML = renderBadgeHtml(cmtUid, lastCmt.userBadge || "");
+        }
         headEl.classList.remove("hidden");
       }
       txtEl.textContent = rName ? `@${rName} — ${bodyTxt}` : bodyTxt;
@@ -1613,7 +1703,7 @@
         editModalEl.classList.remove("open");
         showToast("পোস্ট আপডেট হয়েছে!", "success");
         await syncFromFirebaseAndCache(currentUid);
-      } catch (err) {
+      } catch (_) {
         showToast("আপডেটে সমস্যা হয়েছে।", "error");
       } finally {
         setLoading(false);
@@ -1707,16 +1797,7 @@
       resetReplyMode();
     });
 
-    async function openCommentsPopup(postKey, postTitle) {
-      if (!postKey) return;
-      activeCommentsPostKey = postKey;
-      resetReplyMode();
-      commentsTitleEl.textContent = `${postTitle || "সকল কমেন্টসমূহ"}`;
-      commentsListBoxEl.innerHTML = `<div style="padding:20px;text-align:center;color:#64748B;">লোড হচ্ছে...</div>`;
-      commentsModalEl.classList.add("open");
-
-      const snap = await get(ref(db, `Nxuri_Publish/${postKey}/comments`)).catch(() => null);
-      const rawMap = snap && snap.exists() ? snap.val() : {};
+    function renderCommentsFromMap(rawMap) {
       activeCommentsList = Object.entries(rawMap || {})
         .filter(([, v]) => v && String(v.comment || "").trim())
         .map(([id, v]) => ({ id, ...v }))
@@ -1726,6 +1807,27 @@
       renderCommentsModalList();
     }
 
+    async function openCommentsPopup(postKey, postTitle) {
+      if (!postKey) return;
+      activeCommentsPostKey = postKey;
+      resetReplyMode();
+      commentsTitleEl.textContent = `${postTitle || "সকল কমেন্টসমূহ"}`;
+      commentsModalEl.classList.add("open");
+
+      const cachedMap = postCommentsCache.get(postKey);
+      if (cachedMap) {
+        renderCommentsFromMap(cachedMap);
+      } else {
+        commentsListBoxEl.innerHTML = `<div style="padding:20px;text-align:center;color:#64748B;">লোড হচ্ছে...</div>`;
+      }
+
+      const snap = await get(ref(db, `Nxuri_Publish/${postKey}/comments`)).catch(() => null);
+      const rawMap = snap && snap.exists() ? snap.val() : (cachedMap || {});
+      postCommentsCache.set(postKey, rawMap);
+      persistCurrentCache();
+      renderCommentsFromMap(rawMap);
+    }
+
     function renderCommentsModalList() {
       if (!activeCommentsList.length) {
         commentsListBoxEl.innerHTML = `<div style="padding:28px;text-align:center;color:#64748B;font-weight:700;">কোনো কমেন্ট পাওয়া যায় নি।</div>`;
@@ -1733,14 +1835,19 @@
       }
 
       commentsListBoxEl.innerHTML = activeCommentsList.map((c) => {
-        const isSeller = String(c.uid || "").trim() === currentUid;
+        const cUid = String(c.uid || "").trim();
+        const isSeller = cUid === currentUid;
         const isReply = Boolean(String(c.replyToName || "").trim());
+        const avUrl = resolveOptionalImg(c.userAvatar || (cUid ? Pt.get(cUid) : ""));
+        const badgeHtml = renderBadgeHtml(cUid, c.userBadge || "");
+
         return `
           <div class="cmt-item ${isSeller ? "seller" : ""} ${isReply ? "reply" : ""}">
-            <img class="cmt-av" src="${escapeHtml(resolveImg(c.userAvatar, DEFAULT_AVATAR))}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}'" alt="" />
+            ${avUrl ? `<img class="cmt-av" src="${escapeHtml(avUrl)}" onerror="this.style.display='none'" alt="" />` : ""}
             <div class="cmt-main">
               <div class="cmt-top">
                 <span>${escapeHtml(c.userName || "ইউজার")}</span>
+                ${badgeHtml}
                 ${isSeller ? `<span class="seller-pill">সেলার</span>` : ""}
               </div>
               ${isReply ? `<div style="font-size:10.5px;font-weight:800;color:#7C3AED;margin-top:2px;">↪ @${escapeHtml(c.replyToName)}-এর রিপ্লাই</div>` : ""}
@@ -1792,16 +1899,20 @@
         uid: currentUid,
         userName: Nk || "সেলার",
         userAvatar: Pik || "",
-        userBadge: vb.get(currentUid) || "",
+        userBadge: getUserBadgeCode(currentUid, ""),
         comment: typed,
         replyToName: replyTargetName,
         replyToId: replyTargetId,
         edited: false,
-        timestamp: serverTimestamp()
+        timestamp: Date.now()
       };
 
-      await set(pushRef, payload);
-      await set(ref(db, `post_comments/${activeCommentsPostKey}/${newKey}`), payload).catch(() => {});
+      await set(pushRef, { ...payload, timestamp: serverTimestamp() });
+      await set(ref(db, `post_comments/${activeCommentsPostKey}/${newKey}`), { ...payload, timestamp: serverTimestamp() }).catch(() => {});
+
+      const existingMap = { ...(postCommentsCache.get(activeCommentsPostKey) || {}), [newKey]: payload };
+      postCommentsCache.set(activeCommentsPostKey, existingMap);
+      persistCurrentCache();
 
       commentInputBoxEl.value = "";
       resetReplyMode();
@@ -1883,6 +1994,7 @@
         gr = cached.gr || "";
         Nk = cached.Nk || "";
         Pik = cached.Pik || "";
+        hydrateMaps(cached.maps);
         myPosts = Array.isArray(cached.posts) ? cached.posts : [];
         renderPostsList();
       }
@@ -1896,7 +2008,21 @@
         bl = String(vBadge.blue || "").trim();
         rd = String(vBadge.red || "").trim();
         gr = String(vBadge.green || "").trim();
+        persistCurrentCache();
         renderPostsList();
+        if (commentsModalEl.classList.contains("open") && activeCommentsPostKey) {
+          renderCommentsFromMap(postCommentsCache.get(activeCommentsPostKey) || {});
+        }
+      }
+    });
+
+    onValue(ref(db, "ibasu customer app"), (snap) => {
+      if (!snap.exists()) return;
+      applyUserMapsFromSnapshot(snap);
+      persistCurrentCache();
+      renderPostsList();
+      if (commentsModalEl.classList.contains("open") && activeCommentsPostKey) {
+        renderCommentsFromMap(postCommentsCache.get(activeCommentsPostKey) || {});
       }
     });
 
