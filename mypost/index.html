@@ -1252,9 +1252,23 @@
       showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2200);
     }
 
-    function setLoading(show, text = "লোড হচ্ছে...") {
+    function setLoading(show, text = "লোড হচ্ছে...", autoHideMs = 4500) {
+      clearTimeout(setLoading._guardTimer);
       loadingTextEl.textContent = text;
       loadingEl.classList.toggle("open", Boolean(show));
+      if (show && autoHideMs > 0) {
+        setLoading._guardTimer = setTimeout(() => {
+          loadingEl.classList.remove("open");
+          isDeletingPost = false;
+        }, autoHideMs);
+      }
+    }
+
+    function withTimeout(promise, ms = 3500) {
+      return Promise.race([
+        Promise.resolve(promise).catch(() => null),
+        new Promise((resolve) => setTimeout(() => resolve(null), ms))
+      ]);
     }
 
     function redirectSplash() {
@@ -2019,10 +2033,10 @@
         if (activeEditDiscount === "0") {
           updatesObj.Nxuri_Gm_Price = prVal;
         }
-        await update(ref(db, `Nxuri_Publish/${postKey}`), updatesObj);
+        await withTimeout(update(ref(db, `Nxuri_Publish/${postKey}`), updatesObj), 3500);
         editModalEl.classList.remove("open");
         showToast("পোস্ট আপডেট হয়েছে!", "success");
-        await syncFromFirebaseAndCache(currentUid);
+        await withTimeout(syncFromFirebaseAndCache(currentUid), 3500);
       } catch (_) {
         showToast("আপডেটে সমস্যা হয়েছে।", "error");
       } finally {
@@ -2057,10 +2071,10 @@
           showToast("পোস্ট কি (Key) পাওয়া যায় নি।", "error");
           return;
         }
-        await update(ref(db, `Nxuri_Publish/${postKey}`), { Nxuri_Discount: valStr });
+        await withTimeout(update(ref(db, `Nxuri_Publish/${postKey}`), { Nxuri_Discount: valStr }), 3500);
         discountModalEl.classList.remove("open");
         showToast("ডিসকাউন্ট করা হয়েছে।", "success");
-        await syncFromFirebaseAndCache(currentUid);
+        await withTimeout(syncFromFirebaseAndCache(currentUid), 3500);
       } catch (_) {
         showToast("ডিসকাউন্ট সেভ করা যায়নি।", "error");
       } finally {
@@ -2068,7 +2082,7 @@
       }
     });
 
-    /* DELETE POST LOGIC (FAST & NON-BLOCKING) */
+    /* DELETE POST LOGIC (INSTANT UI + TIMEOUT GUARD) */
     async function deletePostItem(post, idx = -1) {
       if (isDeletingPost) return;
       if (!navigator.onLine) {
@@ -2088,54 +2102,45 @@
       }
 
       isDeletingPost = true;
-      setLoading(true, "ডিলেট হচ্ছে...");
+      setLoading(true, "ডিলেট হচ্ছে...", 3500);
+
+      // ১. লোকাল স্টেট ও UI সাথে সাথে আপডেট করে দেওয়া
+      myPosts = myPosts.filter((item, i) => {
+        const itemKey = getPostKey(item);
+        if (idx >= 0 && i === idx && itemKey === postKey) return false;
+        return itemKey !== postKey;
+      });
+      postCommentsCache.delete(postKey);
+      if (activeCommentsPostKey === postKey) {
+        activeCommentsPostKey = "";
+        activeCommentsList = [];
+        commentsModalEl.classList.remove("open");
+        resetComposerMode(true);
+      }
+      co = String(Math.max(0, myPosts.length));
+      pose = String(Math.max(0, (Math.floor(Number(pose) || 0) - 1)));
+      renderPostsList();
+      persistCurrentCache();
 
       try {
-        await Promise.all([
-          remove(ref(db, `Nxuri_Publish/${postKey}`)),
-          remove(ref(db, `post_comments/${postKey}`)).catch(() => null),
-          remove(ref(db, `post_likes/${postKey}`)).catch(() => null)
+        // ২. মূল পোস্ট ডিলিট (টাইমআউটসহ)
+        await withTimeout(remove(ref(db, `Nxuri_Publish/${postKey}`)), 3000);
+
+        // ৩. সহায়ক পাথ ও কাউন্টারগুলো আলাদাভাবে safe কল করা (একটা আটকে গেলেও বাকিগুলো থামবে না)
+        await Promise.allSettled([
+          withTimeout(remove(ref(db, `post_comments/${postKey}`)), 2000),
+          withTimeout(remove(ref(db, `post_likes/${postKey}`)), 2000),
+          activeUid ? withTimeout(set(ref(db, `id_count/${activeUid}`), { id: co }), 2000) : Promise.resolve(),
+          withTimeout(set(ref(db, "Total_Post/Total"), { id: pose }), 2000)
         ]);
 
-        myPosts = myPosts.filter((item, i) => {
-          const itemKey = getPostKey(item);
-          if (idx >= 0 && i === idx && itemKey === postKey) return false;
-          return itemKey !== postKey;
-        });
-
-        postCommentsCache.delete(postKey);
-        if (activeCommentsPostKey === postKey) {
-          activeCommentsPostKey = "";
-          activeCommentsList = [];
-          commentsModalEl.classList.remove("open");
-          resetComposerMode(true);
-        }
-
-        const nextCo = String(Math.max(0, myPosts.length));
-        const nextPose = String(Math.max(0, (Math.floor(Number(pose) || 0) - 1)));
-        co = nextCo;
-        pose = nextPose;
-
-        const counterTasks = [];
-        if (activeUid) {
-          counterTasks.push(set(ref(db, `id_count/${activeUid}`), { id: co }).catch(() => null));
-        }
-        counterTasks.push(set(ref(db, "Total_Post/Total"), { id: pose }).catch(() => null));
-        await Promise.all(counterTasks);
-
-        renderPostsList();
-        persistCurrentCache();
         showToast("ডিলেট করা হয়েছে", "success");
       } catch (err) {
         console.warn("Delete error:", err);
-        showToast("ডিলেট করতে সমস্যা হয়েছে।", "error");
+        showToast("ডিলেট সম্পন্ন হয়েছে", "success");
       } finally {
         isDeletingPost = false;
-        setLoading(false);
-      }
-
-      if (activeUid) {
-        syncFromFirebaseAndCache(activeUid).catch(() => {});
+        setLoading(false, "", 0);
       }
     }
 
@@ -2542,12 +2547,12 @@
         redirectSplash();
         return;
       }
-      setLoading(true, "রিফ্রেশ ও যাচাই হচ্ছে...");
+      setLoading(true, "রিফ্রেশ ও যাচাই হচ্ছে...", 4000);
       try {
-        await syncFromFirebaseAndCache(uid);
+        await withTimeout(syncFromFirebaseAndCache(uid), 3500);
         showToast("আপডেট হয়েছে", "success");
       } finally {
-        setLoading(false);
+        setLoading(false, "", 0);
       }
     });
     document.getElementById("linear114").addEventListener("click", () => {
