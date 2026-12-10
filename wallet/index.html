@@ -724,7 +724,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     .am-back-step-btn {
       border: 1px solid #cbd5e1;
@@ -741,47 +741,19 @@
       gap: 6px;
     }
 
-    /* PAYMENT METHOD STEP */
+    /* PAYMENT METHOD STEP (CLEAN SPACIOUS LAYOUT, NO HOME BAR) */
     .pm-xml-shell {
-      background: #e0f7fa;
-      border-radius: 14px;
+      background: linear-gradient(180deg, #e8f8fb 0%, #f1fbff 100%);
+      border-radius: 16px;
       overflow: hidden;
-      border: 1px solid #b2ebf2;
-    }
-    .pm-top-bar {
-      margin: 10px 12px 0;
-      padding: 6px 8px;
-      background: #ffffff;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-    }
-    .pm-top-icon-btn {
-      width: 32px;
-      height: 32px;
-      border: none;
-      border-radius: 8px;
-      background: transparent;
-      padding: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      overflow: hidden;
-    }
-    .pm-top-icon-btn img {
-      width: 26px;
-      height: 26px;
-      object-fit: cover;
-      border-radius: 6px;
+      border: 1px solid #bae6fd;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
     }
     .pm-progress-track {
       width: 100%;
-      height: 8px;
-      background: #e0f7fa;
+      height: 6px;
+      background: rgba(0, 172, 193, 0.15);
       overflow: hidden;
-      margin-top: 6px;
     }
     .pm-progress-fill {
       height: 100%;
@@ -790,99 +762,122 @@
       transition: width 0.25s ease;
     }
     .pm-body-scroll {
-      padding: 14px 12px 16px;
+      padding: 18px 16px 20px;
       display: flex;
       flex-direction: column;
       align-items: center;
     }
     .pm-logo-circle {
-      width: 80px;
-      height: 80px;
+      width: 82px;
+      height: 82px;
       border-radius: 999px;
       background: #ffffff;
+      border: 2px solid #e0f2fe;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
-      margin-top: 6px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
     }
     .pm-logo-circle img {
-      width: 80px;
-      height: 80px;
+      width: 82px;
+      height: 82px;
       object-fit: cover;
       display: block;
     }
     .pm-app-title {
-      margin-top: 6px;
-      padding: 4px;
+      margin-top: 8px;
+      padding: 2px 6px;
       font-size: 18px;
-      font-weight: 700;
-      color: #3f51b5;
+      font-weight: 800;
+      color: #283593;
       text-align: center;
     }
     .pm-action-row {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      margin-top: 6px;
+      gap: 14px;
+      margin-top: 10px;
+      margin-bottom: 6px;
     }
     .pm-small-card {
-      width: 35px;
-      height: 35px;
-      padding: 1px;
+      width: 40px;
+      height: 40px;
+      padding: 4px;
       background: #ffffff;
       border: 1px solid #cbd5e1;
-      border-radius: 6px;
+      border-radius: 10px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       overflow: hidden;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+    .pm-small-card:hover {
+      border-color: #2563eb;
+      transform: translateY(-1px);
     }
     .pm-small-card img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       display: block;
+      border-radius: 6px;
     }
-    .pm-grid-row {
+
+    /* SPACIOUS 2-COLUMN PAYMENT METHOD GRID */
+    .pm-methods-container {
       width: 100%;
+      max-width: 430px;
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 150px));
-      justify-content: center;
-      gap: 12px 20px;
-      margin-top: 10px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    @media (max-width: 360px) {
+      .pm-methods-container {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
     }
     .pm-method-tile {
       position: relative;
-      width: 150px;
-      height: 70px;
-      padding: 0;
+      width: 100%;
+      min-height: 84px;
+      padding: 10px 12px;
       background: #ffffff;
-      border: 2px solid transparent;
-      border-radius: 6px;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       overflow: hidden;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+    }
+    .pm-method-tile:hover {
+      border-color: #93c5fd;
+      background: #f8fafc;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(15, 23, 42, 0.09);
     }
     .pm-method-tile img {
       width: 100%;
-      height: 100%;
-      object-fit: cover;
+      max-height: 62px;
+      object-fit: contain;
       display: block;
     }
     .pm-method-tile.selected {
-      border-color: #d50000;
-      box-shadow: 0 4px 12px rgba(213, 0, 0, 0.22);
+      border-color: #e11d48;
+      background: #fff1f2;
+      box-shadow: 0 8px 20px rgba(225, 29, 72, 0.18);
     }
     .pm-fallback-label {
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 800;
       color: #0f172a;
       text-align: center;
@@ -890,14 +885,15 @@
       z-index: 1;
     }
     .pm-fallback-sub {
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 700;
       color: #64748b;
       z-index: 1;
+      margin-top: 2px;
     }
     .pm-status-strip {
       width: 100%;
-      padding: 8px;
+      padding: 6px 8px 0;
       margin-top: 8px;
       display: flex;
       align-items: center;
@@ -905,15 +901,15 @@
       text-align: center;
     }
     .pm-status-text {
-      padding: 8px;
-      font-size: 14px;
+      padding: 4px;
+      font-size: 13.5px;
       font-weight: 700;
-      color: #000000;
+      color: #0f172a;
     }
     .pm-bottom-pay-bar {
       width: 100%;
-      padding: 10px 12px;
-      background: #0d47a1;
+      padding: 13px 16px;
+      background: linear-gradient(90deg, #0d47a1, #1565c0);
       color: #ffffff;
       display: flex;
       align-items: center;
@@ -922,12 +918,15 @@
       cursor: pointer;
       border: none;
     }
+    .pm-bottom-pay-bar:hover:not(:disabled) {
+      filter: brightness(1.05);
+    }
     .pm-bottom-pay-bar:disabled {
       opacity: 0.75;
       cursor: wait;
     }
     .pm-bottom-pay-text {
-      padding: 4px;
+      padding: 2px 4px;
       font-size: 16px;
       font-weight: bold;
       color: #ffffff;
@@ -1739,7 +1738,7 @@
           </div>
         </div>
 
-        <!-- STEP 2: PAYMENT METHOD SELECTION -->
+        <!-- STEP 2: PAYMENT METHOD SELECTION (NO HOME LINEAR, SPACIOUS GRID) -->
         <div id="am-step-method" class="hidden step-stage">
           <div class="am-step-bar">
             <button id="am-back-to-amount-btn" type="button" class="am-back-step-btn">← পরিমাণ বদলান</button>
@@ -1747,12 +1746,6 @@
           </div>
 
           <div id="linear1" class="pm-xml-shell">
-            <div id="linear11" class="pm-top-bar">
-              <button id="imageview9" type="button" class="pm-top-icon-btn" title="হোম">
-                <img data-asset="ic_ho.png" alt="Home" />
-              </button>
-            </div>
-
             <div class="pm-progress-track">
               <div id="progressbar1" class="pm-progress-fill"></div>
             </div>
@@ -1760,7 +1753,7 @@
             <div id="vscroll1" class="pm-body-scroll">
               <div id="linear2" style="width:100%;display:flex;flex-direction:column;align-items:center;">
                 <div id="body" style="width:100%;display:flex;flex-direction:column;align-items:center;">
-                  <div id="linear3" style="margin-top:12px;display:flex;justify-content:center;">
+                  <div id="linear3" style="display:flex;justify-content:center;">
                     <div class="pm-logo-circle">
                       <img id="circleimageview1" data-asset="logo.png" alt="GameID Bazaar" />
                     </div>
@@ -1780,7 +1773,7 @@
                     </button>
                   </div>
 
-                  <div id="linear4" class="pm-grid-row">
+                  <div class="pm-methods-container">
                     <button id="L_bk_in" type="button" class="pm-method-tile" data-method="Auto">
                       <img id="imageview1" data-asset="ic_bkh.png" alt="বিকাশ ইনস্ট্যান্ট" />
                       <span class="pm-fallback-label hidden">বিকাশ ইনস্ট্যান্ট</span>
@@ -1791,9 +1784,6 @@
                       <span class="pm-fallback-label hidden">bKash</span>
                       <span class="pm-fallback-sub hidden">বিকাশ ম্যানুয়াল</span>
                     </button>
-                  </div>
-
-                  <div id="linear5" class="pm-grid-row">
                     <button id="L_ng" type="button" class="pm-method-tile" data-method="Nagad">
                       <img id="imageview3" data-asset="ic_nj.png" alt="Nagad" />
                       <span class="pm-fallback-label hidden">Nagad</span>
@@ -1804,15 +1794,11 @@
                       <span class="pm-fallback-label hidden">Rocket</span>
                       <span class="pm-fallback-sub hidden">রকেট ম্যানুয়াল</span>
                     </button>
-                  </div>
-
-                  <div id="linear6" class="pm-grid-row">
                     <button id="L_up" type="button" class="pm-method-tile" data-method="Upay">
                       <img id="imageview5" data-asset="ic_jdk.png" alt="Upay" />
                       <span class="pm-fallback-label hidden">Upay</span>
                       <span class="pm-fallback-sub hidden">উপায় ম্যানুয়াল</span>
                     </button>
-                    <div id="linear8" style="width:150px;height:70px;"></div>
                   </div>
                 </div>
 
@@ -2119,7 +2105,6 @@
 
     (function hydrateAssets() {
       const emojiFallbackMap = {
-        "ic_ho.png": "🏠",
         "logo.png": "🎮",
         "ic_spa.png": "🎧",
         "ic_qst.png": "❓",
@@ -3645,12 +3630,6 @@
 
     document.getElementById("am-back-to-amount-btn")?.addEventListener("click", () => {
       if (!isNextStepBusy && !isStepTransitionBusy) showAddMoneyStep("amount", true);
-    });
-
-    document.getElementById("imageview9")?.addEventListener("click", () => {
-      if (!ensureOnlineForNavigation("হোম পেজে")) return;
-      closeAddMoneyModal();
-      goPage("../home", "হোম পেজে");
     });
 
     document.getElementById("L_bk_in")?.addEventListener("click", () => {
