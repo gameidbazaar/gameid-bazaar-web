@@ -1222,6 +1222,7 @@
     let myPosts = [];
     let isRedirecting = false;
     let isDeletingPost = false;
+    let isSyncing = false;
     let activeEditPost = null;
     let activeEditDiscount = "0";
     let activeDiscountPost = null;
@@ -1282,6 +1283,11 @@
       } catch (_) {
         return "";
       }
+    }
+
+    function getPostKey(post) {
+      if (!post || typeof post !== "object") return "";
+      return String(post.Key || post.ky || post._firebaseKey || "").trim();
     }
 
     function computeSig(uid, payload) {
@@ -1553,12 +1559,14 @@
     }
 
     async function syncFromFirebaseAndCache(uid) {
+      if (isDeletingPost || isSyncing) return;
       const cleanUid = String(uid || getSessionUid() || "").trim();
       if (!cleanUid || isLoggedOut()) {
         redirectSplash();
         return;
       }
       currentUid = cleanUid;
+      isSyncing = true;
 
       try {
         const [pubSnap, cntSnap, usersSnapA, usersSnapB, badgeSnap, totalSnap] = await Promise.all([
@@ -1569,6 +1577,8 @@
           get(ref(db, "Verified_Badge_73")).catch(() => null),
           get(ref(db, "Total_Post/Total")).catch(() => null)
         ]);
+
+        if (isDeletingPost) return;
 
         if (cntSnap && cntSnap.exists()) {
           const cVal = cntSnap.val();
@@ -1599,12 +1609,13 @@
             const item = child.val();
             if (!item || typeof item !== "object") return;
             const postUid = String(item.Uid ?? "").trim();
-            const key = String(item.Key || item.ky || child.key || "").trim();
+            const fbKey = String(child.key || "").trim();
+            const key = String(item.Key || item.ky || fbKey || "").trim();
             if (item.comments && typeof item.comments === "object" && key) {
               postCommentsCache.set(key, item.comments);
             }
             if (postUid === cleanUid) {
-              list.unshift({ ...item, Uid: postUid, Key: key, ky: key });
+              list.unshift({ ...item, Uid: postUid, Key: key, ky: key, _firebaseKey: fbKey });
             }
           });
         }
@@ -1612,28 +1623,32 @@
         if (!isDeletingPost) {
           myPosts = filterOwnedPostsOnly(list, cleanUid);
           renderPostsList();
+
+          await Promise.all(
+            myPosts.map(async (p) => {
+              const key = getPostKey(p);
+              if (!key) return;
+              const cSnap = await get(ref(db, `Nxuri_Publish/${key}/comments`)).catch(() => null);
+              if (cSnap && cSnap.exists() && cSnap.size > 0) {
+                postCommentsCache.set(key, cSnap.val());
+                updateCommentPreviewDom(key, cSnap.val());
+              } else {
+                const legSnap = await get(ref(db, `post_comments/${key}`)).catch(() => null);
+                const legVal = legSnap && legSnap.exists() ? legSnap.val() : {};
+                postCommentsCache.set(key, legVal);
+                updateCommentPreviewDom(key, legVal);
+              }
+            })
+          );
+
+          if (!isDeletingPost) {
+            persistCurrentCache();
+          }
         }
-
-        await Promise.all(
-          myPosts.map(async (p) => {
-            const key = String(p.Key || p.ky || "").trim();
-            if (!key) return;
-            const cSnap = await get(ref(db, `Nxuri_Publish/${key}/comments`)).catch(() => null);
-            if (cSnap && cSnap.exists() && cSnap.size > 0) {
-              postCommentsCache.set(key, cSnap.val());
-              updateCommentPreviewDom(key, cSnap.val());
-            } else {
-              const legSnap = await get(ref(db, `post_comments/${key}`)).catch(() => null);
-              const legVal = legSnap && legSnap.exists() ? legSnap.val() : {};
-              postCommentsCache.set(key, legVal);
-              updateCommentPreviewDom(key, legVal);
-            }
-          })
-        );
-
-        persistCurrentCache();
       } catch (err) {
         console.warn("Firebase sync error:", err);
+      } finally {
+        isSyncing = false;
       }
     }
 
@@ -1664,7 +1679,7 @@
 
       recyclerviewEl.innerHTML = ownedPosts.map((post, idx) => {
         const pUid = String(post.Uid || activeUid || "").trim();
-        const pKey = String(post.Key || post.ky || "").trim();
+        const pKey = getPostKey(post);
         const fullName = (Nkm.has(pUid) && Km.has(pUid))
           ? `${Nkm.get(pUid)} ${Km.get(pUid)}`.trim()
           : (Nk || String(post.Nxuri_User_Name || "User Name").trim());
@@ -1806,7 +1821,7 @@
       }).join("");
 
       ownedPosts.forEach((post) => {
-        const key = String(post.Key || post.ky || "").trim();
+        const key = getPostKey(post);
         if (!key) return;
         const cachedComments = postCommentsCache.get(key);
         if (cachedComments) {
@@ -1816,6 +1831,7 @@
     }
 
     function updateCommentPreviewDom(postKey, commentsObj) {
+      if (!postKey) return;
       const entries = Object.entries(commentsObj || {}).filter(([, v]) => v && String(v.comment || "").trim());
       const cntStr = formatCompact(entries.length);
 
@@ -1983,7 +1999,11 @@
 
       setLoading(true, "আপডেট হচ্ছে...");
       try {
-        const postKey = String(activeEditPost.Key || activeEditPost.ky || "").trim();
+        const postKey = getPostKey(activeEditPost);
+        if (!postKey) {
+          showToast("পোস্ট কি (Key) পাওয়া যায় নি।", "error");
+          return;
+        }
         const updatesObj = {
           Nxuri_Profile_User: Pik || activeEditPost.Nxuri_Profile_User || "",
           Nxuri_Banner: tVal,
@@ -2032,7 +2052,11 @@
 
       setLoading(true, "ডিসকাউন্ট সেভ হচ্ছে...");
       try {
-        const postKey = String(activeDiscountPost.Key || activeDiscountPost.ky || "").trim();
+        const postKey = getPostKey(activeDiscountPost);
+        if (!postKey) {
+          showToast("পোস্ট কি (Key) পাওয়া যায় নি।", "error");
+          return;
+        }
         await update(ref(db, `Nxuri_Publish/${postKey}`), { Nxuri_Discount: valStr });
         discountModalEl.classList.remove("open");
         showToast("ডিসকাউন্ট করা হয়েছে।", "success");
@@ -2044,7 +2068,7 @@
       }
     });
 
-    /* DELETE POST LOGIC */
+    /* DELETE POST LOGIC (FAST & NON-BLOCKING) */
     async function deletePostItem(post, idx = -1) {
       if (isDeletingPost) return;
       if (!navigator.onLine) {
@@ -2056,7 +2080,7 @@
         return;
       }
 
-      const postKey = String(post.Key || post.ky || "").trim();
+      const postKey = getPostKey(post);
       const activeUid = String(currentUid || getSessionUid() || "").trim();
       if (!postKey) {
         showToast("পোস্ট কি (Key) পাওয়া যায় নি।", "error");
@@ -2067,31 +2091,37 @@
       setLoading(true, "ডিলেট হচ্ছে...");
 
       try {
-        const removeTasks = [
-          remove(ref(db, `Nxuri_Publish/${postKey}`)).catch(() => null),
+        await Promise.all([
+          remove(ref(db, `Nxuri_Publish/${postKey}`)),
           remove(ref(db, `post_comments/${postKey}`)).catch(() => null),
           remove(ref(db, `post_likes/${postKey}`)).catch(() => null)
-        ];
-        await Promise.all(removeTasks);
+        ]);
 
         myPosts = myPosts.filter((item, i) => {
-          const itemKey = String((item && (item.Key || item.ky)) || "").trim();
+          const itemKey = getPostKey(item);
           if (idx >= 0 && i === idx && itemKey === postKey) return false;
           return itemKey !== postKey;
         });
 
         postCommentsCache.delete(postKey);
-        updateCommentPreviewDom(postKey, {});
+        if (activeCommentsPostKey === postKey) {
+          activeCommentsPostKey = "";
+          activeCommentsList = [];
+          commentsModalEl.classList.remove("open");
+          resetComposerMode(true);
+        }
 
         const nextCo = String(Math.max(0, myPosts.length));
         const nextPose = String(Math.max(0, (Math.floor(Number(pose) || 0) - 1)));
         co = nextCo;
         pose = nextPose;
 
+        const counterTasks = [];
         if (activeUid) {
-          await set(ref(db, `id_count/${activeUid}`), { id: co }).catch(() => null);
+          counterTasks.push(set(ref(db, `id_count/${activeUid}`), { id: co }).catch(() => null));
         }
-        await set(ref(db, "Total_Post/Total"), { id: pose }).catch(() => null);
+        counterTasks.push(set(ref(db, "Total_Post/Total"), { id: pose }).catch(() => null));
+        await Promise.all(counterTasks);
 
         renderPostsList();
         persistCurrentCache();
@@ -2513,9 +2543,12 @@
         return;
       }
       setLoading(true, "রিফ্রেশ ও যাচাই হচ্ছে...");
-      await syncFromFirebaseAndCache(uid);
-      setLoading(false);
-      showToast("আপডেট হয়েছে", "success");
+      try {
+        await syncFromFirebaseAndCache(uid);
+        showToast("আপডেট হয়েছে", "success");
+      } finally {
+        setLoading(false);
+      }
     });
     document.getElementById("linear114").addEventListener("click", () => {
       if (!getSessionUid() || isLoggedOut()) {
@@ -2543,7 +2576,7 @@
           renderPostsList();
           showToast("লোকাল ডেটা পরিবর্তন শনাক্ত হয়েছে — Firebase যাচাই হচ্ছে", "error");
           await syncFromFirebaseAndCache(uid);
-        } else if (check.data) {
+        } else if (check.data && !isDeletingPost) {
           myPosts = filterOwnedPostsOnly(check.data.posts, uid);
           renderPostsList();
           await syncFromFirebaseAndCache(uid);
@@ -2587,7 +2620,9 @@
         rd = String(vBadge.red || "").trim();
         gr = String(vBadge.green || "").trim();
         persistCurrentCache();
-        renderPostsList();
+        if (!isDeletingPost) {
+          renderPostsList();
+        }
         if (commentsModalEl.classList.contains("open") && activeCommentsPostKey) {
           renderCommentsFromMap(postCommentsCache.get(activeCommentsPostKey) || {});
         }
@@ -2602,7 +2637,9 @@
       if (!snap.exists()) return;
       applyUserMapsFromSnapshot(snap);
       persistCurrentCache();
-      renderPostsList();
+      if (!isDeletingPost) {
+        renderPostsList();
+      }
       if (commentsModalEl.classList.contains("open") && activeCommentsPostKey) {
         renderCommentsFromMap(postCommentsCache.get(activeCommentsPostKey) || {});
       }
