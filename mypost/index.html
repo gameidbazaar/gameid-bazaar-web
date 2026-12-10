@@ -1431,7 +1431,7 @@
       const s = String(raw || "").trim();
       if (!s) return "";
       const low = s.toLowerCase();
-      if (low === "null" || low === "undefined" || low === "none" || low === "false" || low === "0") {
+      if (low === "null" || low === "undefined" || low === "none" || low === "false" || low === "0" || low === "empty") {
         return "";
       }
       if (/^(https?:\/\/|data:|blob:)/i.test(s)) return s;
@@ -1444,16 +1444,16 @@
     }
 
     function resolvePostAvatar(post, pUid) {
+      const directPostAv = resolveOptionalImg(post && post.Nxuri_Profile_User);
+      if (directPostAv) return directPostAv;
+
       const uidStr = String(pUid || "").trim();
-      const candidates = [
-        uidStr && Pt.has(uidStr) ? Pt.get(uidStr) : "",
-        post && post.Nxuri_Profile_User,
-        uidStr && uidStr === currentUid ? Pik : ""
-      ];
-      for (const cand of candidates) {
-        const resolved = resolveOptionalImg(cand);
-        if (resolved) return resolved;
-      }
+      const mapAv = uidStr && Pt.has(uidStr) ? resolveOptionalImg(Pt.get(uidStr)) : "";
+      if (mapAv) return mapAv;
+
+      const sellerAv = uidStr && uidStr === currentUid ? resolveOptionalImg(Pik) : "";
+      if (sellerAv) return sellerAv;
+
       return DEFAULT_SELLER_AVATAR;
     }
 
@@ -1499,11 +1499,11 @@
     }
 
     function renderAvatarHtml(rawUrl, fallbackAsset = DEFAULT_SELLER_AVATAR) {
-      const primaryUrl = resolveOptionalImg(rawUrl) || fallbackAsset;
       const safeFallback = resolveOptionalImg(fallbackAsset) || DEFAULT_SELLER_AVATAR;
+      const primaryUrl = resolveOptionalImg(rawUrl) || safeFallback;
       return `
         <div class="avatar-ring">
-          <img src="${escapeHtml(primaryUrl)}" data-def-src="${escapeHtml(safeFallback)}" onerror="if(this.dataset.fb!=='1'){this.dataset.fb='1';this.src=this.dataset.defSrc;}else if(this.src!=='${DEFAULT_SELLER_AVATAR}'){this.src='${DEFAULT_SELLER_AVATAR}';}" alt="Profile" />
+          <img src="${escapeHtml(primaryUrl)}" data-fb-src="${escapeHtml(safeFallback)}" data-def-src="${escapeHtml(DEFAULT_SELLER_AVATAR)}" onerror="if(this.dataset.step!=='1'){this.dataset.step='1';this.src=this.dataset.fbSrc;}else if(this.dataset.step!=='2'){this.dataset.step='2';this.src=this.dataset.defSrc;}" alt="Profile" />
         </div>
       `;
     }
@@ -1521,7 +1521,7 @@
       snap.forEach((child) => {
         const val = child.val();
         if (!val || typeof val !== "object") return;
-        const uidVal = String(val.Uid || child.key || "").trim();
+        const uidVal = String(val.Uid || val.uid || child.key || "").trim();
         if (!uidVal) return;
 
         const rawBadge = val["Verified Badge"] !== undefined
@@ -1531,7 +1531,11 @@
           vb.set(uidVal, String(rawBadge).trim());
         }
 
-        if (val.Profile !== undefined) Pt.set(uidVal, String(val.Profile));
+        const rawProfile = val.Profile ?? val.profile ?? val.Nxuri_Profile_User ?? "";
+        if (String(rawProfile).trim() !== "") {
+          Pt.set(uidVal, String(rawProfile).trim());
+        }
+
         const fn = val["Frist Name"] !== undefined ? val["Frist Name"] : val["First Name"];
         if (fn !== undefined) Nkm.set(uidVal, String(fn));
         if (val["Last Name"] !== undefined) Km.set(uidVal, String(val["Last Name"]));
@@ -1540,7 +1544,9 @@
           const fStr = String(fn || "").trim();
           const lStr = String(val["Last Name"] || "").trim();
           Nk = `${fStr} ${lStr}`.trim() || "সেলার";
-          Pik = String(val.Profile || "").trim();
+          if (String(rawProfile).trim() !== "") {
+            Pik = String(rawProfile).trim();
+          }
         }
       });
     }
@@ -1554,10 +1560,11 @@
       currentUid = cleanUid;
 
       try {
-        const [pubSnap, cntSnap, usersSnap, badgeSnap, totalSnap] = await Promise.all([
+        const [pubSnap, cntSnap, usersSnapA, usersSnapB, badgeSnap, totalSnap] = await Promise.all([
           get(ref(db, "Nxuri_Publish")).catch(() => null),
           get(ref(db, `id_count/${cleanUid}`)).catch(() => null),
           get(ref(db, "ibasu customer app")).catch(() => null),
+          get(ref(db, "Id_Buy_User_ibu")).catch(() => null),
           get(ref(db, "Verified_Badge_73")).catch(() => null),
           get(ref(db, "Total_Post/Total")).catch(() => null)
         ]);
@@ -1578,8 +1585,11 @@
           const tVal = totalSnap.val();
           pose = typeof tVal === "object" && tVal && tVal.id !== undefined ? String(tVal.id) : String(tVal || "0");
         }
-        if (usersSnap && usersSnap.exists()) {
-          applyUserMapsFromSnapshot(usersSnap);
+        if (usersSnapA && usersSnapA.exists()) {
+          applyUserMapsFromSnapshot(usersSnapA);
+        }
+        if (usersSnapB && usersSnapB.exists()) {
+          applyUserMapsFromSnapshot(usersSnapB);
         }
 
         const list = [];
