@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GameID Bazaar — সকল হিস্ট্রি</title>
+  <script>
+    (function () {
+      try {
+        var loggedOut = localStorage.getItem("user_logged_out_v1") === "1";
+        var lastUid = String(
+          localStorage.getItem("gameid_bazaar_last_uid") ||
+          localStorage.getItem("active_auth_uid_v1") ||
+          ""
+        ).trim();
+        if (loggedOut || !lastUid) {
+          window.location.replace(new URL("../splash", window.location.href).href);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: system-ui, -apple-system, Arial, sans-serif;
+      background: #e2e8f0;
+      color: #000000;
+      visibility: hidden;
+    }
+    body.auth-ready {
+      visibility: visible;
+    }
+
+    .page-shell {
+      width: 100%;
+      max-width: 680px;
+      height: 100vh;
+      margin: 0 auto;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+    }
+    @media (min-width: 960px) {
+      .page-shell {
+        max-width: 1080px;
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+      }
+      #swipeRefreshLayout {
+        overflow: visible !important;
+      }
+      #listview1 {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        padding: 10px !important;
+      }
+      .body-card {
+        width: calc(100% - 12px) !important;
+        margin: 6px !important;
+      }
+    }
+
+    /* TOP BAR: LEFT মেনু, CENTER সকল হিস্ট্রি, RIGHT Refresh */
+    #linear1 {
+      width: 100%;
+      min-height: 54px;
+      padding: 6px 12px;
+      background: #ffffff;
+      border: 2px solid #eeeeee;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      z-index: 15;
+    }
+    .top-left-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    #menu-btn {
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    #menu-btn:active {
+      background: #e2e8f0;
+    }
+    .top-center-title {
+      flex: 1;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #linear111 {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-shrink: 0;
+    }
+    #refresh-btn {
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: none;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    #refresh-btn:active {
+      background: #1d4ed8;
+    }
+
+    /* SWIPE REFRESH & CONTENT AREA */
+    #swipeRefreshLayout {
+      flex: 1;
+      width: 100%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      position: relative;
+      background: #ffffff;
+    }
+    .pull-indicator {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 12.5px;
+      font-weight: 700;
+      border-bottom: 1px solid #bfdbfe;
+    }
+    .pull-indicator.active {
+      display: flex;
+    }
+    #linear112 {
+      width: 100%;
+      min-height: 100%;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* LISTVIEW */
+    #listview1 {
+      width: 100%;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* EMPTY STATE */
+    #empty {
+      width: 100%;
+      padding: 36px 16px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    #text {
+      padding: 8px;
+      font-size: 16px;
+      color: #000000;
+      line-height: 1.5;
+    }
+    #linear114 {
+      width: calc(100% - 20px);
+      max-width: 320px;
+      margin: 10px;
+      padding: 10px 14px;
+      background: #ffab00;
+      border-radius: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      border: none;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    #linear114:active {
+      background: #ffa000;
+      transform: scale(0.98);
+    }
+    #imageview40 {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+    }
+    #textview1_empty {
+      font-size: 14px;
+      font-weight: 700;
+      color: #000000;
+    }
+
+    /* CUSTOM VIEW CARD (#body) */
+    .history-card-wrap {
+      width: 100%;
+    }
+    .body-card {
+      width: calc(100% - 24px);
+      margin: 8px 12px;
+      background: #ffffff;
+      border-radius: 12px;
+      border: 2px solid #eeeeee;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .body-card:active {
+      background: #eeeeee;
+      transform: scale(0.995);
+    }
+    .card-row-main {
+      display: flex;
+      flex-direction: row;
+      width: 100%;
+    }
+    .view2-bar {
+      width: 5px;
+      background: #d81b60;
+      flex-shrink: 0;
+    }
+    .linear3-body {
+      flex: 1;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .linear2-head {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      width: 100%;
+    }
+    .item-title-tv {
+      font-size: 16px;
+      font-weight: 700;
+      color: #d81b60;
+      line-height: 1.3;
+    }
+    .view4-divider {
+      width: 100%;
+      height: 1px;
+      background: #f0f0f0;
+      margin: 12px 0;
+    }
+    .info-line {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      width: 100%;
+      margin-bottom: 8px;
+      gap: 6px;
+    }
+    .info-line.last-line {
+      margin-bottom: 12px;
+    }
+    .info-lbl {
+      width: 85px;
+      flex-shrink: 0;
+      font-size: 12px;
+      color: #888888;
+    }
+    .info-val {
+      font-size: 13px;
+      color: #333333;
+      word-break: break-word;
+    }
+    .info-val.bold-val {
+      font-weight: 700;
+    }
+    .info-val.trx-pill {
+      background: #f5f5f5;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .info-val.amount-tv {
+      font-size: 14px;
+      font-weight: 700;
+      color: #000000;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .info-val.amount-clickable {
+      cursor: pointer;
+      text-decoration: underline dotted #64748b;
+    }
+
+    .linear6-footer {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 8px;
+    }
+    .linear7-status {
+      display: inline-flex;
+      flex-direction: row;
+      align-items: center;
+      background: #e8f5e9;
+      padding: 4px 8px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .status-prefix {
+      font-size: 11px;
+      color: #2e7d32;
+    }
+    .status-val {
+      font-size: 11px;
+      font-weight: 700;
+      color: #2e7d32;
+    }
+    .linear8-date {
+      flex: 1;
+      display: flex;
+      justify-content: flex-end;
+      min-width: 0;
+    }
+    .date-tv {
+      font-size: 10px;
+      color: #999999;
+      text-align: right;
+      word-break: break-word;
+    }
+
+    /* BOTTOM SHEET DIALOG (R.layout.view equivalent) */
+    .bs-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 200;
+    }
+    .bs-backdrop.open {
+      display: flex;
+    }
+    .bs-sheet {
+      width: 100%;
+      max-width: 680px;
+      max-height: 75vh;
+      background: #ffffff;
+      border-radius: 20px 20px 0 0;
+      padding: 18px 16px 22px;
+      box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.25);
+      overflow-y: auto;
+    }
+    .bs-handle {
+      width: 42px;
+      height: 4px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      margin: 0 auto 14px;
+    }
+    #bg {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px;
+    }
+    #t1 {
+      font-size: 14px;
+      line-height: 1.55;
+      color: #0f172a;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .bs-close-btn {
+      margin-top: 12px;
+      width: 100%;
+      padding: 10px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* TOAST */
+    .toast-msg {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 300;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast-msg.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <!-- TOP BAR: LEFT মেনু, CENTER সকল হিস্ট্রি, RIGHT Refresh -->
+    <div id="linear1">
+      <div class="top-left-group">
+        <button id="menu-btn" type="button">☰ মেনু</button>
+      </div>
+      <div id="top-title" class="top-center-title">সকল হিস্ট্রি</div>
+      <div id="linear111">
+        <button id="refresh-btn" type="button">↻ Refresh</button>
+      </div>
+    </div>
+
+    <!-- SWIPE REFRESH LAYOUT -->
+    <div id="swipeRefreshLayout">
+      <div id="pull-indicator" class="pull-indicator">
+        <span>↻</span>
+        <span>হিস্ট্রি রিফ্রেশ হচ্ছে...</span>
+      </div>
+
+      <div id="linear112">
+        <div id="listview1"></div>
+
+        <div id="empty">
+          <div id="text">কোনো হিস্ট্রি পাওয়া যায় নি। হোম পেইজে ফিরুন।</div>
+          <button id="linear114" type="button">
+            <img id="imageview40" src="assets/ic_ho.png" onerror="this.onerror=null;this.style.display='none'" alt="" />
+            <span id="textview1_empty">হোম পেইজে যান</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM SHEET DIALOG (R.layout.view) -->
+  <div id="bs-backdrop" class="bs-backdrop" role="dialog" aria-modal="true">
+    <div class="bs-sheet">
+      <div class="bs-handle"></div>
+      <div id="bg">
+        <div id="t1"></div>
+      </div>
+      <button id="bs-close-btn" type="button" class="bs-close-btn">বন্ধ করুন</button>
+    </div>
+  </div>
+
+  <div id="toast-msg" class="toast-msg"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      setPersistence,
+      browserLocalPersistence,
+      browserSessionPersistence
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      get,
+      onValue,
+      onChildAdded,
+      onChildChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDUxNw-HNn-pIoCYx-hNhhp0OznFg02-2I",
+      authDomain: "gameid-bazaar.firebaseapp.com",
+      databaseURL: "https://gameid-bazaar-default-rtdb.firebaseio.com",
+      projectId: "gameid-bazaar",
+      storageBucket: "gameid-bazaar.firebasestorage.app",
+      messagingSenderId: "525280285138",
+      appId: "1:525280285138:web:447c25cd27cf3b9ba4380b",
+      measurementId: "G-TSBYFYXS8N"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    setPersistence(auth, browserLocalPersistence).catch(() => {
+      setPersistence(auth, browserSessionPersistence).catch(() => {});
+    });
+
+    const LAST_UID_KEY = "gameid_bazaar_last_uid";
+    const LEGACY_UID_KEY = "active_auth_uid_v1";
+    const LOGGED_OUT_FLAG_KEY = "user_logged_out_v1";
+    const HISTORY_LS_PREFIX = "gameid_bazaar_history_v2_";
+    const SIGN_SALT = "GIB_SEC_2026_HIST_#991";
+
+    let data = [];
+    let activeUid = "";
+    let attachedUid = "";
+    let isRedirecting = false;
+    let unsubValue = null;
+    let unsubAdded = null;
+    let unsubChanged = null;
+
+    const listview1El = document.getElementById("listview1");
+    const emptyEl = document.getElementById("empty");
+    const swipeEl = document.getElementById("swipeRefreshLayout");
+    const pullIndicatorEl = document.getElementById("pull-indicator");
+    const bsBackdropEl = document.getElementById("bs-backdrop");
+    const bsTextEl = document.getElementById("t1");
+    const toastEl = document.getElementById("toast-msg");
+
+    let toastTimer = null;
+    function showToast(msg) {
+      if (!toastEl) return;
+      toastEl.textContent = String(msg || "");
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+    }
+
+    function redirectToSplash() {
+      if (isRedirecting) return;
+      isRedirecting = true;
+      window.location.replace(new URL("../splash", window.location.href).href);
+    }
+
+    function isLoggedOut() {
+      try {
+        return localStorage.getItem(LOGGED_OUT_FLAG_KEY) === "1";
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function getCurrentUid() {
+      if (isLoggedOut()) return "";
+      if (auth.currentUser && auth.currentUser.uid) {
+        return String(auth.currentUser.uid).trim();
+      }
+      try {
+        return String(
+          localStorage.getItem(LAST_UID_KEY) ||
+          localStorage.getItem(LEGACY_UID_KEY) ||
+          ""
+        ).trim();
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function computeDigest(rawText) {
+      const str = String(rawText || "");
+      let h1 = 0x811c9dc5;
+      let h2 = 0x01000193;
+      for (let i = 0; i < str.length; i++) {
+        const c = str.charCodeAt(i);
+        h1 ^= c;
+        h1 = Math.imul(h1, 0x01000193);
+        h2 = (Math.imul(h2, 31) + c) >>> 0;
+      }
+      return `${(h1 >>> 0).toString(16)}_${h2.toString(16)}_${str.length}`;
+    }
+
+    function getHistoryStorageKey(uid) {
+      return `${HISTORY_LS_PREFIX}${String(uid || "").trim()}`;
+    }
+
+    function purgeForeignHistoryKeys(validUid) {
+      try {
+        const keepKey = validUid ? getHistoryStorageKey(validUid) : "";
+        const toRemove = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith(HISTORY_LS_PREFIX) && k !== keepKey) {
+            toRemove.push(k);
+          }
+        }
+        toRemove.forEach((k) => localStorage.removeItem(k));
+      } catch (_) {}
+    }
+
+    function saveHistoryToLocalStorage(uid, list) {
+      const cleanUid = String(uid || "").trim();
+      if (!cleanUid || isLoggedOut()) return;
+      purgeForeignHistoryKeys(cleanUid);
+
+      const strictlyOwned = (Array.isArray(list) ? list : []).filter((item) => {
+        if (!item || typeof item !== "object") return false;
+        return String(item.Uid ?? "").trim() === cleanUid;
+      });
+
+      const payloadObj = {
+        uid: cleanUid,
+        items: strictlyOwned
+      };
+      const payloadStr = JSON.stringify(payloadObj);
+      const sig = computeDigest(`${cleanUid}::${SIGN_SALT}::${payloadStr}`);
+
+      try {
+        localStorage.setItem(
+          getHistoryStorageKey(cleanUid),
+          JSON.stringify({ payload: payloadObj, sig })
+        );
+      } catch (_) {}
+    }
+
+    function loadAndVerifyLocalStorage(uid) {
+      const cleanUid = String(uid || "").trim();
+      if (!cleanUid || isLoggedOut()) {
+        return { items: [], tampered: false };
+      }
+      purgeForeignHistoryKeys(cleanUid);
+
+      try {
+        const raw = localStorage.getItem(getHistoryStorageKey(cleanUid));
+        if (!raw) return { items: [], tampered: false };
+
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object" || !parsed.payload || !parsed.sig) {
+          localStorage.removeItem(getHistoryStorageKey(cleanUid));
+          return { items: [], tampered: true };
+        }
+
+        const payloadStr = JSON.stringify(parsed.payload);
+        const expectedSig = computeDigest(`${cleanUid}::${SIGN_SALT}::${payloadStr}`);
+        if (parsed.sig !== expectedSig || String(parsed.payload.uid || "").trim() !== cleanUid) {
+          localStorage.removeItem(getHistoryStorageKey(cleanUid));
+          return { items: [], tampered: true };
+        }
+
+        const rawItems = Array.isArray(parsed.payload.items) ? parsed.payload.items : [];
+        let hadMismatch = false;
+        const verifiedItems = rawItems.filter((item) => {
+          if (!item || typeof item !== "object") {
+            hadMismatch = true;
+            return false;
+          }
+          const itemUid = String(item.Uid ?? "").trim();
+          if (itemUid !== cleanUid) {
+            hadMismatch = true;
+            return false;
+          }
+          return true;
+        });
+
+        if (hadMismatch) {
+          localStorage.removeItem(getHistoryStorageKey(cleanUid));
+          return { items: [], tampered: true };
+        }
+
+        return { items: verifiedItems, tampered: false };
+      } catch (_) {
+        try {
+          localStorage.removeItem(getHistoryStorageKey(cleanUid));
+        } catch (_) {}
+        return { items: [], tampered: true };
+      }
+    }
+
+    function openBottomSheet(textVal) {
+      bsTextEl.textContent = String(textVal ?? "");
+      bsBackdropEl.classList.add("open");
+    }
+
+    document.getElementById("bs-close-btn").addEventListener("click", () => {
+      bsBackdropEl.classList.remove("open");
+    });
+    bsBackdropEl.addEventListener("click", (e) => {
+      if (e.target === bsBackdropEl) {
+        bsBackdropEl.classList.remove("open");
+      }
+    });
+
+    function safeStr(map, key) {
+      if (!map || typeof map !== "object") return "";
+      const v = map[key];
+      if (v === null || v === undefined) return "";
+      return String(v);
+    }
+
+    function applyStatusColor(statusEl, statusStr) {
+      if (statusStr === "Pending...") {
+        statusEl.style.color = "#D50000";
+      }
+      if (statusStr === "Processing...") {
+        statusEl.style.color = "#CDDC39";
+      }
+      if (statusStr === "Complete") {
+        statusEl.style.color = "#1B5E20";
+      }
+      if (statusStr === "Cancel") {
+        statusEl.style.color = "#D50000";
+      }
+      if (statusStr === "Approved") {
+        statusEl.style.color = "#388E3C";
+      }
+      if (statusStr === "Solved") {
+        statusEl.style.color = "#388E3C";
+      }
+      if (statusStr === "Rejected") {
+        statusEl.style.color = "#D50000";
+      }
+    }
+
+    function buildHistoryCard(itemMap, _position, currentUid) {
+      const wrap = document.createElement("div");
+      wrap.className = "history-card-wrap";
+
+      const itemUid = safeStr(itemMap, "Uid").trim();
+      if (!currentUid || itemUid !== currentUid) {
+        wrap.style.display = "none";
+        return wrap;
+      }
+
+      wrap.innerHTML = `
+        <div class="body-card" id="body_${_position}">
+          <div class="card-row-main" id="linear1_${_position}">
+            <div class="view2-bar" id="view2_${_position}"></div>
+            <div class="linear3-body" id="linear3_${_position}">
+              <div class="linear2-head" id="linear2_${_position}">
+                <div class="item-title-tv" id="textview1_${_position}">bKash Instant</div>
+              </div>
+              <div class="view4-divider" id="view4_${_position}"></div>
+
+              <div class="info-line" id="num_${_position}">
+                <span class="info-lbl" id="pay_text_${_position}">Payment</span>
+                <span class="info-val bold-val" id="pay_number_${_position}">01732551073</span>
+              </div>
+
+              <div class="info-line" id="linear5_${_position}">
+                <span class="info-lbl" id="trx_text_${_position}">TrxID</span>
+                <span class="info-val trx-pill" id="trxid_${_position}">HJAHSH</span>
+              </div>
+
+              <div class="info-line last-line" id="linear4_${_position}">
+                <span class="info-lbl" id="balance_text_${_position}">Balance</span>
+                <span class="info-val amount-tv" id="Amount_${_position}">100 tk</span>
+              </div>
+
+              <div class="linear6-footer" id="linear6_${_position}">
+                <div class="linear7-status" id="linear7_${_position}">
+                  <span class="status-prefix" id="textview5_${_position}">Status: </span>
+                  <span class="status-val" id="status_${_position}">Complete</span>
+                </div>
+                <div class="linear8-date" id="linear8_${_position}">
+                  <span class="date-tv" id="date_${_position}">03-12-2025 | 07:25 am</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const body = wrap.querySelector(`#body_${_position}`);
+      const view2 = wrap.querySelector(`#view2_${_position}`);
+      const textview1 = wrap.querySelector(`#textview1_${_position}`);
+      const num = wrap.querySelector(`#num_${_position}`);
+      const pay_text = wrap.querySelector(`#pay_text_${_position}`);
+      const pay_number = wrap.querySelector(`#pay_number_${_position}`);
+      const linear5 = wrap.querySelector(`#linear5_${_position}`);
+      const trx_text = wrap.querySelector(`#trx_text_${_position}`);
+      const trxid = wrap.querySelector(`#trxid_${_position}`);
+      const linear4 = wrap.querySelector(`#linear4_${_position}`);
+      const balance_text = wrap.querySelector(`#balance_text_${_position}`);
+      const Amount = wrap.querySelector(`#Amount_${_position}`);
+      const linear7 = wrap.querySelector(`#linear7_${_position}`);
+      const status = wrap.querySelector(`#status_${_position}`);
+      const date = wrap.querySelector(`#date_${_position}`);
+
+      body.style.display = "block";
+
+      const holdVal = safeStr(itemMap, "Hold");
+      const statusVal = safeStr(itemMap, "Status");
+
+      const bindSheetClick = (msgText) => {
+        Amount.classList.add("amount-clickable");
+        Amount.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          openBottomSheet(msgText);
+        });
+      };
+
+      if (holdVal === "Instant") {
+        num.style.display = "none";
+        linear5.style.display = "flex";
+        textview1.style.color = "#E91E63";
+        view2.style.backgroundColor = "#E91E63";
+        textview1.textContent = "bKash Instant";
+        trxid.textContent = safeStr(itemMap, "TRXID");
+        Amount.textContent = safeStr(itemMap, "Amount").concat(".TK");
+        status.textContent = statusVal;
+        date.textContent = safeStr(itemMap, "date");
+        trx_text.textContent = "TrxID";
+        balance_text.textContent = "Balance";
+        linear7.style.display = "inline-flex";
+      }
+
+      if (holdVal === "bKash") {
+        num.style.display = "flex";
+        linear5.style.display = "flex";
+        linear7.style.display = "inline-flex";
+        textview1.style.color = "#E91E63";
+        view2.style.backgroundColor = "#E91E63";
+        textview1.textContent = "bKash";
+        pay_number.textContent = safeStr(itemMap, "Number");
+        trxid.textContent = safeStr(itemMap, "TrxId");
+        Amount.textContent = safeStr(itemMap, "Amount").concat(".TK");
+        status.textContent = statusVal;
+        date.textContent = safeStr(itemMap, "date");
+        pay_text.textContent = "Payment";
+        trx_text.textContent = "TrxID";
+        balance_text.textContent = "Balance";
+      }
+
+      if (holdVal === "Nagad") {
+        num.style.display = "flex";
+        textview1.style.color = "#EF6C00";
+        view2.style.backgroundColor = "#EF6C00";
+        linear5.style.display = "flex";
+        textview1.textContent = "Nagad";
+        pay_number.textContent = safeStr(itemMap, "Number");
+        trxid.textContent = safeStr(itemMap, "TrxId");
+        Amount.textContent = safeStr(itemMap, "Amount").concat(".TK");
+        status.textContent = statusVal;
+        date.textContent = safeStr(itemMap, "date");
+        pay_text.textContent = "Payment";
+        trx_text.textContent = "TrxID";
+        balance_text.textContent = "Balance";
+        linear7.style.display = "inline-flex";
+      }
+
+      if (holdVal === "Rocket") {
+        num.style.display = "flex";
+        linear5.style.display = "flex";
+        textview1.style.color = "#4A148C";
+        view2.style.backgroundColor = "#4A148C";
+        textview1.textContent = "Rocket";
+        pay_number.textContent = safeStr(itemMap, "Number");
+        trxid.textContent = safeStr(itemMap, "TrxId");
+        Amount.textContent = safeStr(itemMap, "Amount").concat(".TK");
+        status.textContent = statusVal;
+        date.textContent = safeStr(itemMap, "date");
+        pay_text.textContent = "Payment";
+        trx_text.textContent = "TrxID";
+        balance_text.textContent = "Balance";
+        linear7.style.display = "inline-flex";
+      }
+
+      if (holdVal === "Upay") {
+        num.style.display = "flex";
+        linear5.style.display = "flex";
+        textview1.style.color = "#FFD600";
+        view2.style.backgroundColor = "#FFD600";
+        textview1.textContent = "Upay";
+        pay_number.textContent = safeStr(itemMap, "Number");
+        trxid.textContent = safeStr(itemMap, "TrxId");
+        Amount.textContent = safeStr(itemMap, "Amount").concat(".TK");
+        status.textContent = statusVal;
+        date.textContent = safeStr(itemMap, "date");
+        pay_text.textContent = "Payment";
+        trx_text.textContent = "TrxID";
+        balance_text.textContent = "Balance";
+        linear7.style.display = "inline-flex";
+      }
+
+      applyStatusColor(status, statusVal);
+
+      if (holdVal === "Cash Out") {
+        num.style.display = "flex";
+        linear5.style.display = "flex";
+        linear7.style.display = "inline-flex";
+        textview1.style.color = "#D50000";
+        view2.style.backgroundColor = "#D50000";
+        textview1.textContent = "Cash Withdrawal";
+        pay_number.textContent = safeStr(itemMap, "Number");
+        trxid.textContent = safeStr(itemMap, "TrxId");
+        Amount.textContent = safeStr(itemMap, "Amount").concat(".TK");
+        status.textContent = statusVal;
+        date.textContent = safeStr(itemMap, "date");
+        pay_text.textContent = "Payment";
+        trx_text.textContent = "Receiver";
+        balance_text.textContent = "Balance";
+      }
+
+      if (holdVal === "Login") {
+        num.style.display = "flex";
+        linear5.style.display = "none";
+        textview1.style.color = "#D50000";
+        view2.style.backgroundColor = "#D50000";
+        textview1.textContent = "Login Alert";
+        pay_number.textContent = safeStr(itemMap, "Number");
+        Amount.textContent = safeStr(itemMap, "TrxId");
+        date.textContent = safeStr(itemMap, "Amount");
+        pay_text.textContent = "Security";
+        balance_text.textContent = "Model Name";
+        linear7.style.display = "none";
+      }
+
+      if (holdVal === "Complaint") {
+        num.style.display = "flex";
+        linear5.style.display = "flex";
+        linear7.style.display = "inline-flex";
+        textview1.style.color = "#304FFE";
+        view2.style.backgroundColor = "#304FFE";
+        textview1.textContent = "Complaint";
+        trxid.textContent = "#".concat(safeStr(itemMap, "Number"));
+        pay_number.textContent = safeStr(itemMap, "TrxId");
+        date.textContent = safeStr(itemMap, "date");
+        status.textContent = statusVal;
+        pay_text.textContent = "Email";
+        trx_text.textContent = "Tickets";
+        const amtStr = safeStr(itemMap, "Amount");
+        if (amtStr === "") {
+          linear4.style.display = "none";
+        } else {
+          linear4.style.display = "flex";
+          Amount.style.fontWeight = "400";
+          balance_text.textContent = "Reply";
+          Amount.textContent = amtStr;
+          bindSheetClick(amtStr);
+        }
+      }
+
+      applyStatusColor(status, statusVal);
+
+      if (holdVal === "Package") {
+        num.style.display = "none";
+        linear5.style.display = "flex";
+        linear7.style.display = "inline-flex";
+        textview1.style.color = "#1B5E20";
+        view2.style.backgroundColor = "#1B5E20";
+        textview1.textContent = "Game ID Sell";
+        trxid.textContent = safeStr(itemMap, "TrxId");
+        Amount.textContent = safeStr(itemMap, "Amount").concat(".TK");
+        status.textContent = statusVal;
+        date.textContent = safeStr(itemMap, "date");
+        trx_text.textContent = "Received";
+        balance_text.textContent = "Price";
+      }
+
+      if (holdVal === "Join") {
+        num.style.display = "none";
+        linear5.style.display = "flex";
+        textview1.style.color = "#1B5E20";
+        view2.style.backgroundColor = "#1B5E20";
+        textview1.textContent = "Game ID Login Success";
+        trxid.textContent = safeStr(itemMap, "TrxId");
+        Amount.textContent = safeStr(itemMap, "Amount").concat(".TK");
+        status.textContent = statusVal;
+        date.textContent = safeStr(itemMap, "date");
+        trx_text.textContent = "Send";
+        balance_text.textContent = "Price";
+        linear7.style.display = "inline-flex";
+      }
+
+      if (holdVal === "sell") {
+        num.style.display = "none";
+        linear5.style.display = "flex";
+        textview1.style.color = "#1B5E20";
+        view2.style.backgroundColor = "#1B5E20";
+        textview1.textContent = "Game ID Login Success";
+        trxid.textContent = safeStr(itemMap, "TrxId");
+        Amount.textContent = safeStr(itemMap, "Amount").concat(".TK");
+        status.textContent = statusVal;
+        date.textContent = safeStr(itemMap, "date");
+        trx_text.textContent = "Recived";
+        balance_text.textContent = "Price";
+        linear7.style.display = "inline-flex";
+      }
+
+      if (holdVal === "Purchase") {
+        num.style.display = "none";
+        linear5.style.display = "flex";
+        textview1.style.color = "#1B5E20";
+        view2.style.backgroundColor = "#1B5E20";
+        textview1.textContent = "Payment Pending";
+        trxid.textContent = safeStr(itemMap, "TrxId");
+        Amount.textContent = safeStr(itemMap, "Amount").concat(".TK");
+        status.textContent = statusVal;
+        date.textContent = safeStr(itemMap, "date");
+        trx_text.textContent = "Recived";
+        balance_text.textContent = "Price";
+        linear7.style.display = "inline-flex";
+      }
+
+      if (holdVal === "Cancel") {
+        num.style.display = "none";
+        linear5.style.display = "flex";
+        textview1.style.color = "#D50000";
+        view2.style.backgroundColor = "#D50000";
+        textview1.textContent = "GameID Buy Cancel";
+        trxid.textContent = safeStr(itemMap, "TrxId");
+        Amount.textContent = safeStr(itemMap, "Amount").concat(".TK");
+        status.textContent = statusVal;
+        date.textContent = safeStr(itemMap, "date");
+        trx_text.textContent = "Recived";
+        balance_text.textContent = "Price";
+        linear7.style.display = "inline-flex";
+      }
+
+      if (holdVal === "Refund") {
+        num.style.display = "none";
+        linear5.style.display = "flex";
+        textview1.style.color = "#1B5E20";
+        view2.style.backgroundColor = "#1B5E20";
+        textview1.textContent = "Return Balance";
+        trxid.textContent = safeStr(itemMap, "TrxId");
+        Amount.textContent = safeStr(itemMap, "Amount").concat(".TK");
+        status.textContent = statusVal;
+        date.textContent = safeStr(itemMap, "date");
+        trx_text.textContent = "Recived";
+        balance_text.textContent = "Price";
+        linear7.style.display = "inline-flex";
+      }
+
+      if (holdVal === "Money Back") {
+        num.style.display = "none";
+        linear5.style.display = "flex";
+        textview1.style.color = "#D50000";
+        view2.style.backgroundColor = "#D50000";
+        textview1.textContent = "Money Transfer";
+        trxid.textContent = safeStr(itemMap, "TrxId");
+        Amount.textContent = safeStr(itemMap, "Amount").concat(".TK");
+        status.textContent = statusVal;
+        date.textContent = safeStr(itemMap, "date");
+        trx_text.textContent = "Send";
+        balance_text.textContent = "Price";
+        linear7.style.display = "inline-flex";
+      }
+
+      if (holdVal === "Money Back1") {
+        num.style.display = "none";
+        linear5.style.display = "flex";
+        textview1.style.color = "#D50000";
+        view2.style.backgroundColor = "#D50000";
+        textview1.textContent = "Money Refund";
+        trxid.textContent = safeStr(itemMap, "TrxId");
+        Amount.textContent = safeStr(itemMap, "Amount").concat(".TK");
+        status.textContent = statusVal;
+        date.textContent = safeStr(itemMap, "date");
+        trx_text.textContent = "Received";
+        balance_text.textContent = "Price";
+        linear7.style.display = "inline-flex";
+      }
+
+      if (holdVal === "Auto TT") {
+        num.style.display = "none";
+        linear5.style.display = "flex";
+        textview1.style.color = "#D50000";
+        view2.style.backgroundColor = "#D50000";
+        textview1.textContent = "Auto Money Transfer";
+        trxid.textContent = safeStr(itemMap, "TrxId");
+        Amount.textContent = safeStr(itemMap, "Amount").concat(".TK");
+        status.textContent = statusVal;
+        date.textContent = safeStr(itemMap, "date");
+        trx_text.textContent = "Send";
+        balance_text.textContent = "Price";
+        linear7.style.display = "inline-flex";
+      }
+
+      if (holdVal === "Verified") {
+        num.style.display = "none";
+        linear5.style.display = "flex";
+        textview1.style.color = "#1B5E20";
+        view2.style.backgroundColor = "#D50000";
+        textview1.textContent = "Verified Badge Subscribe";
+        trxid.textContent = safeStr(itemMap, "TrxId");
+        Amount.textContent = safeStr(itemMap, "Amount").concat(".TK");
+        status.textContent = statusVal;
+        date.textContent = safeStr(itemMap, "date");
+        trx_text.textContent = "Badge";
+        balance_text.textContent = "Price";
+        linear7.style.display = "inline-flex";
+      }
+
+      if (holdVal === "Creator") {
+        num.style.display = "none";
+        linear5.style.display = "flex";
+        textview1.style.color = "#304FFE";
+        view2.style.backgroundColor = "#2E7D32";
+        textview1.textContent = "Sellers Account";
+        trxid.textContent = safeStr(itemMap, "TrxId");
+        Amount.textContent = safeStr(itemMap, "Amount").concat(".TK");
+        status.textContent = statusVal;
+        date.textContent = safeStr(itemMap, "date");
+        trx_text.textContent = "SL Account";
+        balance_text.textContent = "Fee";
+        linear7.style.display = "inline-flex";
+      }
+
+      if (holdVal === "Distribution") {
+        num.style.display = "none";
+        linear5.style.display = "flex";
+        textview1.style.color = "#1B5E20";
+        view2.style.backgroundColor = "#D50000";
+        textview1.textContent = "GameID Bazaar";
+        trxid.textContent = safeStr(itemMap, "TrxId");
+        Amount.textContent = safeStr(itemMap, "Amount").concat(".TK");
+        status.textContent = statusVal;
+        date.textContent = safeStr(itemMap, "date");
+        trx_text.textContent = "Received";
+        balance_text.textContent = "Bonus";
+        linear7.style.display = "inline-flex";
+      }
+
+      if (holdVal === "Notice") {
+        num.style.display = "flex";
+        linear5.style.display = "flex";
+        linear7.style.display = "inline-flex";
+        textview1.style.color = "#FF6F00";
+        view2.style.backgroundColor = "#FF6F00";
+        textview1.textContent = "Notice";
+        trxid.textContent = safeStr(itemMap, "Number");
+        pay_number.textContent = safeStr(itemMap, "TrxId");
+        date.textContent = safeStr(itemMap, "date");
+        status.textContent = statusVal;
+        pay_text.textContent = "Email";
+        trx_text.textContent = "Note";
+        const amtStr = safeStr(itemMap, "Amount");
+        if (amtStr === "") {
+          linear4.style.display = "none";
+        } else {
+          linear4.style.display = "flex";
+          Amount.style.fontWeight = "400";
+          balance_text.textContent = "Messege";
+          Amount.textContent = amtStr;
+          bindSheetClick(amtStr);
+        }
+      }
+
+      if (holdVal === "Warning") {
+        num.style.display = "flex";
+        linear5.style.display = "flex";
+        linear7.style.display = "inline-flex";
+        textview1.style.color = "#D50000";
+        view2.style.backgroundColor = "#D50000";
+        textview1.textContent = "Warning";
+        trxid.textContent = safeStr(itemMap, "Number");
+        pay_number.textContent = safeStr(itemMap, "TrxId");
+        date.textContent = safeStr(itemMap, "date");
+        status.textContent = statusVal;
+        pay_text.textContent = "Email";
+        trx_text.textContent = "Note";
+        const amtStr = safeStr(itemMap, "Amount");
+        if (amtStr === "") {
+          linear4.style.display = "none";
+        } else {
+          linear4.style.display = "flex";
+          Amount.style.fontWeight = "400";
+          balance_text.textContent = "Messege";
+          Amount.textContent = amtStr;
+          bindSheetClick(amtStr);
+        }
+      }
+
+      return wrap;
+    }
+
+    function renderListview1() {
+      listview1El.innerHTML = "";
+      const uid = activeUid || getCurrentUid();
+
+      if (!uid || isLoggedOut()) {
+        redirectToSplash();
+        return;
+      }
+
+      const ownedOnly = (Array.isArray(data) ? data : []).filter((item) => {
+        return item && typeof item === "object" && String(item.Uid ?? "").trim() === uid;
+      });
+
+      if (ownedOnly.length === 0) {
+        listview1El.style.display = "none";
+        emptyEl.style.display = "flex";
+        return;
+      }
+
+      listview1El.style.display = "flex";
+      emptyEl.style.display = "none";
+
+      ownedOnly.forEach((mapObj, idx) => {
+        listview1El.appendChild(buildHistoryCard(mapObj, idx, uid));
+      });
+    }
+
+    function parseSnapshotForUid(snapshot, uid) {
+      const list = [];
+      if (!snapshot || !snapshot.exists() || !uid) return list;
+      const cleanUid = String(uid).trim();
+
+      snapshot.forEach((pushKeySnapshot) => {
+        if (pushKeySnapshot.hasChild("Uid")) {
+          const itemUid = String(pushKeySnapshot.child("Uid").val() ?? "").trim();
+          if (cleanUid === itemUid) {
+            const rawVal = pushKeySnapshot.val();
+            if (rawVal && typeof rawVal === "object") {
+              list.unshift({
+                ...rawVal,
+                Uid: itemUid,
+                _key: pushKeySnapshot.key
+              });
+            }
+          }
+        }
+      });
+      return list;
+    }
+
+    async function loadUserHistoryOnce(uid, showRefreshing = false) {
+      const targetUid = String(uid || getCurrentUid() || "").trim();
+      if (!targetUid || isLoggedOut()) {
+        redirectToSplash();
+        return;
+      }
+
+      activeUid = targetUid;
+      if (showRefreshing) pullIndicatorEl.classList.add("active");
+
+      const l2 = ref(db, "user_history");
+      try {
+        const snapshot = await get(l2);
+        const verifiedList = parseSnapshotForUid(snapshot, targetUid);
+        data = verifiedList;
+        saveHistoryToLocalStorage(targetUid, verifiedList);
+        renderListview1();
+      } catch (_) {
+        const fallback = loadAndVerifyLocalStorage(targetUid);
+        data = fallback.items;
+        renderListview1();
+      } finally {
+        if (showRefreshing) {
+          setTimeout(() => pullIndicatorEl.classList.remove("active"), 300);
+        }
+      }
+    }
+
+    function attachRealtimeListeners(uid) {
+      const targetUid = String(uid || "").trim();
+      if (!targetUid || isLoggedOut()) return;
+      if (attachedUid === targetUid && unsubValue) return;
+
+      if (typeof unsubValue === "function") unsubValue();
+      if (typeof unsubAdded === "function") unsubAdded();
+      if (typeof unsubChanged === "function") unsubChanged();
+
+      attachedUid = targetUid;
+      activeUid = targetUid;
+      const l2 = ref(db, "user_history");
+
+      unsubValue = onValue(l2, (snapshot) => {
+        const nowUid = getCurrentUid();
+        if (!nowUid || isLoggedOut()) {
+          redirectToSplash();
+          return;
+        }
+        const verifiedList = parseSnapshotForUid(snapshot, nowUid);
+        data = verifiedList;
+        saveHistoryToLocalStorage(nowUid, verifiedList);
+        renderListview1();
+      }, () => {
+        renderListview1();
+      });
+
+      unsubAdded = onChildAdded(l2, (childSnap) => {
+        const nowUid = getCurrentUid();
+        if (!nowUid || isLoggedOut()) return;
+        const itemUid = String(childSnap.child("Uid").val() ?? "").trim();
+        if (nowUid === itemUid) {
+          const valObj = childSnap.val();
+          if (valObj && typeof valObj === "object") {
+            const key = childSnap.key;
+            const existsIdx = data.findIndex((x) => x && x._key === key);
+            const normalized = { ...valObj, Uid: nowUid, _key: key };
+            if (existsIdx >= 0) {
+              data[existsIdx] = normalized;
+            } else {
+              data.unshift(normalized);
+            }
+            saveHistoryToLocalStorage(nowUid, data);
+            renderListview1();
+          }
+        }
+      });
+
+      unsubChanged = onChildChanged(l2, (childSnap) => {
+        const nowUid = getCurrentUid();
+        if (!nowUid || isLoggedOut()) return;
+        const itemUid = String(childSnap.child("Uid").val() ?? "").trim();
+        if (nowUid === itemUid) {
+          const valObj = childSnap.val();
+          if (valObj && typeof valObj === "object") {
+            const key = childSnap.key;
+            const existsIdx = data.findIndex((x) => x && x._key === key);
+            const normalized = { ...valObj, Uid: nowUid, _key: key };
+            if (existsIdx >= 0) {
+              data[existsIdx] = normalized;
+            } else {
+              data.unshift(normalized);
+            }
+            saveHistoryToLocalStorage(nowUid, data);
+            renderListview1();
+          }
+        }
+      });
+    }
+
+    // Buttons & Navigation
+    document.getElementById("menu-btn").addEventListener("click", () => {
+      if (!getCurrentUid() || isLoggedOut()) {
+        redirectToSplash();
+        return;
+      }
+      window.location.href = new URL("../menu", window.location.href).href;
+    });
+
+    document.getElementById("refresh-btn").addEventListener("click", async () => {
+      const uid = getCurrentUid();
+      if (!uid || isLoggedOut()) {
+        redirectToSplash();
+        return;
+      }
+      await loadUserHistoryOnce(uid, true);
+      showToast("হিস্ট্রি রিফ্রেশ ও যাচাই হয়েছে");
+    });
+
+    document.getElementById("linear114").addEventListener("click", () => {
+      if (!getCurrentUid() || isLoggedOut()) {
+        redirectToSplash();
+        return;
+      }
+      window.location.href = new URL("../home", window.location.href).href;
+    });
+
+    // SwipeRefreshLayout scroll-top check + pull-to-refresh
+    let pullStartY = 0;
+    let canSwipeFromTop = true;
+
+    function updateSwipeAllowance() {
+      if (data.length === 0) {
+        canSwipeFromTop = true;
+      } else {
+        canSwipeFromTop = swipeEl.scrollTop <= 0;
+      }
+    }
+
+    swipeEl.addEventListener("scroll", updateSwipeAllowance, { passive: true });
+    swipeEl.addEventListener("touchstart", (e) => {
+      updateSwipeAllowance();
+      pullStartY = (canSwipeFromTop && e.touches[0]) ? e.touches[0].clientY : 0;
+    }, { passive: true });
+
+    swipeEl.addEventListener("touchend", async (e) => {
+      if (!pullStartY || !canSwipeFromTop) return;
+      const pullEndY = e.changedTouches[0] ? e.changedTouches[0].clientY : pullStartY;
+      const delta = pullEndY - pullStartY;
+      pullStartY = 0;
+      if (delta > 85 && swipeEl.scrollTop <= 0) {
+        const uid = getCurrentUid();
+        if (uid && !isLoggedOut()) {
+          await loadUserHistoryOnce(uid, true);
+        }
+      }
+    }, { passive: true });
+
+    // Detect if localStorage was modified in another tab/window
+    window.addEventListener("storage", async (e) => {
+      if (e.key === LOGGED_OUT_FLAG_KEY && e.newValue === "1") {
+        redirectToSplash();
+        return;
+      }
+      const uid = getCurrentUid();
+      if (!uid || isLoggedOut()) {
+        redirectToSplash();
+        return;
+      }
+      if (e.key && e.key.startsWith(HISTORY_LS_PREFIX)) {
+        const check = loadAndVerifyLocalStorage(uid);
+        if (check.tampered) {
+          data = [];
+          renderListview1();
+          await loadUserHistoryOnce(uid, false);
+        } else {
+          data = check.items;
+          renderListview1();
+          await loadUserHistoryOnce(uid, false);
+        }
+      }
+    });
+
+    // Auth & Init
+    const initialUid = getCurrentUid();
+    if (!initialUid || isLoggedOut()) {
+      redirectToSplash();
+    } else {
+      document.body.classList.add("auth-ready");
+      activeUid = initialUid;
+      const localCheck = loadAndVerifyLocalStorage(initialUid);
+      data = localCheck.items;
+      renderListview1();
+      attachRealtimeListeners(initialUid);
+      loadUserHistoryOnce(initialUid, false);
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (user && user.uid) {
+        const uid = String(user.uid).trim();
+        try {
+          localStorage.removeItem(LOGGED_OUT_FLAG_KEY);
+          localStorage.setItem(LAST_UID_KEY, uid);
+          localStorage.setItem(LEGACY_UID_KEY, uid);
+        } catch (_) {}
+        document.body.classList.add("auth-ready");
+        activeUid = uid;
+        const localCheck = loadAndVerifyLocalStorage(uid);
+        if (!localCheck.tampered && localCheck.items.length > 0 && data.length === 0) {
+          data = localCheck.items;
+          renderListview1();
+        }
+        attachRealtimeListeners(uid);
+        loadUserHistoryOnce(uid, false);
+      } else if (!getCurrentUid() || isLoggedOut()) {
+        redirectToSplash();
+      }
+    });
+  </script>
+</body>
+</html>
