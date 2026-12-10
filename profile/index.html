@@ -38,41 +38,15 @@
     /* TOP BAR (linear1) */
     .top-bar {
       background: #FFFFFF;
-      padding: 4px 8px;
+      padding: 8px 10px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-start;
       gap: 10px;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
       position: sticky;
       top: 0;
       z-index: 30;
-    }
-    .brand-logo-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-    .brand-logo-img {
-      width: 180px;
-      height: 48px;
-      object-fit: cover;
-      border-radius: 8px;
-      display: block;
-    }
-    .brand-fallback {
-      width: 180px;
-      height: 48px;
-      border-radius: 8px;
-      background: linear-gradient(90deg, #1877F2 0%, #2563EB 100%);
-      color: #FFFFFF;
-      font-weight: 800;
-      font-size: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      letter-spacing: 0.3px;
     }
     .top-actions {
       display: flex;
@@ -84,8 +58,8 @@
       background: #F8FAFC;
       color: #0F172A;
       border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 12px;
+      padding: 7px 14px;
+      font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -116,7 +90,7 @@
         box-shadow: 0 14px 38px rgba(15, 23, 42, 0.08);
       }
       .top-bar {
-        padding: 8px 18px;
+        padding: 10px 18px;
       }
     }
 
@@ -624,11 +598,6 @@
   <div class="profile-shell">
     <!-- TOP BAR (linear1) -->
     <div id="linear1" class="top-bar">
-      <div class="brand-logo-wrap">
-        <img id="imageview39" class="brand-logo-img" src="assets/ic_bl.png" alt="GameID Bazaar"
-             onerror="this.style.display='none';document.getElementById('brand-fallback').classList.remove('hidden');" />
-        <div id="brand-fallback" class="brand-fallback hidden">GAMEID BAZAAR</div>
-      </div>
       <div id="linear111" class="top-actions">
         <button id="btn-back-menu" type="button" class="top-pill-btn">← মেনু</button>
       </div>
@@ -841,7 +810,7 @@
     let liveTotalLikesNum = 0;
     let latestBirthStr = "";
     let latestNumberStr = "";
-    let activeEditMode = ""; // "birth" | "number"
+    let activeEditMode = "";
 
     const toastEl = document.getElementById("toast-bar");
     const netModalEl = document.getElementById("net-error-modal");
