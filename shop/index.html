@@ -516,112 +516,94 @@
       background: linear-gradient(90deg, #6A1B9A, #B71C1C);
     }
 
-    /* FRAME / GIFT BOX / LOGIN CREDENTIALS ANIMATION */
+    /* CREDENTIALS GIFT FLIP CARD (MATCHING CUSTOMER HTML) */
     .item-frame-layout {
-      margin: 10px 12px 14px;
-      min-height: 210px;
+      margin: 10px 12px 6px;
+      min-height: 205px;
       position: relative;
-      overflow: hidden;
     }
-    .item-design-box {
-      width: 100%;
-      min-height: 210px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #f8fafc;
-      border: 1px dashed #cbd5e1;
-      border-radius: 12px;
-      cursor: pointer;
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
-    }
-    @keyframes giftFloatPulse {
-      0%, 100% {
-        transform: translateY(0) scale(1);
-      }
-      50% {
-        transform: translateY(-4px) scale(1.03);
-      }
-    }
-    .item-lottie-trigger {
-      width: 144px;
-      height: 144px;
-      border-radius: 999px;
-      background: linear-gradient(135deg, #fff7ed, #ffedd5);
-      border: 2px solid #fdba74;
+    .gift-cover {
+      min-height: 205px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #FFF8E1 0%, #FFECB3 100%);
+      border: 1.5px dashed #FFB300;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      padding: 16px;
       cursor: pointer;
-      box-shadow: 0 8px 20px rgba(234, 88, 12, 0.18);
-      animation: giftFloatPulse 2.2s ease-in-out infinite;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      text-align: center;
     }
-    .item-lottie-trigger:hover {
-      box-shadow: 0 10px 24px rgba(234, 88, 12, 0.26);
+    .gift-emoji {
+      font-size: 54px;
+      line-height: 1;
+      animation: giftPulse 1.8s infinite ease-in-out;
     }
-    .item-lottie-trigger:active {
-      transform: scale(0.94);
+    @keyframes giftPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
     }
-    .item-log-linear {
-      width: 100%;
+    .gift-hint {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #92400E;
+    }
+    .log-box {
+      min-height: 205px;
       background: #FFFFFF;
       border: 2px solid #EEEEEE;
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 12px;
-      display: none;
-      flex-direction: column;
-      gap: 6px;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
-    }
-    .item-log-linear.open {
       display: flex;
+      flex-direction: column;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.25s ease, opacity 0.25s ease;
     }
-    .cred-title {
+    .log-heading {
       text-align: center;
       font-size: 16px;
-      font-weight: 700;
+      font-weight: 800;
       color: #000000;
-      margin-bottom: 4px;
+      margin-bottom: 8px;
     }
-    .cred-row {
+    .log-line {
       display: flex;
       align-items: center;
-      padding-left: 8px;
-      font-size: 14px;
-      gap: 4px;
       flex-wrap: wrap;
+      gap: 4px;
+      padding: 4px 6px;
+      font-size: 13.5px;
     }
-    .cred-lbl {
-      font-weight: 700;
+    .log-k {
+      font-weight: 800;
       color: #000000;
     }
-    .cred-val {
+    .log-v {
+      font-weight: 700;
       color: #304FFE;
-      font-weight: 600;
-      cursor: pointer;
       word-break: break-all;
+      text-decoration: underline dotted;
+      cursor: pointer;
     }
     .item-action-btn {
       width: 100%;
       margin-top: 8px;
-      padding: 11px 14px;
-      border: none;
+      height: 40px;
+      border: 2px solid #000000;
       border-radius: 40px;
       background: #1B5E20;
       color: #FFFFFF;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 3px 10px rgba(27, 94, 32, 0.25);
-      transition: transform 0.12s ease, background 0.15s ease;
+      transition: background 0.15s ease;
     }
-    .item-action-btn:active {
-      transform: scale(0.98);
-      background: #43A047;
+    .item-action-btn:hover {
+      background: #00C853;
     }
     .item-action-btn:disabled {
       opacity: 0.6;
@@ -3054,30 +3036,28 @@
           <button id="button1_${pos}" type="button" class="item-video-btn">ভিডিও দেখুন</button>
 
           <div id="frame_layout1_${pos}" class="item-frame-layout">
-            <div id="design_${pos}" class="item-design-box">
-              <div id="lottie1_${pos}" class="item-lottie-trigger" title="লগইন তথ্য দেখতে ক্লিক করুন">
-                <img src="${ASSET_BASE}ic_gift.png" onerror="this.onerror=null;this.style.display='none'" style="width:44px;height:44px;object-fit:contain;" alt="" />
-                <span style="font-size:11px;font-weight:800;color:#9a3412;">লগইন তথ্য দেখুন</span>
-              </div>
+            <div id="design_${pos}" class="gift-cover" title="লগইন তথ্য দেখতে এখানে ট্যাপ করুন">
+              <div class="gift-emoji">🎁</div>
+              <div class="gift-hint">লগইন তথ্য দেখতে এখানে ট্যাপ করুন</div>
             </div>
 
-            <div id="log_linear_${pos}" class="item-log-linear">
-              <div class="cred-title">লগইন তথ্য</div>
-              <div id="linear48_${pos}" class="cred-row">
-                <span class="cred-lbl">একাউন্ট লগইন : </span>
-                <span id="log_account_${pos}" class="cred-val"></span>
+            <div id="log_linear_${pos}" class="log-box hidden">
+              <div class="log-heading">লগইন তথ্য</div>
+              <div id="linear48_${pos}" class="log-line">
+                <span class="log-k">একাউন্ট লগইন : </span>
+                <span id="log_account_${pos}" class="log-v"></span>
               </div>
-              <div id="em_body_${pos}" class="cred-row">
-                <span class="cred-lbl">ইমেইল : </span>
-                <span id="log_email_${pos}" class="cred-val"></span>
+              <div id="em_body_${pos}" class="log-line">
+                <span class="log-k">ইমেইল : </span>
+                <span id="log_email_${pos}" class="log-v"></span>
               </div>
-              <div id="pass_body_${pos}" class="cred-row">
-                <span class="cred-lbl">পাসওয়ার্ড : </span>
-                <span id="log_password_${pos}" class="cred-val"></span>
+              <div id="pass_body_${pos}" class="log-line">
+                <span class="log-k">পাসওয়ার্ড : </span>
+                <span id="log_password_${pos}" class="log-v"></span>
               </div>
-              <div id="back_body_${pos}" class="cred-row">
-                <span class="cred-lbl">ব্যাকআপ কোড : </span>
-                <span id="log_backup_${pos}" class="cred-val"></span>
+              <div id="back_body_${pos}" class="log-line">
+                <span class="log-k">ব্যাকআপ কোড : </span>
+                <span id="log_backup_${pos}" class="log-v"></span>
               </div>
               <div id="new_btn_linear_${pos}">
                 <button id="button4_${pos}" type="button" class="item-action-btn">লগইন সফল হয়েছে</button>
@@ -3121,8 +3101,8 @@
       const button1 = card.querySelector(`#button1_${pos}`);
       const frame_layout1 = card.querySelector(`#frame_layout1_${pos}`);
       const design = card.querySelector(`#design_${pos}`);
-      const lottie1 = card.querySelector(`#lottie1_${pos}`);
       const log_linear = card.querySelector(`#log_linear_${pos}`);
+      const linear48_row = card.querySelector(`#linear48_${pos}`);
       const log_account = card.querySelector(`#log_account_${pos}`);
       const log_email = card.querySelector(`#log_email_${pos}`);
       const pass_body = card.querySelector(`#pass_body_${pos}`);
@@ -3334,13 +3314,14 @@
 
       const idAccountVal = itemMap["id Account"] != null ? String(itemMap["id Account"]).trim() : "";
       if (!idAccountVal) {
-        log_account.style.display = "none";
+        if (linear48_row) linear48_row.style.display = "none";
       } else {
-        log_account.style.display = "inline";
+        if (linear48_row) linear48_row.style.display = "flex";
         log_account.textContent = idAccountVal;
       }
 
-      button4.addEventListener("click", () => {
+      button4.addEventListener("click", (ev) => {
+        ev.stopPropagation();
         if (isAccountSuspended) {
           openSuspendModal();
           return;
@@ -3500,75 +3481,34 @@
         }
       }
 
-      log_email.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        copyToClipboard(log_email.textContent, "ইমেইল কপি হয়েছে");
+      /* GIFT BOX <-> LOGIN CREDENTIALS TOGGLE LOGIC (MATCHING CUSTOMER HTML) */
+      design.addEventListener("click", () => {
+        design.classList.add("hidden");
+        log_linear.classList.remove("hidden");
       });
-      log_password.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        copyToClipboard(log_password.textContent, "পাসওয়ার্ড কপি হয়েছে");
-      });
-      log_backup.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        copyToClipboard(log_backup.textContent, "ব্যাকআপ কোড কপি হয়েছে");
-      });
-
-      log_linear.classList.remove("open");
-      design.style.display = "flex";
-      design.style.opacity = "1";
-      design.style.transform = "scale(1)";
-
-      let isGiftAnimating = false;
-
-      const revealLoginBox = (ev) => {
-        ev.stopPropagation();
-        if (isGiftAnimating || log_linear.classList.contains("open")) return;
-        isGiftAnimating = true;
-        design.style.opacity = "0";
-        design.style.transform = "scale(0.65)";
-        setTimeout(() => {
-          design.style.display = "none";
-          design.style.opacity = "1";
-          design.style.transform = "scale(1)";
-          log_linear.classList.add("open");
-          log_linear.style.opacity = "0";
-          log_linear.style.transform = "scale(0.82)";
-          requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-              log_linear.style.opacity = "1";
-              log_linear.style.transform = "scale(1)";
-              isGiftAnimating = false;
-            });
-          });
-        }, 220);
-      };
-
-      lottie1.addEventListener("click", revealLoginBox);
-      design.addEventListener("click", revealLoginBox);
 
       log_linear.addEventListener("click", (ev) => {
-        if (ev.target === button4 || ev.target.closest(`#button4_${pos}`) || ev.target.classList.contains("cred-val")) {
+        if (ev.target === log_email || ev.target.closest(`#log_email_${pos}`)) {
+          ev.stopPropagation();
+          copyToClipboard(log_email.textContent, "ইমেইল কপি হয়েছে");
           return;
         }
-        if (isGiftAnimating || !log_linear.classList.contains("open")) return;
-        isGiftAnimating = true;
-        log_linear.style.opacity = "0";
-        log_linear.style.transform = "scale(0.82)";
-        setTimeout(() => {
-          log_linear.classList.remove("open");
-          log_linear.style.opacity = "1";
-          log_linear.style.transform = "scale(1)";
-          design.style.display = "flex";
-          design.style.opacity = "0";
-          design.style.transform = "scale(0.65)";
-          requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-              design.style.opacity = "1";
-              design.style.transform = "scale(1)";
-              isGiftAnimating = false;
-            });
-          });
-        }, 220);
+        if (ev.target === log_password || ev.target.closest(`#log_password_${pos}`)) {
+          ev.stopPropagation();
+          copyToClipboard(log_password.textContent, "পাসওয়ার্ড কপি হয়েছে");
+          return;
+        }
+        if (ev.target === log_backup || ev.target.closest(`#log_backup_${pos}`)) {
+          ev.stopPropagation();
+          copyToClipboard(log_backup.textContent, "ব্যাকআপ কোড কপি হয়েছে");
+          return;
+        }
+        if (ev.target === button4 || ev.target.closest(`#button4_${pos}`)) {
+          ev.stopPropagation();
+          return;
+        }
+        log_linear.classList.add("hidden");
+        design.classList.remove("hidden");
       });
 
       return card;
