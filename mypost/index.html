@@ -1,0 +1,1918 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GameID Bazaar — My Posts</title>
+  <script>
+    (function () {
+      try {
+        var loggedOut = localStorage.getItem("user_logged_out_v1") === "1";
+        var lastUid = String(
+          localStorage.getItem("gameid_bazaar_last_uid") ||
+          localStorage.getItem("active_auth_uid_v1") ||
+          ""
+        ).trim();
+        if (loggedOut || !lastUid) {
+          window.location.replace(new URL("../splash", window.location.href).href);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Arial, sans-serif;
+      background: #F4F6FA;
+      color: #0F172A;
+      min-height: 100vh;
+    }
+    .hidden {
+      display: none !important;
+    }
+
+    /* TOP BAR (linear1) */
+    .top-bar {
+      background: #FFFFFF;
+      border: 2px solid #EEEEEE;
+      padding: 6px 12px 6px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 25;
+    }
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .back-btn {
+      border: 1px solid #CBD5E1;
+      background: #F8FAFC;
+      color: #0F172A;
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .back-btn:hover {
+      background: #EEF2F6;
+    }
+    .brand-logo {
+      width: 180px;
+      height: 50px;
+      object-fit: cover;
+      display: block;
+    }
+    .top-right-pill {
+      background: #EEF4FF;
+      color: #2563EB;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* PAGE CONTAINER */
+    .mypost-shell {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* DESKTOP MODE (768px+) */
+    @media (min-width: 768px) {
+      body {
+        padding: 20px 24px 44px;
+        background: linear-gradient(180deg, #EEF2F6 0%, #F8FAFC 100%);
+      }
+      .mypost-shell {
+        max-width: 1120px;
+        min-height: auto;
+        border-radius: 22px;
+        border: 1px solid #E2E8F0;
+        overflow: hidden;
+        box-shadow: 0 12px 36px rgba(15, 23, 42, 0.08);
+      }
+      .top-bar {
+        padding: 10px 20px;
+        border: none;
+        border-bottom: 1px solid #E2E8F0;
+      }
+      .swipe-area {
+        background: #F4F6FA !important;
+        padding: 20px !important;
+      }
+      .posts-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+        align-items: start;
+      }
+      .post-card {
+        margin-bottom: 0 !important;
+        border-radius: 18px !important;
+        overflow: hidden;
+        border: 1px solid #E2E8F0 !important;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05) !important;
+      }
+    }
+
+    .swipe-area {
+      flex: 1;
+      background: #FFFFFF;
+      padding: 8px;
+    }
+    .refresh-bar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 8px;
+    }
+    .refresh-btn {
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #1E293B;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .refresh-btn:hover {
+      background: #F1F5F9;
+    }
+
+    .posts-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* POST CARD (bg) */
+    .post-card {
+      background: #FFFFFF;
+      border: 2px solid #EEEEEE;
+      border-radius: 14px;
+      padding-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .post-head {
+      padding: 10px 10px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .post-author-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .avatar-ring {
+      width: 46px;
+      height: 46px;
+      border-radius: 999px;
+      border: 1.5px solid #2563EB;
+      overflow: hidden;
+      background: #FFFFFF;
+      flex-shrink: 0;
+    }
+    .avatar-ring img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .author-meta {
+      min-width: 0;
+      flex: 1;
+    }
+    .author-name-line {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .author-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0F172A;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .badge-icon {
+      width: 16px;
+      height: 16px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .seller-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748B;
+      margin-top: 2px;
+    }
+
+    /* MORE MENU (...) */
+    .more-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+    .more-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid #E2E8F0;
+      background: #F8FAFC;
+      color: #0F172A;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .more-btn:hover {
+      background: #E2E8F0;
+    }
+    .more-dropdown {
+      position: absolute;
+      right: 0;
+      top: 38px;
+      width: 156px;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+      padding: 6px;
+      z-index: 40;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .more-dropdown.open {
+      display: flex;
+    }
+    .more-item {
+      border: none;
+      background: transparent;
+      border-radius: 10px;
+      padding: 9px 10px;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 700;
+      color: #0F172A;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .more-item:hover {
+      background: #F1F5F9;
+    }
+    .more-item.danger {
+      color: #DC2626;
+    }
+    .more-item.discount {
+      color: #15803D;
+    }
+
+    /* BANNER & VIDEO BUTTON */
+    .banner-box {
+      width: 100%;
+      height: 185px;
+      background: #E2E8F0;
+      overflow: hidden;
+    }
+    .banner-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .video-btn-wrap {
+      padding: 10px 10px 6px;
+    }
+    .video-btn {
+      width: 100%;
+      height: 44px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #8E2DE2 0%, #FD1D1D 100%);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(142, 45, 226, 0.22);
+    }
+    .video-btn:active {
+      transform: scale(0.99);
+    }
+
+    /* ANALYTICS BOX */
+    .analytics-box {
+      margin: 6px 10px;
+      padding: 10px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 16px;
+    }
+    .analytics-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .analytics-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #1E293B;
+    }
+    .analytics-tag {
+      background: #DBEAFE;
+      color: #1D4ED8;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .stat-card {
+      border-radius: 12px;
+      padding: 8px;
+    }
+    .stat-card.views {
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+    }
+    .stat-card.likes {
+      background: #FFF1F2;
+      border: 1px solid #FECDD3;
+    }
+    .stat-card.comments {
+      background: #F5F3FF;
+      border: 1px solid #DDD6FE;
+      cursor: pointer;
+    }
+    .stat-lbl {
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .stat-card.views .stat-lbl { color: #1D4ED8; }
+    .stat-card.likes .stat-lbl { color: #BE123C; }
+    .stat-card.comments .stat-lbl { color: #6D28D9; }
+    .stat-val {
+      margin-top: 4px;
+      font-size: 17px;
+      font-weight: 800;
+    }
+    .stat-card.views .stat-val { color: #0F172A; }
+    .stat-card.likes .stat-val { color: #881337; }
+    .stat-card.comments .stat-val { color: #4C1D95; }
+
+    .comment-bar-btn {
+      margin-top: 8px;
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 14px;
+      border: 1px solid #C4B5FD;
+      background: linear-gradient(90deg, #F5F3FF 0%, #EDE9FE 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+    .comment-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #5B21B6;
+    }
+    .comment-pill {
+      background: linear-gradient(180deg, #7C3AED 0%, #4F46E5 100%);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .last-cmt-card {
+      margin-top: 8px;
+      padding: 8px;
+      border-radius: 14px;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+    }
+    .last-cmt-card.has-cmt {
+      background: linear-gradient(135deg, #FAF5FF 0%, #F8FAFC 55%, #EEF2FF 100%);
+      border-color: #D8B4FE;
+    }
+    .last-cmt-bar {
+      width: 4px;
+      height: 34px;
+      border-radius: 999px;
+      background: #7C3AED;
+      flex-shrink: 0;
+    }
+    .last-cmt-av {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid #8B5CF6;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .last-cmt-body {
+      min-width: 0;
+      flex: 1;
+    }
+    .last-cmt-head {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 800;
+      color: #4C1D95;
+    }
+    .seller-pill {
+      background: #D1FAE5;
+      color: #047857;
+      border: 1px solid #6EE7B7;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .last-cmt-tag {
+      background: #EDE9FE;
+      color: #6D28D9;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .last-cmt-txt {
+      margin-top: 2px;
+      font-size: 12px;
+      color: #64748B;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .last-cmt-txt.active {
+      color: #1E293B;
+      font-weight: 600;
+    }
+    .last-cmt-txt.by-seller {
+      color: #065F46;
+      font-weight: 700;
+    }
+
+    /* POST DETAILS */
+    .post-title-center {
+      padding: 8px 12px 4px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 800;
+      color: #0F172A;
+    }
+    .meta-row {
+      padding: 6px 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .meta-col-right {
+      text-align: right;
+    }
+    .meta-lbl {
+      font-size: 13px;
+      font-weight: 700;
+      color: #475569;
+    }
+    .meta-val {
+      margin-top: 2px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #0F172A;
+    }
+    .price-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: #15803D;
+    }
+    .strike-old {
+      margin-left: 6px;
+      font-size: 13px;
+      color: #757575;
+      text-decoration: line-through;
+      text-decoration-color: #DC2626;
+    }
+    .uid-val {
+      font-size: 14px;
+      font-weight: 800;
+      color: #2563EB;
+    }
+    .level-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: #DC2626;
+    }
+    .status-row {
+      padding: 8px 12px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .status-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .status-pill.ok {
+      background: #304FFE;
+      color: #FFEB3B;
+    }
+    .status-pill.no {
+      background: #D50000;
+      color: #FFFFFF;
+    }
+
+    /* EMPTY STATE */
+    .empty-box {
+      padding: 48px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+    .empty-btn {
+      border: none;
+      border-radius: 999px;
+      background: #FFAB00;
+      color: #000000;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 11px 22px;
+      cursor: pointer;
+    }
+
+    /* MODAL / POPUP DIALOGS (EDIT, DISCOUNT, COMMENTS, LOADING) */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.68);
+      z-index: 120;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-bg.open {
+      display: flex;
+    }
+    @media (min-width: 768px) {
+      .modal-bg.open {
+        align-items: center;
+        padding: 18px;
+      }
+      .popup-card {
+        border-radius: 22px !important;
+      }
+    }
+    .popup-card {
+      width: 100%;
+      max-width: 680px;
+      max-height: 92vh;
+      background: #F5F7FB;
+      border-radius: 22px 22px 0 0;
+      overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
+    }
+    .popup-head {
+      background: #FFFFFF;
+      border-bottom: 1px solid #E2E8F0;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .popup-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: #0F172A;
+    }
+    .popup-close-x {
+      border: 1px solid #CBD5E1;
+      background: #F8FAFC;
+      color: #0F172A;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .popup-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .edit-sec {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .edit-sec-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0F172A;
+      margin-bottom: 10px;
+    }
+    .edit-lbl {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+    .edit-inp,
+    .edit-sel {
+      width: 100%;
+      height: 48px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #0F172A;
+      font-size: 14px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    .edit-inp:last-child,
+    .edit-sel:last-child {
+      margin-bottom: 0;
+    }
+    .edit-inp:disabled {
+      background: #F1F5F9;
+      color: #607D8B;
+    }
+    .edit-submit-btn {
+      width: 100%;
+      height: 50px;
+      border: none;
+      border-radius: 14px;
+      background: #2563EB;
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .edit-submit-btn.green {
+      background: #1B5E20;
+    }
+    .banner-preview-box {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 16px;
+      padding: 10px;
+      text-align: center;
+    }
+    .banner-preview-box img {
+      width: 100%;
+      height: 170px;
+      object-fit: contain;
+      border-radius: 12px;
+      background: #F1F5F9;
+    }
+
+    /* COMMENTS POPUP */
+    .cmt-list-box {
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 4px 0;
+    }
+    .cmt-item {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+    }
+    .cmt-item.seller {
+      background: #ECFDF5;
+      border-color: #6EE7B7;
+    }
+    .cmt-item.reply {
+      margin-left: 24px;
+      border-left: 3px solid #8B5CF6;
+    }
+    .cmt-av {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      object-fit: cover;
+      border: 1px solid #8B5CF6;
+      flex-shrink: 0;
+    }
+    .cmt-main {
+      flex: 1;
+      min-width: 0;
+    }
+    .cmt-top {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0F172A;
+    }
+    .cmt-body {
+      margin-top: 3px;
+      font-size: 13px;
+      color: #1E293B;
+      word-break: break-word;
+    }
+    .cmt-actions {
+      margin-top: 4px;
+      display: flex;
+      gap: 12px;
+    }
+    .cmt-link-btn {
+      border: none;
+      background: transparent;
+      padding: 0;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .cmt-link-btn.reply-btn { color: #6D28D9; }
+    .cmt-link-btn.del-btn { color: #DC2626; }
+    .cmt-composer {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .cmt-input {
+      flex: 1;
+      height: 44px;
+      border-radius: 14px;
+      border: 1px solid #CBD5E1;
+      padding: 0 12px;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .cmt-send-btn {
+      height: 44px;
+      padding: 0 16px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(90deg, #7C3AED 0%, #4F46E5 100%);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* TOAST & LOADING */
+    .toast-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(14px);
+      background: #0F172A;
+      color: #FFFFFF;
+      border-left: 5px solid #2563EB;
+      border-radius: 14px;
+      padding: 11px 16px;
+      font-size: 13.5px;
+      font-weight: 700;
+      z-index: 250;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: calc(100% - 32px);
+    }
+    .toast-bar.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .toast-bar.err { border-left-color: #DC2626; }
+    .toast-bar.ok { border-left-color: #16A34A; }
+
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      z-index: 220;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .loading-overlay.open {
+      display: flex;
+    }
+    .spinner-box {
+      background: #FFFFFF;
+      padding: 14px 20px;
+      border-radius: 16px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #0F172A;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.2);
+    }
+  </style>
+</head>
+<body>
+  <div id="toast-bar" class="toast-bar"></div>
+  <div id="loading-overlay" class="loading-overlay">
+    <div id="loading-text" class="spinner-box">লোড হচ্ছে...</div>
+  </div>
+
+  <div id="mypost_main" class="mypost-shell">
+    <!-- TOP BAR (linear1) -->
+    <div id="linear1" class="top-bar">
+      <div class="brand-left">
+        <button id="btn-back-home" type="button" class="back-btn">← মেনু</button>
+        <img id="imageview39" class="brand-logo" src="assets/ic_bl.png" onerror="this.onerror=null;this.src='assets/profile_user.png'" alt="GameID Bazaar" />
+      </div>
+      <div id="linear111">
+        <span id="my-post-count-pill" class="top-right-pill">মোট পোস্ট: 0 টি</span>
+      </div>
+    </div>
+
+    <!-- SWIPE / REFRESH AREA -->
+    <div id="swipeRefreshLayout" class="swipe-area">
+      <div id="linear112">
+        <div class="refresh-bar">
+          <button id="btn-refresh-posts" type="button" class="refresh-btn">↻ রিফ্রেশ</button>
+        </div>
+
+        <div id="recyclerview" class="posts-grid"></div>
+
+        <!-- EMPTY VIEW -->
+        <div id="empty" class="empty-box hidden">
+          <div id="text" style="font-size:16px;font-weight:700;color:#000000;">কোনো পোস্ট পাওয়া যায় নি। আগে পোস্ট করুন।</div>
+          <button id="linear114" type="button" class="empty-btn">
+            <span id="textview1">পোস্ট করুন</span>
+          </button>
+        </div>
+
+        <!-- LEGACY FALLBACK BLOCK (linear43) -->
+        <div id="linear43" class="empty-box hidden">
+          <div id="textview29" style="font-size:14px;font-weight:700;color:#475569;">কোনো পোস্ট পাওয়া যায় নি।</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- POST EDIT POPUP DIALOG -->
+  <div id="edit-popup-modal" class="modal-bg" role="dialog" aria-modal="true">
+    <div class="popup-card">
+      <div class="popup-head">
+        <h3 class="popup-title">পোস্ট এডিট</h3>
+        <button id="close-edit-popup" type="button" class="popup-close-x">✕ বন্ধ</button>
+      </div>
+      <div class="popup-body">
+        <div id="edit-banner-preview-box" class="banner-preview-box hidden">
+          <img id="edit-banner-preview" src="" alt="" />
+        </div>
+
+        <div class="edit-sec">
+          <div class="edit-sec-title">মিডিয়া ও পোস্ট তথ্য</div>
+          <label class="edit-lbl" for="edit-thumnail">প্রোফাইল লিংক</label>
+          <input id="edit-thumnail" type="text" class="edit-inp" placeholder="প্রোফাইল লিংক" />
+
+          <label class="edit-lbl" for="edit-link">ভিডিও লিংক</label>
+          <input id="edit-link" type="text" class="edit-inp" placeholder="ভিডিও লিংক" />
+
+          <label class="edit-lbl" for="edit-title">টাইটেল</label>
+          <input id="edit-title" type="text" class="edit-inp" placeholder="টাইটেল" />
+        </div>
+
+        <div class="edit-sec">
+          <div class="edit-sec-title">আইডি বিবরণ</div>
+          <label class="edit-lbl" for="edit-spinner1">বিভাগ / গেম নাম</label>
+          <select id="edit-spinner1" class="edit-sel">
+            <option value="">বিভাগ সিলেক্ট করুন</option>
+            <option value="ফ্রী ফায়ার">ফ্রী ফায়ার</option>
+            <option value="পাবজি">পাবজি</option>
+          </select>
+
+          <label class="edit-lbl" for="edit-all-uid">আইডি কোড</label>
+          <input id="edit-all-uid" type="text" class="edit-inp" placeholder="আইডি কোড" />
+
+          <label class="edit-lbl" for="edit-all-game-name">আইডি নাম</label>
+          <input id="edit-all-game-name" type="text" class="edit-inp" placeholder="আইডি নাম" />
+
+          <label class="edit-lbl" for="edit-spinner2">অঞ্চল</label>
+          <select id="edit-spinner2" class="edit-sel">
+            <option value="">অঞ্চল সিলেক্ট করুন</option>
+            <option value="বাংলাদেশ">বাংলাদেশ</option>
+          </select>
+
+          <label class="edit-lbl" for="edit-id-level">আইডি লেভেল</label>
+          <input id="edit-id-level" type="number" class="edit-inp" placeholder="আইডি লেভেল" />
+
+          <label class="edit-lbl" for="edit-price">আইডি বিক্রয় মূল্য</label>
+          <input id="edit-price" type="number" class="edit-inp" placeholder="আইডি বিক্রয় মূল্য" />
+        </div>
+
+        <button id="edit-submit-btn" type="button" class="edit-submit-btn">সাবমিট</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DISCOUNT POPUP DIALOG -->
+  <div id="discount-popup-modal" class="modal-bg" role="dialog" aria-modal="true">
+    <div class="popup-card" style="max-width:460px;">
+      <div class="popup-head">
+        <h3 class="popup-title">ডিসকাউন্ট দিয়ে সেল করুন</h3>
+        <button id="close-discount-popup" type="button" class="popup-close-x">✕ বন্ধ</button>
+      </div>
+      <div class="popup-body">
+        <div class="edit-sec">
+          <label class="edit-lbl" for="discount-input">ডিসকাউন্ট পরিমাণ (টাকা)</label>
+          <input id="discount-input" type="number" class="edit-inp" placeholder="ডিসকাউন্ট পরিমাণ লিখুন" />
+          <button id="discount-save-btn" type="button" class="edit-submit-btn green" style="margin-top:8px;">ডিসকাউন্ট</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMMENTS POPUP DIALOG -->
+  <div id="comments-popup-modal" class="modal-bg" role="dialog" aria-modal="true">
+    <div class="popup-card">
+      <div class="popup-head">
+        <h3 id="comments-popup-title" class="popup-title">সকল কমেন্টসমূহ (0)</h3>
+        <button id="close-comments-popup" type="button" class="popup-close-x">✕ বন্ধ</button>
+      </div>
+      <div class="popup-body">
+        <div id="comments-list-box" class="cmt-list-box"></div>
+        <div id="reply-banner-box" class="hidden" style="background:#EDE9FE;color:#5B21B6;padding:6px 10px;border-radius:10px;font-size:12px;font-weight:800;display:flex;justify-content:space-between;align-items:center;">
+          <span id="reply-banner-text"></span>
+          <button id="cancel-reply-btn" type="button" style="border:none;background:transparent;color:#DC2626;font-weight:800;cursor:pointer;">বাতিল ✕</button>
+        </div>
+        <div class="cmt-composer">
+          <input id="comment-input-box" type="text" class="cmt-input" placeholder="একটি কমেন্ট বা রিপ্লাই লিখুন..." />
+          <button id="comment-send-btn" type="button" class="cmt-send-btn">পাঠান</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      onValue,
+      get,
+      set,
+      update,
+      remove,
+      push,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDUxNw-HNn-pIoCYx-hNhhp0OznFg02-2I",
+      authDomain: "gameid-bazaar.firebaseapp.com",
+      databaseURL: "https://gameid-bazaar-default-rtdb.firebaseio.com",
+      projectId: "gameid-bazaar",
+      storageBucket: "gameid-bazaar.firebasestorage.app",
+      messagingSenderId: "525280285138",
+      appId: "1:525280285138:web:447c25cd27cf3b9ba4380b",
+      measurementId: "G-TSBYFYXS8N"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    const ASSET_BASE = "assets/";
+    const DEFAULT_AVATAR = `${ASSET_BASE}profile_user.png`;
+    const DEFAULT_BANNER = `${ASSET_BASE}idd.png`;
+    const LAST_UID_KEY = "gameid_bazaar_last_uid";
+    const LEGACY_UID_KEY = "active_auth_uid_v1";
+    const LOGGED_OUT_FLAG_KEY = "user_logged_out_v1";
+    const MYPOST_CACHE_PREFIX = "gib_mypost_signed_v1_";
+    const CACHE_SALT = "GIB_MYPOST_8K42_SAFE";
+
+    let co = "0";
+    let pose = "0";
+    let bl = "";
+    let rd = "";
+    let gr = "";
+    let Nk = "";
+    let Pik = "";
+
+    const vb = new Map();
+    const Pt = new Map();
+    const Nkm = new Map();
+    const Km = new Map();
+
+    let currentUid = "";
+    let myPosts = [];
+    let activeEditPost = null;
+    let activeEditDiscount = "0";
+    let activeDiscountPost = null;
+    let activeCommentsPostKey = "";
+    let activeCommentsList = [];
+    let replyTargetId = "";
+    let replyTargetName = "";
+
+    const recyclerviewEl = document.getElementById("recyclerview");
+    const emptyEl = document.getElementById("empty");
+    const linear43El = document.getElementById("linear43");
+    const countPillEl = document.getElementById("my-post-count-pill");
+    const toastEl = document.getElementById("toast-bar");
+    const loadingEl = document.getElementById("loading-overlay");
+    const loadingTextEl = document.getElementById("loading-text");
+
+    function showToast(msg, type = "info") {
+      toastEl.textContent = String(msg || "");
+      toastEl.classList.remove("err", "ok");
+      if (type === "error") toastEl.classList.add("err");
+      if (type === "success") toastEl.classList.add("ok");
+      toastEl.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2200);
+    }
+
+    function setLoading(show, text = "লোড হচ্ছে...") {
+      loadingTextEl.textContent = text;
+      loadingEl.classList.toggle("open", Boolean(show));
+    }
+
+    function redirectSplash() {
+      window.location.replace(new URL("../splash", window.location.href).href);
+    }
+
+    function getSessionUid() {
+      try {
+        if (localStorage.getItem(LOGGED_OUT_FLAG_KEY) === "1") return "";
+        return String(
+          (auth.currentUser && auth.currentUser.uid) ||
+          localStorage.getItem(LAST_UID_KEY) ||
+          localStorage.getItem(LEGACY_UID_KEY) ||
+          ""
+        ).trim();
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function computeSig(uid, payload) {
+      const str = `${CACHE_SALT}|${uid}|${JSON.stringify(payload)}`;
+      let h1 = 0x811c9dc5;
+      let h2 = 0x01000193;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str.charCodeAt(i);
+        h1 ^= ch;
+        h1 = Math.imul(h1, 0x01000193);
+        h2 ^= (ch + i);
+        h2 = Math.imul(h2, 0x85ebca6b);
+      }
+      return `${(h1 >>> 0).toString(16)}_${(h2 >>> 0).toString(16)}`;
+    }
+
+    function writeSignedCache(uid, dataObj) {
+      if (!uid) return;
+      try {
+        const sig = computeSig(uid, dataObj);
+        localStorage.setItem(`${MYPOST_CACHE_PREFIX}${uid}`, JSON.stringify({ data: dataObj, sig, ts: Date.now() }));
+      } catch (_) {}
+    }
+
+    function readSignedCache(uid) {
+      if (!uid) return null;
+      try {
+        const raw = localStorage.getItem(`${MYPOST_CACHE_PREFIX}${uid}`);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.data || !parsed.sig) {
+          localStorage.removeItem(`${MYPOST_CACHE_PREFIX}${uid}`);
+          return null;
+        }
+        if (computeSig(uid, parsed.data) !== parsed.sig) {
+          localStorage.removeItem(`${MYPOST_CACHE_PREFIX}${uid}`);
+          return null;
+        }
+        return parsed.data;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function formatCompact(val) {
+      const n = Math.max(0, Math.floor(Number(val) || 0));
+      if (n >= 1e9) return `${(n / 1e9).toFixed(1).replace(/\.0$/, "")}B`;
+      if (n >= 1e6) return `${(n / 1e6).toFixed(1).replace(/\.0$/, "")}M`;
+      if (n >= 1e3) return `${(n / 1e3).toFixed(1).replace(/\.0$/, "")}K`;
+      return String(n);
+    }
+
+    function resolveImg(raw, fallback = DEFAULT_AVATAR) {
+      const s = String(raw || "").trim();
+      if (!s || s.toLowerCase() === "null" || s.toLowerCase() === "undefined") return fallback;
+      if (/^(https?:\/\/|data:|blob:)/i.test(s)) return s;
+      if (s.startsWith("assets/")) return s;
+      return `${ASSET_BASE}${s.replace(/^\/+/, "")}`;
+    }
+
+    function resolveBadge(code) {
+      const b = String(code || "").trim().toLowerCase();
+      if (!b || b === "false" || b === "null") return "";
+      if (b === "red") return rd || `${ASSET_BASE}ic_badge_red.png`;
+      if (b === "green") return gr || `${ASSET_BASE}ic_badge_green.png`;
+      if (b === "blue") return bl || `${ASSET_BASE}ic_badge_blue.png`;
+      return resolveImg(code, "");
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function applyUserMapsFromSnapshot(snap) {
+      if (!snap || !snap.exists()) return;
+      snap.forEach((child) => {
+        const val = child.val();
+        if (!val || typeof val !== "object") return;
+        const uidVal = String(val.Uid || child.key || "").trim();
+        if (!uidVal) return;
+
+        if (val["Verified Badge"] !== undefined) vb.set(uidVal, String(val["Verified Badge"]));
+        if (val.Profile !== undefined) Pt.set(uidVal, String(val.Profile));
+        const fn = val["Frist Name"] !== undefined ? val["Frist Name"] : val["First Name"];
+        if (fn !== undefined) Nkm.set(uidVal, String(fn));
+        if (val["Last Name"] !== undefined) Km.set(uidVal, String(val["Last Name"]));
+
+        if (uidVal === currentUid) {
+          const fStr = String(fn || "").trim();
+          const lStr = String(val["Last Name"] || "").trim();
+          Nk = `${fStr} ${lStr}`.trim() || "ব্যবহারকারী";
+          Pik = String(val.Profile || "").trim();
+        }
+      });
+    }
+
+    async function syncFromFirebaseAndCache(uid) {
+      if (!uid) return;
+      try {
+        const [pubSnap, cntSnap, usersSnap, badgeSnap, totalSnap] = await Promise.all([
+          get(ref(db, "Nxuri_Publish")).catch(() => null),
+          get(ref(db, `id_count/${uid}`)).catch(() => null),
+          get(ref(db, "ibasu customer app")).catch(() => null),
+          get(ref(db, "Verified_Badge_73")).catch(() => null),
+          get(ref(db, "Total_Post/Total")).catch(() => null)
+        ]);
+
+        if (cntSnap && cntSnap.exists()) {
+          const cVal = cntSnap.val();
+          co = typeof cVal === "object" && cVal && cVal.id !== undefined ? String(cVal.id) : String(cVal || "0");
+        }
+        if (badgeSnap && badgeSnap.exists()) {
+          const vBadge = badgeSnap.child("V Badge").val();
+          if (vBadge && typeof vBadge === "object") {
+            bl = String(vBadge.blue || "").trim();
+            rd = String(vBadge.red || "").trim();
+            gr = String(vBadge.green || "").trim();
+          }
+        }
+        if (totalSnap && totalSnap.exists()) {
+          const tVal = totalSnap.val();
+          pose = typeof tVal === "object" && tVal && tVal.id !== undefined ? String(tVal.id) : String(tVal || "0");
+        }
+        if (usersSnap && usersSnap.exists()) {
+          applyUserMapsFromSnapshot(usersSnap);
+        }
+
+        const list = [];
+        if (pubSnap && pubSnap.exists()) {
+          pubSnap.forEach((child) => {
+            const item = child.val();
+            if (!item || typeof item !== "object") return;
+            const postUid = String(item.Uid || "").trim();
+            if (postUid === uid) {
+              const key = String(item.Key || item.ky || child.key || "").trim();
+              list.unshift({ ...item, Key: key, ky: key });
+            }
+          });
+        }
+
+        myPosts = list;
+        writeSignedCache(uid, {
+          co,
+          pose,
+          bl,
+          rd,
+          gr,
+          Nk,
+          Pik,
+          posts: myPosts
+        });
+        renderPostsList();
+      } catch (err) {
+        console.warn("Firebase sync error:", err);
+      }
+    }
+
+    function renderPostsList() {
+      const displayCount = Math.max(myPosts.length, Math.floor(Number(co) || 0));
+      countPillEl.textContent = `মোট পোস্ট: ${displayCount} টি`;
+
+      if (!myPosts.length) {
+        recyclerviewEl.innerHTML = "";
+        recyclerviewEl.classList.add("hidden");
+        emptyEl.classList.remove("hidden");
+        linear43El.classList.add("hidden");
+        return;
+      }
+
+      emptyEl.classList.add("hidden");
+      linear43El.classList.add("hidden");
+      recyclerviewEl.classList.remove("hidden");
+
+      recyclerviewEl.innerHTML = myPosts.map((post, idx) => {
+        const pUid = String(post.Uid || currentUid || "").trim();
+        const pKey = String(post.Key || post.ky || "").trim();
+        const fullName = (Nkm.has(pUid) && Km.has(pUid))
+          ? `${Nkm.get(pUid)} ${Km.get(pUid)}`.trim()
+          : (Nk || String(post.Nxuri_User_Name || "User Name").trim());
+        const avatarUrl = resolveImg(Pt.get(pUid) || post.Nxuri_Profile_User || Pik, DEFAULT_AVATAR);
+        const badgeCode = vb.get(pUid) || post["Verified Badge"] || "";
+        const badgeUrl = resolveBadge(badgeCode);
+        const bannerUrl = resolveImg(post.Nxuri_Banner, DEFAULT_BANNER);
+
+        const rawPrice = Number(post.Nxuri_Gm_Price || 0) || 0;
+        const rawDiscount = Number(post.Nxuri_Discount || 0) || 0;
+        const hasDiscount = rawDiscount > 0;
+        const finalPrice = hasDiscount ? Math.max(0, rawPrice - rawDiscount) : rawPrice;
+
+        const isVerified = String(post.Nxuri_Status || "").trim().toLowerCase() === "true";
+        const viewsCnt = formatCompact(post.view || 0);
+        const likesCnt = formatCompact(post.like || 0);
+
+        return `
+          <div class="post-card" data-post-index="${idx}">
+            <div class="post-head">
+              <div class="post-author-wrap">
+                <div class="avatar-ring">
+                  <img src="${escapeHtml(avatarUrl)}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}'" alt="" />
+                </div>
+                <div class="author-meta">
+                  <div class="author-name-line">
+                    <span class="author-name">${escapeHtml(fullName)}</span>
+                    ${badgeUrl ? `<img class="badge-icon" src="${escapeHtml(badgeUrl)}" onerror="this.style.display='none'" alt="" />` : ""}
+                  </div>
+                  <div class="seller-sub">সেলার পোস্ট অ্যানালিটিক্স</div>
+                </div>
+              </div>
+              <div class="more-wrap">
+                <button type="button" class="more-btn" data-more-idx="${idx}" aria-label="অপশন">⋮</button>
+                <div class="more-dropdown" data-menu-idx="${idx}">
+                  <button type="button" class="more-item edit" data-action="edit" data-idx="${idx}">✏️ এডিট</button>
+                  <button type="button" class="more-item discount" data-action="discount" data-idx="${idx}">🏷️ ডিসকাউন্ট</button>
+                  <button type="button" class="more-item danger" data-action="delete" data-idx="${idx}">🗑️ ডিলেট</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="banner-box">
+              <img src="${escapeHtml(bannerUrl)}" onerror="this.onerror=null;this.src='${DEFAULT_BANNER}'" alt="" />
+            </div>
+
+            <div class="video-btn-wrap">
+              <button type="button" class="video-btn" data-video-url="${escapeHtml(post.Nxuri_Gm_Video || "")}">ভিডিও দেখুন</button>
+            </div>
+
+            <div class="analytics-box">
+              <div class="analytics-top">
+                <span class="analytics-title">পোস্ট পারফরম্যান্স ওভারভিউ</span>
+                <span class="analytics-tag">ANALYTICS</span>
+              </div>
+              <div class="stats-grid">
+                <div class="stat-card views">
+                  <div class="stat-lbl">মোট ভিউ</div>
+                  <div class="stat-val">${viewsCnt}</div>
+                </div>
+                <div class="stat-card likes">
+                  <div class="stat-lbl">মোট লাইক</div>
+                  <div class="stat-val">${likesCnt}</div>
+                </div>
+                <div class="stat-card comments" data-open-comments="${escapeHtml(pKey)}" data-post-title="${escapeHtml(post.Nxuri_Id_Title || "কমেন্টস")}">
+                  <div class="stat-lbl">মোট কমেন্ট</div>
+                  <div class="stat-val" data-cmt-count="${escapeHtml(pKey)}">0</div>
+                </div>
+              </div>
+
+              <button type="button" class="comment-bar-btn" data-open-comments="${escapeHtml(pKey)}" data-post-title="${escapeHtml(post.Nxuri_Id_Title || "কমেন্টস")}">
+                <span class="comment-bar-left">
+                  <span>💬</span>
+                  <span>কমেন্টস দেখুন ও রিপ্লাই দিন</span>
+                </span>
+                <span class="comment-pill" data-cmt-pill="${escapeHtml(pKey)}">0</span>
+              </button>
+
+              <div class="last-cmt-card" data-last-cmt-card="${escapeHtml(pKey)}" data-open-comments="${escapeHtml(pKey)}" data-post-title="${escapeHtml(post.Nxuri_Id_Title || "কমেন্টস")}">
+                <div class="last-cmt-bar hidden" data-last-bar="${escapeHtml(pKey)}"></div>
+                <img class="last-cmt-av hidden" data-last-av="${escapeHtml(pKey)}" src="${DEFAULT_AVATAR}" alt="" />
+                <div class="last-cmt-body">
+                  <div class="last-cmt-head hidden" data-last-head="${escapeHtml(pKey)}">
+                    <span data-last-user="${escapeHtml(pKey)}">শেষ কমেন্টকারী</span>
+                    <span class="last-cmt-tag">সর্বশেষ কমেন্ট</span>
+                  </div>
+                  <div class="last-cmt-txt" data-last-txt="${escapeHtml(pKey)}">কোনো কমেন্ট পাওয়া যায় নি।</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="post-title-center">${escapeHtml(post.Nxuri_Id_Title || "Free Fire 40 Level ID")}</div>
+
+            <div class="meta-row">
+              <div>
+                <div class="meta-lbl">গেম নাম</div>
+                <div class="meta-val">${escapeHtml(post.Nxuri_Gm_Catagory || "")}</div>
+              </div>
+              <div class="meta-col-right">
+                <div class="meta-lbl">আইডি নাম</div>
+                <div class="meta-val">${escapeHtml(post.Nxuri_Gm_Name || "")}</div>
+              </div>
+            </div>
+
+            <div class="meta-row">
+              <div>
+                <div class="meta-lbl">আইডি বিক্রয় মূল্য</div>
+                <div style="margin-top:2px;">
+                  <span class="price-val">৳${finalPrice}</span>
+                  ${hasDiscount ? `<span class="strike-old">৳${rawPrice}</span>` : ""}
+                </div>
+              </div>
+              <div class="meta-col-right">
+                <div class="meta-lbl">আইডি কোড</div>
+                <div class="uid-val">${escapeHtml(post.Nxuri_Gm_Uid || "")}</div>
+              </div>
+            </div>
+
+            <div class="meta-row">
+              <div>
+                <div class="meta-lbl">অঞ্চল</div>
+                <div class="meta-val">${escapeHtml(post.Nxuri_Gm_region || "")}</div>
+              </div>
+              <div class="meta-col-right">
+                <div class="meta-lbl">লেভেল</div>
+                <div class="level-val">${escapeHtml(post.Nxuri_Gm_Level || "0")}+</div>
+              </div>
+            </div>
+
+            <div class="status-row">
+              <span class="meta-lbl" style="font-size:15px;color:#0F172A;">পোস্ট স্ট্যাটাস</span>
+              ${
+                isVerified
+                  ? `<span class="status-pill ok">যাচাইকৃত ✓</span>`
+                  : `<span class="status-pill no">যাচাইকৃত নয় ✕</span>`
+              }
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      myPosts.forEach((post) => {
+        const key = String(post.Key || post.ky || "").trim();
+        if (key) subscribePostCommentsPreview(key);
+      });
+    }
+
+    function subscribePostCommentsPreview(postKey) {
+      get(ref(db, `Nxuri_Publish/${postKey}/comments`)).then((snap) => {
+        if (snap && snap.exists() && snap.size > 0) {
+          updateCommentPreviewDom(postKey, snap.val());
+        } else {
+          get(ref(db, `post_comments/${postKey}`)).then((legSnap) => {
+            updateCommentPreviewDom(postKey, legSnap && legSnap.exists() ? legSnap.val() : {});
+          }).catch(() => {});
+        }
+      }).catch(() => {});
+    }
+
+    function updateCommentPreviewDom(postKey, commentsObj) {
+      const entries = Object.entries(commentsObj || {}).filter(([, v]) => v && String(v.comment || "").trim());
+      const cntStr = formatCompact(entries.length);
+
+      document.querySelectorAll(`[data-cmt-count="${CSS.escape(postKey)}"]`).forEach((el) => {
+        el.textContent = cntStr;
+      });
+      document.querySelectorAll(`[data-cmt-pill="${CSS.escape(postKey)}"]`).forEach((el) => {
+        el.textContent = cntStr;
+      });
+
+      const cardEl = document.querySelector(`[data-last-cmt-card="${CSS.escape(postKey)}"]`);
+      const barEl = document.querySelector(`[data-last-bar="${CSS.escape(postKey)}"]`);
+      const avEl = document.querySelector(`[data-last-av="${CSS.escape(postKey)}"]`);
+      const headEl = document.querySelector(`[data-last-head="${CSS.escape(postKey)}"]`);
+      const userEl = document.querySelector(`[data-last-user="${CSS.escape(postKey)}"]`);
+      const txtEl = document.querySelector(`[data-last-txt="${CSS.escape(postKey)}"]`);
+      if (!txtEl) return;
+
+      if (!entries.length) {
+        cardEl?.classList.remove("has-cmt");
+        barEl?.classList.add("hidden");
+        avEl?.classList.add("hidden");
+        headEl?.classList.add("hidden");
+        txtEl.textContent = "কোনো কমেন্ট পাওয়া যায় নি।";
+        txtEl.className = "last-cmt-txt";
+        return;
+      }
+
+      entries.sort((a, b) => (Number(a[1].timestamp) || 0) - (Number(b[1].timestamp) || 0));
+      const lastCmt = entries[entries.length - 1][1];
+      const isSeller = String(lastCmt.uid || "").trim() === currentUid;
+      const rName = String(lastCmt.replyToName || "").trim();
+      const bodyTxt = String(lastCmt.comment || "").trim();
+
+      cardEl?.classList.add("has-cmt");
+      barEl?.classList.remove("hidden");
+      if (avEl) {
+        avEl.src = resolveImg(lastCmt.userAvatar, DEFAULT_AVATAR);
+        avEl.classList.remove("hidden");
+      }
+      if (headEl && userEl) {
+        userEl.textContent = String(lastCmt.userName || "ইউজার").trim();
+        headEl.classList.remove("hidden");
+      }
+      txtEl.textContent = rName ? `@${rName} — ${bodyTxt}` : bodyTxt;
+      txtEl.className = `last-cmt-txt active ${isSeller ? "by-seller" : ""}`;
+    }
+
+    /* EDIT POPUP LOGIC */
+    const editModalEl = document.getElementById("edit-popup-modal");
+    const editThumbnailEl = document.getElementById("edit-thumnail");
+    const editLinkEl = document.getElementById("edit-link");
+    const editTitleEl = document.getElementById("edit-title");
+    const editSpinner1El = document.getElementById("edit-spinner1");
+    const editAllUidEl = document.getElementById("edit-all-uid");
+    const editAllGameNameEl = document.getElementById("edit-all-game-name");
+    const editSpinner2El = document.getElementById("edit-spinner2");
+    const editIdLevelEl = document.getElementById("edit-id-level");
+    const editPriceEl = document.getElementById("edit-price");
+    const editPreviewBoxEl = document.getElementById("edit-banner-preview-box");
+    const editPreviewImgEl = document.getElementById("edit-banner-preview");
+
+    function updateEditBannerPreview() {
+      const url = String(editThumbnailEl.value || "").trim();
+      if (url && /^https?:\/\//i.test(url)) {
+        editPreviewImgEl.src = url;
+        editPreviewBoxEl.classList.remove("hidden");
+      } else {
+        editPreviewBoxEl.classList.add("hidden");
+      }
+    }
+    editThumbnailEl.addEventListener("input", updateEditBannerPreview);
+
+    function openEditPopup(post) {
+      activeEditPost = post;
+      editThumbnailEl.value = String(post.Nxuri_Banner || "").trim();
+      editLinkEl.value = String(post.Nxuri_Gm_Video || "").trim();
+      editTitleEl.value = String(post.Nxuri_Id_Title || "").trim();
+
+      const catVal = String(post.Nxuri_Gm_Catagory || "").trim();
+      if (catVal && ![...editSpinner1El.options].some((o) => o.value === catVal)) {
+        const opt = document.createElement("option");
+        opt.value = catVal;
+        opt.textContent = catVal;
+        editSpinner1El.appendChild(opt);
+      }
+      editSpinner1El.value = catVal;
+
+      editAllUidEl.value = String(post.Nxuri_Gm_Uid || "").trim();
+      editAllGameNameEl.value = String(post.Nxuri_Gm_Name || "").trim();
+
+      const regVal = String(post.Nxuri_Gm_region || "").trim();
+      if (regVal && ![...editSpinner2El.options].some((o) => o.value === regVal)) {
+        const opt2 = document.createElement("option");
+        opt2.value = regVal;
+        opt2.textContent = regVal;
+        editSpinner2El.appendChild(opt2);
+      }
+      editSpinner2El.value = regVal;
+
+      editIdLevelEl.value = String(post.Nxuri_Gm_Level || "").trim();
+      editPriceEl.value = String(post.Nxuri_Gm_Price || "").trim();
+
+      const discStr = String(post.Nxuri_Discount ?? "0").trim();
+      activeEditDiscount = discStr || "0";
+      if (activeEditDiscount === "0") {
+        editPriceEl.disabled = false;
+        editPriceEl.style.color = "#0F172A";
+      } else {
+        editPriceEl.disabled = true;
+        editPriceEl.style.color = "#607D8B";
+      }
+
+      updateEditBannerPreview();
+      editModalEl.classList.add("open");
+    }
+
+    document.getElementById("close-edit-popup").addEventListener("click", () => {
+      editModalEl.classList.remove("open");
+    });
+
+    document.getElementById("edit-submit-btn").addEventListener("click", async () => {
+      if (!activeEditPost) return;
+      const tVal = editThumbnailEl.value.trim();
+      const lVal = editLinkEl.value.trim();
+      const tiVal = editTitleEl.value.trim();
+      const catVal = editSpinner1El.value.trim();
+      const uidCodeVal = editAllUidEl.value.trim();
+      const gNameVal = editAllGameNameEl.value.trim();
+      const regVal = editSpinner2El.value.trim();
+      const lvlVal = editIdLevelEl.value.trim();
+      const prVal = editPriceEl.value.trim();
+
+      if (!tVal) return showToast("গেম আইডি প্রোফাইল লিংক দিন", "error");
+      if (!lVal) return showToast("ভিডিও লিংক দিন।", "error");
+      if (!tiVal) return showToast("টাইটেল লিখুন।", "error");
+      if (!catVal) return showToast("বিভাগ সিলেক্ট করুন", "error");
+      if (!uidCodeVal) return showToast("গেম আইডি লিখুন", "error");
+      if (!gNameVal) return showToast("গেম আইডি নাম লিখুন", "error");
+      if (!regVal) return showToast("অঞ্চল সিলেক্ট করুন", "error");
+      if (!lvlVal) return showToast("গেম আইডি লেভেল লিখুন", "error");
+      if (!prVal) return showToast("গেম আইডি বিক্রয় মূল্য লিখুন", "error");
+      if (!navigator.onLine) return showToast("নেটওয়ার্ক সমস্যা হয়েছে।", "error");
+
+      setLoading(true, "আপডেট হচ্ছে...");
+      try {
+        const postKey = String(activeEditPost.Key || activeEditPost.ky || "").trim();
+        const updatesObj = {
+          Nxuri_Profile_User: Pik || activeEditPost.Nxuri_Profile_User || "",
+          Nxuri_Banner: tVal,
+          Nxuri_Gm_Video: lVal,
+          Nxuri_User_Name: Nk || activeEditPost.Nxuri_User_Name || "",
+          Nxuri_Id_Title: tiVal,
+          Nxuri_Gm_Catagory: catVal,
+          Nxuri_Gm_Name: gNameVal,
+          Nxuri_Gm_Uid: uidCodeVal,
+          Nxuri_Gm_Level: lvlVal,
+          Nxuri_Gm_region: regVal
+        };
+        if (activeEditDiscount === "0") {
+          updatesObj.Nxuri_Gm_Price = prVal;
+        }
+        await update(ref(db, `Nxuri_Publish/${postKey}`), updatesObj);
+        editModalEl.classList.remove("open");
+        showToast("পোস্ট আপডেট হয়েছে!", "success");
+        await syncFromFirebaseAndCache(currentUid);
+      } catch (err) {
+        showToast("আপডেটে সমস্যা হয়েছে।", "error");
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    /* DISCOUNT POPUP LOGIC */
+    const discountModalEl = document.getElementById("discount-popup-modal");
+    const discountInputEl = document.getElementById("discount-input");
+
+    function openDiscountPopup(post) {
+      activeDiscountPost = post;
+      discountInputEl.value = String(post.Nxuri_Discount ?? "0").trim();
+      discountModalEl.classList.add("open");
+    }
+
+    document.getElementById("close-discount-popup").addEventListener("click", () => {
+      discountModalEl.classList.remove("open");
+    });
+
+    document.getElementById("discount-save-btn").addEventListener("click", async () => {
+      if (!activeDiscountPost) return;
+      const valStr = discountInputEl.value.trim();
+      if (!valStr) return showToast("ডিসকাউন্ট পরিমাণ লিখুন।", "error");
+      if (!navigator.onLine) return showToast("নেটওয়ার্ক সমস্যা হয়েছে।", "error");
+
+      setLoading(true, "ডিসকাউন্ট সেভ হচ্ছে...");
+      try {
+        const postKey = String(activeDiscountPost.Key || activeDiscountPost.ky || "").trim();
+        await update(ref(db, `Nxuri_Publish/${postKey}`), { Nxuri_Discount: valStr });
+        discountModalEl.classList.remove("open");
+        showToast("ডিসকাউন্ট করা হয়েছে।", "success");
+        await syncFromFirebaseAndCache(currentUid);
+      } catch (_) {
+        showToast("ডিসকাউন্ট সেভ করা যায়নি।", "error");
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    /* DELETE POST LOGIC */
+    async function deletePostItem(post) {
+      if (!navigator.onLine) return showToast("নেটওয়ার্ক সমস্যা হয়েছে।", "error");
+      setLoading(true, "ডিলেট হচ্ছে...");
+      try {
+        const postKey = String(post.Key || post.ky || "").trim();
+        if (postKey) {
+          await Promise.all([
+            remove(ref(db, `Nxuri_Publish/${postKey}`)),
+            remove(ref(db, `post_comments/${postKey}`)),
+            remove(ref(db, `post_likes/${postKey}`))
+          ]);
+        }
+        const nextCo = Math.max(0, (Math.floor(Number(co) || 0) - 1));
+        const nextPose = Math.max(0, (Math.floor(Number(pose) || 0) - 1));
+        co = String(nextCo);
+        pose = String(nextPose);
+
+        await Promise.all([
+          update(ref(db, `id_count/${currentUid}`), { id: co }).catch(() => {}),
+          update(ref(db, "Total_Post/Total"), { id: pose }).catch(() => {})
+        ]);
+
+        showToast("ডিলেট করা হয়েছে", "success");
+        await syncFromFirebaseAndCache(currentUid);
+      } catch (_) {
+        showToast("ডিলেট করতে সমস্যা হয়েছে।", "error");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    /* COMMENTS POPUP LOGIC */
+    const commentsModalEl = document.getElementById("comments-popup-modal");
+    const commentsTitleEl = document.getElementById("comments-popup-title");
+    const commentsListBoxEl = document.getElementById("comments-list-box");
+    const replyBannerBoxEl = document.getElementById("reply-banner-box");
+    const replyBannerTextEl = document.getElementById("reply-banner-text");
+    const commentInputBoxEl = document.getElementById("comment-input-box");
+
+    function resetReplyMode() {
+      replyTargetId = "";
+      replyTargetName = "";
+      replyBannerBoxEl.classList.add("hidden");
+      commentInputBoxEl.placeholder = "একটি কমেন্ট বা রিপ্লাই লিখুন...";
+    }
+
+    document.getElementById("cancel-reply-btn").addEventListener("click", resetReplyMode);
+    document.getElementById("close-comments-popup").addEventListener("click", () => {
+      commentsModalEl.classList.remove("open");
+      resetReplyMode();
+    });
+
+    async function openCommentsPopup(postKey, postTitle) {
+      if (!postKey) return;
+      activeCommentsPostKey = postKey;
+      resetReplyMode();
+      commentsTitleEl.textContent = `${postTitle || "সকল কমেন্টসমূহ"}`;
+      commentsListBoxEl.innerHTML = `<div style="padding:20px;text-align:center;color:#64748B;">লোড হচ্ছে...</div>`;
+      commentsModalEl.classList.add("open");
+
+      const snap = await get(ref(db, `Nxuri_Publish/${postKey}/comments`)).catch(() => null);
+      const rawMap = snap && snap.exists() ? snap.val() : {};
+      activeCommentsList = Object.entries(rawMap || {})
+        .filter(([, v]) => v && String(v.comment || "").trim())
+        .map(([id, v]) => ({ id, ...v }))
+        .sort((a, b) => (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0));
+
+      commentsTitleEl.textContent = `সকল কমেন্টসমূহ (${formatCompact(activeCommentsList.length)})`;
+      renderCommentsModalList();
+    }
+
+    function renderCommentsModalList() {
+      if (!activeCommentsList.length) {
+        commentsListBoxEl.innerHTML = `<div style="padding:28px;text-align:center;color:#64748B;font-weight:700;">কোনো কমেন্ট পাওয়া যায় নি।</div>`;
+        return;
+      }
+
+      commentsListBoxEl.innerHTML = activeCommentsList.map((c) => {
+        const isSeller = String(c.uid || "").trim() === currentUid;
+        const isReply = Boolean(String(c.replyToName || "").trim());
+        return `
+          <div class="cmt-item ${isSeller ? "seller" : ""} ${isReply ? "reply" : ""}">
+            <img class="cmt-av" src="${escapeHtml(resolveImg(c.userAvatar, DEFAULT_AVATAR))}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}'" alt="" />
+            <div class="cmt-main">
+              <div class="cmt-top">
+                <span>${escapeHtml(c.userName || "ইউজার")}</span>
+                ${isSeller ? `<span class="seller-pill">সেলার</span>` : ""}
+              </div>
+              ${isReply ? `<div style="font-size:10.5px;font-weight:800;color:#7C3AED;margin-top:2px;">↪ @${escapeHtml(c.replyToName)}-এর রিপ্লাই</div>` : ""}
+              <div class="cmt-body">${escapeHtml(c.comment || "")}</div>
+              <div class="cmt-actions">
+                <button type="button" class="cmt-link-btn reply-btn" data-reply-id="${escapeHtml(c.id)}" data-reply-name="${escapeHtml(c.userName || "ইউজার")}">রিপ্লাই</button>
+                <button type="button" class="cmt-link-btn del-btn" data-del-cmt-id="${escapeHtml(c.id)}">ডিলিট</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      commentsListBoxEl.querySelectorAll("[data-reply-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          replyTargetId = btn.getAttribute("data-reply-id") || "";
+          replyTargetName = btn.getAttribute("data-reply-name") || "ইউজার";
+          replyBannerTextEl.textContent = `${replyTargetName}-কে রিপ্লাই দিচ্ছেন`;
+          replyBannerBoxEl.classList.remove("hidden");
+          commentInputBoxEl.placeholder = `${replyTargetName}-এর রিপ্লাই লিখুন...`;
+          commentInputBoxEl.focus();
+        });
+      });
+
+      commentsListBoxEl.querySelectorAll("[data-del-cmt-id]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const cId = btn.getAttribute("data-del-cmt-id") || "";
+          if (!cId || !activeCommentsPostKey) return;
+          await Promise.all([
+            remove(ref(db, `Nxuri_Publish/${activeCommentsPostKey}/comments/${cId}`)),
+            remove(ref(db, `post_comments/${activeCommentsPostKey}/${cId}`)).catch(() => {})
+          ]);
+          showToast("কমেন্ট ডিলিট হয়েছে", "success");
+          await openCommentsPopup(activeCommentsPostKey, commentsTitleEl.textContent);
+          await syncFromFirebaseAndCache(currentUid);
+        });
+      });
+    }
+
+    document.getElementById("comment-send-btn").addEventListener("click", async () => {
+      const typed = commentInputBoxEl.value.trim();
+      if (!typed) return showToast("কিছু লিখুন", "error");
+      if (!activeCommentsPostKey || !currentUid) return;
+
+      const pushRef = push(ref(db, `Nxuri_Publish/${activeCommentsPostKey}/comments`));
+      const newKey = pushRef.key || String(Date.now());
+      const payload = {
+        id: newKey,
+        uid: currentUid,
+        userName: Nk || "সেলার",
+        userAvatar: Pik || "",
+        userBadge: vb.get(currentUid) || "",
+        comment: typed,
+        replyToName: replyTargetName,
+        replyToId: replyTargetId,
+        edited: false,
+        timestamp: serverTimestamp()
+      };
+
+      await set(pushRef, payload);
+      await set(ref(db, `post_comments/${activeCommentsPostKey}/${newKey}`), payload).catch(() => {});
+
+      commentInputBoxEl.value = "";
+      resetReplyMode();
+      await openCommentsPopup(activeCommentsPostKey, commentsTitleEl.textContent);
+      await syncFromFirebaseAndCache(currentUid);
+    });
+
+    /* EVENT DELEGATION FOR CARD ACTIONS */
+    document.addEventListener("click", (e) => {
+      const moreBtn = e.target.closest("[data-more-idx]");
+      if (moreBtn) {
+        const idx = moreBtn.getAttribute("data-more-idx");
+        document.querySelectorAll(".more-dropdown.open").forEach((d) => {
+          if (d.getAttribute("data-menu-idx") !== idx) d.classList.remove("open");
+        });
+        const menu = document.querySelector(`[data-menu-idx="${CSS.escape(idx)}"]`);
+        menu?.classList.toggle("open");
+        return;
+      }
+
+      if (!e.target.closest(".more-wrap")) {
+        document.querySelectorAll(".more-dropdown.open").forEach((d) => d.classList.remove("open"));
+      }
+
+      const actionBtn = e.target.closest("[data-action]");
+      if (actionBtn) {
+        const action = actionBtn.getAttribute("data-action");
+        const idx = Number(actionBtn.getAttribute("data-idx"));
+        const post = myPosts[idx];
+        document.querySelectorAll(".more-dropdown.open").forEach((d) => d.classList.remove("open"));
+        if (!post) return;
+        if (action === "edit") openEditPopup(post);
+        else if (action === "discount") openDiscountPopup(post);
+        else if (action === "delete") deletePostItem(post);
+        return;
+      }
+
+      const vidBtn = e.target.closest("[data-video-url]");
+      if (vidBtn) {
+        const url = vidBtn.getAttribute("data-video-url") || "";
+        if (!url) return showToast("ভিডিও লিংক পাওয়া যায় নি।", "error");
+        window.open(url, "_blank", "noopener,noreferrer");
+        return;
+      }
+
+      const cmtTrigger = e.target.closest("[data-open-comments]");
+      if (cmtTrigger) {
+        const pKey = cmtTrigger.getAttribute("data-open-comments") || "";
+        const pTitle = cmtTrigger.getAttribute("data-post-title") || "সকল কমেন্টসমূহ";
+        openCommentsPopup(pKey, pTitle);
+      }
+    });
+
+    document.getElementById("btn-back-home").addEventListener("click", () => {
+      window.location.href = new URL("../menu", window.location.href).href;
+    });
+    document.getElementById("btn-refresh-posts").addEventListener("click", async () => {
+      setLoading(true, "রিফ্রেশ হচ্ছে...");
+      await syncFromFirebaseAndCache(currentUid);
+      setLoading(false);
+      showToast("আপডেট হয়েছে", "success");
+    });
+    document.getElementById("linear114").addEventListener("click", () => {
+      window.location.href = new URL("../menu", window.location.href).href;
+    });
+
+    /* INIT & AUTH GUARD */
+    const initialUid = getSessionUid();
+    if (!initialUid) {
+      redirectSplash();
+    } else {
+      currentUid = initialUid;
+      const cached = readSignedCache(currentUid);
+      if (cached) {
+        co = cached.co || "0";
+        pose = cached.pose || "0";
+        bl = cached.bl || "";
+        rd = cached.rd || "";
+        gr = cached.gr || "";
+        Nk = cached.Nk || "";
+        Pik = cached.Pik || "";
+        myPosts = Array.isArray(cached.posts) ? cached.posts : [];
+        renderPostsList();
+      }
+      syncFromFirebaseAndCache(currentUid);
+    }
+
+    onValue(ref(db, "Verified_Badge_73"), (snap) => {
+      if (!snap.exists()) return;
+      const vBadge = snap.child("V Badge").val();
+      if (vBadge && typeof vBadge === "object") {
+        bl = String(vBadge.blue || "").trim();
+        rd = String(vBadge.red || "").trim();
+        gr = String(vBadge.green || "").trim();
+        renderPostsList();
+      }
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (user && user.uid) {
+        currentUid = String(user.uid).trim();
+        try {
+          localStorage.removeItem(LOGGED_OUT_FLAG_KEY);
+          localStorage.setItem(LAST_UID_KEY, currentUid);
+          localStorage.setItem(LEGACY_UID_KEY, currentUid);
+        } catch (_) {}
+        syncFromFirebaseAndCache(currentUid);
+      } else if (!getSessionUid()) {
+        redirectSplash();
+      }
+    });
+  </script>
+</body>
+</html>
