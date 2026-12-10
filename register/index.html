@@ -642,7 +642,7 @@
 
     const fbConfig = await loadFirebaseConfig();
     import { createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { ref, onChildAdded, onChildChanged, get, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { ref, onValue, onChildAdded, onChildChanged, get, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const NkTuri = fbConfig.auth || fbConfig.NkTuri;
     const db = fbConfig.db || fbConfig.database;
@@ -935,6 +935,32 @@
     const existingPhoneKeys = new Set();
     const existingEmails = new Set();
     let currentIdCount = "0";
+    let knownUsersTotal = 0;
+
+    function parseNonNegLong(raw) {
+      if (raw == null) return 0;
+      const s = String(raw).trim();
+      if (!s) return 0;
+      const n = Number(s);
+      if (Number.isNaN(n) || !Number.isFinite(n) || n < 0) return 0;
+      return Math.floor(n);
+    }
+
+    function syncIdCountFromSnapshotData(val) {
+      if (val == null) return;
+      if (typeof val === "object") {
+        if (val.id_count && val.id_count.count != null) {
+          const parsed = parseNonNegLong(val.id_count.count);
+          currentIdCount = String(Math.max(parseNonNegLong(currentIdCount), parsed));
+        } else if (val.count != null) {
+          const parsed = parseNonNegLong(val.count);
+          currentIdCount = String(Math.max(parseNonNegLong(currentIdCount), parsed));
+        }
+      } else {
+        const parsed = parseNonNegLong(val);
+        currentIdCount = String(Math.max(parseNonNegLong(currentIdCount), parsed));
+      }
+    }
 
     function addPhoneToRegistry(rawPhone) {
       const canon11 = getCanonical11Digit(rawPhone);
@@ -970,7 +996,7 @@
         return false;
       }
       if (digits[0] !== "0") {
-        setFieldMessage(phoneBox, phoneMsg, "মোবাইল নাম্বার শূন্য (0) থেকে শুরু হতে হবে।", "error");
+        setFieldMessage(phoneBox, phoneMsg, "মোবাইল নাম্বার অবশ্যই শূন্য (0) থেকে শুরু হতে হবে।", "error");
         return true;
       }
       if (isPhoneAlreadyRegistered(digits)) {
@@ -1023,11 +1049,26 @@
         const usersRef = ref(db, USER_DB_PATH);
         get(usersRef).then((snap) => {
           if (snap.exists()) {
-            snap.forEach((ch) => registerUserRecord(ch.val()));
+            let count = 0;
+            snap.forEach((ch) => {
+              count += 1;
+              registerUserRecord(ch.val());
+            });
+            knownUsersTotal = Math.max(knownUsersTotal, count);
             evaluatePhoneLive();
             evaluateEmailLive();
           }
         }).catch(() => {});
+        onValue(usersRef, (snap) => {
+          if (snap.exists()) {
+            let count = 0;
+            snap.forEach((ch) => {
+              count += 1;
+              registerUserRecord(ch.val());
+            });
+            knownUsersTotal = Math.max(knownUsersTotal, count);
+          }
+        }, () => {});
         onChildAdded(usersRef, (snap) => {
           registerUserRecord(snap.val());
           evaluatePhoneLive();
@@ -1072,22 +1113,22 @@
         const idCountRef = ref(db, ID_COUNT_DB_PATH);
         get(idCountRef).then((snap) => {
           if (snap.exists()) {
-            const v = snap.val() || {};
-            if (v.id_count && v.id_count.count != null) {
-              currentIdCount = String(v.id_count.count).trim();
-            } else if (v.count != null) {
-              currentIdCount = String(v.count).trim();
-            }
+            syncIdCountFromSnapshotData(snap.val());
           }
         }).catch(() => {});
+        onValue(idCountRef, (snap) => {
+          if (snap.exists()) {
+            syncIdCountFromSnapshotData(snap.val());
+          }
+        }, () => {});
         onChildAdded(idCountRef, (snap) => {
-          if (snap.key === "id_count" && snap.val() && snap.val().count != null) {
-            currentIdCount = String(snap.val().count).trim();
+          if (snap.key === "id_count") {
+            syncIdCountFromSnapshotData(snap.val());
           }
         }, () => {});
         onChildChanged(idCountRef, (snap) => {
-          if (snap.key === "id_count" && snap.val() && snap.val().count != null) {
-            currentIdCount = String(snap.val().count).trim();
+          if (snap.key === "id_count") {
+            syncIdCountFromSnapshotData(snap.val());
           }
         }, () => {});
       } catch (_) {}
@@ -1247,15 +1288,20 @@
         if (db) {
           const latestSnap = await get(ref(db, USER_DB_PATH));
           if (latestSnap.exists()) {
-            latestSnap.forEach((ch) => registerUserRecord(ch.val()));
+            let count = 0;
+            latestSnap.forEach((ch) => {
+              count += 1;
+              registerUserRecord(ch.val());
+            });
+            knownUsersTotal = Math.max(knownUsersTotal, count);
           }
           const hidSnap = await get(ref(db, HIDDEN_CREATE_PATH));
           if (hidSnap.exists()) {
             hidSnap.forEach((ch) => applyNewIdHiddenData(ch.key, ch.val()));
           }
-          const cntSnap = await get(ref(db, `${ID_COUNT_DB_PATH}/id_count`));
-          if (cntSnap.exists() && cntSnap.val()?.count != null) {
-            currentIdCount = String(cntSnap.val().count).trim();
+          const cntSnap = await get(ref(db, ID_COUNT_DB_PATH));
+          if (cntSnap.exists()) {
+            syncIdCountFromSnapshotData(cntSnap.val());
           }
         }
       } catch (_) {}
@@ -1395,11 +1441,14 @@
         } catch (_) {}
 
         try {
-          let baseCount = 0;
-          if (currentIdCount && !Number.isNaN(Number(currentIdCount))) {
-            baseCount = Math.max(0, Math.floor(Number(currentIdCount)));
+          const freshCountSnap = await get(ref(db, ID_COUNT_DB_PATH));
+          if (freshCountSnap.exists()) {
+            syncIdCountFromSnapshotData(freshCountSnap.val());
           }
-          await update(ref(db, `${ID_COUNT_DB_PATH}/id_count`), { count: String(baseCount + 1) });
+          const baseCount = Math.max(parseNonNegLong(currentIdCount), parseNonNegLong(knownUsersTotal) - 1);
+          const nextCount = baseCount + 1;
+          currentIdCount = String(nextCount);
+          await update(ref(db, `${ID_COUNT_DB_PATH}/id_count`), { count: String(nextCount) });
         } catch (_) {}
 
         try {
