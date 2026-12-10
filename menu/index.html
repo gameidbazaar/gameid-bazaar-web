@@ -27,9 +27,9 @@
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Arial, sans-serif;
-      background: #F8FAFC;
+      background: #F1F5F9;
       color: #13182A;
-      padding-bottom: 74px;
+      padding-bottom: 84px;
     }
     .hidden {
       display: none !important;
@@ -74,7 +74,7 @@
     .floating-toast {
       position: fixed;
       left: 50%;
-      bottom: 84px;
+      bottom: 88px;
       transform: translateX(-50%) translateY(14px);
       width: calc(100% - 32px);
       max-width: 560px;
@@ -112,14 +112,71 @@
       display: flex;
       flex-direction: column;
     }
+
+    /* DESKTOP MODE ENHANCEMENTS */
     @media (min-width: 768px) {
+      body {
+        padding: 20px 24px 96px;
+        background: linear-gradient(180deg, #EEF2F6 0%, #F8FAFC 100%);
+      }
       #menu_main {
-        max-width: 820px;
-        box-shadow: 0 4px 24px rgba(15, 23, 42, 0.06);
+        max-width: 1040px;
+        min-height: auto;
+        border-radius: 22px;
+        border: 1px solid #E2E8F0;
+        overflow: hidden;
+        box-shadow: 0 12px 36px rgba(15, 23, 42, 0.08);
+      }
+      .menu-top-bar {
+        padding: 16px 24px;
+      }
+      .menu-title {
+        font-size: 19px;
+      }
+      .menu-scroll-body {
+        padding: 28px 28px 34px;
+      }
+      .profile-row-btn {
+        background: #F8FAFC !important;
+        border: 1px solid #E2E8F0 !important;
+        padding: 16px 20px !important;
+        border-radius: 18px !important;
+        margin-bottom: 28px !important;
+      }
+      .profile-row-btn:hover {
+        background: #F1F5F9 !important;
+        border-color: #CBD5E1 !important;
+      }
+      .service-list {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .service-row-btn {
+        margin-bottom: 0 !important;
+        padding: 12px 14px !important;
+        border: 1px solid #E2E8F0 !important;
+        background: #FFFFFF !important;
+        border-radius: 14px !important;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+      }
+      .service-row-btn:hover {
+        background: #F8FAFC !important;
+        border-color: #CBD5E1 !important;
+        transform: translateY(-1px);
+      }
+      .logout-divider {
+        grid-column: 1 / -1;
+        margin: 4px 0 !important;
+      }
+      .logout-row-btn {
+        grid-column: 1 / -1;
+        margin-bottom: 0 !important;
+        padding: 13px 16px !important;
       }
     }
 
-    /* TOP BAR (PRESERVED EXACTLY) */
+    /* TOP BAR (PRESERVED) */
     .menu-top-bar {
       background: #ffffff;
       padding: 12px 14px;
@@ -138,13 +195,16 @@
       color: #0f172a;
     }
     .menu-back-btn {
-      padding: 6px 10px;
+      padding: 6px 12px;
       border-radius: 10px;
       border: 1px solid #cbd5e1;
       background: #f8fafc;
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
+    }
+    .menu-back-btn:hover {
+      background: #eef2f6;
     }
 
     /* SCROLL BODY MATCHING MenuActivity XML (linear132) */
@@ -172,7 +232,7 @@
       text-align: left;
       cursor: pointer;
       border-radius: 14px;
-      transition: background 0.15s ease;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
     }
     .profile-row-btn:active {
       background: #f8fafc;
@@ -229,7 +289,7 @@
     .profile-sub {
       margin-top: 2px;
       font-size: 14px;
-      color: #B7BBC7;
+      color: #64748b;
       font-weight: 500;
     }
     .profile-chevron {
@@ -258,7 +318,7 @@
       text-align: left;
       cursor: pointer;
       border-radius: 12px;
-      transition: background 0.15s ease;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
     }
     .service-row-btn:last-child {
       margin-bottom: 8px;
@@ -267,9 +327,9 @@
       background: #f8fafc;
     }
     .service-icon-box {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -279,8 +339,8 @@
       flex: 1;
       min-width: 0;
       padding-left: 12px;
-      font-size: 16px;
-      font-weight: 500;
+      font-size: 15.5px;
+      font-weight: 600;
       color: #13182A;
     }
     .service-post-count {
@@ -303,14 +363,14 @@
     /* LOGOUT ROW */
     .logout-divider {
       height: 1px;
-      background: #F1F5F9;
+      background: #E2E8F0;
       margin: 4px 0 14px 0;
     }
     .logout-row-btn {
       width: 100%;
       margin-bottom: 8px;
-      padding: 10px 10px;
-      border: 1px solid #FEE2E2;
+      padding: 10px 12px;
+      border: 1px solid #FECACA;
       background: #FEF2F2;
       display: flex;
       align-items: center;
@@ -319,8 +379,11 @@
       border-radius: 14px;
       transition: background 0.15s ease, transform 0.12s ease;
     }
-    .logout-row-btn:active {
+    .logout-row-btn:hover {
       background: #FEE2E2;
+    }
+    .logout-row-btn:active {
+      background: #FECACA;
       transform: scale(0.99);
     }
     .logout-row-btn .service-label {
@@ -615,11 +678,11 @@
     }
     .sheet-panel {
       width: 100%;
-      max-width: 680px;
+      max-width: 720px;
       max-height: 90vh;
       background: #f8fafc;
       border-radius: 24px 24px 0 0;
-      padding: 16px;
+      padding: 18px;
       overflow-y: auto;
     }
     .sheet-title {
@@ -754,7 +817,7 @@
       justify-content: center;
     }
 
-    /* BOTTOM NAVIGATION (#Navigation_bg — PRESERVED EXACTLY) */
+    /* BOTTOM NAVIGATION (#Navigation_bg) */
     #Navigation_bg {
       position: fixed;
       left: 0;
@@ -774,8 +837,13 @@
     }
     @media (min-width: 768px) {
       #Navigation_bg {
-        max-width: 820px;
-        border-radius: 18px 18px 0 0;
+        max-width: 640px;
+        bottom: 14px;
+        height: 64px;
+        border: 1px solid #E2E8F0;
+        border-radius: 999px;
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+        padding: 0 8px;
       }
     }
     .bnav-tab {
@@ -794,9 +862,13 @@
       color: #475569;
       font-weight: 600;
     }
+    .bnav-tab:hover {
+      background: #F1F5F9;
+    }
     .bnav-tab.active {
       color: #2563eb;
       font-weight: 800;
+      background: #EFF6FF;
     }
     .bnav-lbl {
       font-size: 11px;
@@ -1006,7 +1078,7 @@
   </div>
 
   <div id="menu_main">
-    <!-- TOP BAR (UNCHANGED) -->
+    <!-- TOP BAR -->
     <div class="menu-top-bar">
       <button id="menu-back-btn" type="button" class="menu-back-btn">← হোম</button>
       <h1 class="menu-title">একাউন্ট ও মেনু</h1>
@@ -1132,7 +1204,7 @@
       </div>
     </div>
 
-    <!-- BOTTOM NAVIGATION (UNCHANGED) -->
+    <!-- BOTTOM NAVIGATION -->
     <div id="Navigation_bg">
       <button id="bnav_home" type="button" class="bnav-tab ripple-host">
         <span>🏠</span>
@@ -2358,7 +2430,7 @@
       goPage(targetPath);
     }
 
-    /* TOP & BOTTOM NAVIGATION (UNCHANGED) */
+    /* TOP & BOTTOM NAVIGATION */
     document.getElementById("menu-back-btn").addEventListener("click", () => goPage("../home"));
     document.getElementById("bnav_home").addEventListener("click", () => goPage("../home"));
     document.getElementById("bnav_wallet").addEventListener("click", () => goPage("../wallet"));
