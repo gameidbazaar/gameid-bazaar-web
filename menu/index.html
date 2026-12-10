@@ -300,6 +300,34 @@
       flex-shrink: 0;
     }
 
+    /* LOGOUT ROW */
+    .logout-divider {
+      height: 1px;
+      background: #F1F5F9;
+      margin: 4px 0 14px 0;
+    }
+    .logout-row-btn {
+      width: 100%;
+      margin-bottom: 8px;
+      padding: 10px 10px;
+      border: 1px solid #FEE2E2;
+      background: #FEF2F2;
+      display: flex;
+      align-items: center;
+      text-align: left;
+      cursor: pointer;
+      border-radius: 14px;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .logout-row-btn:active {
+      background: #FEE2E2;
+      transform: scale(0.99);
+    }
+    .logout-row-btn .service-label {
+      color: #DC2626;
+      font-weight: 700;
+    }
+
     /* BOTTOM SHEET MODALS (SUPPORT sid.xml & APPLICATION application.xml) */
     .bs-backdrop {
       position: fixed;
@@ -466,7 +494,7 @@
       }
     }
 
-    /* SUSPEND MODAL ("লগ আউট করুন" & "WhatsApp") */
+    /* SUSPEND & LOGOUT CONFIRM MODALS */
     .suspend-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -490,6 +518,7 @@
       padding: 20px 18px;
       text-align: center;
       box-shadow: 0 20px 44px rgba(15, 23, 42, 0.35);
+      animation: sheetSlideUp 0.2s ease-out;
     }
     .suspend-icon {
       font-size: 40px;
@@ -528,6 +557,30 @@
       border-radius: 40px;
       border: none;
       background: #16a34a;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-logout-stay {
+      height: 44px;
+      border-radius: 40px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-logout-confirm {
+      height: 44px;
+      border-radius: 40px;
+      border: none;
+      background: #dc2626;
       color: #ffffff;
       font-size: 14px;
       font-weight: 700;
@@ -939,6 +992,19 @@
     </div>
   </div>
 
+  <!-- LOGOUT CONFIRMATION MODAL -->
+  <div id="logout-confirm-modal" class="suspend-modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="suspend-sheet">
+      <div class="suspend-icon">🚪</div>
+      <div class="suspend-title" style="color:#0f172a;">লগ আউট করতে চান?</div>
+      <div class="suspend-desc">আপনি কি নিশ্চিত যে আপনি আপনার অ্যাকাউন্ট থেকে লগ আউট করতে চান? পুনরায় প্রবেশ করতে আবার লগইন করতে হবে।</div>
+      <div class="suspend-actions">
+        <button id="logout-cancel-btn" type="button" class="btn-logout-stay">বাতিল</button>
+        <button id="logout-confirm-btn" type="button" class="btn-logout-confirm">লগ আউট করুন</button>
+      </div>
+    </div>
+  </div>
+
   <div id="menu_main">
     <!-- TOP BAR (UNCHANGED) -->
     <div class="menu-top-bar">
@@ -1029,12 +1095,12 @@
           </span>
         </button>
 
-        <!-- linear136 -> download ("Apps Download korun") -->
+        <!-- linear136 -> download ("GameID Bazaar অ্যাপস ডাউনলোড করুন") -->
         <button id="linear136" type="button" class="service-row-btn">
           <span class="service-icon-box" style="background:#F5F3FF;color:#7C3AED;">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           </span>
-          <span id="textview39" class="service-label">Apps Download korun</span>
+          <span id="textview39" class="service-label">GameID Bazaar অ্যাপস ডাউনলোড করুন</span>
           <span class="service-chevron">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
           </span>
@@ -1047,6 +1113,19 @@
           </span>
           <span class="service-label">বিক্রয় অ্যাকাউন্ট অ্যাপ্লিকেশন</span>
           <span class="service-chevron">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </span>
+        </button>
+
+        <div class="logout-divider"></div>
+
+        <!-- logout-row-btn -> Logout -->
+        <button id="logout-row-btn" type="button" class="logout-row-btn">
+          <span class="service-icon-box" style="background:#FEE2E2;color:#DC2626;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </span>
+          <span class="service-label">লগ আউট</span>
+          <span class="service-chevron" style="color:#DC2626;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
           </span>
         </button>
@@ -1201,6 +1280,7 @@
     let serverStateVerified = false;
 
     const suspendModalEl = document.getElementById("suspend-modal");
+    const logoutConfirmModalEl = document.getElementById("logout-confirm-modal");
     const uploadModal = document.getElementById("upload-modal");
     const rulesModal = document.getElementById("rules-modal");
     const supportModal = document.getElementById("support-modal");
@@ -1269,7 +1349,6 @@
         }
         const expected = computeIntegritySig(cleanUid, parsed.data);
         if (parsed.sig !== expected) {
-          // LocalStorage modified manually -> invalidate and force fresh Firebase verification
           localStorage.removeItem(`${MENU_SECURE_CACHE_PREFIX}${cleanUid}`);
           localStorage.removeItem(CREATOR_CACHE_KEY);
           return null;
@@ -1386,6 +1465,7 @@
       rulesModal?.classList.remove("open");
       supportModal?.classList.remove("open");
       applicationModal?.classList.remove("open");
+      logoutConfirmModalEl?.classList.add("hidden");
       if (suspendModalEl) suspendModalEl.classList.remove("hidden");
     }
 
@@ -1445,7 +1525,7 @@
       window.location.href = dialHref;
     }
 
-    async function performLogout(reasonMsg = "লগআউট সম্পন্ন হয়েছে", nextUrl = "../home") {
+    async function performLogout(reasonMsg = "লগআউট সম্পন্ন হয়েছে", nextUrl = "../splash") {
       if (isLoggingOutSession) return;
       isLoggingOutSession = true;
       const oldUid = getCurrentUid();
@@ -1475,6 +1555,21 @@
 
     document.getElementById("suspend-whatsapp-btn")?.addEventListener("click", () => {
       openWhatsAppSupportLink("হোয়াটসঅ্যাপ সাপোর্টে যেতে");
+    });
+
+    /* --- LOGOUT BUTTON & CONFIRM MODAL --- */
+    document.getElementById("logout-row-btn")?.addEventListener("click", () => {
+      logoutConfirmModalEl?.classList.remove("hidden");
+    });
+    document.getElementById("logout-cancel-btn")?.addEventListener("click", () => {
+      logoutConfirmModalEl?.classList.add("hidden");
+    });
+    logoutConfirmModalEl?.addEventListener("click", (e) => {
+      if (e.target === logoutConfirmModalEl) logoutConfirmModalEl.classList.add("hidden");
+    });
+    document.getElementById("logout-confirm-btn")?.addEventListener("click", () => {
+      logoutConfirmModalEl?.classList.add("hidden");
+      performLogout("লগআউট সম্পন্ন হয়েছে", "../splash");
     });
 
     /* --- SUPPORT BOTTOM SHEET (sid.xml) --- */
@@ -1780,7 +1875,6 @@
         showToast("নেটওয়ার্ক সংযোগ নেই! আইডি আপলোড করতে ইন্টারনেট চালু করুন।", "error");
         return;
       }
-      // Always verify creator & suspension directly from Firebase before opening upload
       await ensureFreshUserLockState();
 
       if (isAccountSuspended) {
@@ -2091,7 +2185,6 @@
         refreshMenuPostLimitUi();
         renderProfileData(cleanUid, val);
 
-        // Save signed cache only when verified from Firebase server
         if (fromServer) {
           writeSecureMenuCache(cleanUid, {
             first: fn,
@@ -2162,7 +2255,6 @@
       clearUserListener();
       activeUid = cleanUid;
 
-      // 1. Instant fast paint from tamper-verified localStorage cache
       try {
         const bRaw = localStorage.getItem(BADGE_META_CACHE_KEY);
         if (bRaw) {
@@ -2187,7 +2279,6 @@
         }
       } catch (_) {}
 
-      // 2. Always verify & sync live from Firebase RTDB (overrides any tampered cache)
       countUnsub = onValue(ref(db, `id_count/${cleanUid}`), (cSnap) => {
         if (cSnap && cSnap.exists()) {
           applyIdCountConfig(cSnap.val(), cleanUid);
