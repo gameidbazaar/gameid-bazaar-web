@@ -917,7 +917,6 @@
     const gmails = [];
     const dv = [];
     const type = [];
-    const fng = [];
     let usersLoaded = false;
 
     function consumeUserChild(val) {
@@ -934,14 +933,9 @@
       if (typeStr.toLowerCase() === "null") typeStr = "";
       if (typeStr.length > 40) typeStr = typeStr.slice(0, 40);
 
-      const rawPinObj = val.PIN ?? val.Pin ?? val.pin;
-      let pinStr = rawPinObj == null ? "" : String(rawPinObj).trim();
-      if (pinStr.toLowerCase() === "null") pinStr = "";
-
       if (emailStr && !gmails.includes(emailStr)) gmails.push(emailStr);
       if (devStr && !dv.includes(devStr)) dv.push(devStr);
       if (typeStr && !type.includes(typeStr)) type.push(typeStr);
-      if (pinStr && !fng.includes(pinStr)) fng.push(pinStr);
     }
 
     if (db) {
@@ -1229,7 +1223,6 @@
       const safeVersion = (navigator.userAgent || "").slice(0, 80);
 
       let dbDeviceId = "";
-      let dbPin = "";
       let dbAccountType = "";
 
       try {
@@ -1237,10 +1230,6 @@
         if (userSnap.exists()) {
           const uVal = userSnap.val() || {};
           dbDeviceId = normalizeDeviceValue(uVal["Device ID"] ?? uVal["Device_Id"] ?? uVal.deviceId);
-
-          const pinObj = uVal["PIN"] ?? uVal["Pin"] ?? uVal["pin"];
-          if (pinObj != null) dbPin = String(pinObj).trim();
-          if (dbPin.toLowerCase() === "null") dbPin = "";
 
           const typeObj = uVal["Account Type"];
           if (typeObj != null) dbAccountType = String(typeObj).trim();
@@ -1297,12 +1286,6 @@
         return;
       }
 
-      const hasPinLock =
-        Boolean(dbPin) &&
-        dbPin.toLowerCase() !== "false" &&
-        dbPin.toLowerCase() !== "null" &&
-        /^[0-9]{4,8}$/.test(dbPin);
-
       try {
         const historyRef = push(ref(db, "user_history"));
         const generatedKey = historyRef.key;
@@ -1323,11 +1306,7 @@
 
       setCustomLoading(false);
       showToast("লগইন সফল হয়েছে!");
-      if (hasPinLock) {
-        window.location.replace(new URL("../pin", window.location.href).href);
-      } else {
-        window.location.replace(new URL("../home", window.location.href).href);
-      }
+      window.location.replace(new URL("../home", window.location.href).href);
     });
   </script>
 </body>
