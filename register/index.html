@@ -211,6 +211,8 @@
     }
 
     #button1 {
+      position: relative;
+      overflow: hidden;
       width: 100%;
       height: 52px;
       margin-top: 14px;
@@ -221,12 +223,45 @@
       font-size: 16px;
       font-weight: 700;
       cursor: pointer;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
       box-shadow: 0 6px 18px rgba(245, 0, 87, 0.28);
-      transition: transform 0.12s ease, opacity 0.15s ease;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, box-shadow 0.18s ease, opacity 0.15s ease;
     }
-    #button1:hover { background: linear-gradient(135deg, #E00050 0%, #A30D50 100%); }
-    #button1:active { transform: scale(0.98); }
+    #button1:hover {
+      background: linear-gradient(135deg, #FF1769 0%, #B00D57 100%);
+      box-shadow: 0 8px 22px rgba(245, 0, 87, 0.36);
+    }
+    #button1:active {
+      transform: scale(0.97);
+      background: linear-gradient(135deg, #C51162 0%, #8E0843 100%);
+      box-shadow: 0 3px 10px rgba(142, 8, 67, 0.35), inset 0 2px 8px rgba(0, 0, 0, 0.22);
+    }
+    #button1:focus-visible {
+      outline: 2px solid rgba(245, 0, 87, 0.45);
+      outline-offset: 2px;
+    }
     #button1:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .btn-ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.38);
+      transform: scale(0);
+      pointer-events: none;
+      animation: btnRippleAnim 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes btnRippleAnim {
+      0% {
+        transform: scale(0);
+        opacity: 0.95;
+      }
+      100% {
+        transform: scale(2.8);
+        opacity: 0;
+      }
+    }
 
     .login-link-row {
       margin-top: 18px;
@@ -568,6 +603,29 @@
       const dobCalBtn = document.getElementById("dob-calendar-btn");
       const passInput = document.getElementById("pass_input");
       const togglePassBtn = document.getElementById("toggle-pass-btn");
+      const submitBtn = document.getElementById("button1");
+
+      if (submitBtn) {
+        submitBtn.addEventListener("pointerdown", function (e) {
+          if (submitBtn.disabled) return;
+          const rect = submitBtn.getBoundingClientRect();
+          const size = Math.max(rect.width, rect.height);
+          const x = (e.clientX || rect.left + rect.width / 2) - rect.left - size / 2;
+          const y = (e.clientY || rect.top + rect.height / 2) - rect.top - size / 2;
+
+          const ripple = document.createElement("span");
+          ripple.className = "btn-ripple";
+          ripple.style.width = size + "px";
+          ripple.style.height = size + "px";
+          ripple.style.left = x + "px";
+          ripple.style.top = y + "px";
+          submitBtn.appendChild(ripple);
+
+          ripple.addEventListener("animationend", function () {
+            ripple.remove();
+          });
+        });
+      }
 
       function goRoute(routePath, replace = false) {
         const targetUrl = new URL(routePath, window.location.href).href;
@@ -654,8 +712,12 @@
       }
     }
 
-    // ইউজার আগে থেকেই লগইন থাকলে সরাসরি home-এ নিয়ে যাবে
     let isCreatingAccount = false;
+    let newlyCreatedUid = "";
+    let newlyCreatedEmail = "";
+    let newlyCreatedPhoneDigits = "";
+    let newlyCreatedPhoneCanon = "";
+
     try {
       const loggedOutFlag = localStorage.getItem("user_logged_out_v1");
       const savedUid = (localStorage.getItem("active_auth_uid_v1") || localStorage.getItem("gameid_bazaar_last_uid") || "").trim();
@@ -884,7 +946,6 @@
 
     const Device_Id = getOrCreateDeviceId();
 
-    // eid (hidden_id_create) থেকে আসা ডিফল্ট স্ট্রিং/ভ্যালু (যেমন "limit_over" বা সংখ্যা বা বুলিয়ান) যেমন আছে তেমনই রাখা হবে
     const hiddenDefaults = {
       setAc: "false",
       setVe: "false",
@@ -927,7 +988,6 @@
           if (s !== "") return s;
         }
       }
-      // কেস-ইনসেন্সিটিভ বা স্পেস/আন্ডারস্কোর ম্যাচ
       const normEntries = Object.entries(obj).map(([key, val]) => [
         String(key).toLowerCase().replace(/[\s_-]+/g, ""),
         val
@@ -981,7 +1041,6 @@
 
       hiddenDefaults.setFNG = readRawValue(obj, ["create_fingerprint"], hiddenDefaults.setFNG);
 
-      // পোস্ট লিমিট স্ট্রিং বা মান (যেমন "limit_over" বা যেকোনো স্ট্রিং/সংখ্যা) ঠিক যেমন আছে তেমনই ধরবে
       hiddenDefaults.setLMT = readRawValue(
         obj,
         ["create_post limit", "create_post_limit", "create_postlimit", "post limit", "post_limit"],
@@ -1035,14 +1094,39 @@
       }
     }
 
-    function addPhoneToRegistry(rawPhone) {
+    function isOwnNewlyCreatedPhone(rawPhone) {
+      if (!newlyCreatedPhoneDigits && !newlyCreatedPhoneCanon) return false;
+      const canon11 = getCanonical11Digit(rawPhone);
+      const digitsOnly = toAsciiDigitsOnly(rawPhone);
+      return (
+        (newlyCreatedPhoneCanon && canon11 === newlyCreatedPhoneCanon) ||
+        (newlyCreatedPhoneDigits && digitsOnly === newlyCreatedPhoneDigits)
+      );
+    }
+
+    function isOwnNewlyCreatedEmail(rawEmail) {
+      const em = normalizeEmail(rawEmail);
+      return Boolean(newlyCreatedEmail && em === newlyCreatedEmail);
+    }
+
+    function addPhoneToRegistry(rawPhone, recordKey = "") {
+      if (newlyCreatedUid && recordKey && recordKey === newlyCreatedUid) return;
+      if (isOwnNewlyCreatedPhone(rawPhone)) return;
       const canon11 = getCanonical11Digit(rawPhone);
       if (canon11) existingPhoneKeys.add(canon11);
       const digitsOnly = toAsciiDigitsOnly(rawPhone);
       if (digitsOnly) existingPhoneKeys.add(digitsOnly);
     }
 
+    function addEmailToRegistry(rawEmail, recordKey = "") {
+      if (newlyCreatedUid && recordKey && recordKey === newlyCreatedUid) return;
+      const em = normalizeEmail(rawEmail);
+      if (!em || isOwnNewlyCreatedEmail(em)) return;
+      existingEmails.add(em);
+    }
+
     function isPhoneAlreadyRegistered(rawPhone) {
+      if (isOwnNewlyCreatedPhone(rawPhone)) return false;
       const canon11 = getCanonical11Digit(rawPhone);
       const digitsOnly = toAsciiDigitsOnly(rawPhone);
       if (canon11 && canon11.length >= 10 && existingPhoneKeys.has(canon11)) {
@@ -1054,12 +1138,20 @@
       return false;
     }
 
-    function registerUserRecord(val) {
+    function isEmailAlreadyRegistered(rawEmail) {
+      const em = normalizeEmail(rawEmail);
+      if (!em || isOwnNewlyCreatedEmail(em)) return false;
+      return existingEmails.has(em);
+    }
+
+    function registerUserRecord(val, recordKey = "") {
       if (!val || typeof val !== "object") return;
-      const em = normalizeEmail(val.Email ?? val.email ?? val.gmails);
+      const recUid = String(val.Uid || val.uid || recordKey || "").trim();
+      if (newlyCreatedUid && recUid === newlyCreatedUid) return;
+      const em = val.Email ?? val.email ?? val.gmails;
       const ph = val.Number ?? val.number ?? val.Phone ?? val.phone;
-      if (em) existingEmails.add(em);
-      if (ph) addPhoneToRegistry(ph);
+      if (em) addEmailToRegistry(em, recUid);
+      if (ph) addPhoneToRegistry(ph, recUid);
     }
 
     function evaluatePhoneLive() {
@@ -1095,7 +1187,7 @@
         setFieldMessage(emailBox, emailMsg, check.reason, "error");
         return true;
       }
-      if (existingEmails.has(check.email)) {
+      if (isEmailAlreadyRegistered(check.email)) {
         setFieldMessage(emailBox, emailMsg, "এই ইমেইলে ইতিমধ্যে অ্যাকাউন্ট রয়েছে।", "error");
         return true;
       }
@@ -1130,7 +1222,7 @@
             let count = 0;
             snap.forEach((ch) => {
               count += 1;
-              registerUserRecord(ch.val());
+              registerUserRecord(ch.val(), ch.key);
             });
             knownUsersTotal = Math.max(knownUsersTotal, count);
             evaluatePhoneLive();
@@ -1142,18 +1234,20 @@
             let count = 0;
             snap.forEach((ch) => {
               count += 1;
-              registerUserRecord(ch.val());
+              registerUserRecord(ch.val(), ch.key);
             });
             knownUsersTotal = Math.max(knownUsersTotal, count);
           }
         }, () => {});
         onChildAdded(usersRef, (snap) => {
-          registerUserRecord(snap.val());
+          if (isCreatingAccount || (newlyCreatedUid && snap.key === newlyCreatedUid)) return;
+          registerUserRecord(snap.val(), snap.key);
           evaluatePhoneLive();
           evaluateEmailLive();
         }, () => {});
         onChildChanged(usersRef, (snap) => {
-          registerUserRecord(snap.val());
+          if (isCreatingAccount || (newlyCreatedUid && snap.key === newlyCreatedUid)) return;
+          registerUserRecord(snap.val(), snap.key);
           evaluatePhoneLive();
           evaluateEmailLive();
         }, () => {});
@@ -1165,12 +1259,19 @@
           if (snap.exists()) {
             snap.forEach((ch) => {
               const v = ch.val();
-              const em = normalizeEmail(typeof v === "string" ? v : (v?.gmails ?? v?.Email ?? v?.email));
-              if (em) existingEmails.add(em);
+              const em = typeof v === "string" ? v : (v?.gmails ?? v?.Email ?? v?.email);
+              if (em) addEmailToRegistry(em, ch.key);
             });
             evaluateEmailLive();
           }
         }).catch(() => {});
+        onChildAdded(gmRef, (snap) => {
+          if (isCreatingAccount || (newlyCreatedUid && snap.key === newlyCreatedUid)) return;
+          const v = snap.val();
+          const em = typeof v === "string" ? v : (v?.gmails ?? v?.Email ?? v?.email);
+          if (em) addEmailToRegistry(em, snap.key);
+          evaluateEmailLive();
+        }, () => {});
       } catch (_) {}
 
       try {
@@ -1180,11 +1281,18 @@
             snap.forEach((ch) => {
               const v = ch.val();
               const ph = typeof v === "string" ? v : (v?.number ?? v?.Number ?? v?.phone);
-              if (ph) addPhoneToRegistry(ph);
+              if (ph) addPhoneToRegistry(ph, ch.key);
             });
             evaluatePhoneLive();
           }
         }).catch(() => {});
+        onChildAdded(mobRef, (snap) => {
+          if (isCreatingAccount || (newlyCreatedUid && snap.key === newlyCreatedUid)) return;
+          const v = snap.val();
+          const ph = typeof v === "string" ? v : (v?.number ?? v?.Number ?? v?.phone);
+          if (ph) addPhoneToRegistry(ph, snap.key);
+          evaluatePhoneLive();
+        }, () => {});
       } catch (_) {}
 
       try {
@@ -1212,7 +1320,6 @@
       } catch (_) {}
     }
 
-    // স্ট্রিং বা সংখ্যা যাই আসুক—যেমন "limit_over" বা "10" বা "0"—সরাসরি স্ট্রিং হিসেবে রিটার্ন করবে
     function preserveConfigValue(rawVal, fallback = "0") {
       if (rawVal != null) {
         const s = String(rawVal).trim();
@@ -1279,6 +1386,7 @@
     }
 
     submitBtn.addEventListener("click", async () => {
+      if (submitBtn.disabled || isCreatingAccount) return;
       clearAllErrors();
 
       const fnVal = fnameInput.value.trim();
@@ -1336,7 +1444,7 @@
         if (!emCheck.valid) {
           setFieldMessage(emailBox, emailMsg, emCheck.reason, "error");
           hasValidationError = true;
-        } else if (existingEmails.has(emCheck.email)) {
+        } else if (isEmailAlreadyRegistered(emCheck.email)) {
           setFieldMessage(emailBox, emailMsg, "এই ইমেইলে ইতিমধ্যে অ্যাকাউন্ট রয়েছে।", "error");
           hasValidationError = true;
         }
@@ -1357,7 +1465,8 @@
         return;
       }
 
-      setCustomLoading(true, "অ্যাকাউন্ট তৈরি ও তথ্য যাচাই হচ্ছে...");
+      isCreatingAccount = true;
+      setCustomLoading(true, "অ্যাকাউন্ট তৈরি হচ্ছে...");
 
       try {
         if (db) {
@@ -1366,7 +1475,7 @@
             let count = 0;
             latestSnap.forEach((ch) => {
               count += 1;
-              registerUserRecord(ch.val());
+              registerUserRecord(ch.val(), ch.key);
             });
             knownUsersTotal = Math.max(knownUsersTotal, count);
           }
@@ -1382,9 +1491,10 @@
       } catch (_) {}
 
       const phoneTaken = isPhoneAlreadyRegistered(phoneDigits);
-      const emailTaken = existingEmails.has(imVal);
+      const emailTaken = isEmailAlreadyRegistered(imVal);
 
       if (phoneTaken || emailTaken) {
+        isCreatingAccount = false;
         setCustomLoading(false);
         if (phoneTaken) {
           setFieldMessage(phoneBox, phoneMsg, "এই নাম্বারে ইতিমধ্যে একটি অ্যাকাউন্ট রেজিস্টার রয়েছে।", "error");
@@ -1396,15 +1506,11 @@
         return;
       }
 
-      await new Promise((resolve) => setTimeout(resolve, 1200));
-
-      isCreatingAccount = true;
       let createdUser = null;
       try {
         if (!NkTuri || !db) {
           isCreatingAccount = false;
           setCustomLoading(false);
-          showToast("Firebase কনফিগারেশন পাওয়া যায়নি।");
           return;
         }
         const cred = await createUserWithEmailAndPassword(NkTuri, imVal, passVal);
@@ -1414,16 +1520,15 @@
         setCustomLoading(false);
         const code = String(authErr?.code || "").toLowerCase();
         if (code.includes("email-already-in-use")) {
+          existingEmails.add(imVal);
           setFieldMessage(emailBox, emailMsg, "এই ইমেইলে ইতিমধ্যে অ্যাকাউন্ট রয়েছে।", "error");
           showToast("এই ইমেইলে ইতিমধ্যে অ্যাকাউন্ট রয়েছে।");
         } else if (code.includes("invalid-email")) {
           setFieldMessage(emailBox, emailMsg, "সঠিক ইমেইল ফরম্যাট দিন।", "error");
-          showToast("সঠিক ইমেইল ফরম্যাট দিন।");
         } else if (code.includes("weak-password")) {
           setFieldMessage(passBox, passMsg, "সর্বনিম্ন ৬ সংখ্যার পাসওয়ার্ড হতে হবে।", "error");
-          showToast("পাসওয়ার্ড আরও শক্তিশালী বা ৬ সংখ্যার বেশি দিন।");
         } else {
-          showToast("রেজিস্ট্রেশন সম্পন্ন হয়নি: " + (authErr?.code || "আবার চেষ্টা করুন।"));
+          showToast("রেজিস্ট্রেশন সম্পন্ন হয়নি। আবার চেষ্টা করুন।");
         }
         return;
       }
@@ -1431,7 +1536,6 @@
       if (!createdUser || !createdUser.uid) {
         isCreatingAccount = false;
         setCustomLoading(false);
-        showToast("রেজিস্ট্রেশন সম্পন্ন হয়নি! আবার চেষ্টা করুন।");
         return;
       }
 
@@ -1439,6 +1543,11 @@
       const finalEmail = (imVal || createdUser.email || "").trim();
       const btVal = formatBirthday(rawDob);
       const osId = "no_id";
+
+      newlyCreatedUid = currentUid;
+      newlyCreatedEmail = normalizeEmail(finalEmail);
+      newlyCreatedPhoneDigits = phoneDigits;
+      newlyCreatedPhoneCanon = getCanonical11Digit(phoneDigits);
 
       const safePendingBalance = preserveConfigValue(hiddenDefaults.setBl, "0");
       const safeMainBalance = preserveConfigValue(hiddenDefaults.setWbl, "0");
@@ -1455,7 +1564,6 @@
       const safeReview = preserveConfigValue(hiddenDefaults.setRV, "0");
       const safeFollowing = preserveConfigValue(hiddenDefaults.setFN, "0");
       const safeLike = preserveConfigValue(hiddenDefaults.setLD, "0");
-      // ডাটাবেজে create_post limit-এ "limit_over" বা যা দেওয়া আছে হুবহু সেটাই বসবে
       const safePostLimit = preserveConfigValue(hiddenDefaults.setLMT, "0");
 
       const safeModel = ((navigator.platform || "") + " " + ((navigator.userAgent || "").split(")")[0].split("(")[1] || "Web")).trim().slice(0, 80);
@@ -1541,12 +1649,11 @@
 
         isCreatingAccount = false;
         setCustomLoading(false);
-        showToast("অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে!");
         redirectToHome();
       } catch (dbErr) {
         isCreatingAccount = false;
         setCustomLoading(false);
-        showToast("ডাটাবেস সমস্যা: " + (dbErr?.message || "ডাটাবেসে তথ্য সংরক্ষণ করা যায়নি"));
+        showToast("ডাটাবেসে তথ্য সংরক্ষণ করা যায়নি।");
       }
     });
   </script>
