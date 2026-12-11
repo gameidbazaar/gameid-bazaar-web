@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>GameID Bazaar — Complaint</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: #F8FAFC;
+      color: #0F172A;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    }
+
+    button:focus,
+    textarea:focus,
+    input:focus,
+    a:focus {
+      outline: none;
+    }
+
+    .page-shell {
+      min-height: 100vh;
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .top-bar {
+      width: 100%;
+      padding: 12px 14px;
+      background: #FFFFFF;
+      border-bottom: 1px solid #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .back-btn {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border: 1.5px solid #E2E8F0;
+      border-radius: 12px;
+      background: #F8FAFC;
+      color: #0F172A;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .back-btn:hover {
+      background: #FFF1F6;
+      border-color: #F472B6;
+      color: #DB004B;
+    }
+    .back-btn:active {
+      transform: scale(0.94);
+      background: #F50057;
+      border-color: #9D174D;
+      color: #FFFFFF;
+    }
+
+    .top-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0F172A;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-chip {
+      font-size: 12px;
+      font-weight: 700;
+      color: #F50057;
+      background: #FFF1F6;
+      border: 1px solid #FBCFE8;
+      padding: 5px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .content-area {
+      flex: 1 1 auto;
+      padding: 18px 16px 28px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FDF4F8 55%, #F8FAFC 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .desktop-intro {
+      display: none;
+    }
+
+    .info-banner {
+      background: #FFF5F5;
+      border: 1px solid #FECACA;
+      border-radius: 16px;
+      padding: 13px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #B91C1C;
+      line-height: 1.55;
+      text-align: center;
+    }
+
+    .user-summary-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .user-meta {
+      min-width: 0;
+    }
+
+    .user-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0F172A;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .user-email {
+      font-size: 12px;
+      color: #64748B;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .complaint-count-pill {
+      background: #FFF1F6;
+      color: #DB004B;
+      border: 1px solid #FBCFE8;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 12px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .form-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .field-label {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0F172A;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .char-counter {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #64748B;
+    }
+
+    .editor-box {
+      border: 1.5px solid #CBD5E1;
+      border-radius: 16px;
+      background: #FFFFFF;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+      overflow: hidden;
+    }
+
+    .editor-box:focus-within {
+      border-color: #F50057;
+      background: #FFFDFE;
+      box-shadow: 0 4px 16px rgba(245, 0, 87, 0.1);
+    }
+
+    .editor-box.has-error {
+      border-color: #D50000 !important;
+      background: #FFFBFB;
+      box-shadow: 0 4px 14px rgba(213, 0, 0, 0.1);
+    }
+
+    #edittext_complaint {
+      width: 100%;
+      min-height: 155px;
+      max-height: 300px;
+      resize: vertical;
+      border: none;
+      background: transparent;
+      padding: 14px;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: #0F172A;
+      font-family: inherit;
+    }
+
+    #edittext_complaint::placeholder {
+      color: #64748B;
+    }
+
+    .error-msg {
+      display: none;
+      font-size: 12px;
+      font-weight: 600;
+      color: #D50000;
+      padding-left: 2px;
+    }
+    .error-msg.visible {
+      display: block;
+    }
+
+    .submit-btn {
+      width: 100%;
+      height: 52px;
+      margin-top: 4px;
+      border: 2px solid #FF4D8D;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #F50057 0%, #C51162 100%);
+      color: #FFFFFF;
+      font-size: 15.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(245, 0, 87, 0.25);
+      transition: transform 0.1s ease, background 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+    .submit-btn:hover:not(:disabled) {
+      background: linear-gradient(135deg, #FF1766 0%, #AD1457 100%);
+      box-shadow: 0 8px 22px rgba(245, 0, 87, 0.34);
+    }
+    .submit-btn:active:not(:disabled) {
+      transform: scale(0.97);
+      background: linear-gradient(135deg, #9D174D 0%, #831843 100%);
+    }
+    .submit-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* Loading Overlay */
+    .loading-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 20px;
+    }
+    .loading-backdrop.open {
+      display: flex;
+    }
+    .loading-card {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 22px 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.3);
+    }
+    .spinner {
+      width: 38px;
+      height: 38px;
+      border: 4px solid #FCE7F3;
+      border-top-color: #F50057;
+      border-radius: 50%;
+      animation: spin360 0.8s linear infinite;
+    }
+    .loading-label {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0F172A;
+    }
+
+    /* Custom Progress Toast */
+    .custom-toast-wrap {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      width: calc(100% - 32px);
+      max-width: 380px;
+      background: #0F172A;
+      color: #FFFFFF;
+      border-radius: 16px;
+      border-left: 4px solid #F50057;
+      padding: 12px 16px;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 80;
+    }
+    .custom-toast-wrap.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .toast-text {
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    .toast-progress-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .toast-progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #F50057, #FF77A9);
+      border-radius: 999px;
+      transition: width 0.05s linear;
+    }
+
+    @keyframes spin360 {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Desktop Mode */
+    @media (min-width: 768px) {
+      html, body {
+        background: radial-gradient(circle at 20% 20%, #24124d 0%, #090514 70%);
+      }
+
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 28px;
+      }
+
+      .page-shell {
+        max-width: 920px;
+        min-height: 560px;
+        border-radius: 28px;
+        overflow: hidden;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+
+      .content-area {
+        display: grid;
+        grid-template-columns: 0.9fr 1.1fr;
+        align-items: start;
+        gap: 22px;
+        padding: 28px 30px 34px;
+        background: linear-gradient(180deg, #FFFFFF 0%, #FAF5FF 100%);
+      }
+
+      .left-column {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .desktop-intro {
+        display: block;
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 20px;
+        padding: 18px;
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+      }
+
+      .desktop-intro h1 {
+        margin: 0 0 6px;
+        font-size: 21px;
+        font-weight: 800;
+        color: #0F172A;
+      }
+
+      .desktop-intro p {
+        margin: 0;
+        font-size: 13px;
+        color: #475569;
+        line-height: 1.55;
+      }
+
+      .form-card {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <div class="top-bar">
+      <div class="top-left">
+        <button id="back-btn" type="button" class="back-btn" aria-label="Back">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5"></path>
+            <path d="M12 19l-7-7 7-7"></path>
+          </svg>
+        </button>
+        <span class="top-title">অভিযোগ জমা দিন</span>
+      </div>
+      <span class="brand-chip">GameID Bazaar</span>
+    </div>
+
+    <div class="content-area">
+      <div class="left-column">
+        <div class="desktop-intro">
+          <h1>Complaint Center</h1>
+          <p>আপনার অর্ডার বা অ্যাকাউন্ট সংক্রান্ত যেকোনো সমস্যা বা অভিযোগ বিস্তারিত লিখুন। আমাদের টিম দ্রুত পর্যালোচনা করবে।</p>
+        </div>
+
+        <div class="user-summary-card">
+          <div class="user-meta">
+            <div id="user-display-name" class="user-name">লোড হচ্ছে...</div>
+            <div id="user-display-email" class="user-email">---</div>
+          </div>
+          <div id="total-complaint-badge" class="complaint-count-pill">মোট অভিযোগ: ০</div>
+        </div>
+
+        <div class="info-banner">
+          সঠিক ও স্পষ্টভাবে আপনার অভিযোগ লিখুন। প্রতিটি অভিযোগের জন্য একটি স্বতন্ত্র Complaint ID তৈরি হবে।
+        </div>
+      </div>
+
+      <div class="form-card">
+        <div class="field-label">
+          <label for="edittext_complaint">আপনার অভিযোগ লিখুন</label>
+          <span id="char-count" class="char-counter">0 / 1000</span>
+        </div>
+
+        <div id="complaint-box" class="editor-box">
+          <textarea
+            id="edittext_complaint"
+            maxlength="1000"
+            placeholder="এখানে আপনার অভিযোগের বিস্তারিত বিবরণ লিখুন..."
+          ></textarea>
+        </div>
+        <div id="complaint-error" class="error-msg"></div>
+
+        <button id="submit-complaint-btn" type="button" class="submit-btn">অভিযোগ জমা দিন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="loading-backdrop" aria-hidden="true">
+    <div class="loading-card">
+      <div class="spinner"></div>
+      <div id="loading-text" class="loading-label">অপেক্ষা করুন...</div>
+    </div>
+  </div>
+
+  <!-- Custom Toast with Progress -->
+  <div id="custom-toast" class="custom-toast-wrap" role="status" aria-live="polite">
+    <div id="toast-text" class="toast-text">অভিযোগ পাঠানো হয়েছে।</div>
+    <div class="toast-progress-track">
+      <div id="toast-progress-bar" class="toast-progress-bar"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const backBtn = document.getElementById("back-btn");
+      const textarea = document.getElementById("edittext_complaint");
+      const charCount = document.getElementById("char-count");
+
+      if (backBtn) {
+        backBtn.addEventListener("click", function () {
+          if (window.history.length > 1) {
+            window.history.back();
+          } else {
+            window.location.replace(new URL("../home", window.location.href).href);
+          }
+        });
+      }
+
+      if (textarea && charCount) {
+        textarea.addEventListener("input", function () {
+          charCount.textContent = `${textarea.value.length} / 1000`;
+        });
+      }
+    })();
+  </script>
+
+  <script type="module">
+    async function loadFirebaseConfig() {
+      try {
+        return await import("../firebase-config.js");
+      } catch (_) {
+        return await import("./firebase-config.js");
+      }
+    }
+
+    const fbConfig = await loadFirebaseConfig();
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { ref, get, update, push, onChildAdded, onChildChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const auth = fbConfig.auth || fbConfig.NkTuri;
+    const db = fbConfig.db || fbConfig.database;
+
+    const USER_DB_PATH = "ibasu customer app";
+    const COMPLAINT_DB_PATH = "complaint_data";
+    const HISTORY_DB_PATH = "user_history";
+    const NOTIFY_DB_PATH = "notification";
+
+    const All_Text =
+      "Q1W1E1R1T1Y1U1I1O1P1A1S1D1F1G1H1J1K1L1Z1X1C1V1B1N1M1Q2W2E2R2T2Y2U2I2O2P2A2S2D2F2G2H2J2K2L2Z2X2C2V2B2N2M2Q3W3E3R3T3Y3U3I3O3P3A3S3D3F3G3H3J3K3L3Z3X3C3V3B3N3M3Q4W4E4R4T4Y4U4I4O4P4A4S4D4F4G4H4J4K4L4Z4X4C4V4B4N4M4Q5W5E5R5T5Y5U5I5O5P5A5S5D5F5G5H5J5K5L5Z5X5C5V5B5N5M5Q6W6E6R6T6Y6U6I6O6P6A6S6D6F6G6H6J6K6L6Z6X6C6V6B6N6M6Q7W7E7R7T7Y7U7I7O7P7A7S7D7F7G7H7J7K7L7Z7X7C7V7B7N7M7Q8W8E8R8T8Y8U8I8O8P8A8S8D8F8G8H8J8K8L8Z8X8C8V8B8N8M8Q9W9E9R9T9Y9U9I9O9P9A9S9D9F9G9H9J9K9L9Z9X9C9V9B9N9M9Q0W0E0R0T0Y0U0I0O0P0A0S0D0F0G0H0J0K0L0Z0X0C0V0B0N0M0";
+
+    const complaintInput = document.getElementById("edittext_complaint");
+    const complaintBox = document.getElementById("complaint-box");
+    const complaintError = document.getElementById("complaint-error");
+    const submitBtn = document.getElementById("submit-complaint-btn");
+
+    const loadingOverlay = document.getElementById("loading-overlay");
+    const loadingText = document.getElementById("loading-text");
+
+    const customToast = document.getElementById("custom-toast");
+    const toastText = document.getElementById("toast-text");
+    const toastProgressBar = document.getElementById("toast-progress-bar");
+
+    const userNameEl = document.getElementById("user-display-name");
+    const userEmailEl = document.getElementById("user-display-email");
+    const totalComplaintBadge = document.getElementById("total-complaint-badge");
+
+    let currentAuthUser = null;
+    let ft_name = "";
+    let lt_name = "";
+    let profile = "";
+    let email = "";
+    let com = "0";
+
+    let setON = "false";
+    let setKey = "";
+    let setBot = "";
+
+    let toastTimer = null;
+    let toastInterval = null;
+
+    function _Custom_Loading(show, label = "অপেক্ষা করুন...") {
+      loadingText.textContent = label;
+      loadingOverlay.classList.toggle("open", Boolean(show));
+      submitBtn.disabled = Boolean(show);
+    }
+
+    function showCustomProgressToast(message, duration = 2000, onDone = null) {
+      clearTimeout(toastTimer);
+      clearInterval(toastInterval);
+
+      toastText.textContent = message;
+      toastProgressBar.style.width = "0%";
+      customToast.classList.add("show");
+
+      const startTime = Date.now();
+      toastInterval = setInterval(() => {
+        const elapsed = Date.now() - startTime;
+        const pct = Math.min(100, (elapsed * 100) / duration);
+        toastProgressBar.style.width = pct + "%";
+        if (elapsed >= duration) {
+          clearInterval(toastInterval);
+        }
+      }, 50);
+
+      toastTimer = setTimeout(() => {
+        clearInterval(toastInterval);
+        toastProgressBar.style.width = "100%";
+        customToast.classList.remove("show");
+        if (typeof onDone === "function") {
+          onDone();
+        }
+      }, duration);
+    }
+
+    function setFieldError(msg) {
+      complaintBox.classList.add("has-error");
+      complaintError.textContent = msg;
+      complaintError.classList.add("visible");
+      showCustomProgressToast(msg, 2000);
+    }
+
+    function clearFieldError() {
+      complaintBox.classList.remove("has-error");
+      complaintError.textContent = "";
+      complaintError.classList.remove("visible");
+    }
+
+    function cleanText(raw, maxLen = 300) {
+      if (raw == null) return "";
+      return String(raw)
+        .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "")
+        .trim()
+        .slice(0, maxLen);
+    }
+
+    function formatNowDateTime() {
+      const now = new Date();
+      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const dd = String(now.getDate()).padStart(2, "0");
+      const mmm = months[now.getMonth()];
+      const yyyy = now.getFullYear();
+      let hours = now.getHours();
+      const minutes = String(now.getMinutes()).padStart(2, "0");
+      const ampm = hours >= 12 ? "PM" : "AM";
+      hours = hours % 12 || 12;
+      const hh = String(hours).padStart(2, "0");
+      return `${dd}-${mmm}-${yyyy}  ${hh}:${minutes} ${ampm}`;
+    }
+
+    function generateComplaintId() {
+      // SketchwareUtil.getRandom(1, 16) -> 1..16 (inclusive), substring(pick, pick + 9)
+      const pick = Math.floor(Math.random() * 16) + 1;
+      return All_Text.substring(pick, pick + 9);
+    }
+
+    function consumeNotificationChild(childKey, childVal) {
+      if (childKey === "api" && childVal && typeof childVal === "object") {
+        setON = childVal.active != null ? String(childVal.active).trim() : "false";
+        setKey = childVal.Key != null ? String(childVal.Key).trim() : "";
+        setBot = childVal.Bot != null ? String(childVal.Bot).trim() : "";
+      }
+    }
+
+    async function _JakariyaNotification(botVal, keyVal, title, body) {
+      const botClean = cleanText(botVal, 250);
+      const keyClean = cleanText(keyVal, 250);
+      if (!botClean || !keyClean) return;
+
+      const textPayload = `${title}\n${body}`;
+      try {
+        // যদি botVal একটি পূর্ণ https URL হয়
+        if (/^https:\/\//i.test(botClean)) {
+          const endpoint = new URL(botClean);
+          if (keyClean) endpoint.searchParams.set("chat_id", keyClean);
+          endpoint.searchParams.set("text", textPayload);
+          await fetch(endpoint.toString(), { method: "GET", mode: "no-cors" });
+          return;
+        }
+
+        // টেলিগ্রাম বট টোকেন ফরম্যাট হলে (যেমন 123456:ABC...)
+        if (/^[0-9]+:[A-Za-z0-9_-]+$/.test(botClean)) {
+          const tgUrl = `https://api.telegram.org/bot${encodeURIComponent(botClean)}/sendMessage?chat_id=${encodeURIComponent(keyClean)}&text=${encodeURIComponent(textPayload)}`;
+          await fetch(tgUrl, { method: "GET", mode: "no-cors" });
+        }
+      } catch (_) {}
+    }
+
+    if (db) {
+      try {
+        const notifyRef = ref(db, NOTIFY_DB_PATH);
+        get(notifyRef)
+          .then((snap) => {
+            if (snap.exists()) {
+              snap.forEach((child) => consumeNotificationChild(child.key, child.val()));
+            }
+          })
+          .catch(() => {});
+        onChildAdded(notifyRef, (snap) => consumeNotificationChild(snap.key, snap.val()), () => {});
+        onChildChanged(notifyRef, (snap) => consumeNotificationChild(snap.key, snap.val()), () => {});
+      } catch (_) {}
+    }
+
+    async function loadUserProfile(uid) {
+      if (!db || !uid) return;
+      try {
+        const snap = await get(ref(db, `${USER_DB_PATH}/${uid}`));
+        if (snap.exists()) {
+          const u = snap.val() || {};
+          ft_name = cleanText(u["First Name"] ?? u.First_Name ?? u.firstName ?? u.Name ?? "", 80);
+          lt_name = cleanText(u["Last Name"] ?? u.Last_Name ?? u.lastName ?? "", 80);
+          profile = cleanText(u.Profile ?? u.profile ?? "", 300);
+          email = cleanText(u.Email ?? u.email ?? currentAuthUser?.email ?? "", 120);
+
+          const rawCount = u["Total Complaint"] ?? u.Total_Complaint ?? "0";
+          const parsedCount = Number(rawCount);
+          com = Number.isFinite(parsedCount) && parsedCount >= 0 ? String(Math.floor(parsedCount)) : "0";
+        } else {
+          email = cleanText(currentAuthUser?.email ?? "", 120);
+        }
+      } catch (_) {
+        email = cleanText(currentAuthUser?.email ?? "", 120);
+      }
+
+      const fullName = `${ft_name} ${lt_name}`.trim() || "ইউজার";
+      userNameEl.textContent = fullName;
+      userEmailEl.textContent = email || "ইমেইল পাওয়া যায়নি";
+      totalComplaintBadge.textContent = `মোট অভিযোগ: ${com}`;
+    }
+
+    // ইউজার লগইন না থাকলে স্প্ল্যাশ স্ক্রিনে নিয়ে যাবে; লগইন থাকলে এই পেজেই থাকবে
+    if (!auth) {
+      window.location.replace(new URL("../splash", window.location.href).href);
+    } else {
+      onAuthStateChanged(auth, async (user) => {
+        let loggedOutFlag = false;
+        try {
+          loggedOutFlag = localStorage.getItem("user_logged_out_v1") === "1";
+        } catch (_) {}
+
+        if (!user || !user.uid || loggedOutFlag) {
+          window.location.replace(new URL("../splash", window.location.href).href);
+          return;
+        }
+
+        currentAuthUser = user;
+        await loadUserProfile(user.uid.trim());
+      });
+    }
+
+    submitBtn.addEventListener("click", async () => {
+      clearFieldError();
+
+      if (!currentAuthUser || !currentAuthUser.uid) {
+        window.location.replace(new URL("../splash", window.location.href).href);
+        return;
+      }
+
+      const complaintText = complaintInput ? complaintInput.value.trim() : "";
+      if (!complaintText) {
+        setFieldError("অনুগ্রহ করে আপনার অভিযোগ লিখুন।");
+        return;
+      }
+
+      if (!navigator.onLine) {
+        setFieldError("ইন্টারনেট সংযোগ নেই। আবার চেষ্টা করুন।");
+        return;
+      }
+
+      if (!db) {
+        setFieldError("Firebase ডাটাবেস সংযোগ পাওয়া যায়নি।");
+        return;
+      }
+
+      _Custom_Loading(true, "অভিযোগ পাঠানো হচ্ছে...");
+
+      try {
+        const uid = currentAuthUser.uid.trim();
+        const userEmail = email || cleanText(currentAuthUser.email, 120);
+        const fullName = `${ft_name} ${lt_name}`.trim();
+        const deviceModel = cleanText(
+          `${navigator.platform || ""} ${((navigator.userAgent || "").split(")")[0].split("(")[1] || "Web")}`,
+          100
+        );
+        const nowFormatted = formatNowDateTime();
+        const Display = generateComplaintId();
+
+        // সর্বশেষ Total Complaint সংখ্যা নিশ্চিত করা
+        let currentTotal = Number(com);
+        if (!Number.isFinite(currentTotal) || currentTotal < 0) currentTotal = 0;
+        try {
+          const freshUserSnap = await get(ref(db, `${USER_DB_PATH}/${uid}`));
+          if (freshUserSnap.exists()) {
+            const freshVal = freshUserSnap.val() || {};
+            const rawFresh = freshVal["Total Complaint"];
+            if (rawFresh != null && !Number.isNaN(Number(rawFresh))) {
+              currentTotal = Math.max(0, Math.floor(Number(rawFresh)));
+            }
+          }
+        } catch (_) {}
+
+        const nextTotalComplaint = String(currentTotal + 1);
+
+        const cpPushRef = push(ref(db, COMPLAINT_DB_PATH));
+        const Key = cpPushRef.key;
+        if (!Key) {
+          throw new Error("Key generation failed");
+        }
+
+        // 1. complaint_data/{Key}
+        const inData = {
+          Name: fullName,
+          Profile: profile,
+          Email: userEmail,
+          "Complaint Id": Display,
+          Key: Key,
+          Uid: uid,
+          Status: "Pending...",
+          "Device Model": deviceModel,
+          date: nowFormatted,
+          Complaint: complaintText
+        };
+        await update(ref(db, `${COMPLAINT_DB_PATH}/${Key}`), inData);
+
+        // 2. user_history/{Key}
+        const loData = {
+          Hold: "Complaint",
+          Number: Display,
+          TrxId: userEmail,
+          Amount: "",
+          Key: Key,
+          Uid: uid,
+          Status: "Pending...",
+          date: nowFormatted
+        };
+        await update(ref(db, `${HISTORY_DB_PATH}/${Key}`), loData);
+
+        // 3. ibasu customer app/{Uid}
+        const userUpdateData = {
+          "Total Complaint": nextTotalComplaint
+        };
+        await update(ref(db, `${USER_DB_PATH}/${uid}`), userUpdateData);
+        com = nextTotalComplaint;
+        totalComplaintBadge.textContent = `মোট অভিযোগ: ${com}`;
+
+        // 4. Notification check
+        if (String(setON).toLowerCase() === "true") {
+          await _JakariyaNotification(setBot, setKey, "নতুন অভিযোগ এসেছে।", complaintText);
+        }
+
+        complaintInput.value = "";
+        document.getElementById("char-count").textContent = "0 / 1000";
+
+        _Custom_Loading(false);
+        showCustomProgressToast("অভিযোগ পাঠানো হয়েছে।", 2000, () => {
+          if (window.history.length > 1) {
+            window.history.back();
+          } else {
+            window.location.replace(new URL("../home", window.location.href).href);
+          }
+        });
+      } catch (err) {
+        _Custom_Loading(false);
+        setFieldError("অভিযোগ পাঠানো যায়নি: " + (err?.message || "আবার চেষ্টা করুন।"));
+      }
+    });
+  </script>
+</body>
+</html>
