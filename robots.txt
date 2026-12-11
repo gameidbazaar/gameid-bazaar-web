@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://gameidbazaar.github.io/gameid-bazaar-web/sitemap.xml
+Sitemap: https://gameidbazaar.github.io/sitemap.xml
