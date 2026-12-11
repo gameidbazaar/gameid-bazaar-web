@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>GameID Bazaar — Account Menu</title>
   <script>
     (function () {
@@ -35,13 +35,20 @@
       display: none !important;
     }
 
-    /* ROUNDED RIPPLE EFFECT FOR BOTTOM NAV */
+    /* ROUNDED RIPPLE EFFECT FOR BOTTOM NAV (EXACT SHOP BOTTOM NAV STYLE) */
     .ripple-host {
       position: relative;
       overflow: hidden;
       isolation: isolate;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
+      transition: transform 0.12s ease, box-shadow 0.18s ease, filter 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+    }
+    .ripple-host:hover:not(:disabled) {
+      filter: brightness(0.985);
+    }
+    .ripple-host:active:not(:disabled) {
+      transform: scale(0.965);
     }
     .ripple-host:focus,
     .ripple-host:focus-visible {
@@ -52,21 +59,21 @@
       position: absolute;
       border-radius: 50%;
       transform: scale(0);
-      background: rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.48);
       pointer-events: none;
       z-index: 1;
-      animation: roundRippleSpread 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: roundRippleSpread 0.54s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     .ripple-wave.dark-wave {
-      background: rgba(37, 99, 235, 0.24);
+      background: rgba(37, 99, 235, 0.25);
     }
     @keyframes roundRippleSpread {
       0% {
         transform: scale(0);
-        opacity: 0.85;
+        opacity: 0.9;
       }
       100% {
-        transform: scale(2.8);
+        transform: scale(2.9);
         opacity: 0;
       }
     }
@@ -817,7 +824,7 @@
       justify-content: center;
     }
 
-    /* BOTTOM NAVIGATION (#Navigation_bg) */
+    /* EXACT SHOP BOTTOM NAVIGATION (#Navigation_bg) */
     #Navigation_bg {
       position: fixed;
       left: 0;
@@ -827,23 +834,20 @@
       max-width: 680px;
       margin: 0 auto;
       height: 62px;
-      background: #FFFFFF;
+      background: #ffffff;
       border-top: 1px solid #e2e8f0;
       display: flex;
       align-items: stretch;
       justify-content: space-between;
       z-index: 30;
-      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.06);
     }
     @media (min-width: 768px) {
       #Navigation_bg {
-        max-width: 640px;
-        bottom: 14px;
-        height: 64px;
-        border: 1px solid #E2E8F0;
-        border-radius: 999px;
-        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
-        padding: 0 8px;
+        max-width: 1240px;
+        border-radius: 18px 18px 0 0;
+        height: 68px;
+        box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.1);
       }
     }
     .bnav-tab {
@@ -858,21 +862,19 @@
       align-items: center;
       justify-content: center;
       gap: 2px;
-      cursor: pointer;
-      color: #475569;
+      font-size: 11px;
       font-weight: 600;
-    }
-    .bnav-tab:hover {
-      background: #F1F5F9;
+      color: #475569;
+      cursor: pointer;
     }
     .bnav-tab.active {
       color: #2563eb;
+      background: #eff6ff;
       font-weight: 800;
-      background: #EFF6FF;
     }
     .bnav-lbl {
       font-size: 11px;
-      line-height: 1.1;
+      line-height: 1.15;
     }
     .nav-plus-slot {
       flex: 0 0 58px;
@@ -884,7 +886,7 @@
       width: 44px;
       height: 44px;
       border-radius: 999px;
-      background: #2563eb;
+      background: linear-gradient(180deg, #3b82f6, #1d4ed8);
       color: #ffffff;
       font-size: 22px;
       font-weight: 800;
@@ -892,9 +894,9 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      border: none;
+      border: 2px solid #bfdbfe;
       cursor: pointer;
-      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.28);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.34);
     }
   </style>
 </head>
@@ -1204,36 +1206,32 @@
       </div>
     </div>
 
-    <!-- BOTTOM NAVIGATION -->
-    <div id="Navigation_bg">
-      <button id="bnav_home" type="button" class="bnav-tab ripple-host">
+    <!-- EXACT SHOP BOTTOM NAVIGATION -->
+    <div id="Navigation_bg" class="bottom-nav">
+      <button id="bnav_home" type="button" class="nav-item bnav-tab ripple-host">
         <span>🏠</span>
-        <span class="bnav-lbl">হোম</span>
+        <span id="textview32" class="bnav-lbl">হোম</span>
       </button>
-
-      <button id="bnav_wallet" type="button" class="bnav-tab ripple-host">
+      <button id="bnav_wallet" type="button" class="nav-item bnav-tab ripple-host">
         <span>💰</span>
-        <span class="bnav-lbl">ওয়ালেট</span>
+        <span id="textview33" class="bnav-lbl">ওয়ালেট</span>
       </button>
-
       <div id="bnav-plus-slot" class="nav-plus-slot hidden">
         <button id="bnav-plus" type="button" class="nav-center-btn ripple-host" title="আইডি আপলোড">+</button>
       </div>
-
-      <button id="bnav_shop" type="button" class="bnav-tab ripple-host">
+      <button id="bnav_shop" type="button" class="nav-item bnav-tab ripple-host">
         <span>🛍️</span>
-        <span class="bnav-lbl">শপ</span>
+        <span id="textview34" class="bnav-lbl">শপ</span>
       </button>
-
-      <button id="bnav_account" type="button" class="bnav-tab ripple-host active">
+      <button id="bnav_account" type="button" class="nav-item bnav-tab ripple-host active" aria-current="page">
         <span>👤</span>
-        <span class="bnav-lbl">একাউন্ট</span>
+        <span id="textview36" class="bnav-lbl">একাউন্ট</span>
       </button>
     </div>
   </div>
 
   <script>
-    /* ROUNDED RIPPLE DISPATCHER FOR BOTTOM NAV */
+    /* ROUNDED RIPPLE DISPATCHER FOR BOTTOM NAV (EXACT SHOP BEHAVIOR) */
     document.addEventListener("pointerdown", function (e) {
       var host = e.target.closest("#Navigation_bg .ripple-host");
       if (!host) return;
@@ -1251,7 +1249,7 @@
       wave.style.top = y + "px";
       host.appendChild(wave);
       wave.addEventListener("animationend", function () { wave.remove(); }, { once: true });
-      setTimeout(function () { if (wave.parentNode) wave.remove(); }, 650);
+      setTimeout(function () { if (wave.parentNode) wave.remove(); }, 600);
     }, { passive: true });
   </script>
 
