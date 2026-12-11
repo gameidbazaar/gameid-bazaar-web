@@ -884,6 +884,7 @@
 
     const Device_Id = getOrCreateDeviceId();
 
+    // eid (hidden_id_create) থেকে আসা ডিফল্ট স্ট্রিং/ভ্যালু (যেমন "limit_over" বা সংখ্যা বা বুলিয়ান) যেমন আছে তেমনই রাখা হবে
     const hiddenDefaults = {
       setAc: "false",
       setVe: "false",
@@ -918,65 +919,89 @@
       setLMT: "0"
     };
 
-    function pickNonEmpty(obj, key, fallback) {
-      if (!obj || obj[key] == null) return fallback;
-      const s = String(obj[key]).trim();
-      return s !== "" ? s : fallback;
+    function readRawValue(obj, keys, fallback) {
+      if (!obj || typeof obj !== "object") return fallback;
+      for (const k of keys) {
+        if (Object.prototype.hasOwnProperty.call(obj, k) && obj[k] != null) {
+          const s = String(obj[k]).trim();
+          if (s !== "") return s;
+        }
+      }
+      // কেস-ইনসেন্সিটিভ বা স্পেস/আন্ডারস্কোর ম্যাচ
+      const normEntries = Object.entries(obj).map(([key, val]) => [
+        String(key).toLowerCase().replace(/[\s_-]+/g, ""),
+        val
+      ]);
+      for (const k of keys) {
+        const nk = String(k).toLowerCase().replace(/[\s_-]+/g, "");
+        const found = normEntries.find(([ek]) => ek === nk);
+        if (found && found[1] != null) {
+          const s = String(found[1]).trim();
+          if (s !== "") return s;
+        }
+      }
+      return fallback;
     }
 
     function applyHiddenConfigObject(obj) {
       if (!obj || typeof obj !== "object") return;
-      hiddenDefaults.setAc = pickNonEmpty(obj, "create_Ac", hiddenDefaults.setAc);
-      hiddenDefaults.setVe = pickNonEmpty(obj, "create_badge", hiddenDefaults.setVe);
-      hiddenDefaults.setCo = pickNonEmpty(obj, "create_gold", hiddenDefaults.setCo);
-      hiddenDefaults.setBl = pickNonEmpty(obj, "create_blance", hiddenDefaults.setBl);
-      hiddenDefaults.setWbl = pickNonEmpty(obj, "create_wblance", hiddenDefaults.setWbl);
-      hiddenDefaults.setTBI = pickNonEmpty(obj, "create_totalidbuy", hiddenDefaults.setTBI);
-      hiddenDefaults.setTAD = pickNonEmpty(obj, "creare_totaladm", hiddenDefaults.setTAD);
-      hiddenDefaults.setTW = pickNonEmpty(obj, "create_totalwithraw", hiddenDefaults.setTW);
-      hiddenDefaults.setIP = pickNonEmpty(obj, "create_idpost", hiddenDefaults.setIP);
-      hiddenDefaults.setEV = pickNonEmpty(obj, "create_emverified", hiddenDefaults.setEV);
-      hiddenDefaults.setNV = pickNonEmpty(obj, "create_nmverified", hiddenDefaults.setNV);
-      hiddenDefaults.setAT = pickNonEmpty(obj, "create_actype", hiddenDefaults.setAT);
-      hiddenDefaults.setST = pickNonEmpty(obj, "create_status", hiddenDefaults.setST);
-      hiddenDefaults.setBN = pickNonEmpty(obj, "create_ban", hiddenDefaults.setBN);
-      hiddenDefaults.setTC = pickNonEmpty(obj, "create_totalcmp", hiddenDefaults.setTC);
-      hiddenDefaults.setADMT = pickNonEmpty(obj, "create_admtk", hiddenDefaults.setADMT);
-      hiddenDefaults.setWT = pickNonEmpty(obj, "create_withrawtk", hiddenDefaults.setWT);
-      hiddenDefaults.setFL = pickNonEmpty(obj, "create_followers", hiddenDefaults.setFL);
-      hiddenDefaults.setLK = pickNonEmpty(obj, "create_liked", hiddenDefaults.setLK);
-      hiddenDefaults.setRV = pickNonEmpty(obj, "create_review", hiddenDefaults.setRV);
-      hiddenDefaults.setFN = pickNonEmpty(obj, "create_following", hiddenDefaults.setFN);
-      hiddenDefaults.setLD = pickNonEmpty(obj, "create_like", hiddenDefaults.setLD);
-      hiddenDefaults.setCT = pickNonEmpty(obj, "create_creator", hiddenDefaults.setCT);
-      hiddenDefaults.setADL = pickNonEmpty(obj, "create_addmoneylock", hiddenDefaults.setADL);
-      hiddenDefaults.setWDL = pickNonEmpty(obj, "create_withdrawlock", hiddenDefaults.setWDL);
-      hiddenDefaults.setBYL = pickNonEmpty(obj, "create_buyerlock", hiddenDefaults.setBYL);
-      hiddenDefaults.setCHT = pickNonEmpty(obj, "create_chatlock", hiddenDefaults.setCHT);
-      hiddenDefaults.setPRM = pickNonEmpty(obj, "create_premium", hiddenDefaults.setPRM);
-      if (obj.create_pin != null) {
-        hiddenDefaults.setPEN = String(obj.create_pin).trim();
-      }
-      hiddenDefaults.setFNG = pickNonEmpty(obj, "create_fingerprint", hiddenDefaults.setFNG);
-      hiddenDefaults.setLMT = pickNonEmpty(obj, "create_post limit", hiddenDefaults.setLMT);
+      hiddenDefaults.setAc = readRawValue(obj, ["create_Ac", "create_ac"], hiddenDefaults.setAc);
+      hiddenDefaults.setVe = readRawValue(obj, ["create_badge"], hiddenDefaults.setVe);
+      hiddenDefaults.setCo = readRawValue(obj, ["create_gold"], hiddenDefaults.setCo);
+      hiddenDefaults.setBl = readRawValue(obj, ["create_blance", "create_balance"], hiddenDefaults.setBl);
+      hiddenDefaults.setWbl = readRawValue(obj, ["create_wblance", "create_wbalance", "create_withdraw_balance"], hiddenDefaults.setWbl);
+      hiddenDefaults.setTBI = readRawValue(obj, ["create_totalidbuy"], hiddenDefaults.setTBI);
+      hiddenDefaults.setTAD = readRawValue(obj, ["creare_totaladm", "create_totaladm"], hiddenDefaults.setTAD);
+      hiddenDefaults.setTW = readRawValue(obj, ["create_totalwithraw", "create_totalwithdraw"], hiddenDefaults.setTW);
+      hiddenDefaults.setIP = readRawValue(obj, ["create_idpost"], hiddenDefaults.setIP);
+      hiddenDefaults.setEV = readRawValue(obj, ["create_emverified"], hiddenDefaults.setEV);
+      hiddenDefaults.setNV = readRawValue(obj, ["create_nmverified"], hiddenDefaults.setNV);
+      hiddenDefaults.setAT = readRawValue(obj, ["create_actype"], hiddenDefaults.setAT);
+      hiddenDefaults.setST = readRawValue(obj, ["create_status"], hiddenDefaults.setST);
+      hiddenDefaults.setBN = readRawValue(obj, ["create_ban"], hiddenDefaults.setBN);
+      hiddenDefaults.setTC = readRawValue(obj, ["create_totalcmp"], hiddenDefaults.setTC);
+      hiddenDefaults.setADMT = readRawValue(obj, ["create_admtk"], hiddenDefaults.setADMT);
+      hiddenDefaults.setWT = readRawValue(obj, ["create_withrawtk", "create_withdrawtk"], hiddenDefaults.setWT);
+      hiddenDefaults.setFL = readRawValue(obj, ["create_followers"], hiddenDefaults.setFL);
+      hiddenDefaults.setLK = readRawValue(obj, ["create_liked"], hiddenDefaults.setLK);
+      hiddenDefaults.setRV = readRawValue(obj, ["create_review"], hiddenDefaults.setRV);
+      hiddenDefaults.setFN = readRawValue(obj, ["create_following"], hiddenDefaults.setFN);
+      hiddenDefaults.setLD = readRawValue(obj, ["create_like"], hiddenDefaults.setLD);
+      hiddenDefaults.setCT = readRawValue(obj, ["create_creator"], hiddenDefaults.setCT);
+      hiddenDefaults.setADL = readRawValue(obj, ["create_addmoneylock"], hiddenDefaults.setADL);
+      hiddenDefaults.setWDL = readRawValue(obj, ["create_withdrawlock"], hiddenDefaults.setWDL);
+      hiddenDefaults.setBYL = readRawValue(obj, ["create_buyerlock"], hiddenDefaults.setBYL);
+      hiddenDefaults.setCHT = readRawValue(obj, ["create_chatlock"], hiddenDefaults.setCHT);
+      hiddenDefaults.setPRM = readRawValue(obj, ["create_premium"], hiddenDefaults.setPRM);
 
-      if (hiddenDefaults.setBl.startsWith("-")) hiddenDefaults.setBl = "0";
-      if (hiddenDefaults.setWbl.startsWith("-")) hiddenDefaults.setWbl = "0";
-      if (hiddenDefaults.setCo.startsWith("-")) hiddenDefaults.setCo = "0";
+      const pinRaw = readRawValue(obj, ["create_pin"], null);
+      if (pinRaw !== null) {
+        hiddenDefaults.setPEN = pinRaw;
+      }
+
+      hiddenDefaults.setFNG = readRawValue(obj, ["create_fingerprint"], hiddenDefaults.setFNG);
+
+      // পোস্ট লিমিট স্ট্রিং বা মান (যেমন "limit_over" বা যেকোনো স্ট্রিং/সংখ্যা) ঠিক যেমন আছে তেমনই ধরবে
+      hiddenDefaults.setLMT = readRawValue(
+        obj,
+        ["create_post limit", "create_post_limit", "create_postlimit", "post limit", "post_limit"],
+        hiddenDefaults.setLMT
+      );
     }
 
     function applyNewIdHiddenData(childKey, childVal) {
       if (!childVal || typeof childVal !== "object") return;
-      if (childKey === "New_ID" || childKey.toLowerCase() === "new_id" || "create_Ac" in childVal || "create_actype" in childVal || "create_blance" in childVal) {
+      const hasCreateField = Object.keys(childVal).some((k) =>
+        k.toLowerCase().startsWith("create_") || k.toLowerCase().includes("post limit") || k.toLowerCase().includes("post_limit")
+      );
+      if (childKey === "New_ID" || childKey.toLowerCase() === "new_id" || hasCreateField) {
         applyHiddenConfigObject(childVal);
       }
     }
 
     function syncHiddenIdCreateSnapshot(val) {
       if (!val || typeof val !== "object") return;
-      if ("create_Ac" in val || "create_actype" in val || "create_blance" in val) {
-        applyHiddenConfigObject(val);
-      }
+      applyHiddenConfigObject(val);
       Object.entries(val).forEach(([k, v]) => applyNewIdHiddenData(k, v));
     }
 
@@ -1187,15 +1212,12 @@
       } catch (_) {}
     }
 
-    function sanitizeNonNegNumber(rawVal, fallback = "0") {
-      try {
-        if (rawVal != null && String(rawVal).trim() !== "") {
-          const n = Number(String(rawVal).trim());
-          if (!Number.isNaN(n) && Number.isFinite(n) && n >= 0) {
-            return String(rawVal).trim();
-          }
-        }
-      } catch (_) {}
+    // স্ট্রিং বা সংখ্যা যাই আসুক—যেমন "limit_over" বা "10" বা "0"—সরাসরি স্ট্রিং হিসেবে রিটার্ন করবে
+    function preserveConfigValue(rawVal, fallback = "0") {
+      if (rawVal != null) {
+        const s = String(rawVal).trim();
+        if (s !== "") return s;
+      }
       return fallback;
     }
 
@@ -1418,22 +1440,23 @@
       const btVal = formatBirthday(rawDob);
       const osId = "no_id";
 
-      const safePendingBalance = sanitizeNonNegNumber(hiddenDefaults.setBl, "0");
-      const safeMainBalance = sanitizeNonNegNumber(hiddenDefaults.setWbl, "0");
-      const safeCoins = sanitizeNonNegNumber(hiddenDefaults.setCo, "0");
-      const safeTotalIdBuy = sanitizeNonNegNumber(hiddenDefaults.setTBI, "0");
-      const safeTotalAddMoney = sanitizeNonNegNumber(hiddenDefaults.setTAD, "0");
-      const safeTotalWithdraw = sanitizeNonNegNumber(hiddenDefaults.setTW, "0");
-      const safeIdPost = sanitizeNonNegNumber(hiddenDefaults.setIP, "0");
-      const safeTotalComplaint = sanitizeNonNegNumber(hiddenDefaults.setTC, "0");
-      const safeAddMoneyTk = sanitizeNonNegNumber(hiddenDefaults.setADMT, "0");
-      const safeWithdrawTk = sanitizeNonNegNumber(hiddenDefaults.setWT, "0");
-      const safeFollowers = sanitizeNonNegNumber(hiddenDefaults.setFL, "0");
-      const safeLiked = sanitizeNonNegNumber(hiddenDefaults.setLK, "0");
-      const safeReview = sanitizeNonNegNumber(hiddenDefaults.setRV, "0");
-      const safeFollowing = sanitizeNonNegNumber(hiddenDefaults.setFN, "0");
-      const safeLike = sanitizeNonNegNumber(hiddenDefaults.setLD, "0");
-      const safePostLimit = sanitizeNonNegNumber(hiddenDefaults.setLMT, "0");
+      const safePendingBalance = preserveConfigValue(hiddenDefaults.setBl, "0");
+      const safeMainBalance = preserveConfigValue(hiddenDefaults.setWbl, "0");
+      const safeCoins = preserveConfigValue(hiddenDefaults.setCo, "0");
+      const safeTotalIdBuy = preserveConfigValue(hiddenDefaults.setTBI, "0");
+      const safeTotalAddMoney = preserveConfigValue(hiddenDefaults.setTAD, "0");
+      const safeTotalWithdraw = preserveConfigValue(hiddenDefaults.setTW, "0");
+      const safeIdPost = preserveConfigValue(hiddenDefaults.setIP, "0");
+      const safeTotalComplaint = preserveConfigValue(hiddenDefaults.setTC, "0");
+      const safeAddMoneyTk = preserveConfigValue(hiddenDefaults.setADMT, "0");
+      const safeWithdrawTk = preserveConfigValue(hiddenDefaults.setWT, "0");
+      const safeFollowers = preserveConfigValue(hiddenDefaults.setFL, "0");
+      const safeLiked = preserveConfigValue(hiddenDefaults.setLK, "0");
+      const safeReview = preserveConfigValue(hiddenDefaults.setRV, "0");
+      const safeFollowing = preserveConfigValue(hiddenDefaults.setFN, "0");
+      const safeLike = preserveConfigValue(hiddenDefaults.setLD, "0");
+      // ডাটাবেজে create_post limit-এ "limit_over" বা যা দেওয়া আছে হুবহু সেটাই বসবে
+      const safePostLimit = preserveConfigValue(hiddenDefaults.setLMT, "0");
 
       const safeModel = ((navigator.platform || "") + " " + ((navigator.userAgent || "").split(")")[0].split("(")[1] || "Web")).trim().slice(0, 80);
       const safeVersion = (navigator.userAgent || "").slice(0, 80);
@@ -1449,8 +1472,8 @@
         "Email": finalEmail,
         "Profile": "",
         "Device ID": Device_Id,
-        "Account Active": hiddenDefaults.setAc || "false",
-        "Verified Badge": hiddenDefaults.setVe || "false",
+        "Account Active": preserveConfigValue(hiddenDefaults.setAc, "false"),
+        "Verified Badge": preserveConfigValue(hiddenDefaults.setVe, "false"),
         "Coins": safeCoins,
         "Balance": safePendingBalance,
         "Withraw Balance": safeMainBalance,
@@ -1458,11 +1481,11 @@
         "Total Add Money": safeTotalAddMoney,
         "Total Withraw": safeTotalWithdraw,
         "ID Post": safeIdPost,
-        "Email Verified": hiddenDefaults.setEV || "false",
-        "Number Verified": hiddenDefaults.setNV || "false",
-        "Account Type": hiddenDefaults.setAT || "user",
-        "status": hiddenDefaults.setST || "active",
-        "Suspension": hiddenDefaults.setBN || "false",
+        "Email Verified": preserveConfigValue(hiddenDefaults.setEV, "false"),
+        "Number Verified": preserveConfigValue(hiddenDefaults.setNV, "false"),
+        "Account Type": preserveConfigValue(hiddenDefaults.setAT, "user"),
+        "status": preserveConfigValue(hiddenDefaults.setST, "active"),
+        "Suspension": preserveConfigValue(hiddenDefaults.setBN, "false"),
         "Device Model": safeModel,
         "Device Version": safeVersion,
         "Total Complaint": safeTotalComplaint,
@@ -1474,14 +1497,14 @@
         "Review": safeReview,
         "Following": safeFollowing,
         "Like": safeLike,
-        "Creator": hiddenDefaults.setCT || "false",
-        "AddMoney Lock": hiddenDefaults.setADL || "false",
-        "Withdraw Lock": hiddenDefaults.setWDL || "false",
-        "Buyer Lock": hiddenDefaults.setBYL || "false",
-        "Chat Lock": hiddenDefaults.setCHT || "false",
-        "Premium": hiddenDefaults.setPRM || "false",
-        "PIN": hiddenDefaults.setPEN || "",
-        "fingerprint": hiddenDefaults.setFNG || "false",
+        "Creator": preserveConfigValue(hiddenDefaults.setCT, "false"),
+        "AddMoney Lock": preserveConfigValue(hiddenDefaults.setADL, "false"),
+        "Withdraw Lock": preserveConfigValue(hiddenDefaults.setWDL, "false"),
+        "Buyer Lock": preserveConfigValue(hiddenDefaults.setBYL, "false"),
+        "Chat Lock": preserveConfigValue(hiddenDefaults.setCHT, "false"),
+        "Premium": preserveConfigValue(hiddenDefaults.setPRM, "false"),
+        "PIN": preserveConfigValue(hiddenDefaults.setPEN, ""),
+        "fingerprint": preserveConfigValue(hiddenDefaults.setFNG, "false"),
         "post limit": safePostLimit,
         "Create Time": formatCreateTimestamp()
       };
