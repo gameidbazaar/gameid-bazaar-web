@@ -1204,11 +1204,6 @@
     const MYPOST_CACHE_PREFIX = "gib_mypost_signed_v3_";
     const CACHE_SALT = "GIB_MYPOST_9X71_BADGE_SAFE";
 
-    // Sketchware Variables:
-    // cn : id_count -> co
-    // all_id : Total_Post -> pose
-    // Badge : Verified_Badge_73 -> bl, rd, gr
-    // id_buy_and_sell_user : ibasu customer app -> vb, Pt, Nkm, Km
     let co = "0";
     let pose = "0";
     let bl = "";
@@ -1546,7 +1541,6 @@
         .replace(/"/g, "&quot;");
     }
 
-    // Sketchware: id_buy_and_sell_user : ibasu customer app
     function applyUserMapsFromSnapshot(snap) {
       if (!snap || !snap.exists()) return;
       snap.forEach((child) => {
@@ -1604,12 +1598,10 @@
 
         if (isDeletingPost) return;
 
-        // cn : id_count -> co
         if (cntSnap && cntSnap.exists()) {
           const cVal = cntSnap.val();
           co = typeof cVal === "object" && cVal && cVal.id !== undefined ? String(cVal.id) : String(cVal || "0");
         }
-        // Badge : Verified_Badge_73 -> bl, rd, gr
         if (badgeSnap && badgeSnap.exists()) {
           const vBadge = badgeSnap.child("V Badge").val();
           if (vBadge && typeof vBadge === "object") {
@@ -1618,7 +1610,6 @@
             gr = String(vBadge.green || "").trim();
           }
         }
-        // all_id : Total_Post -> Total -> id -> pose
         if (totalSnap && totalSnap.exists()) {
           const tVal = totalSnap.val();
           pose = typeof tVal === "object" && tVal && tVal.id !== undefined ? String(tVal.id) : String(tVal || "0");
@@ -2095,7 +2086,7 @@
       }
     });
 
-    /* DELETE POST LOGIC — ONLY UPDATE 'id' FIELD (PRESERVES 'post fee', 'day', ETC.) */
+    /* DELETE POST LOGIC — DELETE POST, ALL COMMENTS & LIKES, SUBTRACT POST LIKES FROM USER `Likes`, AND UPDATE COUNTS */
     async function deletePostItem(post, idx = -1) {
       if (isDeletingPost) return;
       if (!navigator.onLine) {
@@ -2117,7 +2108,8 @@
       isDeletingPost = true;
       setLoading(true, "ডিলেট হচ্ছে...", 5000);
 
-      // UI থেকে পোস্ট সরানো
+      let postLikesCount = Math.max(0, Math.floor(Number(post.like) || 0));
+
       myPosts = myPosts.filter((item, i) => {
         const itemKey = getPostKey(item);
         if (idx >= 0 && i === idx && itemKey === postKey) return false;
@@ -2133,20 +2125,70 @@
       renderPostsList();
 
       try {
-        // ১. আগে Firebase থেকে বর্তমান Total_Post/Total এবং id_count/${activeUid} এর সর্বশেষ id পড়ে নেওয়া
-        const [liveTotalSnap, liveUserCountSnap] = await Promise.all([
+        const [
+          livePostSnap,
+          livePostLikesSnap,
+          liveTotalSnap,
+          liveUserCountSnap,
+          liveUserSnapA,
+          liveUserSnapB
+        ] = await Promise.all([
+          withTimeout(get(ref(db, `Nxuri_Publish/${postKey}`)), 2500),
+          withTimeout(get(ref(db, `post_likes/${postKey}`)), 2500),
           withTimeout(get(ref(db, "Total_Post/Total")), 2500),
-          activeUid ? withTimeout(get(ref(db, `id_count/${activeUid}`)), 2500) : Promise.resolve(null)
+          activeUid ? withTimeout(get(ref(db, `id_count/${activeUid}`)), 2500) : Promise.resolve(null),
+          activeUid ? withTimeout(get(ref(db, `ibasu customer app/${activeUid}`)), 2500) : Promise.resolve(null),
+          activeUid ? withTimeout(get(ref(db, `Id_Buy_User_ibu/${activeUid}`)), 2500) : Promise.resolve(null)
         ]);
 
-        // ২. postKey-এর পোস্ট ও সংশ্লিষ্ট কমেন্ট/লাইক ডিলিট করা
-        await withTimeout(remove(ref(db, `Nxuri_Publish/${postKey}`)), 3000);
+        if (livePostSnap && livePostSnap.exists()) {
+          const pVal = livePostSnap.val();
+          if (pVal && typeof pVal === "object" && pVal.like !== undefined) {
+            postLikesCount = Math.max(postLikesCount, Math.floor(Number(pVal.like) || 0));
+          }
+        }
+        if (livePostLikesSnap && livePostLikesSnap.exists()) {
+          const plVal = livePostLikesSnap.val();
+          if (plVal && typeof plVal === "object") {
+            const likedKeysCount = Object.keys(plVal).filter((k) => Boolean(plVal[k])).length;
+            postLikesCount = Math.max(postLikesCount, likedKeysCount);
+          }
+        }
+
         await Promise.allSettled([
+          withTimeout(remove(ref(db, `Nxuri_Publish/${postKey}/comments`)), 2000),
           withTimeout(remove(ref(db, `post_comments/${postKey}`)), 2000),
           withTimeout(remove(ref(db, `post_likes/${postKey}`)), 2000)
         ]);
+        await withTimeout(remove(ref(db, `Nxuri_Publish/${postKey}`)), 3000);
 
-        // ৩. cn : id_count -> শুধুমাত্র "id" আপডেট করা (অন্য ফিল্ড অক্ষত থাকবে)
+        const userLikeUpdates = [];
+        const applyUserLikeSubtraction = (dbPath, snapObj) => {
+          if (!activeUid || !snapObj || !snapObj.exists()) return;
+          const uData = snapObj.val();
+          if (!uData || typeof uData !== "object") return;
+
+          const likeFieldKeys = ["Likes", "likes", "like", "Like", "total_like", "Total_Like", "totalLike"];
+          const patch = {};
+          let hasField = false;
+
+          likeFieldKeys.forEach((fieldName) => {
+            if (uData[fieldName] !== undefined && uData[fieldName] !== null && String(uData[fieldName]).trim() !== "") {
+              const prevLikes = Math.max(0, Math.floor(Number(uData[fieldName]) || 0));
+              const updatedLikes = Math.max(0, prevLikes - postLikesCount);
+              patch[fieldName] = typeof uData[fieldName] === "number" ? updatedLikes : String(updatedLikes);
+              hasField = true;
+            }
+          });
+
+          if (hasField) {
+            userLikeUpdates.push(withTimeout(update(ref(db, `${dbPath}/${activeUid}`), patch), 2500));
+          }
+        };
+
+        applyUserLikeSubtraction("ibasu customer app", liveUserSnapA);
+        applyUserLikeSubtraction("Id_Buy_User_ibu", liveUserSnapB);
+
         let currentUserCount = Number(co) || 0;
         if (liveUserCountSnap && liveUserCountSnap.exists()) {
           const uVal = liveUserCountSnap.val();
@@ -2159,7 +2201,6 @@
         const nextUserCount = Math.max(0, Math.floor(currentUserCount) - 1);
         co = String(nextUserCount);
 
-        // ৪. all_id : Total_Post/Total -> শুধুমাত্র "id" আপডেট করা (post fee ও day ডিলিট হবে না!)
         let currentTotalCount = Number(pose) || 0;
         if (liveTotalSnap && liveTotalSnap.exists()) {
           const tVal = liveTotalSnap.val();
@@ -2172,8 +2213,8 @@
         const nextTotalCount = Math.max(0, Math.floor(currentTotalCount) - 1);
         pose = String(nextTotalCount);
 
-        // update() ব্যবহার করা হয়েছে যাতে post fee, day ইত্যাদি মোটেও ডিলিট না হয়
         await Promise.allSettled([
+          ...userLikeUpdates,
           activeUid
             ? withTimeout(update(ref(db, `id_count/${activeUid}`), { id: co }), 2500)
             : Promise.resolve(),
@@ -2661,7 +2702,6 @@
       syncFromFirebaseAndCache(currentUid);
     }
 
-    // Badge : Verified_Badge_73
     onValue(ref(db, "Verified_Badge_73"), (snap) => {
       if (!getSessionUid() || isLoggedOut()) {
         redirectSplash();
@@ -2683,7 +2723,6 @@
       }
     });
 
-    // id_buy_and_sell_user : ibasu customer app
     onValue(ref(db, "ibasu customer app"), (snap) => {
       if (!getSessionUid() || isLoggedOut()) {
         redirectSplash();
@@ -2700,7 +2739,6 @@
       }
     });
 
-    // all_id : Total_Post -> Total -> id
     onValue(ref(db, "Total_Post/Total"), (snap) => {
       if (!snap.exists()) return;
       const tVal = snap.val();
@@ -2711,7 +2749,6 @@
       }
     });
 
-    // cn : id_count -> uid -> id
     if (initialUid) {
       onValue(ref(db, `id_count/${initialUid}`), (snap) => {
         if (!snap.exists()) return;
