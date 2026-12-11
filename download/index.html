@@ -72,7 +72,7 @@
     .main-area {
       flex: 1 1 auto;
       padding: 22px 16px 32px;
-      background: linear-gradient(180deg, #FDF4F8 0%, #F8FAFC 48%, #F1F5F9 100%);
+      background: linear-gradient(180deg, #FDF4F8 0%, #F8FAFC 45%, #F1F5F9 100%);
       display: flex;
       flex-direction: column;
       gap: 16px;
@@ -196,7 +196,7 @@
       color: #D50000;
     }
 
-    .security-section {
+    .feature-section {
       background: #FFFFFF;
       border: 1px solid #E2E8F0;
       border-radius: 24px;
@@ -204,11 +204,11 @@
       box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
     }
 
     .section-heading {
-      margin: 0;
+      margin: 0 0 2px;
       font-size: 15.5px;
       font-weight: 800;
       color: #0F172A;
@@ -217,7 +217,7 @@
       gap: 8px;
     }
 
-    .security-item {
+    .feature-item {
       background: #F8FAFC;
       border: 1px solid #E2E8F0;
       border-left: 4px solid #F50057;
@@ -225,16 +225,16 @@
       padding: 12px 14px;
     }
 
-    .security-item-title {
+    .feature-item-title {
       font-size: 13.5px;
       font-weight: 800;
       color: #0F172A;
       margin-bottom: 4px;
     }
 
-    .security-item-desc {
+    .feature-item-desc {
       font-size: 12.8px;
-      line-height: 1.6;
+      line-height: 1.62;
       color: #475569;
       margin: 0;
     }
@@ -288,8 +288,8 @@
       }
 
       .page-shell {
-        max-width: 940px;
-        min-height: 540px;
+        max-width: 1020px;
+        min-height: 560px;
         border-radius: 28px;
         overflow: hidden;
         box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65);
@@ -298,8 +298,8 @@
 
       .main-area {
         display: grid;
-        grid-template-columns: 0.95fr 1.05fr;
-        align-items: center;
+        grid-template-columns: 0.9fr 1.1fr;
+        align-items: start;
         gap: 22px;
         padding: 32px;
         background: linear-gradient(180deg, #FFFFFF 0%, #FAF5FF 100%);
@@ -307,11 +307,11 @@
 
       .hero-card {
         padding: 32px 24px;
-        height: 100%;
-        justify-content: center;
+        position: sticky;
+        top: 24px;
       }
 
-      .security-section {
+      .feature-section {
         padding: 22px 20px;
       }
     }
@@ -344,7 +344,7 @@
             <polyline points="7 10 12 15 17 10"></polyline>
             <line x1="12" y1="15" x2="12" y2="3"></line>
           </svg>
-          <span id="download-btn-label">ডাউনলোড নাও</span>
+          <span id="download-btn-label">ডাউনলোড করুন</span>
         </button>
 
         <div id="status-text" class="status-text"></div>
@@ -354,27 +354,55 @@
         </div>
       </div>
 
-      <div class="security-section">
-        <h2 class="section-heading">পেমেন্ট সিকিউরিটি সিস্টেম ও সুরক্ষা</h2>
+      <div class="feature-section">
+        <h2 class="section-heading">পেমেন্ট সিকিউরিটি সিস্টেম ও অ্যাপের বিশেষ সুবিধাসমূহ</h2>
 
-        <div class="security-item">
-          <div class="security-item-title">২৪ ঘণ্টার অটো রিফান্ড সুরক্ষা</div>
-          <p class="security-item-desc">
+        <div class="feature-item">
+          <div class="feature-item-title">২৪ ঘণ্টার অটো রিফান্ড সুরক্ষা</div>
+          <p class="feature-item-desc">
             আপনি আইডি ক্রয় করার পরে সেলার যদি ২৪ ঘণ্টার মধ্যে রেসপন্স না করে, তাহলে অটো টাকা আপনার অ্যাকাউন্টে রিফান্ড চলে আসবে।
           </p>
         </div>
 
-        <div class="security-item">
-          <div class="security-item-title">কনফার্মেশনের পর সেলার পেমেন্ট উত্তোলন</div>
-          <p class="security-item-desc">
+        <div class="feature-item">
+          <div class="feature-item-title">কনফার্মেশনের পর সেলার পেমেন্ট উত্তোলন</div>
+          <p class="feature-item-desc">
             সেলার তখনই টাকা উত্তোলন করতে পারবে যখন আপনি আইডির লগইন তথ্যগুলো সঠিকভাবে পেয়ে আইডি লগইন করে লগইন সফল হয়েছে কনফার্মেশন করবেন।
           </p>
         </div>
 
-        <div class="security-item">
-          <div class="security-item-title">১৪ দিনের পেমেন্ট লক গ্যারান্টি</div>
-          <p class="security-item-desc">
+        <div class="feature-item">
+          <div class="feature-item-title">১৪ দিনের পেমেন্ট লক গ্যারান্টি</div>
+          <p class="feature-item-desc">
             অথবা আপনি চাইলে যদি রিকভারি ইমেইল বা গেমের মধ্যে বাইন্ড ইমেইল সেট করা থাকে, তার জন্য ১৪ দিনের পেমেন্ট লক গ্যারান্টি নিতে পারবেন।
+          </p>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-item-title">সেলার অ্যাকাউন্ট ও ওয়ালেট সিস্টেম</div>
+          <p class="feature-item-desc">
+            অ্যাপে সেলার অ্যাকাউন্ট সুবিধা রয়েছে। আইডি সেল হওয়ার পর লগইন তথ্য দেওয়ার পর সেলারের ওয়ালেটে ব্যালেন্স পেন্ডিং অবস্থায় থাকবে যতক্ষণ না ক্রেতা (বায়ার/ক্লায়েন্ট) লগইন সফল হয়েছে কনফার্মেশন করছেন। কনফার্মেশন হলে টাকা উইথড্র ব্যালেন্সে জমা হবে এবং সেলার তা উত্তোলন করতে পারবেন।
+          </p>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-item-title">কাস্টম পিন ও ফিঙ্গারপ্রিন্ট সিকিউরিটি</div>
+          <p class="feature-item-desc">
+            অ্যাপের সুবিধায় আপনি অ্যাপসে কাস্টম পিন সেট করতে পারবেন এবং দ্রুত অ্যাপসে প্রবেশের জন্য চাইলে ফিঙ্গারপ্রিন্ট লকও ব্যবহার করতে পারবেন।
+          </p>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-item-title">৩০ দিনের অটো ডিলিট ও সার্ভার ডাটা নীতি</div>
+          <p class="feature-item-desc">
+            শপ হিস্ট্রি অথবা কাস্টমার তালিকা থেকে প্রতিটা প্রোডাক্ট কেনার পর থেকে ৩০ দিন পর অটোমেটিক ডিলিট হয়ে যাবে। আমাদের সার্ভারে ৩০ দিনের বেশি কোনো ডাটা সেভ থাকে না।
+          </p>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-item-title">২৪ ঘণ্টা কমপ্লেইন ও সরাসরি সাপোর্ট সার্ভিস</div>
+          <p class="feature-item-desc">
+            যেকোনো সমস্যা হলে আমাদের সাপোর্ট সার্ভিস ২৪ ঘণ্টাই চালু আছে। ২৪ ঘণ্টার যেকোনো সময় কমপ্লেইন করতে পারবেন এবং ডিরেক্ট হোয়াটসঅ্যাপ কিংবা হটলাইন নাম্বারে যোগাযোগ করে ২৪ ঘণ্টাই সাপোর্ট ও সমস্যার সমাধান পাবেন।
           </p>
         </div>
       </div>
