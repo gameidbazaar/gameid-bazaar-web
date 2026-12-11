@@ -46,7 +46,7 @@
       display: none !important;
     }
 
-    /* ROUNDED RIPPLE EFFECT FOR ALL BUTTONS & PILLS (NO SQUARE SHADOW) */
+    /* ROUNDED RIPPLE EFFECT FOR ALL BUTTONS & PILLS */
     .ripple-host {
       position: relative;
       overflow: hidden;
@@ -1171,7 +1171,7 @@
   <!-- FLOATING TOAST -->
   <div id="floating-toast" class="floating-toast" role="alert" aria-live="polite"></div>
 
-  <!-- KAJMAF838 HOME SHELL -->
+  <!-- GAMEID BAZAAR HOME SHELL -->
   <div id="home-shell" class="app-shell">
     <div id="suspend-banner" class="suspend-banner">
       🚫 আপনার অ্যাকাউন্টটি সাসপেন্ড করা হয়েছে। সব কার্যক্রম সাময়িকভাবে বন্ধ রাখা হয়েছে।
@@ -1461,7 +1461,15 @@
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    /* ROUNDED RIPPLE DISPATCHER (NO SQUARE SHADOW) */
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    /* ROUNDED RIPPLE DISPATCHER */
     document.addEventListener("pointerdown", (e) => {
       const host = e.target.closest(".ripple-host");
       if (!host || host.disabled) return;
@@ -1622,7 +1630,7 @@
         }
         return null;
       } catch (_) {
-        try { localStorage.removeItem(key); } catch (__){}
+        try { localStorage.removeItem(key); } catch (_) {}
         return null;
       }
     }
@@ -1761,7 +1769,7 @@
       setOnlineNow();
     }
 
-    function markUserOfflineImmediately(reason = "exit") {
+    function markUserOfflineImmediately() {
       const cleanUid = String(activePresenceUid || getActiveOwnerUid() || "").trim();
       if (!cleanUid) return;
       const offlineUserData = {
@@ -1785,17 +1793,17 @@
 
     window.addEventListener("pagehide", () => {
       isPageLeaving = true;
-      markUserOfflineImmediately("pagehide");
+      markUserOfflineImmediately();
     });
 
     window.addEventListener("beforeunload", () => {
       isPageLeaving = true;
-      markUserOfflineImmediately("beforeunload");
+      markUserOfflineImmediately();
     });
 
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden") {
-        markUserOfflineImmediately("hidden");
+        markUserOfflineImmediately();
       } else if (document.visibilityState === "visible") {
         isPageLeaving = false;
         const uidNow = getActiveOwnerUid();
@@ -1928,6 +1936,8 @@
       checkedMutualPeers.clear();
       attachedLikeListeners.clear();
       attachedFollowListeners.clear();
+      listenedCommentPosts.clear();
+      fetchedSellerUids.clear();
       Object.keys(likedCache).forEach((k) => delete likedCache[k]);
       Object.keys(commentsCache).forEach((k) => delete commentsCache[k]);
       hideSliderStage();
@@ -1954,7 +1964,7 @@
         try {
           localStorage.setItem("lock", "false");
         } catch (_) {}
-        markUserOfflineImmediately("device_mismatch");
+        markUserOfflineImmediately();
         purgeAccountLocalData(cleanKey);
         setLoggedOutFlag(true);
         setLastKnownUid("");
@@ -2335,7 +2345,7 @@
       return false;
     }
 
-    async function verifySecureUserAgainstFirebase(actionName = "এই কাজটি") {
+    async function verifySecureUserAgainstFirebase() {
       const uid = getActiveOwnerUid();
       if (!uid || isLoggedOutFlag() || !getCurrentLocalDeviceId()) {
         purgeAccountLocalData(uid);
@@ -2380,7 +2390,7 @@
       return true;
     }
 
-    function requireLoginOrPrompt(actionName = "এই কাজটি") {
+    function requireLoginOrPrompt() {
       const uid = getActiveOwnerUid();
       if (myProfile.isSuspended || (uid && getCachedSuspended(uid))) {
         openSuspendModal();
@@ -2392,22 +2402,6 @@
         showToast("আগে লগইন করুন", "error");
         goSplashPage();
         return false;
-      }
-      if (uid && navigator.onLine) {
-        get(ref(db, `ibasu customer app/${uid}`)).then(async (snap) => {
-          if (snap.exists()) {
-            const d = snap.val() || {};
-            const loggedOutByDevice = await enforceDeviceIdMatchOrLogout(uid, d);
-            if (loggedOutByDevice) return;
-            applyUserData(uid, d);
-          } else if (authConfirmedByFirebase && currentUser && currentUser.uid === uid) {
-            purgeAccountLocalData(uid);
-            setLoggedOutFlag(true);
-            setLastKnownUid("");
-            try { await signOut(auth); } catch (_) {}
-            goSplashPage();
-          }
-        }).catch(() => {});
       }
       return true;
     }
@@ -2653,6 +2647,8 @@
     const checkedMutualPeers = new Set();
     const attachedLikeListeners = new Set();
     const attachedFollowListeners = new Set();
+    const listenedCommentPosts = new Set();
+    const fetchedSellerUids = new Set();
 
     let activeCommentPostKey = null;
     let activeCommentSellerUid = "";
@@ -2753,13 +2749,7 @@
       if (!targetUid || !actUid || targetUid === actUid) return;
 
       const checkKey = `${actUid}_${targetUid}`;
-      if (checkedMutualPeers.has(checkKey)) {
-        const iFollow = followingCache.has(targetUid) || followingSellerUids.has(targetUid);
-        if (iFollow && friendsCache.has(targetUid)) {
-          renderPosts();
-        }
-        return;
-      }
+      if (checkedMutualPeers.has(checkKey)) return;
       checkedMutualPeers.add(checkKey);
 
       const edgeRef = ref(db, `user_follows/${targetUid}/following/${actUid}`);
@@ -2818,7 +2808,7 @@
       }
       setButtonLoading(suspendCancelBtn, true, "লগ আউট হচ্ছে...");
       const uidToClear = getActiveOwnerUid();
-      markUserOfflineImmediately("logout");
+      markUserOfflineImmediately();
       purgeAccountLocalData(uidToClear);
       setLoggedOutFlag(true);
       setLastKnownUid("");
@@ -2965,7 +2955,7 @@
       const isOnlineNow = navigator.onLine;
       offlineBar.style.display = isOnlineNow ? "none" : "block";
       if (!isOnlineNow) {
-        markUserOfflineImmediately("network_offline");
+        markUserOfflineImmediately();
       } else {
         const uidNow = getActiveOwnerUid();
         if (uidNow && !isPageLeaving) {
@@ -3053,7 +3043,7 @@
     });
 
     topChatBtn.addEventListener("click", async () => {
-      if (!(await verifySecureUserAgainstFirebase("চ্যাট লিস্ট দেখতে"))) return;
+      if (!(await verifySecureUserAgainstFirebase())) return;
       goPage("../chatlist");
     });
 
@@ -3106,6 +3096,21 @@
       return [...followedPosts, ...otherPosts];
     }
 
+    function bindSideEffectsForPosts(list, actUid) {
+      hydrateLocalLikesForUid(actUid);
+      list.forEach((p) => {
+        if (!p || !p.key) return;
+        if (isOwnPost(p)) return;
+        if (p.Uid) {
+          fetchSellerInfo(String(p.Uid));
+          checkMutualFriendsStatus(String(p.Uid), actUid);
+        }
+        listenPostComments(p.key);
+        attachPostLikeListener(p.key, actUid);
+        trackUniquePostView(p.key, actUid);
+      });
+    }
+
     async function _loadPublishData(rawPublishOverride = null) {
       const actUid = getActiveOwnerUid();
       if (!actUid) return;
@@ -3142,23 +3147,12 @@
         friends: Array.from(friendsCache)
       }, actUid);
 
-      hydrateLocalLikesForUid(actUid);
-      postsRaw.forEach((p) => {
-        if (!p || !p.key) return;
-        if (isOwnPost(p)) return;
-        if (p.Uid) {
-          fetchSellerInfo(String(p.Uid));
-          checkMutualFriendsStatus(String(p.Uid), actUid);
-        }
-        listenPostComments(p.key);
-        attachPostLikeListener(p.key, actUid);
-        trackUniquePostView(p.key, actUid);
-      });
+      bindSideEffectsForPosts(postsRaw, actUid);
       renderPosts();
     }
 
     refreshBtn.addEventListener("click", async () => {
-      if (!(await verifySecureUserAgainstFirebase("রিফ্রেশ করতে"))) return;
+      if (!(await verifySecureUserAgainstFirebase())) return;
       updateNetworkStatus();
       refreshLiveClockVars();
       setButtonLoading(refreshBtn, true, "রিফ্রেশ...", "রিফ্রেশ");
@@ -3186,6 +3180,7 @@
         const actUid = getActiveOwnerUid();
         if (actUid) {
           checkedMutualPeers.clear();
+          fetchedSellerUids.clear();
           hydrateLocalLikesForUid(actUid);
           await loadMyProfile(actUid);
         }
@@ -3245,7 +3240,7 @@
     });
 
     async function openUploadModal() {
-      if (!(await verifySecureUserAgainstFirebase("পোস্ট করতে"))) return;
+      if (!(await verifySecureUserAgainstFirebase())) return;
       if (!myProfile.isCreator) return showToast("শুধুমাত্র ক্রিয়েটর অ্যাকাউন্ট থেকে পোস্ট করা যাবে।", "error");
       syncPostFeeLinearVisibility(pfee);
       refreshPostLimitUi();
@@ -3270,7 +3265,7 @@
     document.getElementById("up-close-btn").addEventListener("click", () => uploadModal.classList.remove("open"));
 
     upSubmitBtn.addEventListener("click", async () => {
-      if (!(await verifySecureUserAgainstFirebase("পোস্ট করতে"))) return;
+      if (!(await verifySecureUserAgainstFirebase())) return;
       if (isUploadCheckBusy || isPostUploadBusy) return;
 
       const thumnailVal = document.getElementById("thumnail").value.trim();
@@ -3484,16 +3479,16 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
     document.getElementById("bnav-wallet").addEventListener("click", async () => {
-      if (!(await verifySecureUserAgainstFirebase("ওয়ালেট দেখতে"))) return;
+      if (!(await verifySecureUserAgainstFirebase())) return;
       goPage("../wallet");
     });
     document.getElementById("bnav-plus").addEventListener("click", () => openUploadModal());
     document.getElementById("bnav-shop").addEventListener("click", async () => {
-      if (!(await verifySecureUserAgainstFirebase("শপ দেখতে"))) return;
+      if (!(await verifySecureUserAgainstFirebase())) return;
       goPage("../shop");
     });
     document.getElementById("bnav-account").addEventListener("click", async () => {
-      if (!(await verifySecureUserAgainstFirebase("একাউন্ট দেখতে"))) return;
+      if (!(await verifySecureUserAgainstFirebase())) return;
       goPage("../menu");
     });
 
@@ -3522,19 +3517,13 @@
         await loadMyProfile(user.uid);
         attachUserFollowListener(user.uid);
 
-        postsRaw.forEach((p) => {
-          if (p.key) {
-            attachPostLikeListener(p.key, user.uid);
-            trackUniquePostView(p.key, user.uid);
-          }
-          if (p.Uid) checkMutualFriendsStatus(String(p.Uid), user.uid);
-        });
+        bindSideEffectsForPosts(postsRaw, user.uid);
       } else {
         const savedUid = getLastKnownUid();
         const savedDev = getCurrentLocalDeviceId();
         if (isLoggedOutFlag() || !savedUid || !savedDev) {
           currentUser = null;
-          markUserOfflineImmediately("no_auth");
+          markUserOfflineImmediately();
           purgeAccountLocalData();
           setLoggedOutFlag(true);
           setLastKnownUid("");
@@ -3776,7 +3765,7 @@
         if (cntSnap && cntSnap.exists()) applyIdCountChild(uid, cntSnap.val(), uid);
         const supSnap = await get(ref(db, "support_id/help")).catch(() => null);
         if (supSnap && supSnap.exists()) applySupportIdChild("help", supSnap.val());
-      } catch (e) {}
+      } catch (_) {}
     }
 
     function applyNoticeRaw(val) {
@@ -3845,18 +3834,7 @@
       postsRaw = nextPosts;
       saveHomeCache({ posts: nextPosts.slice(0, 20) }, actUid);
 
-      hydrateLocalLikesForUid(actUid);
-      postsRaw.forEach((p) => {
-        if (!p || !p.key) return;
-        if (isOwnPost(p)) return;
-        if (p.Uid) {
-          fetchSellerInfo(String(p.Uid));
-          checkMutualFriendsStatus(String(p.Uid), actUid);
-        }
-        listenPostComments(p.key);
-        attachPostLikeListener(p.key, actUid);
-        trackUniquePostView(p.key, actUid);
-      });
+      bindSideEffectsForPosts(postsRaw, actUid);
       renderPosts();
     }
 
@@ -4177,6 +4155,9 @@
           likes: 0
         };
       }
+      if (fetchedSellerUids.has(cleanSellerUid)) return;
+      fetchedSellerUids.add(cleanSellerUid);
+
       get(ref(db, `ibasu customer app/${cleanSellerUid}`)).then((snap) => {
         if (!snap.exists()) return;
         applyUserData(cleanSellerUid, snap.val());
@@ -4226,36 +4207,37 @@
     }
 
     function listenPostComments(postKey) {
-      if (!postKey) return;
-      if (!commentsCache[postKey]) {
-        commentsCache[postKey] = { listening: true, items: [] };
-      } else if (commentsCache[postKey].listening) {
-        return;
+      const cleanKey = String(postKey || "").trim();
+      if (!cleanKey || listenedCommentPosts.has(cleanKey)) return;
+      listenedCommentPosts.add(cleanKey);
+
+      if (!commentsCache[cleanKey]) {
+        commentsCache[cleanKey] = { listening: true, items: [] };
       } else {
-        commentsCache[postKey].listening = true;
+        commentsCache[cleanKey].listening = true;
       }
 
-      const mainCommentsRef = ref(db, `Nxuri_Publish/${postKey}/comments`);
-      const legacyCommentsRef = ref(db, `post_comments/${postKey}`);
+      const mainCommentsRef = ref(db, `Nxuri_Publish/${cleanKey}/comments`);
+      const legacyCommentsRef = ref(db, `post_comments/${cleanKey}`);
 
       onValue(mainCommentsRef, (snap) => {
         const primaryList = parseCommentsFromSnapshot(snap);
         if (primaryList.length > 0) {
-          commentsCache[postKey].items = primaryList;
+          commentsCache[cleanKey].items = primaryList;
           persistEngagementCache();
-          if (activeCommentPostKey === postKey) renderCommentSheetList();
+          if (activeCommentPostKey === cleanKey) renderCommentSheetList();
           renderPosts();
         } else {
           get(legacyCommentsRef).then((legSnap) => {
             const legList = parseCommentsFromSnapshot(legSnap);
-            commentsCache[postKey].items = legList;
+            commentsCache[cleanKey].items = legList;
             persistEngagementCache();
-            if (activeCommentPostKey === postKey) renderCommentSheetList();
+            if (activeCommentPostKey === cleanKey) renderCommentSheetList();
             renderPosts();
           }).catch(() => {
-            commentsCache[postKey].items = [];
+            commentsCache[cleanKey].items = [];
             persistEngagementCache();
-            if (activeCommentPostKey === postKey) renderCommentSheetList();
+            if (activeCommentPostKey === cleanKey) renderCommentSheetList();
             renderPosts();
           });
         }
@@ -4464,9 +4446,16 @@
       return committedVal;
     }
 
+    function getLivePostByKey(postKey, fallbackPost) {
+      const found = postsRaw.find((item) => item && String(item.key || "") === String(postKey || ""));
+      return found || fallbackPost;
+    }
+
     function bindPostCardEvents(card, p, finalAmount, sellerName, sellerUid, isFriends, supportType) {
+      const postKey = String(p.key || "").trim();
+
       card.querySelector(".avatar-circle")?.addEventListener("click", () => {
-        if (!requireLoginOrPrompt("প্রোফাইল দেখতে")) return;
+        if (!requireLoginOrPrompt()) return;
         if (sellerUid) openSellerProfile(sellerUid, sellerName);
         else showToast("ইউজারের তথ্য পাওয়া যায় নি", "error");
       });
@@ -4474,7 +4463,7 @@
       const followBtnEl = card.querySelector(".follow-btn");
       if (followBtnEl && sellerUid) {
         followBtnEl.addEventListener("click", async () => {
-          if (!requireLoginOrPrompt("ফলো করতে")) return;
+          if (!requireLoginOrPrompt()) return;
           const actUid = getActiveOwnerUid();
           if (!actUid || isFriends || friendsCache.has(sellerUid)) return;
           const willFollow = !followingCache.has(sellerUid);
@@ -4514,19 +4503,18 @@
       }
 
       card.querySelector(".btn-video")?.addEventListener("click", async () => {
-        if (!requireLoginOrPrompt("ভিডিও দেখতে")) return;
-        const vidUrl = String(p.Nxuri_Gm_Video || "").trim();
-        if (p.key) {
-          const nextViews = Math.max(0, Math.floor(Number(p.view || 0) || 0)) + 1;
-          p.view = String(nextViews);
-          const rawIdx = postsRaw.findIndex((item) => item && item.key === p.key);
-          if (rawIdx !== -1) postsRaw[rawIdx].view = String(nextViews);
+        if (!requireLoginOrPrompt()) return;
+        const currentPost = getLivePostByKey(postKey, p);
+        const vidUrl = String(currentPost.Nxuri_Gm_Video || "").trim();
+        if (postKey) {
+          const nextViews = Math.max(0, Math.floor(Number(currentPost.view || 0) || 0)) + 1;
+          currentPost.view = String(nextViews);
           renderPosts();
-          await adjustStringCountTransaction(ref(db, `Nxuri_Publish/${p.key}/view`), 1);
-          await set(ref(db, `post_views/${p.key}/count`), String(nextViews)).catch(() => {});
+          await adjustStringCountTransaction(ref(db, `Nxuri_Publish/${postKey}/view`), 1);
+          await set(ref(db, `post_views/${postKey}/count`), String(nextViews)).catch(() => {});
           const actUidNow = getActiveOwnerUid();
           if (actUidNow) {
-            await set(ref(db, `post_views/${p.key}/users/${actUidNow}`), true).catch(() => {});
+            await set(ref(db, `post_views/${postKey}/users/${actUidNow}`), true).catch(() => {});
           }
         }
         if (vidUrl) {
@@ -4541,24 +4529,27 @@
       });
 
       card.querySelector(".code-val")?.addEventListener("click", async () => {
-        if (!requireLoginOrPrompt("আইডি কোড কপি করতে")) return;
-        const codeTxt = String(p.Nxuri_Gm_Uid || "");
-        try { await navigator.clipboard.writeText(codeTxt); } catch (e) {}
+        if (!requireLoginOrPrompt()) return;
+        const currentPost = getLivePostByKey(postKey, p);
+        const codeTxt = String(currentPost.Nxuri_Gm_Uid || "");
+        try { await navigator.clipboard.writeText(codeTxt); } catch (_) {}
         showToast("আইডি কোড কপি হয়েছে", "success");
       });
 
       card.querySelector(".btn-buy")?.addEventListener("click", () => {
-        if (!requireLoginOrPrompt("আইডি কিনতে")) return;
-        if (isOwnPost(p)) return showToast("আপনি নিজের পোস্ট কিনতে পারবেন না।", "error");
-        openBuyModal(p, finalAmount, sellerName);
+        if (!requireLoginOrPrompt()) return;
+        const currentPost = getLivePostByKey(postKey, p);
+        if (isOwnPost(currentPost)) return showToast("আপনি নিজের পোস্ট কিনতে পারবেন না।", "error");
+        openBuyModal(currentPost, finalAmount, sellerName);
       });
 
       card.querySelector(".btn-support")?.addEventListener("click", async () => {
-        if (!requireLoginOrPrompt("চ্যাট বা কল করতে")) return;
+        if (!requireLoginOrPrompt()) return;
         const actUid = getActiveOwnerUid();
         if (myProfile.chatLock !== "true" || setCHT !== "true") return showToast("সিস্টেম ব্লক", "error");
+        const currentPost = getLivePostByKey(postKey, p);
         if (supportType === "phone") {
-          const ph = String(p.Nxuri_Gm_phone || "").trim();
+          const ph = String(currentPost.Nxuri_Gm_phone || "").trim();
           if (ph) window.location.href = `tel:${ph}`;
           else showToast("যোগাযোগ নাম্বার পাওয়া যায় নি", "error");
         } else if (supportType === "chat") {
@@ -4615,8 +4606,8 @@
             chatUserId: sellerUid,
             seller_uid: sellerUid,
             seller_name: sellerName,
-            post_key: p.key || "",
-            post_title: String(p.Nxuri_Id_Title || ""),
+            post_key: currentPost.key || "",
+            post_title: String(currentPost.Nxuri_Id_Title || ""),
             chatPair: pairPrimary,
             id: actUid,
             key: inboxKey,
@@ -4628,17 +4619,18 @@
       card.querySelector(".like-pill")?.addEventListener("click", async (ev) => {
         ev.preventDefault();
         ev.stopPropagation();
-        if (!requireLoginOrPrompt("লাইক দিতে")) return;
+        if (!requireLoginOrPrompt()) return;
         const actUid = getActiveOwnerUid();
-        const postKey = String(p.key || "").trim();
         if (!postKey || !actUid) return;
+
+        const entryGuard = likedCache[postKey];
+        if (entryGuard && entryGuard.inFlight) return;
 
         const currentLikedState = isPostLikedLocally(postKey, actUid);
         const willLike = !currentLikedState;
         const delta = willLike ? 1 : -1;
 
-        const rawIdx = postsRaw.findIndex((item) => item && String(item.key || "") === postKey);
-        const currentPost = rawIdx !== -1 ? postsRaw[rawIdx] : p;
+        const currentPost = getLivePostByKey(postKey, p);
         const baseCount = Math.max(0, Math.floor(Number(currentPost.like || 0) || 0));
         const optimisticCount = willLike ? baseCount + 1 : Math.max(0, baseCount - 1);
 
@@ -4651,7 +4643,6 @@
         setLocalPostLikedState(postKey, willLike, actUid, true);
         saveLocalLikeCount(postKey, optimisticCount, actUid);
         currentPost.like = String(optimisticCount);
-        p.like = String(optimisticCount);
         updatePostLikeDomDirectly(postKey, willLike, optimisticCount);
 
         try {
@@ -4666,7 +4657,6 @@
           const resolvedCount = typeof finalCount === "number" ? finalCount : optimisticCount;
 
           currentPost.like = String(resolvedCount);
-          p.like = String(resolvedCount);
           saveLocalLikeCount(postKey, resolvedCount, actUid);
           saveHomeCache({ posts: postsRaw.slice(0, 20) }, actUid);
           updatePostLikeDomDirectly(postKey, willLike, resolvedCount);
@@ -4674,7 +4664,7 @@
           if (sellerUid) {
             await adjustStringCountTransaction(ref(db, `ibasu customer app/${sellerUid}/Likes`), delta);
           }
-        } catch (err) {
+        } catch (_) {
           likedCache[postKey] = {
             likedByMe: currentLikedState,
             synced: true,
@@ -4684,7 +4674,6 @@
           setLocalPostLikedState(postKey, currentLikedState, actUid, true);
           saveLocalLikeCount(postKey, baseCount, actUid);
           currentPost.like = String(baseCount);
-          p.like = String(baseCount);
           updatePostLikeDomDirectly(postKey, currentLikedState, baseCount);
         } finally {
           if (likedCache[postKey]) {
@@ -4696,8 +4685,9 @@
       });
 
       const openCmt = () => {
-        if (!requireLoginOrPrompt("কমেন্ট দেখতে বা করতে")) return;
-        openCommentSheet(p.key, String(p.Nxuri_Id_Title || "কমেন্টসমূহ"), sellerUid);
+        if (!requireLoginOrPrompt()) return;
+        const currentPost = getLivePostByKey(postKey, p);
+        openCommentSheet(postKey, String(currentPost.Nxuri_Id_Title || "কমেন্টসমূহ"), sellerUid);
       };
       card.querySelector(".comment-pill")?.addEventListener("click", openCmt);
       card.querySelector(".last-comment-box")?.addEventListener("click", openCmt);
@@ -4800,8 +4790,8 @@
       cmtSendBtn.textContent = "পাঠান";
     }
 
-    function openCommentSheet(postKey, title, sellerUid = "") {
-      if (!requireLoginOrPrompt("কমেন্ট দেখতে")) return;
+    function openCommentSheet(postKey, _title, sellerUid = "") {
+      if (!requireLoginOrPrompt()) return;
       activeCommentPostKey = postKey;
       activeCommentSellerUid = String(sellerUid || "").trim();
       listenPostComments(postKey);
@@ -4901,7 +4891,7 @@
           </div>
         `;
         div.querySelector(".act-reply")?.addEventListener("click", () => {
-          if (!requireLoginOrPrompt("রিপ্লাই দিতে")) return;
+          if (!requireLoginOrPrompt()) return;
           editingCommentId = "";
           replyToName = cUserName;
           replyToId = String(c.id || "");
@@ -4913,7 +4903,7 @@
         });
         if (isOwner) {
           div.querySelector(".act-edit")?.addEventListener("click", () => {
-            if (!requireLoginOrPrompt("এডিট করতে")) return;
+            if (!requireLoginOrPrompt()) return;
             replyToName = "";
             replyToId = "";
             editingCommentId = String(c.id || "");
@@ -4925,7 +4915,7 @@
             cmtInput.focus();
           });
           div.querySelector(".act-del")?.addEventListener("click", async () => {
-            if (!requireLoginOrPrompt("ডিলিট করতে")) return;
+            if (!requireLoginOrPrompt()) return;
             const targetId = String(c.id || "").trim();
             const postKeyNow = String(activeCommentPostKey || "").trim();
             if (!postKeyNow || !targetId) return;
@@ -4962,7 +4952,7 @@
     document.getElementById("cmt-close-btn").addEventListener("click", () => cmtModal.classList.remove("open"));
 
     cmtSendBtn.addEventListener("click", async () => {
-      if (!requireLoginOrPrompt("কমেন্ট করতে")) return;
+      if (!requireLoginOrPrompt()) return;
       const actUid = String(getActiveOwnerUid() || "").trim();
       if (!activeCommentPostKey || !actUid) return;
       const txt = cmtInput.value.trim();
@@ -5032,7 +5022,7 @@
     const profileModal = document.getElementById("profile-modal");
     let sheetTargetUid = "";
     function openSellerProfile(uid, fallbackName) {
-      if (!requireLoginOrPrompt("প্রোফাইল দেখতে")) return;
+      if (!requireLoginOrPrompt()) return;
       sheetTargetUid = uid;
       const info = usersCache[uid] || { name: fallbackName, avatar: DEFAULT_USER_AVATAR, badge: "", followers: 0, likes: 0 };
       document.getElementById("p-name").textContent = info.name || fallbackName;
@@ -5099,7 +5089,7 @@
     }
     document.getElementById("p-close-btn").addEventListener("click", () => profileModal.classList.remove("open"));
     document.getElementById("p-follow-btn").addEventListener("click", async () => {
-      if (!requireLoginOrPrompt("ফলো করতে")) return;
+      if (!requireLoginOrPrompt()) return;
       const actUid = getActiveOwnerUid();
       if (!actUid || !sheetTargetUid) return;
       const iFollowNow = followingCache.has(sheetTargetUid) || followingSellerUids.has(sheetTargetUid);
@@ -5143,7 +5133,7 @@
     const buyModal = document.getElementById("buy-modal");
     const buyStatusMsg = document.getElementById("buy-status-msg");
     function openBuyModal(post, amount, sellerName) {
-      if (!requireLoginOrPrompt("আইডি কিনতে")) return;
+      if (!requireLoginOrPrompt()) return;
       pendingBuyPost = { post, amount, sellerName };
       buyStatusMsg.textContent = "";
       const confirmBtnEl = document.getElementById("buy-confirm-btn");
@@ -5169,8 +5159,7 @@
       buyStatusMsg.textContent = "";
 
       if (!navigator.onLine) {
-        const netErr = "নেটওয়ার্ক অফ আছে! ইন্টারনেট সংযোগ চালু করে আবার চেষ্টা করুন।";
-        buyStatusMsg.textContent = netErr;
+        buyStatusMsg.textContent = "নেটওয়ার্ক অফ আছে! ইন্টারনেট সংযোগ চালু করে আবার চেষ্টা করুন।";
         return;
       }
 
@@ -5237,8 +5226,7 @@
           : Math.max(0, Math.floor(Number(String(Mn || myProfile.balance || 0).trim()) || 0));
 
         if (realBalance < amount || amount < 0) {
-          const balErrText = "আপনার অ্যাকাউন্টে পর্যাপ্ত পরিমাণ ব্যালেন্স নেই। আগে অ্যাডমানি করুন। তারপর আবার চেষ্টা করুন।";
-          buyStatusMsg.textContent = balErrText;
+          buyStatusMsg.textContent = "আপনার অ্যাকাউন্টে পর্যাপ্ত পরিমাণ ব্যালেন্স নেই। আগে অ্যাডমানি করুন। তারপর আবার চেষ্টা করুন।";
           return;
         }
 
@@ -5349,23 +5337,14 @@
 
         buyModal.classList.remove("open");
         goPage("../shop");
-      } catch (err) {
-        const errMsg = "নেটওয়ার্ক সমস্যা হয়েছে। আবার চেষ্টা করুন।";
-        buyStatusMsg.textContent = errMsg;
+      } catch (_) {
+        buyStatusMsg.textContent = "নেটওয়ার্ক সমস্যা হয়েছে। আবার চেষ্টা করুন।";
       } finally {
         isBuyingInProgress[0] = false;
         setButtonLoading(confirmBtnEl, false, "", "হ্যাঁ");
         cancelBtnEl.disabled = false;
       }
     });
-
-    function esc(s) {
-      return String(s)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
   </script>
 </body>
 </html>
