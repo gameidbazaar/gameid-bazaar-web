@@ -353,7 +353,33 @@
       }
     }
 
-    const { db, ref, onValue } = await loadFirebaseConfig();
+    const fbConfig = await loadFirebaseConfig();
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const auth = fbConfig.auth || fbConfig.NkTuri;
+    const db = fbConfig.db;
+    const ref = fbConfig.ref;
+    const onValue = fbConfig.onValue;
+
+    let hasRedirectedLogin = false;
+
+    function goLoginIfNotThere() {
+      if (hasRedirectedLogin) return;
+      const loginUrl = new URL("../login", window.location.href).href;
+      if (window.location.href !== loginUrl) {
+        hasRedirectedLogin = true;
+        window.location.replace(loginUrl);
+      }
+    }
+
+    // ইউজার আগে থেকে লগইন থাকলে এই লিংকে ঢুকলে লগইন পেজে নিয়ে যাবে
+    if (auth) {
+      onAuthStateChanged(auth, (user) => {
+        if (user && user.uid) {
+          goLoginIfNotThere();
+        }
+      });
+    }
 
     const LOGIN_IMG_CACHE_KEY = "splash_login_img_cache_last_log_im_url";
     const DEFAULT_SPLASH_ASSETS = ["../assets/ic_dhe.png", "./assets/ic_dhe.png"];
@@ -399,21 +425,23 @@
     const cachedImgUrl = (localStorage.getItem(LOGIN_IMG_CACHE_KEY) || "").trim();
     applySplashImage(cachedImgUrl);
 
-    onValue(ref(db, "login_image/log"), (snapshot) => {
-      let url = "";
-      if (snapshot.exists() && snapshot.val() && snapshot.val().im != null) {
-        url = String(snapshot.val().im).trim();
-      }
-      if (!url) {
-        localStorage.removeItem(LOGIN_IMG_CACHE_KEY);
-        applySplashImage("");
-      } else {
-        if (url !== cachedImgUrl) {
-          localStorage.setItem(LOGIN_IMG_CACHE_KEY, url);
+    if (db && ref && onValue) {
+      onValue(ref(db, "login_image/log"), (snapshot) => {
+        let url = "";
+        if (snapshot.exists() && snapshot.val() && snapshot.val().im != null) {
+          url = String(snapshot.val().im).trim();
         }
-        applySplashImage(url);
-      }
-    });
+        if (!url) {
+          localStorage.removeItem(LOGIN_IMG_CACHE_KEY);
+          applySplashImage("");
+        } else {
+          if (url !== cachedImgUrl) {
+            localStorage.setItem(LOGIN_IMG_CACHE_KEY, url);
+          }
+          applySplashImage(url);
+        }
+      });
+    }
 
     function goRoute(routeName) {
       window.location.href = new URL(routeName, window.location.href).href;
