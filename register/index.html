@@ -641,11 +641,43 @@
     }
 
     const fbConfig = await loadFirebaseConfig();
-    import { createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { createUserWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { ref, onValue, onChildAdded, onChildChanged, get, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const NkTuri = fbConfig.auth || fbConfig.NkTuri;
     const db = fbConfig.db || fbConfig.database;
+
+    function redirectToHome() {
+      const homeUrl = new URL("../home", window.location.href).href;
+      if (window.location.href !== homeUrl) {
+        window.location.replace(homeUrl);
+      }
+    }
+
+    // ইউজার আগে থেকেই লগইন থাকলে সরাসরি home-এ নিয়ে যাবে
+    let isCreatingAccount = false;
+    try {
+      const loggedOutFlag = localStorage.getItem("user_logged_out_v1");
+      const savedUid = (localStorage.getItem("active_auth_uid_v1") || localStorage.getItem("gameid_bazaar_last_uid") || "").trim();
+      if (!loggedOutFlag && savedUid) {
+        redirectToHome();
+      }
+    } catch (_) {}
+
+    if (NkTuri) {
+      try {
+        onAuthStateChanged(NkTuri, (user) => {
+          if (user && user.uid && !isCreatingAccount) {
+            try {
+              localStorage.setItem("active_auth_uid_v1", user.uid);
+              localStorage.setItem("gameid_bazaar_last_uid", user.uid);
+              localStorage.removeItem("user_logged_out_v1");
+            } catch (_) {}
+            redirectToHome();
+          }
+        });
+      } catch (_) {}
+    }
 
     const USER_DB_PATH = "ibasu customer app";
     const HIDDEN_CREATE_PATH = "hidden_id_create";
@@ -892,44 +924,60 @@
       return s !== "" ? s : fallback;
     }
 
-    function applyNewIdHiddenData(childKey, childVal) {
-      if (childKey === "New_ID" && childVal && typeof childVal === "object") {
-        hiddenDefaults.setAc = pickNonEmpty(childVal, "create_Ac", "false");
-        hiddenDefaults.setVe = pickNonEmpty(childVal, "create_badge", "false");
-        hiddenDefaults.setCo = pickNonEmpty(childVal, "create_gold", "0");
-        hiddenDefaults.setBl = pickNonEmpty(childVal, "create_blance", "0");
-        hiddenDefaults.setWbl = pickNonEmpty(childVal, "create_wblance", "0");
-        hiddenDefaults.setTBI = pickNonEmpty(childVal, "create_totalidbuy", "0");
-        hiddenDefaults.setTAD = pickNonEmpty(childVal, "creare_totaladm", "0");
-        hiddenDefaults.setTW = pickNonEmpty(childVal, "create_totalwithraw", "0");
-        hiddenDefaults.setIP = pickNonEmpty(childVal, "create_idpost", "0");
-        hiddenDefaults.setEV = pickNonEmpty(childVal, "create_emverified", "false");
-        hiddenDefaults.setNV = pickNonEmpty(childVal, "create_nmverified", "false");
-        hiddenDefaults.setAT = pickNonEmpty(childVal, "create_actype", "user");
-        hiddenDefaults.setST = pickNonEmpty(childVal, "create_status", "active");
-        hiddenDefaults.setBN = pickNonEmpty(childVal, "create_ban", "false");
-        hiddenDefaults.setTC = pickNonEmpty(childVal, "create_totalcmp", "0");
-        hiddenDefaults.setADMT = pickNonEmpty(childVal, "create_admtk", "0");
-        hiddenDefaults.setWT = pickNonEmpty(childVal, "create_withrawtk", "0");
-        hiddenDefaults.setFL = pickNonEmpty(childVal, "create_followers", "0");
-        hiddenDefaults.setLK = pickNonEmpty(childVal, "create_liked", "0");
-        hiddenDefaults.setRV = pickNonEmpty(childVal, "create_review", "0");
-        hiddenDefaults.setFN = pickNonEmpty(childVal, "create_following", "0");
-        hiddenDefaults.setLD = pickNonEmpty(childVal, "create_like", "0");
-        hiddenDefaults.setCT = pickNonEmpty(childVal, "create_creator", "false");
-        hiddenDefaults.setADL = pickNonEmpty(childVal, "create_addmoneylock", "false");
-        hiddenDefaults.setWDL = pickNonEmpty(childVal, "create_withdrawlock", "false");
-        hiddenDefaults.setBYL = pickNonEmpty(childVal, "create_buyerlock", "false");
-        hiddenDefaults.setCHT = pickNonEmpty(childVal, "create_chatlock", "false");
-        hiddenDefaults.setPRM = pickNonEmpty(childVal, "create_premium", "false");
-        hiddenDefaults.setPEN = childVal.create_pin != null ? String(childVal.create_pin).trim() : "";
-        hiddenDefaults.setFNG = pickNonEmpty(childVal, "create_fingerprint", "false");
-        hiddenDefaults.setLMT = pickNonEmpty(childVal, "create_post limit", "0");
-
-        if (hiddenDefaults.setBl.startsWith("-")) hiddenDefaults.setBl = "0";
-        if (hiddenDefaults.setWbl.startsWith("-")) hiddenDefaults.setWbl = "0";
-        if (hiddenDefaults.setCo.startsWith("-")) hiddenDefaults.setCo = "0";
+    function applyHiddenConfigObject(obj) {
+      if (!obj || typeof obj !== "object") return;
+      hiddenDefaults.setAc = pickNonEmpty(obj, "create_Ac", hiddenDefaults.setAc);
+      hiddenDefaults.setVe = pickNonEmpty(obj, "create_badge", hiddenDefaults.setVe);
+      hiddenDefaults.setCo = pickNonEmpty(obj, "create_gold", hiddenDefaults.setCo);
+      hiddenDefaults.setBl = pickNonEmpty(obj, "create_blance", hiddenDefaults.setBl);
+      hiddenDefaults.setWbl = pickNonEmpty(obj, "create_wblance", hiddenDefaults.setWbl);
+      hiddenDefaults.setTBI = pickNonEmpty(obj, "create_totalidbuy", hiddenDefaults.setTBI);
+      hiddenDefaults.setTAD = pickNonEmpty(obj, "creare_totaladm", hiddenDefaults.setTAD);
+      hiddenDefaults.setTW = pickNonEmpty(obj, "create_totalwithraw", hiddenDefaults.setTW);
+      hiddenDefaults.setIP = pickNonEmpty(obj, "create_idpost", hiddenDefaults.setIP);
+      hiddenDefaults.setEV = pickNonEmpty(obj, "create_emverified", hiddenDefaults.setEV);
+      hiddenDefaults.setNV = pickNonEmpty(obj, "create_nmverified", hiddenDefaults.setNV);
+      hiddenDefaults.setAT = pickNonEmpty(obj, "create_actype", hiddenDefaults.setAT);
+      hiddenDefaults.setST = pickNonEmpty(obj, "create_status", hiddenDefaults.setST);
+      hiddenDefaults.setBN = pickNonEmpty(obj, "create_ban", hiddenDefaults.setBN);
+      hiddenDefaults.setTC = pickNonEmpty(obj, "create_totalcmp", hiddenDefaults.setTC);
+      hiddenDefaults.setADMT = pickNonEmpty(obj, "create_admtk", hiddenDefaults.setADMT);
+      hiddenDefaults.setWT = pickNonEmpty(obj, "create_withrawtk", hiddenDefaults.setWT);
+      hiddenDefaults.setFL = pickNonEmpty(obj, "create_followers", hiddenDefaults.setFL);
+      hiddenDefaults.setLK = pickNonEmpty(obj, "create_liked", hiddenDefaults.setLK);
+      hiddenDefaults.setRV = pickNonEmpty(obj, "create_review", hiddenDefaults.setRV);
+      hiddenDefaults.setFN = pickNonEmpty(obj, "create_following", hiddenDefaults.setFN);
+      hiddenDefaults.setLD = pickNonEmpty(obj, "create_like", hiddenDefaults.setLD);
+      hiddenDefaults.setCT = pickNonEmpty(obj, "create_creator", hiddenDefaults.setCT);
+      hiddenDefaults.setADL = pickNonEmpty(obj, "create_addmoneylock", hiddenDefaults.setADL);
+      hiddenDefaults.setWDL = pickNonEmpty(obj, "create_withdrawlock", hiddenDefaults.setWDL);
+      hiddenDefaults.setBYL = pickNonEmpty(obj, "create_buyerlock", hiddenDefaults.setBYL);
+      hiddenDefaults.setCHT = pickNonEmpty(obj, "create_chatlock", hiddenDefaults.setCHT);
+      hiddenDefaults.setPRM = pickNonEmpty(obj, "create_premium", hiddenDefaults.setPRM);
+      if (obj.create_pin != null) {
+        hiddenDefaults.setPEN = String(obj.create_pin).trim();
       }
+      hiddenDefaults.setFNG = pickNonEmpty(obj, "create_fingerprint", hiddenDefaults.setFNG);
+      hiddenDefaults.setLMT = pickNonEmpty(obj, "create_post limit", hiddenDefaults.setLMT);
+
+      if (hiddenDefaults.setBl.startsWith("-")) hiddenDefaults.setBl = "0";
+      if (hiddenDefaults.setWbl.startsWith("-")) hiddenDefaults.setWbl = "0";
+      if (hiddenDefaults.setCo.startsWith("-")) hiddenDefaults.setCo = "0";
+    }
+
+    function applyNewIdHiddenData(childKey, childVal) {
+      if (!childVal || typeof childVal !== "object") return;
+      if (childKey === "New_ID" || childKey.toLowerCase() === "new_id" || "create_Ac" in childVal || "create_actype" in childVal || "create_blance" in childVal) {
+        applyHiddenConfigObject(childVal);
+      }
+    }
+
+    function syncHiddenIdCreateSnapshot(val) {
+      if (!val || typeof val !== "object") return;
+      if ("create_Ac" in val || "create_actype" in val || "create_blance" in val) {
+        applyHiddenConfigObject(val);
+      }
+      Object.entries(val).forEach(([k, v]) => applyNewIdHiddenData(k, v));
     }
 
     const existingPhoneKeys = new Set();
@@ -1038,9 +1086,14 @@
         const hidRef = ref(db, HIDDEN_CREATE_PATH);
         get(hidRef).then((snap) => {
           if (snap.exists()) {
-            snap.forEach((ch) => applyNewIdHiddenData(ch.key, ch.val()));
+            syncHiddenIdCreateSnapshot(snap.val());
           }
         }).catch(() => {});
+        onValue(hidRef, (snap) => {
+          if (snap.exists()) {
+            syncHiddenIdCreateSnapshot(snap.val());
+          }
+        }, () => {});
         onChildAdded(hidRef, (snap) => applyNewIdHiddenData(snap.key, snap.val()), () => {});
         onChildChanged(hidRef, (snap) => applyNewIdHiddenData(snap.key, snap.val()), () => {});
       } catch (_) {}
@@ -1297,7 +1350,7 @@
           }
           const hidSnap = await get(ref(db, HIDDEN_CREATE_PATH));
           if (hidSnap.exists()) {
-            hidSnap.forEach((ch) => applyNewIdHiddenData(ch.key, ch.val()));
+            syncHiddenIdCreateSnapshot(hidSnap.val());
           }
           const cntSnap = await get(ref(db, ID_COUNT_DB_PATH));
           if (cntSnap.exists()) {
@@ -1323,9 +1376,11 @@
 
       await new Promise((resolve) => setTimeout(resolve, 1200));
 
+      isCreatingAccount = true;
       let createdUser = null;
       try {
         if (!NkTuri || !db) {
+          isCreatingAccount = false;
           setCustomLoading(false);
           showToast("Firebase কনফিগারেশন পাওয়া যায়নি।");
           return;
@@ -1333,6 +1388,7 @@
         const cred = await createUserWithEmailAndPassword(NkTuri, imVal, passVal);
         createdUser = cred.user;
       } catch (authErr) {
+        isCreatingAccount = false;
         setCustomLoading(false);
         const code = String(authErr?.code || "").toLowerCase();
         if (code.includes("email-already-in-use")) {
@@ -1351,6 +1407,7 @@
       }
 
       if (!createdUser || !createdUser.uid) {
+        isCreatingAccount = false;
         setCustomLoading(false);
         showToast("রেজিস্ট্রেশন সম্পন্ন হয়নি! আবার চেষ্টা করুন।");
         return;
@@ -1459,10 +1516,12 @@
           localStorage.removeItem("user_logged_out_v1");
         } catch (_) {}
 
+        isCreatingAccount = false;
         setCustomLoading(false);
         showToast("অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে!");
-        window.location.replace(new URL("../home", window.location.href).href);
+        redirectToHome();
       } catch (dbErr) {
+        isCreatingAccount = false;
         setCustomLoading(false);
         showToast("ডাটাবেস সমস্যা: " + (dbErr?.message || "ডাটাবেসে তথ্য সংরক্ষণ করা যায়নি"));
       }
