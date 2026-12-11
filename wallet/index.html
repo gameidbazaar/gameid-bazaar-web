@@ -1400,8 +1400,8 @@
       box-shadow: 0 6px 16px rgba(22, 163, 74, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35);
     }
 
-    /* BOTTOM NAVIGATION ON WALLET (WITH CREATOR PLUS BUTTON) */
-    .bottom-nav {
+    /* EXACT SHOP BOTTOM NAVIGATION SHEET */
+    #Navigation_bg {
       position: fixed;
       left: 0;
       right: 0;
@@ -1419,12 +1419,14 @@
       box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.06);
     }
     @media (min-width: 768px) {
-      .bottom-nav {
-        max-width: 1160px;
+      #Navigation_bg {
+        max-width: 1240px;
         border-radius: 18px 18px 0 0;
+        height: 68px;
+        box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.1);
       }
     }
-    .nav-item {
+    .bnav-tab {
       flex: 1 1 0;
       min-width: 0;
       border: none;
@@ -1441,10 +1443,14 @@
       color: #475569;
       cursor: pointer;
     }
-    .nav-item.active {
+    .bnav-tab.active {
       color: #2563eb;
-      font-weight: 800;
       background: #eff6ff;
+      font-weight: 800;
+    }
+    .bnav-lbl {
+      font-size: 11px;
+      line-height: 1.15;
     }
     .nav-plus-slot {
       flex: 0 0 58px;
@@ -1456,7 +1462,7 @@
       width: 44px;
       height: 44px;
       border-radius: 999px;
-      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 65%, #1d4ed8 100%);
+      background: linear-gradient(180deg, #3b82f6, #1d4ed8);
       color: #ffffff;
       font-size: 22px;
       font-weight: 800;
@@ -1464,9 +1470,9 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      border: 2px solid #93c5fd;
+      border: 2px solid #bfdbfe;
       cursor: pointer;
-      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.34);
     }
   </style>
 </head>
@@ -1551,26 +1557,26 @@
       </div>
     </div>
 
-    <!-- Bottom Navigation (Creator Plus Button Included) -->
-    <div id="bottom-nav" class="bottom-nav">
-      <button id="bnav-home" type="button" class="nav-item ripple-host">
+    <!-- EXACT SHOP BOTTOM NAVIGATION SHEET -->
+    <div id="Navigation_bg" class="bottom-nav">
+      <button id="linear47" type="button" class="nav-item bnav-tab ripple-host">
         <span>🏠</span>
-        <span>হোম</span>
+        <span id="textview32" class="bnav-lbl">হোম</span>
       </button>
-      <button id="bnav-wallet" type="button" class="nav-item ripple-host active">
+      <button id="linear48" type="button" class="nav-item bnav-tab ripple-host active">
         <span>💰</span>
-        <span>ওয়ালেট</span>
+        <span id="textview33" class="bnav-lbl">ওয়ালেট</span>
       </button>
       <div id="bnav-plus-slot" class="nav-plus-slot hidden">
         <button id="bnav-plus" type="button" class="nav-center-btn ripple-host" title="আইডি আপলোড">+</button>
       </div>
-      <button id="bnav-shop" type="button" class="nav-item ripple-host">
+      <button id="linear49" type="button" class="nav-item bnav-tab ripple-host">
         <span>🛍️</span>
-        <span>শপ</span>
+        <span id="textview34" class="bnav-lbl">শপ</span>
       </button>
-      <button id="bnav-account" type="button" class="nav-item ripple-host">
+      <button id="linear51" type="button" class="nav-item bnav-tab ripple-host">
         <span>👤</span>
-        <span>একাউন্ট</span>
+        <span id="textview36" class="bnav-lbl">একাউন্ট</span>
       </button>
     </div>
   </div>
@@ -2158,9 +2164,9 @@
       return new Promise((resolve) => setTimeout(resolve, ms));
     }
 
-    /* ROUNDED RIPPLE DISPATCHER FOR BOTTOM NAV */
+    /* EXACT SHOP ROUNDED RIPPLE DISPATCHER FOR BOTTOM NAV */
     document.addEventListener("pointerdown", (e) => {
-      const host = e.target.closest("#bottom-nav .ripple-host");
+      const host = e.target.closest("#Navigation_bg .ripple-host");
       if (!host || host.disabled) return;
       const rect = host.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
@@ -2169,7 +2175,7 @@
       const y = (e.clientY || rect.top + rect.height / 2) - rect.top - size / 2;
 
       const wave = document.createElement("span");
-      wave.className = "ripple-wave" + (host.classList.contains("nav-item") ? " dark-wave" : "");
+      wave.className = "ripple-wave" + (host.classList.contains("bnav-tab") ? " dark-wave" : "");
       wave.style.width = `${size}px`;
       wave.style.height = `${size}px`;
       wave.style.left = `${x}px`;
@@ -4725,7 +4731,7 @@
       }
       goPage("../home", "হোম পেজে", btn);
     });
-    document.getElementById("bnav-home").addEventListener("click", (e) => {
+    document.getElementById("linear47").addEventListener("click", (e) => {
       const btn = e.currentTarget;
       if (btn.disabled) return;
       lockActionButton(btn, 900);
@@ -4735,7 +4741,7 @@
       }
       goPage("../home", "হোম পেজে", btn);
     });
-    document.getElementById("bnav-wallet").addEventListener("click", (e) => {
+    document.getElementById("linear48").addEventListener("click", (e) => {
       const btn = e.currentTarget;
       if (btn.disabled) return;
       lockActionButton(btn, 450);
@@ -4750,7 +4756,7 @@
         unlockActionButton(btn);
       }, 320);
     });
-    document.getElementById("bnav-shop").addEventListener("click", (e) => {
+    document.getElementById("linear49").addEventListener("click", (e) => {
       const btn = e.currentTarget;
       if (btn.disabled) return;
       lockActionButton(btn, 900);
@@ -4760,7 +4766,7 @@
       }
       goPage("../shop", "শপ পেজে", btn);
     });
-    document.getElementById("bnav-account").addEventListener("click", (e) => {
+    document.getElementById("linear51").addEventListener("click", (e) => {
       const btn = e.currentTarget;
       if (btn.disabled) return;
       lockActionButton(btn, 900);
