@@ -6,28 +6,29 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta name="google-site-verification" content="6cm1TSFJ0jA5ZVQGjISY04aJqG_AZCqGG0wGdHDUhYE" />
 
-  <title>গেম আইডি বাজার | GameID Bazaar — গেম আইডি বাজার বিডি | GameID Bazaar BD</title>
+  <title>গেম আইডি বাজার</title>
   <meta
     name="description"
-    content="গেম আইডি বাজার (GameID Bazaar) হলো বাংলাদেশের গেমিং অ্যাকাউন্ট ও গেম আইডি কেনাবেচার মার্কেটপ্লেস। গেম আইডি বাজার বিডি (GameID Bazaar BD) এর মাধ্যমে নিরাপদ ও দ্রুত গেম আইডি সংগ্রহ করুন।"
+    content="গেম আইডি বাজার হলো বাংলাদেশের গেমিং অ্যাকাউন্ট ও গেম আইডি কেনাবেচার মার্কেটপ্লেস। নিরাপদ ও সহজে গেম আইডি সংগ্রহ করুন গেম আইডি বাজারে।"
   />
   <meta
     name="keywords"
-    content="গেম আইডি বাজার, গেম আইডি বাজার বিডি, GameID Bazaar, GameID Bazaar BD, gameid bazaar, gameid bazaar bd, GAMEID BAZAAR, GAMEID BAZAAR BD, Gameid Bazaar, Gameid Bazaar BD, গেমিং আইডি বাজার, গেম আইডি কেনাবেচা, গেমিং আইডি বাংলাদেশ, Free Fire ID Buy Sell BD"
+    content="গেম আইডি বাজার, গেম আইডি বাজার বিডি, GameID Bazaar, GameID Bazaar BD, গেমিং আইডি বাজার, গেম আইডি কেনাবেচা, গেমিং আইডি বাংলাদেশ"
   />
   <meta name="robots" content="index, follow" />
-  <meta name="author" content="গেম আইডি বাজার (GameID Bazaar)" />
+  <meta name="author" content="গেম আইডি বাজার" />
   <link rel="canonical" href="https://gameidbazaar.github.io/" />
-  <link rel="icon" href="./assets/logo.png" />
+  <link rel="icon" type="image/png" href="./assets/logo.png" />
+  <link rel="apple-touch-icon" href="./assets/logo.png" />
 
   <!-- Open Graph / Social Sharing -->
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="bn_BD" />
-  <meta property="og:site_name" content="গেম আইডি বাজার | GameID Bazaar" />
-  <meta property="og:title" content="গেম আইডি বাজার | GameID Bazaar — গেম আইডি বাজার বিডি" />
+  <meta property="og:site_name" content="গেম আইডি বাজার" />
+  <meta property="og:title" content="গেম আইডি বাজার" />
   <meta
     property="og:description"
-    content="গেম আইডি বাজার (GameID Bazaar) এবং গেম আইডি বাজার বিডি (GameID Bazaar BD) — গেমিং আইডি ও অ্যাকাউন্ট মার্কেটপ্লেস বাংলাদেশ।"
+    content="গেম আইডি বাজার — বাংলাদেশের গেমিং আইডি ও অ্যাকাউন্ট মার্কেটপ্লেস।"
   />
   <meta property="og:url" content="https://gameidbazaar.github.io/" />
   <meta property="og:image" content="https://gameidbazaar.github.io/assets/logo.png" />
@@ -40,16 +41,12 @@
     "name": "গেম আইডি বাজার",
     "alternateName": [
       "GameID Bazaar",
-      "gameid bazaar",
-      "GAMEID BAZAAR",
       "গেম আইডি বাজার বিডি",
-      "GameID Bazaar BD",
-      "gameid bazaar bd",
-      "GAMEID BAZAAR BD"
+      "GameID Bazaar BD"
     ],
     "url": "https://gameidbazaar.github.io/",
     "inLanguage": "bn-BD",
-    "description": "গেম আইডি বাজার (GameID Bazaar) ও গেম আইডি বাজার বিডি (GameID Bazaar BD) — গেমিং আইডি মার্কেটপ্লেস বাংলাদেশ।"
+    "description": "গেম আইডি বাজার — বাংলাদেশের গেমিং আইডি ও অ্যাকাউন্ট মার্কেটপ্লেস।"
   }
   </script>
 
@@ -196,12 +193,30 @@
       background: #a855f7;
     }
 
-    .status-text {
-      margin-top: 10px;
-      font-size: 12.5px;
+    /* শুধু প্রয়োজনীয় গুরুত্বপূর্ণ মেসেজ দেখালে ব্যবহার হবে */
+    .important-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(18, 10, 42, 0.95);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
       font-weight: 600;
-      color: #cbd5e1;
-      min-height: 18px;
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .important-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
 
     @media (min-width: 768px) {
@@ -239,11 +254,6 @@
         width: 10px;
         height: 10px;
       }
-
-      .status-text {
-        margin-top: 12px;
-        font-size: 13.5px;
-      }
     }
 
     @keyframes logoZoomPulse {
@@ -271,29 +281,29 @@
 
     <div class="boot-card">
       <div class="logo-stage">
-        <img id="brand-logo" src="./assets/logo.png" alt="গেম আইডি বাজার — GameID Bazaar | গেম আইডি বাজার বিডি" />
+        <img id="brand-logo" src="./assets/logo.png" alt="গেম আইডি বাজার" />
         <div id="logo-fallback" class="logo-fallback hidden">GB</div>
       </div>
 
       <h1 class="brand-title">গেম আইডি বাজার</h1>
-      <div class="brand-tag">GameID Bazaar • গেম আইডি বাজার বিডি (GameID Bazaar BD)</div>
+      <div class="brand-tag">গেমিং আইডি মার্কেটপ্লেস</div>
 
       <div class="dots-loader" aria-label="Loading">
         <span></span>
         <span></span>
         <span></span>
       </div>
-
-      <div id="status-text" class="status-text">অ্যাকাউন্ট যাচাই করা হচ্ছে...</div>
     </div>
   </div>
+
+  <div id="important-toast" class="important-toast" role="status" aria-live="polite"></div>
 
   <script type="module">
     import { auth as NkTuri, onAuthStateChanged } from "./firebase-config.js";
 
     const brandLogo = document.getElementById("brand-logo");
     const logoFallback = document.getElementById("logo-fallback");
-    const statusText = document.getElementById("status-text");
+    const toastEl = document.getElementById("important-toast");
 
     const LAST_UID_KEY = "gameid_bazaar_last_uid";
     const LEGACY_UID_KEY = "active_auth_uid_v1";
@@ -304,6 +314,19 @@
     let resolvedUser = undefined;
     let authReady = false;
     let redirected = false;
+    let toastTimer = null;
+
+    // শুধু দরকারি/গুরুত্বপূর্ণ কোনো মেসেজ দেখানোর জন্য এই ফাংশন ব্যবহার করা যাবে
+    window.showImportantToast = function (message, duration = 2600) {
+      const text = String(message || "").trim();
+      if (!text || !toastEl) return;
+      toastEl.textContent = text;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove("show");
+      }, duration);
+    };
 
     brandLogo.addEventListener("load", () => {
       logoFallback.classList.add("hidden");
@@ -348,10 +371,8 @@
         const loggedOut = isLoggedOutSession();
         if (!loggedOut && resolvedUser && resolvedUser.uid) {
           saveUidSession(resolvedUser.uid);
-          statusText.textContent = "লগইন পাওয়া গেছে...";
           redirectTo("./home");
         } else {
-          statusText.textContent = "প্রবেশ পেজে যাওয়া হচ্ছে...";
           redirectTo("./splash");
         }
       }, remaining);
