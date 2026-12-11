@@ -32,10 +32,10 @@
       --success: #10b981;
       --danger: #ef4444;
       --warning: #f59e0b;
-      --nav-height: 68px;
+      --nav-height: 64px;
       --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
       --shadow-md: 0 10px 25px rgba(15, 23, 42, 0.08);
-      --shadow-nav: 0 -8px 24px rgba(15, 23, 42, 0.08);
+      --shadow-nav: 0 -4px 16px rgba(15, 23, 42, 0.08);
     }
 
     * {
@@ -48,7 +48,7 @@
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
       background: var(--bg-page);
       color: var(--text-main);
-      padding-bottom: calc(var(--nav-height) + 18px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: calc(var(--nav-height) + 16px + env(safe-area-inset-bottom, 0px));
       visibility: hidden;
     }
     body.auth-ready {
@@ -65,7 +65,7 @@
       display: none !important;
     }
 
-    /* RIPPLE EFFECT */
+    /* ROUNDED RIPPLE EFFECT */
     .ripple-host {
       position: relative;
       overflow: hidden;
@@ -86,7 +86,7 @@
       animation: roundRippleSpread 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     .ripple-wave.dark-wave {
-      background: rgba(37, 99, 235, 0.18);
+      background: rgba(37, 99, 235, 0.2);
     }
     @keyframes roundRippleSpread {
       0% {
@@ -158,7 +158,7 @@
     /* PREMIUM TOP BAR */
     .shop-top-bar {
       width: 100%;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(12px);
       padding: 12px 14px;
       display: grid;
@@ -185,14 +185,15 @@
     .shop-back-btn,
     .shop-refresh-btn {
       padding: 7px 12px;
-      border-radius: 12px;
+      border-radius: 999px;
       border: 1px solid var(--border-soft);
-      background: var(--bg-subtle);
+      background: var(--bg-card);
       color: var(--text-main);
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      box-shadow: var(--shadow-sm);
       transition: all 0.16s ease;
     }
     .shop-back-btn:hover,
@@ -207,7 +208,6 @@
       font-weight: 800;
       color: var(--text-main);
       text-align: center;
-      letter-spacing: -0.01em;
     }
     @media (min-width: 768px) {
       .shop-history-title {
@@ -915,7 +915,7 @@
     .policy-box ul { margin: 0; padding-left: 18px; }
     .policy-box li { margin-bottom: 5px; }
 
-    /* UNIFIED BOTTOM NAVIGATION SHEET (HOME / WALLET STYLE) */
+    /* ROUND PILL BOTTOM NAVIGATION (MATCHING WALLET & HOME) */
     #Navigation_bg {
       position: fixed;
       left: 0;
@@ -926,8 +926,7 @@
       margin: 0 auto;
       height: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
       padding-bottom: env(safe-area-inset-bottom, 0px);
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(14px);
+      background: #ffffff;
       border-top: 1px solid var(--border-soft);
       display: flex;
       align-items: center;
@@ -938,25 +937,25 @@
     @media (min-width: 768px) {
       #Navigation_bg {
         max-width: 1120px;
-        height: 70px;
+        height: 68px;
         border: 1px solid var(--border-soft);
         border-bottom: none;
-        border-radius: 20px 20px 0 0;
+        border-radius: 999px 999px 0 0;
       }
     }
     .bnav-tab {
       flex: 1 1 0;
       min-width: 0;
-      height: 54px;
+      height: 52px;
       border: none;
-      border-radius: 16px;
-      margin: 0 4px;
+      border-radius: 999px;
+      margin: 0 3px;
       background: transparent;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
+      gap: 2px;
       cursor: pointer;
       color: var(--text-muted);
       font-weight: 600;
@@ -964,32 +963,29 @@
     }
     .bnav-tab .bnav-icon {
       font-size: 18px;
-      line-height: 1;
-      transition: transform 0.16s ease;
+      line-height: 1.05;
     }
     .bnav-tab.active {
       background: #eff6ff;
       color: var(--primary-dark);
       font-weight: 800;
-    }
-    .bnav-tab.active .bnav-icon {
-      transform: translateY(-1px);
+      border-radius: 999px;
     }
     .bnav-lbl {
       font-size: 11px;
       line-height: 1.1;
     }
     .nav-plus-slot {
-      flex: 0 0 60px;
+      flex: 0 0 58px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
     .nav-center-btn {
-      width: 46px;
-      height: 46px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #3b82f6 0%, var(--primary-dark) 100%);
       color: #ffffff;
       font-size: 22px;
       font-weight: 800;
@@ -999,7 +995,7 @@
       justify-content: center;
       border: none;
       cursor: pointer;
-      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.32);
       transition: transform 0.15s ease;
     }
     .nav-center-btn:active {
@@ -1097,7 +1093,7 @@
     <div id="upload-sheet-panel" class="sheet-panel">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <h3 class="sheet-title" style="margin:0;">আইডি আপলোড</h3>
-        <span style="background:#eff6ff;color:#2563eb;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;">ক্রিয়েটর প্যানেল</span>
+        <span style="background:#eff6ff;color:#2563eb;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;">আইডি আপলোড</span>
       </div>
 
       <div id="post_limit_card" class="limit-strip">
@@ -1243,7 +1239,7 @@
 
     <div id="textViewResult" style="display:none;">TextView</div>
 
-    <!-- UNIFIED BOTTOM NAVIGATION SHEET -->
+    <!-- ROUND PILL BOTTOM NAVIGATION SHEET -->
     <nav id="Navigation_bg" aria-label="প্রধান নেভিগেশন">
       <button id="linear47" type="button" class="bnav-tab ripple-host">
         <span class="bnav-icon">🏠</span>
@@ -1289,6 +1285,7 @@
       get,
       update,
       push,
+      remove,
       runTransaction
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
@@ -1307,7 +1304,7 @@
     const auth = getAuth(app);
     const db = getDatabase(app);
 
-    /* RIPPLE EFFECT */
+    /* ROUNDED RIPPLE DISPATCHER FOR BOTTOM NAV */
     document.addEventListener("pointerdown", (e) => {
       const host = e.target.closest("#Navigation_bg .ripple-host");
       if (!host) return;
@@ -1420,7 +1417,7 @@
     const rulesModal = document.getElementById("rules-modal");
     const shopPlusSlot = document.getElementById("bnav-plus-slot");
 
-    /* IMPORTANT TOAST HELPER (ONLY CRITICAL USER MESSAGES) */
+    /* IMPORTANT TOAST HELPER */
     let toastTimer = null;
     function showImportantToast(msg, type = "info") {
       if (!floatingToastEl || !msg) return;
@@ -2949,6 +2946,7 @@
       const isBuyerActionBusy = [false];
       const orderKy = itemMap["ky"] != null ? String(itemMap["ky"]).trim() : "";
 
+      /* 30 DAYS AUTO DELETE CHECK */
       const thirtyDaysMillis = 30 * 24 * 60 * 60 * 1000;
       const nowCurrentMillis = Date.now();
       const dateStr = itemMap["Date"] != null ? String(itemMap["Date"]).trim() : "";
@@ -2966,6 +2964,9 @@
       }
 
       if (isExpired30Days && orderKy) {
+        if (isConnectedNow()) {
+          remove(ref(db, `Id_Buy_User_ibu/${orderKy}`)).catch(() => {});
+        }
         card.style.display = "none";
         return card;
       }
@@ -3353,6 +3354,7 @@
         button4.disabled = false;
       });
 
+      /* AUTO REFUND TO BUYER ON CANCELLED ORDER */
       const singleOrderKey = itemMap["ky"] != null ? String(itemMap["ky"]).trim() : "";
       const singleOrderStatus = itemMap["Status"] != null ? String(itemMap["Status"]).trim() : "";
 
@@ -3398,6 +3400,7 @@
         }).catch(() => {});
       }
 
+      /* EXPIRY COUNTDOWN -> AUTO CANCEL & REFUND LOG */
       const expVal = itemMap["expiry"] != null ? String(itemMap["expiry"]).trim() : "";
       if (
         currentStatus !== "Money Send" &&
