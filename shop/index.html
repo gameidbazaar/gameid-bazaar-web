@@ -32,10 +32,10 @@
       --success: #10b981;
       --danger: #ef4444;
       --warning: #f59e0b;
-      --nav-height: 64px;
+      --nav-height: 62px;
       --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
       --shadow-md: 0 10px 25px rgba(15, 23, 42, 0.08);
-      --shadow-nav: 0 -4px 16px rgba(15, 23, 42, 0.08);
+      --shadow-nav: 0 -2px 10px rgba(15, 23, 42, 0.06);
     }
 
     * {
@@ -45,10 +45,10 @@
 
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-      background: var(--bg-page);
+      font-family: system-ui, -apple-system, Arial, sans-serif;
+      background: #e2e8f0;
       color: var(--text-main);
-      padding-bottom: calc(var(--nav-height) + 16px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: 76px;
       visibility: hidden;
     }
     body.auth-ready {
@@ -57,7 +57,8 @@
 
     @media (min-width: 768px) {
       body {
-        background: linear-gradient(180deg, #e0e7ff 0%, #f1f5f9 240px, #f8fafc 100%);
+        background: #e2e8f0;
+        padding-bottom: 92px;
       }
     }
 
@@ -70,31 +71,40 @@
       position: relative;
       overflow: hidden;
       isolation: isolate;
+      -webkit-tap-highlight-color: transparent;
       user-select: none;
+      transition: transform 0.12s ease, box-shadow 0.18s ease, filter 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+    }
+    .ripple-host:hover:not(:disabled) {
+      filter: brightness(0.985);
+    }
+    .ripple-host:active:not(:disabled) {
+      transform: scale(0.965);
     }
     .ripple-host:focus,
     .ripple-host:focus-visible {
       outline: none;
+      box-shadow: none;
     }
     .ripple-wave {
       position: absolute;
       border-radius: 50%;
       transform: scale(0);
-      background: rgba(255, 255, 255, 0.42);
+      background: rgba(255, 255, 255, 0.48);
       pointer-events: none;
       z-index: 1;
-      animation: roundRippleSpread 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: roundRippleSpread 0.54s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     .ripple-wave.dark-wave {
-      background: rgba(37, 99, 235, 0.2);
+      background: rgba(37, 99, 235, 0.25);
     }
     @keyframes roundRippleSpread {
       0% {
         transform: scale(0);
-        opacity: 0.85;
+        opacity: 0.9;
       }
       100% {
-        transform: scale(2.6);
+        transform: scale(2.9);
         opacity: 0;
       }
     }
@@ -103,19 +113,19 @@
     .floating-toast {
       position: fixed;
       left: 50%;
-      bottom: calc(var(--nav-height) + 16px + env(safe-area-inset-bottom, 0px));
+      bottom: 84px;
       transform: translateX(-50%) translateY(14px);
       width: calc(100% - 32px);
-      max-width: 460px;
+      max-width: 560px;
       background: #0f172a;
       color: #ffffff;
-      border-left: 4px solid var(--danger);
+      border-left: 5px solid var(--danger);
       border-radius: 14px;
       padding: 12px 16px;
       font-size: 13.5px;
       font-weight: 700;
       line-height: 1.45;
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.35);
       z-index: 450;
       opacity: 0;
       pointer-events: none;
@@ -144,14 +154,11 @@
     }
     @media (min-width: 768px) {
       #linear5_main {
-        max-width: 1120px;
+        max-width: 1240px;
         min-height: calc(100vh - 24px);
-        margin: 12px auto 0;
-        padding: 0 20px 24px;
-        background: var(--bg-subtle);
-        border: 1px solid var(--border-soft);
-        border-radius: 22px;
-        box-shadow: var(--shadow-md);
+        margin: 0 auto;
+        padding: 0 24px 32px;
+        background: transparent;
       }
     }
 
@@ -173,7 +180,7 @@
     @media (min-width: 768px) {
       .shop-top-bar {
         padding: 14px 18px;
-        border-radius: 22px 22px 0 0;
+        border-radius: 0 0 18px 18px;
         grid-template-columns: 110px 1fr 110px;
       }
     }
@@ -917,7 +924,7 @@
     .policy-box ul { margin: 0; padding-left: 18px; }
     .policy-box li { margin-bottom: 5px; }
 
-    /* ROUND PILL BOTTOM NAVIGATION (MATCHING WALLET & HOME) */
+    /* EXACT HOME BOTTOM NAVIGATION */
     #Navigation_bg {
       position: fixed;
       left: 0;
@@ -926,56 +933,48 @@
       width: 100%;
       max-width: 680px;
       margin: 0 auto;
-      height: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
-      padding-bottom: env(safe-area-inset-bottom, 0px);
+      height: 62px;
       background: #ffffff;
-      border-top: 1px solid var(--border-soft);
+      border-top: 1px solid #e2e8f0;
       display: flex;
-      align-items: center;
-      justify-content: space-around;
+      align-items: stretch;
+      justify-content: space-between;
       z-index: 30;
-      box-shadow: var(--shadow-nav);
+      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.06);
     }
     @media (min-width: 768px) {
       #Navigation_bg {
-        max-width: 1120px;
+        max-width: 1240px;
+        border-radius: 18px 18px 0 0;
         height: 68px;
-        border: 1px solid var(--border-soft);
-        border-bottom: none;
-        border-radius: 999px 999px 0 0;
+        box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.1);
       }
     }
     .bnav-tab {
       flex: 1 1 0;
       min-width: 0;
-      height: 52px;
       border: none;
       border-radius: 999px;
-      margin: 0 3px;
+      margin: 4px 2px;
       background: transparent;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 2px;
-      cursor: pointer;
-      color: var(--text-muted);
+      font-size: 11px;
       font-weight: 600;
-      transition: all 0.16s ease;
-    }
-    .bnav-tab .bnav-icon {
-      font-size: 18px;
-      line-height: 1.05;
+      color: #475569;
+      cursor: pointer;
     }
     .bnav-tab.active {
+      color: #2563eb;
       background: #eff6ff;
-      color: var(--primary-dark);
       font-weight: 800;
-      border-radius: 999px;
     }
     .bnav-lbl {
       font-size: 11px;
-      line-height: 1.1;
+      line-height: 1.15;
     }
     .nav-plus-slot {
       flex: 0 0 58px;
@@ -987,7 +986,7 @@
       width: 44px;
       height: 44px;
       border-radius: 999px;
-      background: linear-gradient(135deg, #3b82f6 0%, var(--primary-dark) 100%);
+      background: linear-gradient(180deg, #3b82f6, #1d4ed8);
       color: #ffffff;
       font-size: 22px;
       font-weight: 800;
@@ -995,13 +994,9 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      border: none;
+      border: 2px solid #bfdbfe;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.32);
-      transition: transform 0.15s ease;
-    }
-    .nav-center-btn:active {
-      transform: scale(0.95);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.34);
     }
 
     /* LOADING OVERLAY */
@@ -1241,32 +1236,28 @@
 
     <div id="textViewResult" style="display:none;">TextView</div>
 
-    <!-- ROUND PILL BOTTOM NAVIGATION SHEET -->
-    <nav id="Navigation_bg" aria-label="প্রধান নেভিগেশন">
-      <button id="linear47" type="button" class="bnav-tab ripple-host">
-        <span class="bnav-icon">🏠</span>
+    <!-- HOME-MATCHED BOTTOM NAVIGATION SHEET -->
+    <div id="Navigation_bg" class="bottom-nav">
+      <button id="linear47" type="button" class="nav-item bnav-tab ripple-host">
+        <span>🏠</span>
         <span id="textview32" class="bnav-lbl">হোম</span>
       </button>
-
-      <button id="linear48" type="button" class="bnav-tab ripple-host">
-        <span class="bnav-icon">💰</span>
+      <button id="linear48" type="button" class="nav-item bnav-tab ripple-host">
+        <span>💰</span>
         <span id="textview33" class="bnav-lbl">ওয়ালেট</span>
       </button>
-
       <div id="bnav-plus-slot" class="nav-plus-slot hidden">
         <button id="bnav-plus" type="button" class="nav-center-btn ripple-host" title="আইডি আপলোড">+</button>
       </div>
-
-      <button id="linear49" type="button" class="bnav-tab ripple-host active" aria-current="page">
-        <span class="bnav-icon">🛍️</span>
+      <button id="linear49" type="button" class="nav-item bnav-tab ripple-host active" aria-current="page">
+        <span>🛍️</span>
         <span id="textview34" class="bnav-lbl">শপ</span>
       </button>
-
-      <button id="linear51" type="button" class="bnav-tab ripple-host">
-        <span class="bnav-icon">👤</span>
+      <button id="linear51" type="button" class="nav-item bnav-tab ripple-host">
+        <span>👤</span>
         <span id="textview36" class="bnav-lbl">একাউন্ট</span>
       </button>
-    </nav>
+    </div>
   </div>
 
   <script type="module">
@@ -1921,7 +1912,6 @@
       return Number.isNaN(dt.getTime()) ? null : dt;
     }
 
-    // Java onBindCustomView-এর মতো dd-MMM-yyyy hh:mm a এবং dd/MM/yyyy HH:mm:ss (AM/PM) পার্সিং
     function parseCreatedMillis(dateStr, officeTimeStr) {
       let createdMillis = -1;
       const dClean = String(dateStr || "").trim();
@@ -2712,7 +2702,6 @@
       }
     }
 
-    /* CONFIRMATION MODAL & PAYMENT RELEASE */
     function closeConfirmModal() {
       if (isConfirmPaymentBusy) return;
       confirmModalEl.classList.remove("open");
@@ -2957,7 +2946,6 @@
       });
     }
 
-    /* EXACT JAVA onBindCustomView LOGIC */
     function buildOrderItemCard(itemMap, pos, currentUid) {
       const singleBuyerId = itemMap["id Buyer"] != null ? String(itemMap["id Buyer"]).trim() : "";
       if (!currentUid || singleBuyerId !== currentUid) {
@@ -2967,7 +2955,6 @@
       const isBuyerActionBusy = [false];
       const orderKy = itemMap["ky"] != null ? String(itemMap["ky"]).trim() : "";
 
-      // ৩০ দিন অতিক্রম করলে ky দিয়ে by (Id_Buy_User_ibu) নোড থেকে অটো ডিলিট চেক
       let isExpired30Days = false;
       const thirtyDaysMillis = 30 * 24 * 60 * 60 * 1000;
       const nowCurrentMillis = Date.now();
@@ -3295,7 +3282,6 @@
         frame_layout1.style.display = "none";
       }
 
-      // ইউজারের নাম, প্রোফাইল ছবি ও ভেরিফাইড ব্যাজ সেট করা
       verify.classList.remove("visible");
       profile.src = DEFAULT_USER_AVATAR;
 
@@ -3440,7 +3426,6 @@
         }
       });
 
-      // --- ডাবল পেমেন্ট/রিফান্ড ঠেকাতে শুধু বর্তমান orderKy-এর জন্য নিরাপদ Transaction ---
       const singleOrderKey = itemMap["ky"] != null ? String(itemMap["ky"]).trim() : "";
       const singleOrderStatus = itemMap["Status"] != null ? String(itemMap["Status"]).trim() : "";
 
@@ -3469,7 +3454,6 @@
             return currentData;
           }
 
-          // ইতিমধ্যে এই orderKey দিয়ে ব্যালেন্স যোগ হয়ে থাকলে দ্বিতীয়বার আর যোগ করবে না
           if (currentData.addedOrders && currentData.addedOrders[singleOrderKey] != null) {
             return currentData;
           }
