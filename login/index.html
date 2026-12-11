@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>GameID Bazaar — Login</title>
   <style>
     * {
@@ -788,12 +791,107 @@
     }
 
     const fbConfig = await loadFirebaseConfig();
-    import { signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { signInWithEmailAndPassword, signOut, sendPasswordResetEmail, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { ref, onChildAdded, onChildChanged, get, update, push } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const NkTuri = fbConfig.auth || fbConfig.NkTuri;
     const db = fbConfig.db || fbConfig.database;
     const USER_DB_PATH = "ibasu customer app";
+
+    let isSigningIn = false;
+    let hasRedirectedHome = false;
+
+    function normalizeDeviceValue(rawVal) {
+      if (rawVal == null) return "";
+      const cleaned = String(rawVal)
+        .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "")
+        .trim();
+      const lower = cleaned.toLowerCase();
+      if (!cleaned || lower === "null" || lower === "none" || lower === "empty") {
+        return "";
+      }
+      return cleaned.slice(0, 128);
+    }
+
+    function getOrCreateDeviceId() {
+      const primaryKey = "gameid_bazaar_web_device_id";
+      const homeKey = "kjmaf_device_id_v1";
+      let existing = "";
+      try {
+        existing = normalizeDeviceValue(localStorage.getItem(primaryKey))
+          || normalizeDeviceValue(localStorage.getItem(homeKey));
+      } catch (_) {}
+      if (existing) {
+        try {
+          localStorage.setItem(primaryKey, existing);
+          localStorage.setItem(homeKey, existing);
+        } catch (_) {}
+        return existing;
+      }
+
+      const generated =
+        "WEB_" +
+        (crypto?.randomUUID
+          ? crypto.randomUUID().replace(/-/g, "")
+          : Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 12));
+      try {
+        localStorage.setItem(primaryKey, generated);
+        localStorage.setItem(homeKey, generated);
+      } catch (_) {}
+      return generated;
+    }
+
+    const Device_Id = getOrCreateDeviceId();
+
+    function goHomeIfNotThere() {
+      if (hasRedirectedHome) return;
+      const homeUrl = new URL("../home", window.location.href).href;
+      if (window.location.href !== homeUrl) {
+        hasRedirectedHome = true;
+        window.location.replace(homeUrl);
+      }
+    }
+
+    // লগইন থাকলে লিংক দিয়ে লগইন পেজে এলে হোমে নিয়ে যাবে; লগইন না থাকলে লগইন পেজেই থাকবে
+    if (NkTuri) {
+      onAuthStateChanged(NkTuri, async (user) => {
+        if (isSigningIn) return;
+        let loggedOutFlag = false;
+        try {
+          loggedOutFlag = localStorage.getItem("user_logged_out_v1") === "1";
+        } catch (_) {}
+
+        if (user && user.uid && !loggedOutFlag) {
+          const uid = user.uid.trim();
+          let deviceAllowed = true;
+
+          if (db && Device_Id) {
+            try {
+              const userSnap = await get(ref(db, `${USER_DB_PATH}/${uid}`));
+              if (userSnap.exists()) {
+                const uVal = userSnap.val() || {};
+                const dbDev = normalizeDeviceValue(uVal["Device ID"] ?? uVal["Device_Id"] ?? uVal.deviceId);
+                if (dbDev && dbDev !== Device_Id) {
+                  deviceAllowed = false;
+                  try {
+                    await signOut(NkTuri);
+                  } catch (_) {}
+                }
+              }
+            } catch (_) {}
+          }
+
+          if (deviceAllowed) {
+            try {
+              localStorage.setItem("gameid_bazaar_last_uid", uid);
+              localStorage.setItem("active_auth_uid_v1", uid);
+              localStorage.removeItem("user_logged_out_v1");
+            } catch (_) {}
+            goHomeIfNotThere();
+          }
+        }
+      });
+    }
 
     const emailInput = document.getElementById("im");
     const passInput = document.getElementById("edittext2");
@@ -862,55 +960,13 @@
       showToast(msg);
     }
 
-    function normalizeDeviceValue(rawVal) {
-      if (rawVal == null) return "";
-      const cleaned = String(rawVal)
-        .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "")
-        .trim();
-      const lower = cleaned.toLowerCase();
-      if (!cleaned || lower === "null" || lower === "none" || lower === "empty") {
-        return "";
-      }
-      return cleaned.slice(0, 128);
-    }
-
-    function getOrCreateDeviceId() {
-      const primaryKey = "gameid_bazaar_web_device_id";
-      const homeKey = "kjmaf_device_id_v1";
-      let existing = "";
-      try {
-        existing = normalizeDeviceValue(localStorage.getItem(primaryKey))
-          || normalizeDeviceValue(localStorage.getItem(homeKey));
-      } catch (_) {}
-      if (existing) {
-        try {
-          localStorage.setItem(primaryKey, existing);
-          localStorage.setItem(homeKey, existing);
-        } catch (_) {}
-        return existing;
-      }
-
-      const generated =
-        "WEB_" +
-        (crypto?.randomUUID
-          ? crypto.randomUUID().replace(/-/g, "")
-          : Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 12));
-      try {
-        localStorage.setItem(primaryKey, generated);
-        localStorage.setItem(homeKey, generated);
-      } catch (_) {}
-      return generated;
-    }
-
-    const Device_Id = getOrCreateDeviceId();
-
     let help = "";
     let call = "";
 
     function consumeSupportChild(key, val) {
       if (key === "help" && val && typeof val === "object") {
-        if (val.WhatsApp != null) help = String(val.WhatsApp).trim();
-        if (val.Support != null) call = String(val.Support).trim();
+        if (val.WhatsApp != null) help = String(val.WhatsApp).trim().slice(0, 200);
+        if (val.Support != null) call = String(val.Support).trim().slice(0, 40);
       }
     }
 
@@ -977,23 +1033,29 @@
       if (!call || !call.trim()) {
         showToast("কোনো হটলাইন নাম্বার পাওয়া যায়নি।");
       } else {
-        const num = call.trim();
-        const href = num.startsWith("tel:") ? num : "tel:" + num;
-        window.location.href = href;
+        const cleanPhone = call.trim().replace(/^tel:/i, "").replace(/[^0-9+]/g, "");
+        if (!cleanPhone) {
+          showToast("হটলাইন নাম্বারটি সঠিক নয়।");
+          return;
+        }
+        window.location.href = "tel:" + cleanPhone;
       }
     });
 
     function normalizeChatActionViewTarget(rawHelp) {
       const val = String(rawHelp || "").trim();
       if (!val) return "";
-      if (/^(https?:\/\/|intent:\/\/|whatsapp:\/\/)/i.test(val)) {
+      if (/^https?:\/\//i.test(val)) {
         return val;
+      }
+      if (/^(javascript|data|file|vbscript):/i.test(val)) {
+        return "";
       }
       const digitsOnly = val.replace(/[^0-9]/g, "");
       if (digitsOnly.length >= 6) {
         return "https://wa.me/" + digitsOnly;
       }
-      return "https://" + val;
+      return "https://" + val.replace(/^\/+/, "");
     }
 
     dialogChatBtn.addEventListener("click", () => {
@@ -1002,6 +1064,10 @@
         showToast("কোনো চ্যাট আইডি পাওয়া যায়নি।");
       } else {
         const chatUrl = normalizeChatActionViewTarget(help);
+        if (!chatUrl) {
+          showToast("চ্যাট লিংকটি নিরাপদ বা সঠিক নয়।");
+          return;
+        }
         window.location.href = chatUrl;
       }
     });
@@ -1154,11 +1220,13 @@
         return;
       }
 
+      isSigningIn = true;
       setCustomLoading(true, "লগইন যাচাই করা হচ্ছে...");
 
       let currentUser = null;
       try {
         if (!NkTuri || !db) {
+          isSigningIn = false;
           setCustomLoading(false);
           showToast("Firebase কনফিগারেশন পাওয়া যায়নি, firebase-config.js চেক করুন।");
           return;
@@ -1167,11 +1235,13 @@
         const cred = await signInWithEmailAndPassword(NkTuri, inputEmail, inputPass);
         currentUser = cred.user;
         if (!currentUser || !currentUser.uid) {
+          isSigningIn = false;
           setCustomLoading(false);
           showToast("সেশন পাওয়া যায়নি, আবার চেষ্টা করুন।");
           return;
         }
       } catch (err) {
+        isSigningIn = false;
         setCustomLoading(false);
         const errorCode = String(err?.code || "").toLowerCase();
         const rawError = String(err?.message || "").toLowerCase();
@@ -1236,12 +1306,14 @@
           if (dbAccountType.toLowerCase() === "null") dbAccountType = "";
         }
       } catch (dbErr) {
+        isSigningIn = false;
         setCustomLoading(false);
         showToast("ibasu customer app পারমিশন এরর: " + (dbErr?.message || "Permission denied"));
         return;
       }
 
       if (dbDeviceId && safeDeviceId && dbDeviceId !== safeDeviceId) {
+        isSigningIn = false;
         setCustomLoading(false);
         try {
           await signOut(NkTuri);
@@ -1281,6 +1353,7 @@
           localStorage.removeItem("user_logged_out_v1");
         } catch (_) {}
       } catch (updErr) {
+        isSigningIn = false;
         setCustomLoading(false);
         showToast("ডিভাইস আপডেট পারমিশন এরর: " + (updErr?.message || "Permission denied"));
         return;
@@ -1304,9 +1377,10 @@
         }
       } catch (_) {}
 
+      isSigningIn = false;
       setCustomLoading(false);
       showToast("লগইন সফল হয়েছে!");
-      window.location.replace(new URL("../home", window.location.href).href);
+      goHomeIfNotThere();
     });
   </script>
 </body>
