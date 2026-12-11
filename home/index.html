@@ -53,6 +53,13 @@
       isolation: isolate;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
+      transition: transform 0.12s ease, box-shadow 0.18s ease, filter 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+    }
+    .ripple-host:hover:not(:disabled) {
+      filter: brightness(0.985);
+    }
+    .ripple-host:active:not(:disabled) {
+      transform: scale(0.965);
     }
     .ripple-host:focus,
     .ripple-host:focus-visible {
@@ -63,23 +70,38 @@
       position: absolute;
       border-radius: 50%;
       transform: scale(0);
-      background: rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.48);
       pointer-events: none;
       z-index: 1;
-      animation: roundRippleSpread 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: roundRippleSpread 0.54s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     .ripple-wave.dark-wave {
-      background: rgba(37, 99, 235, 0.24);
+      background: rgba(37, 99, 235, 0.25);
     }
     @keyframes roundRippleSpread {
       0% {
         transform: scale(0);
-        opacity: 0.85;
+        opacity: 0.9;
       }
       100% {
-        transform: scale(2.8);
+        transform: scale(2.9);
         opacity: 0;
       }
+    }
+
+    /* BUTTON LOADING SPINNER */
+    .btn-spinner {
+      width: 16px;
+      height: 16px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      display: inline-block;
+      animation: btnSpin360 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes btnSpin360 {
+      to { transform: rotate(360deg); }
     }
 
     /* FLOATING TOAST */
@@ -221,12 +243,18 @@
       font-size: 13.5px;
       outline: none;
       min-width: 0;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+    }
+    .search-box:focus {
+      border-color: #2563eb;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
     .icon-btn {
-      padding: 8px 12px;
+      padding: 8px 13px;
       border-radius: 999px;
-      border: 1px solid #e2e8f0;
-      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      background: linear-gradient(180deg, #ffffff, #f1f5f9);
       color: #0f172a;
       font-size: 12px;
       font-weight: 700;
@@ -236,12 +264,17 @@
       align-items: center;
       justify-content: center;
       gap: 4px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+    .icon-btn:hover {
+      border-color: #94a3b8;
+      background: linear-gradient(180deg, #f8fafc, #e2e8f0);
     }
     .chat-header-btn {
-      padding: 8px 12px;
+      padding: 8px 13px;
       border-radius: 999px;
-      border: 1px solid #bfdbfe;
-      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      background: linear-gradient(180deg, #eff6ff, #dbeafe);
       color: #1d4ed8;
       font-size: 13px;
       font-weight: 800;
@@ -251,6 +284,10 @@
       align-items: center;
       justify-content: center;
       gap: 4px;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12);
+    }
+    .chat-header-btn:hover {
+      background: linear-gradient(180deg, #dbeafe, #bfdbfe);
     }
     .toggle-slider-row {
       background: #ffffff;
@@ -405,22 +442,27 @@
       border-radius: 999px;
     }
     .follow-btn {
-      padding: 5px 12px;
+      padding: 5px 13px;
       border-radius: 999px;
-      border: 1px solid #7dd3fc;
-      background: #e0f2fe;
+      border: 1px solid #38bdf8;
+      background: linear-gradient(180deg, #f0f9ff, #e0f2fe);
       color: #0369a1;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.12);
+    }
+    .follow-btn:hover:not(:disabled) {
+      background: linear-gradient(180deg, #e0f2fe, #bae6fd);
     }
     .follow-btn.following {
-      background: #0284c7;
+      background: linear-gradient(180deg, #0ea5e9, #0284c7);
       border-color: #0284c7;
       color: #ffffff;
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.28);
     }
     .follow-btn.friends {
-      background: #ecfdf5;
+      background: linear-gradient(180deg, #ecfdf5, #d1fae5);
       border-color: #6ee7b7;
       color: #059669;
       cursor: default;
@@ -448,10 +490,10 @@
     }
     .btn-video {
       width: 100%;
-      height: 42px;
-      border: none;
+      height: 44px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 999px;
-      background: linear-gradient(90deg, #8e2de2, #fd1d1d);
+      background: linear-gradient(90deg, #8e2de2, #ec4899, #fd1d1d);
       color: #ffffff;
       font-size: 14.5px;
       font-weight: 700;
@@ -459,6 +501,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 14px rgba(219, 39, 119, 0.28);
+    }
+    .btn-video:hover {
+      box-shadow: 0 6px 18px rgba(219, 39, 119, 0.38);
     }
     .post-title-box {
       padding: 8px 12px;
@@ -535,10 +582,10 @@
     }
     .btn-buy {
       flex: 1;
-      height: 42px;
-      border: none;
+      height: 44px;
+      border: 1px solid #4f46e5;
       border-radius: 999px;
-      background: #304ffe;
+      background: linear-gradient(180deg, #3d5afe, #2541e6);
       color: #ffffff;
       font-size: 13.5px;
       font-weight: 700;
@@ -546,13 +593,19 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(48, 79, 254, 0.28);
+    }
+    .btn-buy:hover:not(:disabled) {
+      background: linear-gradient(180deg, #4b66ff, #1d36d1);
+      box-shadow: 0 6px 16px rgba(48, 79, 254, 0.36);
     }
     .btn-support {
       flex: 1;
-      height: 42px;
-      border: none;
+      height: 44px;
+      border: 1px solid #c2410c;
       border-radius: 999px;
-      background: #e65100;
+      background: linear-gradient(180deg, #f97316, #e65100);
       color: #ffffff;
       font-size: 13.5px;
       font-weight: 700;
@@ -560,9 +613,19 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(230, 81, 0, 0.24);
+    }
+    .btn-support:hover:not(:disabled) {
+      background: linear-gradient(180deg, #fb923c, #cf4600);
     }
     .btn-support.phone {
-      background: #1b5e20;
+      border-color: #15803d;
+      background: linear-gradient(180deg, #22c55e, #1b5e20);
+      box-shadow: 0 4px 12px rgba(27, 94, 32, 0.24);
+    }
+    .btn-support.phone:hover:not(:disabled) {
+      background: linear-gradient(180deg, #4ade80, #166534);
     }
     .like-counter-top {
       padding: 4px 12px 2px;
@@ -728,6 +791,7 @@
     }
     .nav-item.active {
       color: #2563eb;
+      background: #eff6ff;
       font-weight: 800;
     }
     .nav-plus-slot {
@@ -740,7 +804,7 @@
       width: 44px;
       height: 44px;
       border-radius: 999px;
-      background: #2563eb;
+      background: linear-gradient(180deg, #3b82f6, #1d4ed8);
       color: #ffffff;
       font-size: 22px;
       font-weight: 800;
@@ -748,9 +812,9 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      border: none;
+      border: 2px solid #bfdbfe;
       cursor: pointer;
-      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.28);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.34);
     }
 
     /* MODAL / SHEET */
@@ -838,7 +902,7 @@
       height: 44px;
       border-radius: 40px;
       border: none;
-      background: #16a34a;
+      background: linear-gradient(180deg, #22c55e, #15803d);
       color: #ffffff;
       font-size: 14px;
       font-weight: 700;
@@ -847,6 +911,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
     }
 
     .sheet-panel {
@@ -1029,13 +1094,14 @@
       outline: none;
     }
     .cmt-send {
-      padding: 0 16px;
+      padding: 0 18px;
       border-radius: 999px;
       border: none;
       background: linear-gradient(90deg, #7c3aed, #4f46e5);
       color: #ffffff;
       font-weight: 700;
       cursor: pointer;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
     }
     .btn-close-sheet {
       width: 100%;
@@ -1043,17 +1109,25 @@
       padding: 11px;
       border-radius: 999px;
       border: 1px solid #cbd5e1;
-      background: #ffffff;
+      background: linear-gradient(180deg, #ffffff, #f1f5f9);
       color: #0f172a;
       font-weight: 700;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+    .btn-close-sheet:hover:not(:disabled) {
+      background: linear-gradient(180deg, #f8fafc, #e2e8f0);
     }
     .auth-submit {
       width: 100%;
       padding: 12px;
       border-radius: 999px;
-      border: none;
-      background: #16a34a;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: linear-gradient(180deg, #22c55e, #15803d);
       color: #ffffff;
       font-weight: 700;
       font-size: 14px;
@@ -1061,6 +1135,14 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 14px rgba(22, 163, 74, 0.28);
+    }
+    .auth-submit:disabled,
+    .btn-close-sheet:disabled,
+    .btn-buy:disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
     }
     .profile-hero {
       background: linear-gradient(135deg, #0f172a, #1e293b, #312e81);
@@ -1254,7 +1336,7 @@
         </div>
       </div>
 
-      <button id="button1_up" type="button" class="auth-submit ripple-host" style="background:#304ffe;height:52px;font-size:16px;">সাবমিট</button>
+      <button id="button1_up" type="button" class="auth-submit ripple-host" style="background:linear-gradient(180deg,#3d5afe,#2541e6);height:52px;font-size:16px;">সাবমিট</button>
       <button id="up-close-btn" type="button" class="btn-close-sheet ripple-host">বন্ধ করুন</button>
     </div>
   </div>
@@ -1277,8 +1359,8 @@
         <span>আর দেখাবেন না</span>
       </label>
       <div style="display:flex;gap:10px;">
-        <button id="rules-back-btn" type="button" class="btn-close-sheet ripple-host" style="margin-top:0;flex:1;color:#d32f2f;">পিছনে ফিরুন</button>
-        <button id="rules-ok-btn" type="button" class="auth-submit ripple-host" style="flex:1;background:#1b5e20;">ঠিক আছে</button>
+        <button id="rules-back-btn" type="button" class="btn-close-sheet ripple-host" style="margin-top:0;flex:1;color:#d32f2f;border-color:#fca5a5;">পিছনে ফিরুন</button>
+        <button id="rules-ok-btn" type="button" class="auth-submit ripple-host" style="flex:1;background:linear-gradient(180deg,#22c55e,#1b5e20);">ঠিক আছে</button>
       </div>
     </div>
   </div>
@@ -1326,7 +1408,7 @@
           <div id="p-likes-exact" style="font-size:10.5px;color:#64748b;margin-top:2px;">মোট: 0</div>
         </div>
       </div>
-      <button id="p-follow-btn" type="button" class="auth-submit ripple-host" style="background:#16a34a;">ফলো</button>
+      <button id="p-follow-btn" type="button" class="auth-submit ripple-host" style="background:linear-gradient(180deg,#22c55e,#16a34a);">ফলো</button>
       <button id="p-close-btn" type="button" class="btn-close-sheet ripple-host">বন্ধ করুন</button>
     </div>
   </div>
@@ -1348,7 +1430,7 @@
 
       <div style="display:flex;gap:10px;">
         <button id="buy-cancel-btn" type="button" class="btn-close-sheet ripple-host" style="margin-top:0;flex:1;border-color:#dc2626;color:#dc2626;">এখন নয়</button>
-        <button id="buy-confirm-btn" type="button" class="auth-submit ripple-host" style="flex:1;background:#1b5e20;">হ্যাঁ</button>
+        <button id="buy-confirm-btn" type="button" class="auth-submit ripple-host" style="flex:1;background:linear-gradient(180deg,#22c55e,#1b5e20);">হ্যাঁ</button>
       </div>
       <div id="buy-status-msg" style="margin-top:8px;font-size:12px;font-weight:700;color:#b91c1c;text-align:center;"></div>
     </div>
@@ -1382,7 +1464,7 @@
     /* ROUNDED RIPPLE DISPATCHER (NO SQUARE SHADOW) */
     document.addEventListener("pointerdown", (e) => {
       const host = e.target.closest(".ripple-host");
-      if (!host) return;
+      if (!host || host.disabled) return;
       const rect = host.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       const size = Math.max(rect.width, rect.height);
@@ -1416,7 +1498,7 @@
     let floatingToastTimer = null;
 
     function showToast(msg, type = "error") {
-      if (!floatingToastEl) return;
+      if (!floatingToastEl || !msg) return;
       floatingToastEl.textContent = String(msg || "");
       floatingToastEl.classList.remove("success", "warning");
       if (type === "success") floatingToastEl.classList.add("success");
@@ -1426,6 +1508,22 @@
       floatingToastTimer = setTimeout(() => {
         floatingToastEl.classList.remove("show");
       }, 2400);
+    }
+
+    function setButtonLoading(btnEl, isLoading, loadingLabel = "প্রসেসিং...", defaultLabel = "") {
+      if (!btnEl) return;
+      if (!btnEl.dataset.origHtml && defaultLabel) {
+        btnEl.dataset.origHtml = defaultLabel;
+      } else if (!btnEl.dataset.origHtml) {
+        btnEl.dataset.origHtml = btnEl.innerHTML;
+      }
+      if (isLoading) {
+        btnEl.disabled = true;
+        btnEl.innerHTML = `<span class="btn-spinner"></span><span>${esc(loadingLabel)}</span>`;
+      } else {
+        btnEl.disabled = false;
+        btnEl.innerHTML = defaultLabel || btnEl.dataset.origHtml || "";
+      }
     }
 
     window.addEventListener("error", (ev) => {
@@ -1473,7 +1571,6 @@
 
     try { localStorage.removeItem(LEGACY_HOME_CACHE_KEY); } catch (_) {}
 
-    /* TAMPER-PROOF INTEGRITY SIGNING FOR LOCAL STORAGE */
     function computeIntegritySig(payloadStr, uidScope = "") {
       const raw = `${INTEGRITY_SALT}|${String(uidScope || "")}|${String(payloadStr || "")}`;
       let h1 = 0x811c9dc5;
@@ -1963,7 +2060,6 @@
       try { return localStorage.getItem(LOGGED_OUT_FLAG_KEY) === "1"; } catch (_) { return false; }
     }
 
-    /* STRICT UID MATCH: ONLY RETURN VERIFIED AUTH UID WHEN CONFIRMED, OR MATCHED LAST UID */
     function getScopedUid() {
       if (isLoggedOutFlag()) return "";
       const authUid = String(currentUser?.uid || auth.currentUser?.uid || "").trim();
@@ -2156,7 +2252,6 @@
       return Boolean(cur && cur[cleanUid]);
     }
 
-    /* FAST BADGE RESOLUTION WITH LOCAL CACHE + FIREBASE VERIFICATION */
     let firebaseBadgeVerified = false;
     const firebaseVerifiedUserBadges = {};
 
@@ -2721,8 +2816,7 @@
         showToast("নেটওয়ার্ক সংযোগ নেই! লগ আউট করতে ইন্টারনেট চালু করুন।", "error");
         return;
       }
-      suspendCancelBtn.disabled = true;
-      suspendCancelBtn.textContent = "লগ আউট হচ্ছে...";
+      setButtonLoading(suspendCancelBtn, true, "লগ আউট হচ্ছে...");
       const uidToClear = getActiveOwnerUid();
       markUserOfflineImmediately("logout");
       purgeAccountLocalData(uidToClear);
@@ -3067,7 +3161,7 @@
       if (!(await verifySecureUserAgainstFirebase("রিফ্রেশ করতে"))) return;
       updateNetworkStatus();
       refreshLiveClockVars();
-      showToast("ডেটা রিফ্রেশ হচ্ছে...", "warning");
+      setButtonLoading(refreshBtn, true, "রিফ্রেশ...", "রিফ্রেশ");
       try {
         const [sSnap, sAltSnap, nSnap, pSnap, bSnap, totSnap, uplSnap, notifSnap, supSnap] = await Promise.all([
           get(ref(db, "home_screen_slider")).catch(() => null),
@@ -3097,6 +3191,7 @@
         }
         await _loadPublishData(pSnap && pSnap.exists() ? pSnap.val() : null);
       } catch (_) {}
+      setButtonLoading(refreshBtn, false, "", "রিফ্রেশ");
       renderPosts();
     });
 
@@ -3205,8 +3300,7 @@
 
       isUploadCheckBusy = true;
       isPostUploadBusy = true;
-      upSubmitBtn.disabled = true;
-      upSubmitBtn.textContent = "যাচাই হচ্ছে...";
+      setButtonLoading(upSubmitBtn, true, "যাচাই হচ্ছে...", "সাবমিট");
 
       const postLimitPrefsUp = getPostLimitPrefs();
       const currentAuthUid = getActiveOwnerUid();
@@ -3254,7 +3348,7 @@
           return showToast("আপনার অ্যাকাউন্টে পর্যাপ্ত পরিমাণ ব্যালেন্স নেই", "error");
         }
 
-        upSubmitBtn.textContent = "আপলোড হচ্ছে...";
+        setButtonLoading(upSubmitBtn, true, "আপলোড হচ্ছে...", "সাবমিট");
 
         const txResult = await runTransaction(userRef, (userData) => {
           if (!userData || typeof userData !== "object") return;
@@ -3352,8 +3446,8 @@
 
         if ("true" === String(setON).trim().toLowerCase()) {
           await _JakariyaNotification(
-            setBot, setKey, "নতুন প্যাকেজ পোস্ট করেছেন",
-            `${nkValue || myProfile.fullName || ""} নতুন প্যাকেজ পোস্ট করেছেন। প্যাকেজ নাম ${titleVal} প্যাকেজের দাম ${priceVal} টাকা`
+            setBot, setKey, "নতুন গেম আইডি পোস্ট করেছেন",
+            `${nkValue || myProfile.fullName || ""} নতুন গেম আইডি পোস্ট করেছেন। গেম আইডি নাম ${titleVal} গেম আইডির দাম ${priceVal} টাকা`
           );
         }
 
@@ -3372,14 +3466,13 @@
         previewCard.classList.add("hidden");
 
         uploadModal.classList.remove("open");
-        showToast("পোস্ট সফলভাবে আপলোড হয়েছে!", "success");
+        showToast("গেম আইডি সফলভাবে আপলোড হয়েছে!", "success");
       } catch (err) {
         showToast("পোস্ট আপলোডে সমস্যা হয়েছে: " + (err.message || "আবার চেষ্টা করুন।"), "error");
       } finally {
         isUploadCheckBusy = false;
         isPostUploadBusy = false;
-        upSubmitBtn.disabled = false;
-        upSubmitBtn.textContent = "সাবমিট";
+        setButtonLoading(upSubmitBtn, false, "", "সাবমিট");
       }
     });
 
@@ -4036,7 +4129,6 @@
       }
     }
 
-    /* INSTANT VERIFIED BADGE RESOLVER (CACHED + REALTIME SYNCED) */
     function resolveVerifiedBadgeUrlFromFirebase(badgeCode, targetUid = "") {
       const cleanUid = String(targetUid || "").trim();
       const dbUserBadge = cleanUid ? String(firebaseVerifiedUserBadges[cleanUid] || usersCache[cleanUid]?.badge || "").trim() : "";
@@ -4594,7 +4686,6 @@
           currentPost.like = String(baseCount);
           p.like = String(baseCount);
           updatePostLikeDomDirectly(postKey, currentLikedState, baseCount);
-          showToast("লাইক আপডেট করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।", "error");
         } finally {
           if (likedCache[postKey]) {
             likedCache[postKey].inFlight = false;
@@ -4852,7 +4943,6 @@
             renderCommentSheetList();
             renderPosts();
             persistEngagementCache();
-            showToast("কমেন্ট ডিলিট হয়েছে", "success");
 
             remove(ref(db, `Nxuri_Publish/${postKeyNow}/comments/${targetId}`)).catch(() => {
               if (commentsCache[postKeyNow]) {
@@ -4901,7 +4991,6 @@
         renderCommentSheetList();
         renderPosts();
         persistEngagementCache();
-        showToast("কমেন্ট আপডেট হয়েছে", "success");
         update(ref(db, `Nxuri_Publish/${postKeyNow}/comments/${targetEditId}`), {
           comment: txt,
           edited: true
@@ -4936,7 +5025,6 @@
       renderCommentSheetList();
       renderPosts();
       persistEngagementCache();
-      showToast(replyNameSnapshot ? "রিপ্লাই পাঠানো হয়েছে" : "কমেন্ট পাঠানো হয়েছে", "success");
 
       set(ref(db, `Nxuri_Publish/${postKeyNow}/comments/${newKey}`), payload).catch(() => {});
     });
@@ -5058,6 +5146,10 @@
       if (!requireLoginOrPrompt("আইডি কিনতে")) return;
       pendingBuyPost = { post, amount, sellerName };
       buyStatusMsg.textContent = "";
+      const confirmBtnEl = document.getElementById("buy-confirm-btn");
+      const cancelBtnEl = document.getElementById("buy-cancel-btn");
+      setButtonLoading(confirmBtnEl, false, "", "হ্যাঁ");
+      cancelBtnEl.disabled = false;
       const imgSrc = String(post.Nxuri_Banner || "").trim() || resolveAvatar(post.Nxuri_Profile_User);
       const buyImg = document.getElementById("buy-banner-img");
       buyImg.onerror = () => { buyImg.onerror = null; buyImg.src = DEFAULT_USER_AVATAR; };
@@ -5072,17 +5164,19 @@
     document.getElementById("buy-confirm-btn").addEventListener("click", async () => {
       if (isBuyingInProgress[0]) return;
 
+      const confirmBtnEl = document.getElementById("buy-confirm-btn");
+      const cancelBtnEl = document.getElementById("buy-cancel-btn");
+      buyStatusMsg.textContent = "";
+
       if (!navigator.onLine) {
         const netErr = "নেটওয়ার্ক অফ আছে! ইন্টারনেট সংযোগ চালু করে আবার চেষ্টা করুন।";
         buyStatusMsg.textContent = netErr;
-        showToast(netErr, "error");
         return;
       }
 
       const actUid = getActiveOwnerUid();
       if (!actUid || isLoggedOutFlag()) {
         buyStatusMsg.textContent = "আগে লগইন করুন";
-        showToast("আগে লগইন করুন", "error");
         return;
       }
 
@@ -5106,11 +5200,8 @@
       }
 
       isBuyingInProgress[0] = true;
-      const confirmBtnEl = document.getElementById("buy-confirm-btn");
-      const cancelBtnEl = document.getElementById("buy-cancel-btn");
-      confirmBtnEl.disabled = true;
+      setButtonLoading(confirmBtnEl, true, "প্রসেসিং...", "হ্যাঁ");
       cancelBtnEl.disabled = true;
-      buyStatusMsg.textContent = "";
 
       try {
         let buyerServerData = null;
@@ -5148,7 +5239,6 @@
         if (realBalance < amount || amount < 0) {
           const balErrText = "আপনার অ্যাকাউন্টে পর্যাপ্ত পরিমাণ ব্যালেন্স নেই। আগে অ্যাডমানি করুন। তারপর আবার চেষ্টা করুন।";
           buyStatusMsg.textContent = balErrText;
-          showToast(balErrText, "error");
           return;
         }
 
@@ -5158,8 +5248,7 @@
         });
 
         if (!publishTx || !publishTx.committed) {
-          buyModal.classList.remove("open");
-          showToast("এই আইডিটি ইতিমধ্যে বিক্রি হয়ে গেছে।", "error");
+          buyStatusMsg.textContent = "এই গেম আইডিটি ইতিমধ্যে বিক্রি হয়ে গেছে।";
           return;
         }
 
@@ -5253,21 +5342,19 @@
 
         if ("true" === String(setON).trim().toLowerCase()) {
           await _JakariyaNotification(
-            setBot, setKey, `${sellerName} প্যাকেজ কিনেছেন।`,
-            `${post.Nxuri_Id_Title || "আইডি"} প্যাকেজ মূল্য ${amount} টাকা`
+            setBot, setKey, `${sellerName} গেম আইডি কিনেছেন।`,
+            `${post.Nxuri_Id_Title || "গেম আইডি"} গেম আইডি মূল্য ${amount} টাকা`
           );
         }
 
         buyModal.classList.remove("open");
-        showToast(`${sellerName} গেম আইডি কেনা হয়েছে!`, "success");
         goPage("../shop");
       } catch (err) {
         const errMsg = "নেটওয়ার্ক সমস্যা হয়েছে। আবার চেষ্টা করুন।";
         buyStatusMsg.textContent = errMsg;
-        showToast(errMsg, "error");
       } finally {
         isBuyingInProgress[0] = false;
-        confirmBtnEl.disabled = false;
+        setButtonLoading(confirmBtnEl, false, "", "হ্যাঁ");
         cancelBtnEl.disabled = false;
       }
     });
