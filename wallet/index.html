@@ -32,31 +32,6 @@
       display: none !important;
     }
 
-    /* TOP GLOBAL PROGRESS BAR */
-    .top-progress-wrap {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 3.5px;
-      background: rgba(37, 99, 235, 0.12);
-      z-index: 600;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.22s ease;
-    }
-    .top-progress-wrap.active {
-      opacity: 1;
-    }
-    .top-progress-bar {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #2563eb, #06b6d4, #10b981);
-      box-shadow: 0 0 10px rgba(37, 99, 235, 0.55);
-      border-radius: 0 999px 999px 0;
-      transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
     /* SMOOTH STAGE / STEP FADE */
     .step-stage {
       opacity: 1;
@@ -66,6 +41,48 @@
     .step-stage.is-entering {
       opacity: 0;
       transform: translateY(6px);
+    }
+
+    /* IN-BUTTON PROGRESS & PREMIUM HOME-MATCHED ACTION STYLING */
+    .btn-progress-cap {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+    }
+    .btn-progress-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 0%;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.34));
+      pointer-events: none;
+      z-index: 0;
+      transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      opacity: 0;
+    }
+    .btn-progress-cap.is-progressing .btn-progress-fill {
+      opacity: 1;
+    }
+    .btn-progress-cap > *:not(.btn-progress-fill):not(.ripple-wave) {
+      position: relative;
+      z-index: 2;
+    }
+
+    .home-premium-btn {
+      position: relative;
+      overflow: hidden;
+      border-radius: 14px;
+      font-weight: 800;
+      letter-spacing: 0.15px;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.12s ease, box-shadow 0.16s ease, filter 0.14s ease, border-color 0.14s ease, background 0.16s ease;
+    }
+    .home-premium-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 9px 20px rgba(37, 99, 235, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .home-premium-btn:active:not(:disabled),
+    .home-premium-btn.is-locked {
+      transform: scale(0.975);
     }
 
     /* ROUNDED RIPPLE EFFECT FOR BOTTOM NAV */
@@ -208,22 +225,23 @@
     }
 
     .icon-btn {
-      padding: 8px 12px;
-      border-radius: 10px;
-      border: 1px solid #e2e8f0;
-      background: #f8fafc;
-      color: #0f172a;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1.5px solid #bfdbfe;
+      background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
+      color: #1e3a8a;
       font-size: 12.5px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.12);
     }
-    .icon-btn:hover {
-      background: #eff6ff;
-      border-color: #93c5fd;
+    .icon-btn:hover:not(:disabled) {
+      background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+      border-color: #60a5fa;
     }
     .dot {
       width: 8px;
@@ -344,7 +362,7 @@
       border-radius: 16px;
       color: #ffffff;
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -353,21 +371,21 @@
     }
     .btn-withdraw-action {
       border: 2px solid #fca5a5;
-      background: linear-gradient(90deg, #dc2626, #b91c1c);
-      box-shadow: 0 4px 10px rgba(220, 38, 38, 0.22);
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 55%, #b91c1c 100%);
+      box-shadow: 0 6px 14px rgba(220, 38, 38, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.3);
     }
     .btn-withdraw-action:disabled {
-      opacity: 0.78;
-      cursor: wait;
+      opacity: 0.88;
+      cursor: not-allowed;
     }
     .btn-addmoney-action {
       border: 2px solid #86efac;
-      background: linear-gradient(90deg, #16a34a, #15803d);
-      box-shadow: 0 4px 10px rgba(22, 163, 74, 0.22);
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 55%, #15803d 100%);
+      box-shadow: 0 6px 14px rgba(22, 163, 74, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.3);
     }
     .btn-addmoney-action:disabled {
-      opacity: 0.78;
-      cursor: wait;
+      opacity: 0.88;
+      cursor: not-allowed;
     }
     .btn-inline-spinner {
       width: 16px;
@@ -514,7 +532,7 @@
     .w-brand-badge {
       font-size: 14px;
       font-weight: 800;
-      color: #304ffe;
+      color: #2563eb;
       display: flex;
       align-items: center;
       gap: 6px;
@@ -525,29 +543,30 @@
       flex: 1;
     }
     .w-close-btn {
-      border: 1px solid #e2e8f0;
-      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
       color: #0f172a;
-      border-radius: 10px;
-      padding: 6px 10px;
+      border-radius: 11px;
+      padding: 6px 11px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
     }
     .w-body {
       padding: 10px;
       background: #ffffff;
     }
     .w-hero-box {
-      background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);
-      border: 1px solid #c7d2fe;
-      border-radius: 14px;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+      border: 1.5px solid #bfdbfe;
+      border-radius: 16px;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.08);
       padding: 14px 12px;
       margin-bottom: 14px;
       display: flex;
@@ -561,11 +580,12 @@
       height: 68px;
       border-radius: 999px;
       background: #ffffff;
-      border: 2px solid #c7d2fe;
+      border: 2px solid #93c5fd;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 30px;
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.14);
       animation: wPulse 1.8s ease-in-out infinite;
     }
     @keyframes wPulse {
@@ -588,8 +608,8 @@
     .w-form-card {
       background: #ffffff;
       border: 1px solid #e2e8f0;
-      border-radius: 14px;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+      border-radius: 16px;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05);
       padding: 12px;
     }
     .w-label {
@@ -606,13 +626,14 @@
     .w-input-wrap {
       background: #f8fafc;
       border: 1.5px solid #cbd5e1;
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 2px;
-      transition: border-color 0.15s ease;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
     }
     .w-input-wrap:focus-within {
-      border-color: #304ffe;
+      border-color: #2563eb;
       background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
     .w-input {
       width: 100%;
@@ -624,16 +645,21 @@
       color: #0f172a;
       font-size: 14px;
       font-weight: 600;
-      border-radius: 8px;
+      border-radius: 10px;
     }
     .w-select-wrap {
       background: #f8fafc;
       border: 1.5px solid #cbd5e1;
-      border-radius: 10px;
+      border-radius: 12px;
       height: 44px;
       display: flex;
       align-items: center;
       padding: 0 8px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .w-select-wrap:focus-within {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
     .w-select {
       width: 100%;
@@ -650,32 +676,33 @@
       width: 100%;
       margin-top: 16px;
       margin-bottom: 4px;
-      padding: 12px 14px;
-      border: none;
+      padding: 12px 16px;
+      border: 2px solid #93c5fd;
       border-radius: 40px;
-      background: #304ffe;
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 55%, #1d4ed8 100%);
       color: #ffffff;
       font-size: 15px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
-      box-shadow: 0 6px 16px rgba(48, 79, 254, 0.28);
-      transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
     }
     .w-submit-btn:hover:not(:disabled) {
-      background: #1a237e;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 60%, #1e40af 100%);
+      transform: translateY(-1px);
     }
     .w-submit-btn:disabled {
-      opacity: 0.72;
+      opacity: 0.88;
       cursor: not-allowed;
     }
     .w-spinner {
-      width: 20px;
-      height: 20px;
-      border: 3px solid rgba(255, 255, 255, 0.35);
+      width: 18px;
+      height: 18px;
+      border: 2.8px solid rgba(255, 255, 255, 0.35);
       border-top-color: #ffffff;
       border-radius: 50%;
       animation: wSpin 0.8s linear infinite;
@@ -699,25 +726,27 @@
       margin-top: 8px;
     }
     .am-chip-btn {
-      border: 1.5px solid #e2e8f0;
-      background: #f1f5f9;
-      color: #e91e63;
-      border-radius: 10px;
+      border: 1.5px solid #fbcfe8;
+      background: linear-gradient(180deg, #ffffff 0%, #fdf2f8 100%);
+      color: #db2777;
+      border-radius: 12px;
       padding: 8px 4px;
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
+      box-shadow: 0 3px 8px rgba(219, 39, 119, 0.08);
       transition: all 0.15s ease;
     }
     .am-chip-btn:hover {
-      border-color: #e91e63;
-      background: #fdf2f8;
+      border-color: #ec4899;
+      background: #fce7f3;
+      transform: translateY(-1px);
     }
     .am-chip-btn.active {
-      background: #e91e63;
+      background: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
       color: #ffffff;
-      border-color: #e91e63;
-      box-shadow: 0 4px 10px rgba(233, 30, 99, 0.28);
+      border-color: #be185d;
+      box-shadow: 0 5px 12px rgba(219, 39, 119, 0.3);
     }
     .am-step-bar {
       display: flex;
@@ -727,39 +756,32 @@
       margin-bottom: 12px;
     }
     .am-back-step-btn {
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      color: #0f172a;
-      border-radius: 10px;
-      padding: 6px 10px;
+      border: 1.5px solid #bfdbfe;
+      background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
+      color: #1e3a8a;
+      border-radius: 12px;
+      padding: 7px 12px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.1);
+    }
+    .am-back-step-btn:hover:not(:disabled) {
+      background: #dbeafe;
+      border-color: #60a5fa;
     }
 
-    /* PAYMENT METHOD STEP */
+    /* PAYMENT METHOD STEP (IN-BUTTON PROGRESS REPLACING TOP BAR) */
     .pm-xml-shell {
       background: linear-gradient(180deg, #e8f8fb 0%, #f1fbff 100%);
-      border-radius: 16px;
+      border-radius: 18px;
       overflow: hidden;
-      border: 1px solid #bae6fd;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
-    }
-    .pm-progress-track {
-      width: 100%;
-      height: 6px;
-      background: rgba(0, 172, 193, 0.15);
-      overflow: hidden;
-    }
-    .pm-progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #00acc1, #2563eb);
-      transition: width 0.25s ease;
+      border: 1.5px solid #bae6fd;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.07);
     }
     .pm-body-scroll {
       padding: 18px 16px 20px;
@@ -772,12 +794,12 @@
       height: 82px;
       border-radius: 999px;
       background: #ffffff;
-      border: 2px solid #e0f2fe;
+      border: 2px solid #93c5fd;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.14);
     }
     .pm-logo-circle img {
       width: 82px;
@@ -790,7 +812,7 @@
       padding: 2px 6px;
       font-size: 18px;
       font-weight: 800;
-      color: #283593;
+      color: #1e3a8a;
       text-align: center;
     }
     .pm-action-row {
@@ -802,21 +824,22 @@
       margin-bottom: 6px;
     }
     .pm-small-card {
-      width: 40px;
-      height: 40px;
-      padding: 4px;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
+      width: 42px;
+      height: 42px;
+      padding: 5px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       overflow: hidden;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.07);
     }
-    .pm-small-card:hover {
+    .pm-small-card:hover:not(:disabled) {
       border-color: #2563eb;
+      background: #eff6ff;
       transform: translateY(-1px);
     }
     .pm-small-card img {
@@ -846,23 +869,23 @@
       width: 100%;
       min-height: 84px;
       padding: 10px 12px;
-      background: #ffffff;
-      border: 2px solid #e2e8f0;
-      border-radius: 14px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 2px solid #dbeafe;
+      border-radius: 16px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       overflow: hidden;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 5px 14px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.8);
       transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
     }
-    .pm-method-tile:hover {
-      border-color: #93c5fd;
-      background: #f8fafc;
+    .pm-method-tile:hover:not(:disabled) {
+      border-color: #60a5fa;
+      background: #eff6ff;
       transform: translateY(-2px);
-      box-shadow: 0 8px 16px rgba(15, 23, 42, 0.09);
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.12);
     }
     .pm-method-tile img {
       width: 100%;
@@ -871,9 +894,9 @@
       display: block;
     }
     .pm-method-tile.selected {
-      border-color: #e11d48;
-      background: #fff1f2;
-      box-shadow: 0 8px 20px rgba(225, 29, 72, 0.18);
+      border-color: #2563eb;
+      background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.9);
     }
     .pm-fallback-label {
       font-size: 13.5px;
@@ -907,8 +930,8 @@
     }
     .pm-bottom-pay-bar {
       width: 100%;
-      padding: 13px 16px;
-      background: linear-gradient(90deg, #0d47a1, #1565c0);
+      padding: 14px 16px;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 60%, #1e40af 100%);
       color: #ffffff;
       display: flex;
       align-items: center;
@@ -916,28 +939,31 @@
       gap: 8px;
       cursor: pointer;
       border: none;
+      border-top: 2px solid #93c5fd;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
     }
     .pm-bottom-pay-bar:hover:not(:disabled) {
       filter: brightness(1.05);
     }
     .pm-bottom-pay-bar:disabled {
-      opacity: 0.75;
-      cursor: wait;
+      opacity: 0.9;
+      cursor: not-allowed;
     }
     .pm-bottom-pay-text {
       padding: 2px 4px;
       font-size: 16px;
-      font-weight: bold;
+      font-weight: 800;
       color: #ffffff;
     }
 
     /* GATEWAY BOXES */
     .am-gateway-box {
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 14px;
       color: #ffffff;
       background: #e91e63;
       margin-top: 8px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
     }
     .am-gateway-header {
       display: flex;
@@ -961,13 +987,13 @@
       justify-content: space-between;
       gap: 8px;
       background: rgba(15, 23, 42, 0.28);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 8px 10px;
       margin: 6px 0 10px;
     }
     .am-copy-btn {
-      border: none;
-      border-radius: 8px;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      border-radius: 10px;
       padding: 6px 12px;
       font-size: 12px;
       font-weight: 800;
@@ -977,15 +1003,17 @@
       white-space: nowrap;
       min-width: 72px;
       text-align: center;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.2);
     }
     .am-copy-btn.copied {
       background: #059669 !important;
       color: #ffffff !important;
+      border-color: #6ee7b7 !important;
     }
     .am-white-input {
       width: 100%;
       height: 42px;
-      border-radius: 10px;
+      border-radius: 12px;
       border: none;
       outline: none;
       padding: 8px 12px;
@@ -1003,9 +1031,9 @@
     }
     .am-cancel-btn {
       height: 44px;
-      border-radius: 12px;
-      border: none;
-      background: #ffffff;
+      border-radius: 13px;
+      border: 1.5px solid #e2e8f0;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
       color: #0f172a;
       font-size: 14px;
       font-weight: 800;
@@ -1014,12 +1042,13 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.14);
     }
     .am-confirm-btn {
       height: 44px;
-      border-radius: 12px;
-      border: none;
-      background: #0f172a;
+      border-radius: 13px;
+      border: 1.5px solid rgba(255, 255, 255, 0.24);
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
       color: #ffffff;
       font-size: 14px;
       font-weight: 800;
@@ -1028,11 +1057,17 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.28);
+    }
+    .am-confirm-btn:disabled,
+    .am-cancel-btn:disabled {
+      opacity: 0.85;
+      cursor: not-allowed;
     }
     .am-status-box {
       text-align: center;
       padding: 18px 12px;
-      border-radius: 14px;
+      border-radius: 16px;
       background: #f8fafc;
       border: 1.5px solid #e2e8f0;
       margin-top: 8px;
@@ -1187,7 +1222,7 @@
       height: 44px;
       border-radius: 40px;
       border: none;
-      background: #16a34a;
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
       color: #ffffff;
       font-size: 14px;
       font-weight: 700;
@@ -1196,6 +1231,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
+      box-shadow: 0 6px 14px rgba(22, 163, 74, 0.25);
     }
 
     /* UPLOAD ID MODAL ON WALLET */
@@ -1340,25 +1376,28 @@
       margin-top: 10px;
       padding: 11px;
       border-radius: 999px;
-      border: 1px solid #cbd5e1;
-      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
       color: #0f172a;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.06);
     }
     .auth-submit {
       width: 100%;
-      padding: 12px;
+      padding: 12px 16px;
       border-radius: 999px;
-      border: none;
-      background: #16a34a;
+      border: 2px solid #86efac;
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
       color: #ffffff;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 14px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35);
     }
 
     /* BOTTOM NAVIGATION ON WALLET (WITH CREATOR PLUS BUTTON) */
@@ -1405,6 +1444,7 @@
     .nav-item.active {
       color: #2563eb;
       font-weight: 800;
+      background: #eff6ff;
     }
     .nav-plus-slot {
       flex: 0 0 58px;
@@ -1416,7 +1456,7 @@
       width: 44px;
       height: 44px;
       border-radius: 999px;
-      background: #2563eb;
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 65%, #1d4ed8 100%);
       color: #ffffff;
       font-size: 22px;
       font-weight: 800;
@@ -1424,18 +1464,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      border: none;
+      border: 2px solid #93c5fd;
       cursor: pointer;
-      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.28);
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.4);
     }
   </style>
 </head>
 <body>
-  <!-- TOP GLOBAL PROGRESS BAR -->
-  <div id="top-progress-wrap" class="top-progress-wrap" aria-hidden="true">
-    <div id="top-progress-bar" class="top-progress-bar"></div>
-  </div>
-
   <!-- FLOATING TOAST -->
   <div id="floating-toast" class="floating-toast" role="alert" aria-live="polite"></div>
 
@@ -1444,9 +1479,10 @@
     <div id="wallet-section" class="wallet-view">
       <div class="wallet-topbar">
         <div style="font-size:17px;font-weight:800;color:#0f172a;">💳 ওয়ালেট</div>
-        <button id="wallet-back-home-btn" type="button" class="icon-btn">
+        <button id="wallet-back-home-btn" type="button" class="icon-btn home-premium-btn btn-progress-cap">
+          <span class="btn-progress-fill"></span>
           <span>← হোমে ফিরুন</span>
-          <span id="back-home-spinner" class="btn-inline-spinner hidden" style="border-color:rgba(15,23,42,0.2);border-top-color:#2563eb;"></span>
+          <span id="back-home-spinner" class="btn-inline-spinner hidden" style="border-color:rgba(30,58,138,0.2);border-top-color:#2563eb;"></span>
         </button>
       </div>
 
@@ -1482,13 +1518,15 @@
         </div>
       </div>
 
-      <!-- Withdraw & Add Money Buttons -->
+      <!-- Withdraw & Add Money Buttons (With In-Button Progress) -->
       <div id="linear115" class="wallet-actions-row">
-        <button id="button1" type="button" class="btn-withdraw-action">
+        <button id="button1" type="button" class="btn-withdraw-action home-premium-btn btn-progress-cap">
+          <span class="btn-progress-fill"></span>
           <span id="btn1-spinner" class="btn-inline-spinner hidden"></span>
           <span id="btn1-label">উত্তোলন করুন</span>
         </button>
-        <button id="button2" type="button" class="btn-addmoney-action">
+        <button id="button2" type="button" class="btn-addmoney-action home-premium-btn btn-progress-cap">
+          <span class="btn-progress-fill"></span>
           <span id="btn2-spinner" class="btn-inline-spinner hidden"></span>
           <span id="btn2-label">টাকা যোগ করুন</span>
         </button>
@@ -1610,7 +1648,11 @@
         </div>
       </div>
 
-      <button id="button1_up" type="button" class="auth-submit" style="background:#304ffe;height:52px;font-size:16px;">সাবমিট</button>
+      <button id="button1_up" type="button" class="auth-submit home-premium-btn btn-progress-cap" style="background:linear-gradient(135deg,#3b82f6 0%,#2563eb 60%,#1d4ed8 100%);border-color:#93c5fd;height:52px;font-size:16px;">
+        <span class="btn-progress-fill"></span>
+        <span id="up-submit-spinner" class="btn-inline-spinner hidden"></span>
+        <span id="up-submit-label">সাবমিট</span>
+      </button>
       <button id="up-close-btn" type="button" class="btn-close-sheet">বন্ধ করুন</button>
     </div>
   </div>
@@ -1634,7 +1676,7 @@
       </label>
       <div style="display:flex;gap:10px;">
         <button id="rules-back-btn" type="button" class="btn-close-sheet" style="margin-top:0;flex:1;color:#d32f2f;">পিছনে ফিরুন</button>
-        <button id="rules-ok-btn" type="button" class="auth-submit" style="flex:1;background:#1b5e20;">ঠিক আছে</button>
+        <button id="rules-ok-btn" type="button" class="auth-submit home-premium-btn" style="flex:1;">ঠিক আছে</button>
       </div>
     </div>
   </div>
@@ -1681,7 +1723,8 @@
             </select>
           </div>
 
-          <button id="w-linear117" type="button" class="w-submit-btn">
+          <button id="w-linear117" type="button" class="w-submit-btn home-premium-btn btn-progress-cap">
+            <span class="btn-progress-fill"></span>
             <span id="w-textview12">পাঠান</span>
             <span id="w-progressbar1" class="w-spinner hidden"></span>
           </button>
@@ -1729,7 +1772,8 @@
               <button type="button" tabindex="-1" class="am-chip-btn" data-amt="2000">2000 টাকা</button>
             </div>
 
-            <button id="am-next-btn" type="button" class="w-submit-btn">
+            <button id="am-next-btn" type="button" class="w-submit-btn home-premium-btn btn-progress-cap">
+              <span class="btn-progress-fill"></span>
               <span id="am-next-text">পরবর্তী</span>
               <span id="am-next-spinner" class="w-spinner hidden"></span>
             </button>
@@ -1739,15 +1783,14 @@
         <!-- STEP 2: PAYMENT METHOD SELECTION -->
         <div id="am-step-method" class="hidden step-stage">
           <div class="am-step-bar">
-            <button id="am-back-to-amount-btn" type="button" class="am-back-step-btn">← পরিমাণ বদলান</button>
-            <div id="am-selected-amt-badge" style="font-size:13px;font-weight:800;color:#304ffe;">পরিমাণ: 0 টাকা</div>
+            <button id="am-back-to-amount-btn" type="button" class="am-back-step-btn btn-progress-cap">
+              <span class="btn-progress-fill"></span>
+              <span>← পরিমাণ বদলান</span>
+            </button>
+            <div id="am-selected-amt-badge" style="font-size:13px;font-weight:800;color:#2563eb;">পরিমাণ: 0 টাকা</div>
           </div>
 
           <div id="linear1" class="pm-xml-shell">
-            <div class="pm-progress-track">
-              <div id="progressbar1" class="pm-progress-fill"></div>
-            </div>
-
             <div id="vscroll1" class="pm-body-scroll">
               <div id="linear2" style="width:100%;display:flex;flex-direction:column;align-items:center;">
                 <div id="body" style="width:100%;display:flex;flex-direction:column;align-items:center;">
@@ -1806,7 +1849,8 @@
               </div>
             </div>
 
-            <button id="pay" type="button" class="pm-bottom-pay-bar">
+            <button id="pay" type="button" class="pm-bottom-pay-bar btn-progress-cap">
+              <span class="btn-progress-fill"></span>
               <span id="pay-spinner" class="btn-inline-spinner hidden"></span>
               <span id="textview3" class="pm-bottom-pay-text">পেমেন্ট করুন ১০০ টাকা</span>
             </button>
@@ -1816,7 +1860,10 @@
         <!-- STEP 3A: INSTANT ADD MONEY -->
         <div id="am-step-instant" class="hidden step-stage">
           <div class="am-step-bar">
-            <button id="am-inst-back-btn" type="button" class="am-back-step-btn">← মেথড বদলান</button>
+            <button id="am-inst-back-btn" type="button" class="am-back-step-btn btn-progress-cap">
+              <span class="btn-progress-fill"></span>
+              <span>← মেথড বদলান</span>
+            </button>
             <div style="font-size:12px;font-weight:700;color:#e91e63;">Instant bKash</div>
           </div>
 
@@ -1845,8 +1892,12 @@
             <input id="am-inst-trx-input" type="text" class="am-white-input" placeholder="ট্রানজেকশন আইডি লিখুন" />
 
             <div class="am-dual-btns">
-              <button id="am-inst-cancel-btn" type="button" class="am-cancel-btn">বাতিল</button>
-              <button id="am-inst-confirm-btn" type="button" class="am-confirm-btn">
+              <button id="am-inst-cancel-btn" type="button" class="am-cancel-btn btn-progress-cap">
+                <span class="btn-progress-fill" style="background:rgba(213,0,0,0.16);"></span>
+                <span>বাতিল</span>
+              </button>
+              <button id="am-inst-confirm-btn" type="button" class="am-confirm-btn btn-progress-cap">
+                <span class="btn-progress-fill"></span>
                 <span id="am-inst-confirm-text">কনফার্ম</span>
                 <span id="am-inst-confirm-spinner" class="w-spinner hidden"></span>
               </button>
@@ -1861,7 +1912,10 @@
         <!-- STEP 3B: MANUAL ADD MONEY -->
         <div id="am-step-manual" class="hidden step-stage">
           <div class="am-step-bar">
-            <button id="am-man-back-btn" type="button" class="am-back-step-btn">← মেথড বদলান</button>
+            <button id="am-man-back-btn" type="button" class="am-back-step-btn btn-progress-cap">
+              <span class="btn-progress-fill"></span>
+              <span>← মেথড বদলান</span>
+            </button>
             <div id="am-man-badge" style="font-size:12px;font-weight:800;color:#cf2772;">Manual</div>
           </div>
 
@@ -1888,8 +1942,12 @@
             <div class="am-step-line" style="border-bottom:none;">● মোবাইল রিচার্জ দিলে সেই টাকা অ্যাড হবে না বা ফেরত দেয়া হবে না৷</div>
 
             <div class="am-dual-btns">
-              <button id="am-man-cancel-btn" type="button" class="am-cancel-btn">বাতিল</button>
-              <button id="am-man-verify-btn" type="button" class="am-confirm-btn">
+              <button id="am-man-cancel-btn" type="button" class="am-cancel-btn btn-progress-cap">
+                <span class="btn-progress-fill" style="background:rgba(213,0,0,0.16);"></span>
+                <span>বাতিল</span>
+              </button>
+              <button id="am-man-verify-btn" type="button" class="am-confirm-btn btn-progress-cap">
+                <span class="btn-progress-fill"></span>
                 <span id="am-man-verify-text">ভেরিফাই</span>
                 <span id="am-man-verify-spinner" class="w-spinner hidden"></span>
               </button>
@@ -2002,46 +2060,98 @@
     const auth = getAuth(app);
     const db = getDatabase(app);
 
-    /* TOP PROGRESS BAR CONTROLLER */
-    const topProgressWrap = document.getElementById("top-progress-wrap");
-    const topProgressBar = document.getElementById("top-progress-bar");
-    let topProgressTimer = null;
-    let topProgressHideTimer = null;
-    let topProgressValue = 0;
+    /* IN-BUTTON PROGRESS & CLICK LOCK CONTROLLER */
+    const buttonProgressState = new Map();
 
-    function setTopProgress(pct) {
-      topProgressValue = Math.max(0, Math.min(100, pct));
-      if (topProgressBar) topProgressBar.style.width = `${topProgressValue}%`;
-    }
-
-    function startTopProgress(initialPct = 28) {
-      if (topProgressHideTimer) {
-        clearTimeout(topProgressHideTimer);
-        topProgressHideTimer = null;
-      }
-      if (topProgressTimer) {
-        clearInterval(topProgressTimer);
-        topProgressTimer = null;
-      }
-      topProgressWrap?.classList.add("active");
-      setTopProgress(initialPct);
-      topProgressTimer = setInterval(() => {
-        if (topProgressValue < 86) {
-          setTopProgress(topProgressValue + Math.max(2, (90 - topProgressValue) * 0.14));
+    function setButtonProgress(btnEl, pct, active = true) {
+      if (!btnEl) return;
+      const fillEl = btnEl.querySelector(".btn-progress-fill");
+      const clamped = Math.max(0, Math.min(100, pct));
+      if (active) {
+        btnEl.classList.add("btn-progress-cap", "is-progressing");
+        if (fillEl) {
+          fillEl.style.opacity = "1";
+          fillEl.style.width = `${clamped}%`;
         }
-      }, 140);
+      } else {
+        btnEl.classList.remove("is-progressing");
+        if (fillEl) {
+          fillEl.style.width = "0%";
+          fillEl.style.opacity = "0";
+        }
+      }
     }
 
-    function finishTopProgress() {
-      if (topProgressTimer) {
-        clearInterval(topProgressTimer);
-        topProgressTimer = null;
+    function startButtonProgress(btnEl, initialPct = 28) {
+      if (!btnEl) return () => {};
+      stopButtonProgress(btnEl, false);
+      let cur = initialPct;
+      setButtonProgress(btnEl, cur, true);
+      const timer = setInterval(() => {
+        if (cur < 88) {
+          cur = Math.min(88, cur + Math.max(3, (92 - cur) * 0.18));
+          setButtonProgress(btnEl, cur, true);
+        }
+      }, 110);
+      buttonProgressState.set(btnEl, timer);
+
+      return (shouldReset = true) => {
+        finishButtonProgress(btnEl, shouldReset);
+      };
+    }
+
+    function finishButtonProgress(btnEl, resetAfter = true) {
+      if (!btnEl) return;
+      const timer = buttonProgressState.get(btnEl);
+      if (timer) {
+        clearInterval(timer);
+        buttonProgressState.delete(btnEl);
       }
-      setTopProgress(100);
-      topProgressHideTimer = setTimeout(() => {
-        topProgressWrap?.classList.remove("active");
-        setTopProgress(0);
-      }, 260);
+      setButtonProgress(btnEl, 100, true);
+      if (resetAfter) {
+        setTimeout(() => {
+          if (!buttonProgressState.has(btnEl)) {
+            setButtonProgress(btnEl, 0, false);
+          }
+        }, 200);
+      }
+    }
+
+    function stopButtonProgress(btnEl, resetVisual = true) {
+      if (!btnEl) return;
+      const timer = buttonProgressState.get(btnEl);
+      if (timer) {
+        clearInterval(timer);
+        buttonProgressState.delete(btnEl);
+      }
+      if (resetVisual) {
+        setButtonProgress(btnEl, 0, false);
+      }
+    }
+
+    function lockActionButton(btnEl, lockMs = 0) {
+      if (!btnEl) return () => {};
+      btnEl.disabled = true;
+      btnEl.classList.add("is-locked");
+      btnEl.setAttribute("aria-busy", "true");
+      let autoUnlockTimer = null;
+      if (lockMs > 0) {
+        autoUnlockTimer = setTimeout(() => {
+          unlockActionButton(btnEl);
+        }, lockMs);
+      }
+      return () => {
+        if (autoUnlockTimer) clearTimeout(autoUnlockTimer);
+        unlockActionButton(btnEl);
+      };
+    }
+
+    function unlockActionButton(btnEl) {
+      if (!btnEl) return;
+      btnEl.disabled = false;
+      btnEl.classList.remove("is-locked");
+      btnEl.removeAttribute("aria-busy");
+      stopButtonProgress(btnEl, true);
     }
 
     function sleep(ms) {
@@ -2051,7 +2161,7 @@
     /* ROUNDED RIPPLE DISPATCHER FOR BOTTOM NAV */
     document.addEventListener("pointerdown", (e) => {
       const host = e.target.closest("#bottom-nav .ripple-host");
-      if (!host) return;
+      if (!host || host.disabled) return;
       const rect = host.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       const size = Math.max(rect.width, rect.height);
@@ -2352,9 +2462,14 @@
       writeVerifiedLocalEnvelope(`${POST_LIMIT_PREFS_PREFIX}${cleanUid}`, obj, cleanUid);
     }
 
-    function goPage(folderOrPath, label = "এই পেজে") {
-      if (!ensureOnlineForNavigation(label)) return;
-      startTopProgress(35);
+    function goPage(folderOrPath, label = "এই পেজে", triggerBtn = null) {
+      if (!ensureOnlineForNavigation(label)) {
+        if (triggerBtn) unlockActionButton(triggerBtn);
+        return;
+      }
+      if (triggerBtn) {
+        startButtonProgress(triggerBtn, 35);
+      }
       const rel = String(folderOrPath || "").trim();
       window.location.href = new URL(rel, window.location.href).href;
     }
@@ -2364,7 +2479,6 @@
     async function performExplicitLogoutToSplash(reasonMsg = "অ্যাকাউন্ট থেকে লগআউট করা হচ্ছে...") {
       if (isLoggingOutSession) return;
       isLoggingOutSession = true;
-      startTopProgress(40);
       setLoggedOutFlag(true);
       clearLocalSessionData();
       try {
@@ -2384,29 +2498,24 @@
       } catch (_) {}
 
       setTimeout(() => {
-        finishTopProgress();
         const rel = "../splash";
         window.location.href = new URL(rel, window.location.href).href;
       }, 400);
     }
 
     async function verifyUserWithFirebaseOrSplash(actionLabel = "এই সুবিধা") {
-      startTopProgress(30);
       if (isLoggedOutFlag()) {
         showToast(`${actionLabel} ব্যবহার করতে আবার লগইন করুন।`, "warning");
-        finishTopProgress();
         return false;
       }
 
       const activeUid = auth.currentUser?.uid || getLastKnownUid();
       if (!activeUid) {
         showToast(`${actionLabel} ব্যবহার করতে সেশন লোড হচ্ছে, একটু অপেক্ষা করুন।`, "warning");
-        finishTopProgress();
         return false;
       }
 
       if (!hasActiveNetworkConnection()) {
-        finishTopProgress();
         showToast(`নেটওয়ার্ক সংযোগ নেই! ${actionLabel} ব্যবহার করতে ইন্টারনেট চালু করুন।`, "error");
         return false;
       }
@@ -2416,10 +2525,8 @@
         if (snap.exists()) {
           applyWalletUserData(activeUid, snap.val());
         }
-        finishTopProgress();
         return true;
       } catch (_) {
-        finishTopProgress();
         showToast("Firebase যাচাই করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।", "error");
         return true;
       }
@@ -2879,11 +2986,21 @@
     const uploadModal = document.getElementById("upload-modal");
     const rulesModal = document.getElementById("rules-modal");
     const upSubmitBtn = document.getElementById("button1_up");
+    const upSubmitSpinner = document.getElementById("up-submit-spinner");
+    const upSubmitLabel = document.getElementById("up-submit-label");
     const chk1 = document.getElementById("checkbox1");
     const chk2 = document.getElementById("checkbox2");
     const bannerInput = document.getElementById("thumnail");
     const previewCard = document.getElementById("linear113_up");
     const previewImg = document.getElementById("imageview41");
+
+    function resetUploadSubmitButton() {
+      isUploadCheckBusy = false;
+      isPostUploadBusy = false;
+      if (upSubmitSpinner) upSubmitSpinner.classList.add("hidden");
+      if (upSubmitLabel) upSubmitLabel.textContent = "সাবমিট";
+      unlockActionButton(upSubmitBtn);
+    }
 
     chk1?.addEventListener("change", () => {
       if (chk1.checked) { chk2.checked = false; connectMode = "phone"; }
@@ -2929,7 +3046,9 @@
     });
 
     document.getElementById("up-close-btn")?.addEventListener("click", () => {
-      uploadModal?.classList.remove("open");
+      if (!isUploadCheckBusy && !isPostUploadBusy) {
+        uploadModal?.classList.remove("open");
+      }
     });
 
     uploadModal?.addEventListener("click", (e) => {
@@ -2939,49 +3058,62 @@
     });
 
     async function openWalletUploadModal() {
-      const ok = await verifyUserWithFirebaseOrSplash("আইডি আপলোড");
-      if (!ok) return;
-      if (isAccountSuspended) {
-        openSuspendModal();
-        return;
-      }
-      if (!isCreatorUser) {
-        showToast("শুধুমাত্র ক্রিয়েটর অ্যাকাউন্ট থেকে পোস্ট করা যাবে।", "error");
-        return;
-      }
-
-      startTopProgress(45);
-      syncWalletPostFeeBox(postFeeRaw);
-      refreshWalletPostLimitUi();
-      uploadModal?.classList.add("open");
-      openUploadRulesIfNeeded();
+      const plusBtn = document.getElementById("bnav-plus");
+      if (plusBtn?.disabled) return;
+      lockActionButton(plusBtn);
+      startButtonProgress(plusBtn, 35);
 
       try {
-        const uid = auth.currentUser?.uid || getLastKnownUid();
-        if (uid) {
-          const [totSnap, uplSnap, cntSnap, uSnap] = await Promise.all([
-            get(ref(db, "Total_Post/Total")).catch(() => null),
-            get(ref(db, "upload_id_data/load")).catch(() => null),
-            get(ref(db, `id_count/${uid}`)).catch(() => null),
-            get(ref(db, `ibasu customer app/${uid}`)).catch(() => null)
-          ]);
-          if (totSnap && totSnap.exists()) applyTotalPostConfig(totSnap.val());
-          if (uplSnap && uplSnap.exists()) applyUploadConfig(uplSnap.val());
-          if (cntSnap && cntSnap.exists()) applyIdCountConfig(cntSnap.val());
-          if (uSnap && uSnap.exists()) applyWalletUserData(uid, uSnap.val());
+        const ok = await verifyUserWithFirebaseOrSplash("আইডি আপলোড");
+        if (!ok) return;
+        if (isAccountSuspended) {
+          openSuspendModal();
+          return;
         }
+        if (!isCreatorUser) {
+          showToast("শুধুমাত্র ক্রিয়েটর অ্যাকাউন্ট থেকে পোস্ট করা যাবে।", "error");
+          return;
+        }
+
         syncWalletPostFeeBox(postFeeRaw);
         refreshWalletPostLimitUi();
-      } catch (_) {} finally {
-        finishTopProgress();
+        uploadModal?.classList.add("open");
+        openUploadRulesIfNeeded();
+
+        try {
+          const uid = auth.currentUser?.uid || getLastKnownUid();
+          if (uid) {
+            const [totSnap, uplSnap, cntSnap, uSnap] = await Promise.all([
+              get(ref(db, "Total_Post/Total")).catch(() => null),
+              get(ref(db, "upload_id_data/load")).catch(() => null),
+              get(ref(db, `id_count/${uid}`)).catch(() => null),
+              get(ref(db, `ibasu customer app/${uid}`)).catch(() => null)
+            ]);
+            if (totSnap && totSnap.exists()) applyTotalPostConfig(totSnap.val());
+            if (uplSnap && uplSnap.exists()) applyUploadConfig(uplSnap.val());
+            if (cntSnap && cntSnap.exists()) applyIdCountConfig(cntSnap.val());
+            if (uSnap && uSnap.exists()) applyWalletUserData(uid, uSnap.val());
+          }
+          syncWalletPostFeeBox(postFeeRaw);
+          refreshWalletPostLimitUi();
+        } catch (_) {}
+      } finally {
+        finishButtonProgress(plusBtn, true);
+        unlockActionButton(plusBtn);
       }
     }
 
     document.getElementById("bnav-plus")?.addEventListener("click", openWalletUploadModal);
 
     upSubmitBtn?.addEventListener("click", async () => {
+      if (upSubmitBtn.disabled || isUploadCheckBusy || isPostUploadBusy) return;
+      lockActionButton(upSubmitBtn);
+
       const ok = await verifyUserWithFirebaseOrSplash("আইডি আপলোড");
-      if (!ok || isUploadCheckBusy || isPostUploadBusy) return;
+      if (!ok) {
+        unlockActionButton(upSubmitBtn);
+        return;
+      }
 
       const thumnailVal = String(document.getElementById("thumnail")?.value || "").trim();
       const linkVal = String(document.getElementById("link")?.value || "").trim();
@@ -3007,21 +3139,23 @@
       else if (!hasActiveNetworkConnection()) validationError = "নেটওয়ার্ক সমস্যা হয়েছে।";
 
       if (validationError) {
+        unlockActionButton(upSubmitBtn);
         showToast(validationError, "error");
         return;
       }
 
       const currentAuthUid = auth.currentUser?.uid || getLastKnownUid();
       if (!currentAuthUid) {
+        unlockActionButton(upSubmitBtn);
         showToast("সেশন যাচাই করা যাচ্ছে না, অনুগ্রহ করে পেজ রিফ্রেশ করুন।", "error");
         return;
       }
 
       isUploadCheckBusy = true;
       isPostUploadBusy = true;
-      upSubmitBtn.disabled = true;
-      upSubmitBtn.textContent = "যাচাই হচ্ছে...";
-      startTopProgress(35);
+      if (upSubmitSpinner) upSubmitSpinner.classList.remove("hidden");
+      if (upSubmitLabel) upSubmitLabel.textContent = "যাচাই হচ্ছে...";
+      startButtonProgress(upSubmitBtn, 32);
 
       const postLimitPrefsUp = getPostLimitPrefs(currentAuthUid);
       const userRef = ref(db, `ibasu customer app/${currentAuthUid}`);
@@ -3070,8 +3204,8 @@
           return;
         }
 
-        upSubmitBtn.textContent = "আপলোড হচ্ছে...";
-        setTopProgress(68);
+        if (upSubmitLabel) upSubmitLabel.textContent = "আপলোড হচ্ছে...";
+        setButtonProgress(upSubmitBtn, 68, true);
 
         const txResult = await runTransaction(userRef, (userData) => {
           if (!userData || typeof userData !== "object") return;
@@ -3197,13 +3331,8 @@
       } catch (err) {
         showToast("পোস্ট আপলোডে সমস্যা হয়েছে: " + (err?.message || "আবার চেষ্টা করুন।"), "error");
       } finally {
-        isUploadCheckBusy = false;
-        isPostUploadBusy = false;
-        finishTopProgress();
-        if (upSubmitBtn) {
-          upSubmitBtn.disabled = false;
-          upSubmitBtn.textContent = "সাবমিট";
-        }
+        finishButtonProgress(upSubmitBtn, true);
+        resetUploadSubmitButton();
       }
     });
 
@@ -3233,7 +3362,7 @@
       isCashOutBusy = false;
       if (wProgressEl) wProgressEl.classList.add("hidden");
       if (wSubmitText) wSubmitText.textContent = "পাঠান";
-      if (wSubmitBtn) wSubmitBtn.disabled = false;
+      unlockActionButton(wSubmitBtn);
     }
 
     function clearWithdrawFieldErrors() {
@@ -3279,14 +3408,18 @@
       resetWithdrawSubmittingState();
     }
 
-    document.getElementById("w-close-btn")?.addEventListener("click", closeWithdrawModal);
+    document.getElementById("w-close-btn")?.addEventListener("click", () => {
+      if (!isWithdrawRequestBusy && !isCashOutBusy) {
+        closeWithdrawModal();
+      }
+    });
     withdrawModalEl?.addEventListener("click", (e) => {
       if (e.target === withdrawModalEl && !isWithdrawRequestBusy && !isCashOutBusy) {
         closeWithdrawModal();
       }
     });
 
-    /* ADD MONEY POPUP MODAL CONTROLS + SMOOTH STEP LOADING */
+    /* ADD MONEY POPUP MODAL CONTROLS + IN-BUTTON PROGRESS & LOCK */
     const addMoneyModalEl = document.getElementById("addmoney-modal");
     const amModalTopbarEl = document.getElementById("am-modal-topbar");
     const amStepAmountEl = document.getElementById("am-step-amount");
@@ -3304,7 +3437,6 @@
     const pmPaySpinner = document.getElementById("pay-spinner");
     const pmPayTextEl = document.getElementById("textview3");
     const pmStatusTextEl = document.getElementById("textview76");
-    const pmProgressFillEl = document.getElementById("progressbar1");
     const amSelectedAmtBadge = document.getElementById("am-selected-amt-badge");
 
     let isNextStepBusy = false;
@@ -3333,39 +3465,39 @@
 
       if (amNextSpinner) amNextSpinner.classList.add("hidden");
       if (amNextText) amNextText.textContent = "পরবর্তী";
-      if (amNextBtn) amNextBtn.disabled = false;
+      unlockActionButton(amNextBtn);
 
       if (pmPaySpinner) pmPaySpinner.classList.add("hidden");
-      if (pmPayBtn) pmPayBtn.disabled = false;
-      if (pmProgressFillEl) pmProgressFillEl.style.width = "0%";
+      unlockActionButton(pmPayBtn);
 
       document.getElementById("am-inst-confirm-spinner")?.classList.add("hidden");
       const instBtnTxt = document.getElementById("am-inst-confirm-text");
       if (instBtnTxt) instBtnTxt.textContent = "কনফার্ম";
       const instConfirmBtn = document.getElementById("am-inst-confirm-btn");
-      if (instConfirmBtn) instConfirmBtn.disabled = false;
+      unlockActionButton(instConfirmBtn);
+      unlockActionButton(document.getElementById("am-inst-cancel-btn"));
 
       document.getElementById("am-man-verify-spinner")?.classList.add("hidden");
       const manBtnTxt = document.getElementById("am-man-verify-text");
       if (manBtnTxt) manBtnTxt.textContent = "ভেরিফাই";
       const manVerifyBtn = document.getElementById("am-man-verify-btn");
-      if (manVerifyBtn) manVerifyBtn.disabled = false;
+      unlockActionButton(manVerifyBtn);
+      unlockActionButton(document.getElementById("am-man-cancel-btn"));
     }
 
-    async function showAddMoneyStep(stepName, withSmoothLoader = true) {
+    async function showAddMoneyStep(stepName, withSmoothLoader = true, triggerBtn = null) {
       if (isStepTransitionBusy) return;
       isStepTransitionBusy = true;
 
       const allSteps = [amStepAmountEl, amStepMethodEl, amStepInstantEl, amStepManualEl];
       if (withSmoothLoader) {
-        startTopProgress(42);
-        if (pmProgressFillEl) pmProgressFillEl.style.width = "55%";
+        if (triggerBtn) startButtonProgress(triggerBtn, 35);
         allSteps.forEach((el) => {
           if (el && !el.classList.contains("hidden")) {
             el.classList.add("is-entering");
           }
         });
-        await sleep(160);
+        await sleep(150);
       }
 
       allSteps.forEach((el) => {
@@ -3395,9 +3527,8 @@
         });
       }
 
-      if (pmProgressFillEl) pmProgressFillEl.style.width = stepName === "method" ? "100%" : "0%";
-      if (withSmoothLoader) {
-        finishTopProgress();
+      if (withSmoothLoader && triggerBtn) {
+        finishButtonProgress(triggerBtn, true);
       }
       isStepTransitionBusy = false;
     }
@@ -3421,10 +3552,11 @@
       const btn2Sp = document.getElementById("btn2-spinner");
       const btn2Lbl = document.getElementById("btn2-label");
 
-      if (btn2) btn2.disabled = true;
+      if (btn2?.disabled) return;
+      lockActionButton(btn2);
       if (btn2Sp) btn2Sp.classList.remove("hidden");
       if (btn2Lbl) btn2Lbl.textContent = "লোড হচ্ছে...";
-      startTopProgress(30);
+      startButtonProgress(btn2, 30);
 
       try {
         const ok = await verifyUserWithFirebaseOrSplash("টাকা যোগ");
@@ -3461,8 +3593,8 @@
           requestAnimationFrame(() => addMoneyModalEl.classList.add("is-open"));
         }
       } finally {
-        finishTopProgress();
-        if (btn2) btn2.disabled = false;
+        finishButtonProgress(btn2, true);
+        unlockActionButton(btn2);
         if (btn2Sp) btn2Sp.classList.add("hidden");
         if (btn2Lbl) btn2Lbl.textContent = "টাকা যোগ করুন";
       }
@@ -3554,7 +3686,7 @@
 
     async function proceedFromAmountToMethod() {
       if (!verifySessionOrLogout("টাকা যোগ")) return;
-      if (isNextStepBusy || isStepTransitionBusy) return;
+      if (amNextBtn?.disabled || isNextStepBusy || isStepTransitionBusy) return;
 
       clearAddMoneyErrors();
       const rawAmt = String(amAmountInput?.value || "").trim();
@@ -3586,16 +3718,16 @@
 
       if (enteredAmount > (minDepositNum - 1)) {
         isNextStepBusy = true;
+        lockActionButton(amNextBtn);
         if (amNextSpinner) amNextSpinner.classList.remove("hidden");
-        if (amNextText) amNextText.textContent = "লোড হচ্ছে...";
-        if (amNextBtn) amNextBtn.disabled = true;
-        startTopProgress(38);
+        if (amNextText) amNextText.textContent = "প্রোগ্রেস হচ্ছে...";
+        startButtonProgress(amNextBtn, 32);
 
         const reachable = await verifyRealtimeDatabaseReachable();
-        resetAddMoneyBusyStates();
 
         if (!reachable) {
-          finishTopProgress();
+          finishButtonProgress(amNextBtn, true);
+          resetAddMoneyBusyStates();
           showToast("নেটওয়ার্ক সমস্যা হয়েছে।", "error");
           return;
         }
@@ -3607,7 +3739,8 @@
         if (pmStatusTextEl) pmStatusTextEl.textContent = "";
         if (amSelectedAmtBadge) amSelectedAmtBadge.textContent = `পরিমাণ: ${currentAddMoneyAmountRaw} টাকা`;
         if (pmPayTextEl) pmPayTextEl.textContent = `পেমেন্ট করুন ${currentAddMoneyAmountRaw} টাকা`;
-        await showAddMoneyStep("method", true);
+        await showAddMoneyStep("method", true, amNextBtn);
+        resetAddMoneyBusyStates();
       } else {
         showToast(`আপনি সর্বনিম্ন ${setDeposit} টাকা অ্যাড মানি করতে পারবেন।`, "error");
       }
@@ -3622,8 +3755,12 @@
       }
     });
 
-    document.getElementById("am-back-to-amount-btn")?.addEventListener("click", () => {
-      if (!isNextStepBusy && !isStepTransitionBusy) showAddMoneyStep("amount", true);
+    document.getElementById("am-back-to-amount-btn")?.addEventListener("click", async (e) => {
+      const btn = e.currentTarget;
+      if (btn.disabled || isNextStepBusy || isStepTransitionBusy) return;
+      lockActionButton(btn);
+      await showAddMoneyStep("amount", true, btn);
+      unlockActionButton(btn);
     });
 
     document.getElementById("L_bk_in")?.addEventListener("click", () => {
@@ -3746,13 +3883,19 @@
       noticeSheetModal?.classList.remove("hidden");
     });
 
-    document.getElementById("L_fdk")?.addEventListener("click", () => {
-      if (!ensureOnlineForNavigation("কমপ্লেইন পেজে")) return;
+    document.getElementById("L_fdk")?.addEventListener("click", (e) => {
+      const btn = e.currentTarget;
+      if (btn.disabled) return;
+      lockActionButton(btn);
+      if (!ensureOnlineForNavigation("কমপ্লেইন পেজে")) {
+        unlockActionButton(btn);
+        return;
+      }
       closeAddMoneyModal();
-      goPage("../complain", "কমপ্লেইন পেজে");
+      goPage("../complain", "কমপ্লেইন পেজে", btn);
     });
 
-    async function setupManualGatewayView(typeCode) {
+    async function setupManualGatewayView(typeCode, triggerBtn = null) {
       const boxEl = document.getElementById("am-man-form-box");
       const badgeEl = document.getElementById("am-man-badge");
       const ussdLine = document.getElementById("am-man-ussd-line");
@@ -3807,12 +3950,12 @@
         if (pinLine) pinLine.textContent = "● নিশ্চিত করতে এখন আপনার UPAY মোবাইল মেনু পিন লিখুন।";
         if (smsLine) smsLine.textContent = "● সবকিছু ঠিক থাকলে, আপনি UPAY থেকে একটি নিশ্চিতকরণ বার্তা পাবেন।";
       }
-      await showAddMoneyStep("manual", true);
+      await showAddMoneyStep("manual", true, triggerBtn);
     }
 
     pmPayBtn?.addEventListener("click", async () => {
       if (!verifySessionOrLogout("পেমেন্ট")) return;
-      if (isStepTransitionBusy) return;
+      if (pmPayBtn.disabled || isStepTransitionBusy) return;
       if (!hasActiveNetworkConnection()) {
         showToast("নেটওয়ার্ক সংযোগ নেই! পেমেন্ট শুরু করতে ইন্টারনেট চালু করুন।", "error");
         return;
@@ -3822,9 +3965,9 @@
         return;
       }
 
-      if (pmPayBtn) pmPayBtn.disabled = true;
+      lockActionButton(pmPayBtn);
       if (pmPaySpinner) pmPaySpinner.classList.remove("hidden");
-      startTopProgress(40);
+      startButtonProgress(pmPayBtn, 36);
       await sleep(160);
 
       if (selectedAddMoneyMethod === "Auto") {
@@ -3835,8 +3978,8 @@
         const instAmtEl = document.getElementById("am-inst-amount-tv");
         if (instNumEl) instNumEl.textContent = autoPayNumber || "01912121669";
         if (instAmtEl) instAmtEl.textContent = `${currentAddMoneyAmountRaw} টাকা`;
+        await showAddMoneyStep("instant", true, pmPayBtn);
         resetAddMoneyBusyStates();
-        await showAddMoneyStep("instant", true);
         return;
       }
 
@@ -3847,32 +3990,38 @@
         Upay: "u"
       };
       const code = mapCode[selectedAddMoneyMethod];
-      resetAddMoneyBusyStates();
       if (code) {
-        await setupManualGatewayView(code);
+        await setupManualGatewayView(code, pmPayBtn);
+        resetAddMoneyBusyStates();
       } else {
-        finishTopProgress();
+        finishButtonProgress(pmPayBtn, true);
+        resetAddMoneyBusyStates();
       }
     });
 
-    document.getElementById("am-inst-back-btn")?.addEventListener("click", () => {
-      if (!isInstantConfirmBusy && !isStepTransitionBusy) {
-        clearAddMoneyTimers();
-        resetCopyButtonsState();
-        showAddMoneyStep("method", true);
-      }
+    document.getElementById("am-inst-back-btn")?.addEventListener("click", async (e) => {
+      const btn = e.currentTarget;
+      if (btn.disabled || isInstantConfirmBusy || isStepTransitionBusy) return;
+      lockActionButton(btn);
+      clearAddMoneyTimers();
+      resetCopyButtonsState();
+      await showAddMoneyStep("method", true, btn);
+      unlockActionButton(btn);
     });
-    document.getElementById("am-man-back-btn")?.addEventListener("click", () => {
-      if (!isManualVerifyBusy && !isStepTransitionBusy) {
-        clearAddMoneyTimers();
-        resetCopyButtonsState();
-        showAddMoneyStep("method", true);
-      }
+    document.getElementById("am-man-back-btn")?.addEventListener("click", async (e) => {
+      const btn = e.currentTarget;
+      if (btn.disabled || isManualVerifyBusy || isStepTransitionBusy) return;
+      lockActionButton(btn);
+      clearAddMoneyTimers();
+      resetCopyButtonsState();
+      await showAddMoneyStep("method", true, btn);
+      unlockActionButton(btn);
     });
 
     async function copyNumberAndMarkCopied(txt, btnEl) {
       const val = String(txt || "").trim();
-      if (!val || !btnEl) return;
+      if (!val || !btnEl || btnEl.classList.contains("copied")) return;
+      lockActionButton(btnEl, 600);
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(val);
@@ -3934,31 +4083,58 @@
       addMoneyRedirectTimer = setInterval(tick, 1000);
     }
 
-    document.getElementById("am-inst-cancel-btn")?.addEventListener("click", () => {
-      if (isInstantConfirmBusy) return;
+    document.getElementById("am-inst-cancel-btn")?.addEventListener("click", async (e) => {
+      const btn = e.currentTarget;
+      if (btn.disabled || isInstantConfirmBusy) return;
+      lockActionButton(btn);
+      startButtonProgress(btn, 40);
+      await sleep(160);
+      finishButtonProgress(btn, true);
+      unlockActionButton(btn);
       document.getElementById("am-inst-form-box")?.classList.add("hidden");
       startAddMoneyCountdown("am-inst-result-box", "am-inst-result-text", "বিকাশ পেমেন্ট বাতিল করেছেন", "#d50000");
     });
 
-    document.getElementById("am-man-cancel-btn")?.addEventListener("click", () => {
-      if (isManualVerifyBusy) return;
+    document.getElementById("am-man-cancel-btn")?.addEventListener("click", async (e) => {
+      const btn = e.currentTarget;
+      if (btn.disabled || isManualVerifyBusy) return;
+      lockActionButton(btn);
+      startButtonProgress(btn, 40);
+      await sleep(160);
+      finishButtonProgress(btn, true);
+      unlockActionButton(btn);
       document.getElementById("am-man-form-box")?.classList.add("hidden");
       startAddMoneyCountdown("am-man-result-box", "am-man-result-text", "পেমেন্ট বাতিল করেছেন", "#d50000");
     });
 
     document.getElementById("am-inst-confirm-btn")?.addEventListener("click", async () => {
+      const instConfirmBtn = document.getElementById("am-inst-confirm-btn");
+      if (instConfirmBtn?.disabled || isInstantConfirmBusy) return;
+      lockActionButton(instConfirmBtn);
+      startButtonProgress(instConfirmBtn, 25);
+
       const ok = await verifyUserWithFirebaseOrSplash("ইনস্ট্যান্ট অ্যাডমানি");
-      if (!ok || isInstantConfirmBusy) return;
+      if (!ok) {
+        finishButtonProgress(instConfirmBtn, true);
+        unlockActionButton(instConfirmBtn);
+        return;
+      }
 
       if (!parseBool(setinb)) {
+        finishButtonProgress(instConfirmBtn, true);
+        unlockActionButton(instConfirmBtn);
         showToast("ইনস্ট্যান্ট অ্যাড মানি এখন বন্ধ আছে।", "error");
         return;
       }
       if (!parseBool(setadm)) {
+        finishButtonProgress(instConfirmBtn, true);
+        unlockActionButton(instConfirmBtn);
         showToast("অ্যাড মানি সার্ভিস এখন বন্ধ আছে।", "error");
         return;
       }
       if (!hasActiveNetworkConnection()) {
+        finishButtonProgress(instConfirmBtn, true);
+        unlockActionButton(instConfirmBtn);
         showToast("নেটওয়ার্ক সমস্যা হয়েছে। নেট সংযোগ চালু করে আবার চেষ্টা করুন।", "error");
         return;
       }
@@ -3968,21 +4144,21 @@
       const inputAmount = String(currentAddMoneyAmountRaw || "").trim();
 
       if (!inputTrx) {
+        finishButtonProgress(instConfirmBtn, true);
+        unlockActionButton(instConfirmBtn);
         showToast("TRXID লিখুন", "error");
         return;
       }
 
       isInstantConfirmBusy = true;
-      startTopProgress(35);
       document.getElementById("am-inst-confirm-spinner")?.classList.remove("hidden");
       const instBtnTxt = document.getElementById("am-inst-confirm-text");
       if (instBtnTxt) instBtnTxt.textContent = "যাচাই হচ্ছে...";
-      const instConfirmBtn = document.getElementById("am-inst-confirm-btn");
-      if (instConfirmBtn) instConfirmBtn.disabled = true;
 
       try {
         const currentUid = auth.currentUser?.uid || getLastKnownUid();
         if (!hasActiveNetworkConnection() || !currentUid) {
+          finishButtonProgress(instConfirmBtn, true);
           resetAddMoneyBusyStates();
           showToast("নেটওয়ার্ক সংযোগ বিচ্ছিন্ন! আবার চেষ্টা করুন।", "error");
           return;
@@ -3998,6 +4174,7 @@
         }
 
         if (usedTrxIdList.includes(inputTrx)) {
+          finishButtonProgress(instConfirmBtn, true);
           resetAddMoneyBusyStates();
           showToast("এই ট্রানজেকশন আগে ব্যবহার হয়েছে", "error");
           return;
@@ -4005,6 +4182,7 @@
 
         const matchIdx = instantTrxList.indexOf(inputTrx);
         if (matchIdx < 0 || matchIdx >= instantAmountList.length || matchIdx >= instantKeyList.length) {
+          finishButtonProgress(instConfirmBtn, true);
           resetAddMoneyBusyStates();
           showToast("এই ট্রানজেকশন সঠিক নয়", "error");
           return;
@@ -4017,17 +4195,20 @@
           requiredAmount = parseInt(inputAmount || "0", 10);
           paidAmount = parseInt(String(instantAmountList[matchIdx] || "0").trim(), 10);
         } catch (_) {
+          finishButtonProgress(instConfirmBtn, true);
           resetAddMoneyBusyStates();
           showToast("Amount Error", "error");
           return;
         }
 
         if (!Number.isFinite(paidAmount) || !Number.isFinite(requiredAmount) || paidAmount !== requiredAmount || requiredAmount <= 0) {
+          finishButtonProgress(instConfirmBtn, true);
           resetAddMoneyBusyStates();
           showToast("এই ট্রানজেকশন সঠিক নয়", "error");
           return;
         }
 
+        setButtonProgress(instConfirmBtn, 72, true);
         const addMoneyItemRef = ref(db, `AddMoney/${deleteKey}`);
 
         const txRes = await runTransaction(addMoneyItemRef, (curr) => {
@@ -4038,6 +4219,7 @@
         });
 
         if (!txRes.committed) {
+          finishButtonProgress(instConfirmBtn, true);
           resetAddMoneyBusyStates();
           showToast("এই ট্রানজেকশন আগে ব্যবহার হয়েছে বা নেটওয়ার্ক সমস্যা হয়েছে।", "error");
           return;
@@ -4084,22 +4266,31 @@
         if (!usedTrxIdList.includes(inputTrx)) usedTrxIdList.push(inputTrx);
 
         if (trxInputEl) trxInputEl.value = "";
+        finishButtonProgress(instConfirmBtn, true);
         resetAddMoneyBusyStates();
         showToast("পেমেন্ট সফল হয়েছে", "success");
 
         document.getElementById("am-inst-form-box")?.classList.add("hidden");
         startAddMoneyCountdown("am-inst-result-box", "am-inst-result-text", "বিকাশ পেমেন্ট সফল হয়েছে", "#1b5e20");
       } catch (_) {
+        finishButtonProgress(instConfirmBtn, true);
         resetAddMoneyBusyStates();
         showToast("নেটওয়ার্ক সমস্যা হয়েছে। নেট সংযোগ চালু করে আবার চেষ্টা করুন।", "error");
-      } finally {
-        finishTopProgress();
       }
     });
 
     document.getElementById("am-man-verify-btn")?.addEventListener("click", async () => {
+      const manVerifyBtn = document.getElementById("am-man-verify-btn");
+      if (manVerifyBtn?.disabled || isManualVerifyBusy) return;
+      lockActionButton(manVerifyBtn);
+      startButtonProgress(manVerifyBtn, 25);
+
       const ok = await verifyUserWithFirebaseOrSplash("ম্যানুয়াল অ্যাডমানি");
-      if (!ok || isManualVerifyBusy) return;
+      if (!ok) {
+        finishButtonProgress(manVerifyBtn, true);
+        unlockActionButton(manVerifyBtn);
+        return;
+      }
 
       const manNumInput = document.getElementById("am-man-number-input");
       const manTrxInput = document.getElementById("am-man-trx-input");
@@ -4107,18 +4298,26 @@
       const trxVal = String(manTrxInput?.value || "").trim();
 
       if (!payNumVal) {
+        finishButtonProgress(manVerifyBtn, true);
+        unlockActionButton(manVerifyBtn);
         showToast("পেমেন্ট নাম্বার দিন", "error");
         return;
       }
       if (!trxVal) {
+        finishButtonProgress(manVerifyBtn, true);
+        unlockActionButton(manVerifyBtn);
         showToast("ট্রানজেকশন আইডি দিন", "error");
         return;
       }
       if (!hasActiveNetworkConnection()) {
+        finishButtonProgress(manVerifyBtn, true);
+        unlockActionButton(manVerifyBtn);
         showToast("নেটওয়ার্ক সমস্যা হয়েছে।", "error");
         return;
       }
       if (!parseBool(setadm)) {
+        finishButtonProgress(manVerifyBtn, true);
+        unlockActionButton(manVerifyBtn);
         showToast("অ্যাড মানি সার্ভিস এখন বন্ধ আছে।", "error");
         return;
       }
@@ -4131,32 +4330,35 @@
       };
       const checkMethod = methodFlagMap[selectedAddMoneyMethod];
       if (checkMethod && !checkMethod.ok) {
+        finishButtonProgress(manVerifyBtn, true);
+        unlockActionButton(manVerifyBtn);
         showToast(checkMethod.msg, "error");
         return;
       }
 
       if (manualUsedTrxIdList.includes(trxVal)) {
+        finishButtonProgress(manVerifyBtn, true);
+        unlockActionButton(manVerifyBtn);
         showToast("ইতিমধ্যে ব্যবহার হয়েছে", "error");
         return;
       }
 
       isManualVerifyBusy = true;
-      startTopProgress(35);
       document.getElementById("am-man-verify-spinner")?.classList.remove("hidden");
       const manBtnTxt = document.getElementById("am-man-verify-text");
       if (manBtnTxt) manBtnTxt.textContent = "যাচাই হচ্ছে...";
-      const manVerifyBtn = document.getElementById("am-man-verify-btn");
-      if (manVerifyBtn) manVerifyBtn.disabled = true;
 
       try {
         const reachable = await verifyRealtimeDatabaseReachable();
         const currentUid = auth.currentUser?.uid || getLastKnownUid();
         if (!reachable || !currentUid) {
+          finishButtonProgress(manVerifyBtn, true);
           resetAddMoneyBusyStates();
           showToast("নেটওয়ার্ক সমস্যা হয়েছে।", "error");
           return;
         }
 
+        setButtonProgress(manVerifyBtn, 72, true);
         const newAdsRef = push(ref(db, "user_money_ads"));
         const recordKey = newAdsRef.key || String(Date.now());
         const formattedDate = formatFormattedDate(new Date());
@@ -4188,16 +4390,16 @@
 
         if (manNumInput) manNumInput.value = "";
         if (manTrxInput) manTrxInput.value = "";
+        finishButtonProgress(manVerifyBtn, true);
         resetAddMoneyBusyStates();
         closeAddMoneyModal();
         showToast("অ্যাডমানি রিকোয়েস্ট সফলভাবে জমা হয়েছে।", "success");
         await ensureFreshUserLockState();
         window.scrollTo({ top: 0, behavior: "smooth" });
       } catch (_) {
+        finishButtonProgress(manVerifyBtn, true);
         resetAddMoneyBusyStates();
         showToast("সাবমিট করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।", "error");
-      } finally {
-        finishTopProgress();
       }
     });
 
@@ -4236,10 +4438,11 @@
       const btn1Sp = document.getElementById("btn1-spinner");
       const btn1Lbl = document.getElementById("btn1-label");
 
-      if (btn1) btn1.disabled = true;
+      if (btn1?.disabled) return;
+      lockActionButton(btn1);
       if (btn1Sp) btn1Sp.classList.remove("hidden");
       if (btn1Lbl) btn1Lbl.textContent = "যাচাই হচ্ছে...";
-      startTopProgress(30);
+      startButtonProgress(btn1, 30);
 
       try {
         const ok = await verifyUserWithFirebaseOrSplash("উত্তোলন");
@@ -4272,8 +4475,8 @@
 
         await openWithdrawModal();
       } finally {
-        finishTopProgress();
-        if (btn1) btn1.disabled = false;
+        finishButtonProgress(btn1, true);
+        unlockActionButton(btn1);
         if (btn1Sp) btn1Sp.classList.add("hidden");
         if (btn1Lbl) btn1Lbl.textContent = "উত্তোলন করুন";
       }
@@ -4297,8 +4500,16 @@
     }
 
     wSubmitBtn?.addEventListener("click", async () => {
+      if (wSubmitBtn.disabled || isWithdrawRequestBusy || isCashOutBusy) return;
+      lockActionButton(wSubmitBtn);
+      startButtonProgress(wSubmitBtn, 25);
+
       const ok = await verifyUserWithFirebaseOrSplash("উত্তোলন রিকোয়েস্ট");
-      if (!ok || isWithdrawRequestBusy || isCashOutBusy) return;
+      if (!ok) {
+        finishButtonProgress(wSubmitBtn, true);
+        unlockActionButton(wSubmitBtn);
+        return;
+      }
 
       clearWithdrawFieldErrors();
 
@@ -4315,6 +4526,8 @@
           wAmountErr.textContent = "পরিমাণ লিখুন";
           wAmountErr.classList.remove("hidden");
         }
+        finishButtonProgress(wSubmitBtn, true);
+        unlockActionButton(wSubmitBtn);
         return;
       }
 
@@ -4323,6 +4536,8 @@
           wNumberErr.textContent = "নাম্বার লিখুন";
           wNumberErr.classList.remove("hidden");
         }
+        finishButtonProgress(wSubmitBtn, true);
+        unlockActionButton(wSubmitBtn);
         return;
       }
 
@@ -4331,15 +4546,21 @@
           wNumberErr.textContent = "নাম্বার ১১ ডিজিটের বেশি হতে পারবে না";
           wNumberErr.classList.remove("hidden");
         }
+        finishButtonProgress(wSubmitBtn, true);
+        unlockActionButton(wSubmitBtn);
         return;
       }
 
       if (!paymentMethod) {
+        finishButtonProgress(wSubmitBtn, true);
+        unlockActionButton(wSubmitBtn);
         showToast("পেমেন্ট মেথড সিলেক্ট করুন", "error");
         return;
       }
 
       if (!hasActiveNetworkConnection()) {
+        finishButtonProgress(wSubmitBtn, true);
+        unlockActionButton(wSubmitBtn);
         showToast("নেটওয়ার্ক সমস্যা হয়েছে। নেট সংযোগ চালু করে আবার চেষ্টা করুন।", "error");
         return;
       }
@@ -4353,52 +4574,65 @@
         availBalance = Number(!setWbl || String(setWbl).trim() === "" ? "0" : String(setWbl).trim());
         minWithdraw = Number(!setWith || String(setWith).trim() === "" ? "0" : String(setWith).trim());
       } catch (_) {
+        finishButtonProgress(wSubmitBtn, true);
+        unlockActionButton(wSubmitBtn);
         showToast("সঠিক পরিমাণ লিখুন।", "error");
         return;
       }
 
       if (!Number.isFinite(reqAmount) || reqAmount <= 0) {
+        finishButtonProgress(wSubmitBtn, true);
+        unlockActionButton(wSubmitBtn);
         showToast("সঠিক পরিমাণ লিখুন।", "error");
         return;
       }
 
       if (availBalance < reqAmount) {
+        finishButtonProgress(wSubmitBtn, true);
+        unlockActionButton(wSubmitBtn);
         showToast("পর্যাপ্ত ব্যালেন্স নেই।", "error");
         return;
       }
 
       if (reqAmount < minWithdraw) {
+        finishButtonProgress(wSubmitBtn, true);
+        unlockActionButton(wSubmitBtn);
         showToast(`আপনি সর্বনিম্ন ${setWith} টাকা উত্তোলন করতে পারবেন।`, "error");
         return;
       }
 
       if ("true" !== String(setWth || "").trim().toLowerCase()) {
+        finishButtonProgress(wSubmitBtn, true);
+        unlockActionButton(wSubmitBtn);
         showToast("উত্তোলন সার্ভিস এখন বন্ধ আছে।", "error");
         return;
       }
 
       if (isWithdrawCurrentlyLocked() || isAccountSuspended) {
+        finishButtonProgress(wSubmitBtn, true);
+        unlockActionButton(wSubmitBtn);
         showToast("আপনার অ্যাকাউন্টে উত্তোলন লক সক্রিয় রয়েছে।", "warning");
         return;
       }
 
       const currentUserUid = auth.currentUser?.uid || getLastKnownUid();
       if (!currentUserUid) {
+        finishButtonProgress(wSubmitBtn, true);
+        unlockActionButton(wSubmitBtn);
         showToast("সেশন পাওয়া যায়নি, অনুগ্রহ করে পেজ রিফ্রেশ করুন।", "error");
         return;
       }
 
       isWithdrawRequestBusy = true;
       isCashOutBusy = true;
-      startTopProgress(35);
       if (wProgressEl) wProgressEl.classList.remove("hidden");
       if (wSubmitText) wSubmitText.textContent = "প্রসেস হচ্ছে...";
-      if (wSubmitBtn) wSubmitBtn.disabled = true;
 
       try {
         const cashOutAmount = Math.floor(reqAmount);
         const walletRef = ref(db, `ibasu customer app/${currentUserUid}`);
 
+        setButtonProgress(wSubmitBtn, 72, true);
         const txResult = await runTransaction(walletRef, (walletData) => {
           if (!walletData || typeof walletData !== "object") {
             return walletData;
@@ -4431,6 +4665,7 @@
         });
 
         if (!txResult.committed || !txResult.snapshot.exists()) {
+          finishButtonProgress(wSubmitBtn, true);
           resetWithdrawSubmittingState();
           showToast("পর্যাপ্ত ব্যালেন্স নেই বা উত্তোলন লক সক্রিয় রয়েছে।", "error");
           return;
@@ -4469,38 +4704,71 @@
         if (wNumberInput) wNumberInput.value = "";
         if (wMethodSelect) wMethodSelect.value = "";
 
+        finishButtonProgress(wSubmitBtn, true);
         resetWithdrawSubmittingState();
         closeWithdrawModal();
         showToast("আপনার উত্তোলন রিকোয়েস্ট সফলভাবে জমা হয়েছে।", "success");
       } catch (_) {
+        finishButtonProgress(wSubmitBtn, true);
         resetWithdrawSubmittingState();
         showToast("সাবমিট করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।", "error");
-      } finally {
-        finishTopProgress();
       }
     });
 
-    document.getElementById("wallet-back-home-btn").addEventListener("click", () => {
-      if (!verifySessionOrLogout("হোম পেজ")) return;
-      goPage("../home", "হোম পেজে");
+    document.getElementById("wallet-back-home-btn").addEventListener("click", (e) => {
+      const btn = e.currentTarget;
+      if (btn.disabled) return;
+      lockActionButton(btn);
+      if (!verifySessionOrLogout("হোম পেজ")) {
+        unlockActionButton(btn);
+        return;
+      }
+      goPage("../home", "হোম পেজে", btn);
     });
-    document.getElementById("bnav-home").addEventListener("click", () => {
-      if (!verifySessionOrLogout("হোম পেজ")) return;
-      goPage("../home", "হোম পেজে");
+    document.getElementById("bnav-home").addEventListener("click", (e) => {
+      const btn = e.currentTarget;
+      if (btn.disabled) return;
+      lockActionButton(btn, 900);
+      if (!verifySessionOrLogout("হোম পেজ")) {
+        unlockActionButton(btn);
+        return;
+      }
+      goPage("../home", "হোম পেজে", btn);
     });
-    document.getElementById("bnav-wallet").addEventListener("click", () => {
-      if (!verifySessionOrLogout("ওয়ালেট")) return;
-      startTopProgress(50);
+    document.getElementById("bnav-wallet").addEventListener("click", (e) => {
+      const btn = e.currentTarget;
+      if (btn.disabled) return;
+      lockActionButton(btn, 450);
+      if (!verifySessionOrLogout("ওয়ালেট")) {
+        unlockActionButton(btn);
+        return;
+      }
+      startButtonProgress(btn, 65);
       window.scrollTo({ top: 0, behavior: "smooth" });
-      setTimeout(finishTopProgress, 320);
+      setTimeout(() => {
+        finishButtonProgress(btn, true);
+        unlockActionButton(btn);
+      }, 320);
     });
-    document.getElementById("bnav-shop").addEventListener("click", () => {
-      if (!verifySessionOrLogout("শপ")) return;
-      goPage("../shop", "শপ পেজে");
+    document.getElementById("bnav-shop").addEventListener("click", (e) => {
+      const btn = e.currentTarget;
+      if (btn.disabled) return;
+      lockActionButton(btn, 900);
+      if (!verifySessionOrLogout("শপ")) {
+        unlockActionButton(btn);
+        return;
+      }
+      goPage("../shop", "শপ পেজে", btn);
     });
-    document.getElementById("bnav-account").addEventListener("click", () => {
-      if (!verifySessionOrLogout("একাউন্ট")) return;
-      goPage("../menu", "একাউন্ট পেজে");
+    document.getElementById("bnav-account").addEventListener("click", (e) => {
+      const btn = e.currentTarget;
+      if (btn.disabled) return;
+      lockActionButton(btn, 900);
+      if (!verifySessionOrLogout("একাউন্ট")) {
+        unlockActionButton(btn);
+        return;
+      }
+      goPage("../menu", "একাউন্ট পেজে", btn);
     });
 
     function applyWalletUserData(uid, d) {
@@ -4762,7 +5030,6 @@
     function startWalletListeners() {
       if (walletListenersStarted) return;
       walletListenersStarted = true;
-      startTopProgress(22);
 
       Promise.all([
         get(ref(db, "service_active/Service")),
@@ -4796,10 +5063,7 @@
         if (trxSnap.exists()) ingestUsedTrxSnapshot(trxSnap.val());
         if (totSnap && totSnap.exists()) applyTotalPostConfig(totSnap.val());
         if (uplSnap && uplSnap.exists()) applyUploadConfig(uplSnap.val());
-        finishTopProgress();
-      }).catch(() => {
-        finishTopProgress();
-      });
+      }).catch(() => {});
 
       const preUid = !isLoggedOutFlag() ? getLastKnownUid() : "";
       if (preUid) {
