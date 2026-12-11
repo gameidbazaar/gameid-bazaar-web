@@ -1,1 +1,454 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>GameID Bazaar — অ্যাপ ডাউনলোড</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: #F8FAFC;
+      color: #0F172A;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    }
+
+    button:focus,
+    a:focus {
+      outline: none;
+    }
+
+    .page-shell {
+      min-height: 100vh;
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .top-bar {
+      width: 100%;
+      padding: 12px 14px;
+      background: #FFFFFF;
+      border-bottom: 1px solid #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .back-btn {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border: 1.5px solid #E2E8F0;
+      border-radius: 12px;
+      background: #F8FAFC;
+      color: #0F172A;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .back-btn:hover {
+      background: #FFF1F6;
+      border-color: #F472B6;
+      color: #DB004B;
+    }
+    .back-btn:active {
+      transform: scale(0.94);
+      background: #F50057;
+      border-color: #9D174D;
+      color: #FFFFFF;
+    }
+
+    .top-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0F172A;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-chip {
+      font-size: 12px;
+      font-weight: 700;
+      color: #F50057;
+      background: #FFF1F6;
+      border: 1px solid #FBCFE8;
+      padding: 5px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .main-area {
+      flex: 1 1 auto;
+      padding: 24px 18px 32px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FDF4F8 55%, #F8FAFC 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .download-card {
+      width: 100%;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 24px;
+      padding: 26px 20px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .app-icon-badge {
+      width: 78px;
+      height: 78px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #F50057 0%, #7C3AED 100%);
+      color: #FFFFFF;
+      font-size: 28px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 26px rgba(245, 0, 87, 0.28);
+    }
+
+    .app-name {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      color: #0F172A;
+    }
+
+    .app-desc {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: #475569;
+      max-width: 420px;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin: 2px 0 4px;
+    }
+
+    .meta-pill {
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .download-btn {
+      width: 100%;
+      max-width: 340px;
+      min-height: 56px;
+      margin-top: 6px;
+      border: 2px solid #FF4D8D;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #F50057 0%, #C51162 100%);
+      color: #FFFFFF;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 8px 20px rgba(245, 0, 87, 0.28);
+      transition: transform 0.1s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .download-btn:hover:not(:disabled) {
+      background: linear-gradient(135deg, #FF1766 0%, #AD1457 100%);
+      box-shadow: 0 10px 24px rgba(245, 0, 87, 0.36);
+    }
+    .download-btn:active:not(:disabled) {
+      transform: scale(0.97);
+      background: linear-gradient(135deg, #9D174D 0%, #831843 100%);
+    }
+    .download-btn:disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+
+    .status-note {
+      min-height: 20px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #059669;
+    }
+    .status-note.error {
+      color: #D50000;
+    }
+
+    .tips-box {
+      width: 100%;
+      background: #FFF5F5;
+      border: 1px solid #FECACA;
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #991B1B;
+      text-align: left;
+    }
+
+    .toast-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 14px;
+      border-left: 4px solid #F50057;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 90;
+      max-width: 90%;
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.3);
+    }
+    .toast-bar.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (min-width: 768px) {
+      html, body {
+        background: radial-gradient(circle at 20% 20%, #24124d 0%, #090514 70%);
+      }
+
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 28px;
+      }
+
+      .page-shell {
+        max-width: 820px;
+        min-height: 520px;
+        border-radius: 28px;
+        overflow: hidden;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+
+      .main-area {
+        padding: 36px 40px;
+        background: linear-gradient(180deg, #FFFFFF 0%, #FAF5FF 100%);
+      }
+
+      .download-card {
+        max-width: 540px;
+        padding: 34px 32px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <div class="top-bar">
+      <div class="top-left">
+        <button id="back-btn" type="button" class="back-btn" aria-label="পেছনে যান">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5"></path>
+            <path d="M12 19l-7-7 7-7"></path>
+          </svg>
+        </button>
+        <span class="top-title">অ্যাপ ডাউনলোড</span>
+      </div>
+      <span class="brand-chip">GameID Bazaar</span>
+    </div>
+
+    <div class="main-area">
+      <div class="download-card">
+        <div class="app-icon-badge">GB</div>
+        <h1 class="app-name">GameID Bazaar অ্যাপস</h1>
+        <p class="app-desc">
+          নিরাপদ ও সহজে গেম আইডি কেনাবেচা এবং সব সেবা এক অ্যাপে পেতে নিচের বাটনে ক্লিক করে GameID Bazaar অ্যাপটি সরাসরি ডাউনলোড করুন।
+        </p>
+
+        <div class="meta-row">
+          <span class="meta-pill">অফিশিয়াল অ্যাপ</span>
+          <span class="meta-pill">সরাসরি ডাউনলোড</span>
+          <span class="meta-pill">Android (APK)</span>
+        </div>
+
+        <button id="download-btn" type="button" class="download-btn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span id="download-btn-label">ডাউনলোড নাও</span>
+        </button>
+
+        <div id="status-note" class="status-note"></div>
+
+        <div class="tips-box">
+          <strong>ইনস্টল নির্দেশনা:</strong> ফাইলটি ডাউনলোড হওয়ার পর ফোনের Notification বা Downloads ফোল্ডার থেকে ফাইলটি ওপেন করে ইনস্টল করুন। প্রয়োজনে ব্রাউজার থেকে "Install unknown apps" অনুমতি দিন।
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-bar" class="toast-bar"></div>
+
+  <script>
+    (function () {
+      // download/index.html থেকে download/assets/GameID Bazaar.apk এর আপেক্ষিক পাথ
+      const APK_RELATIVE_PATH = "./assets/GameID%20Bazaar.apk";
+      const DOWNLOAD_FILE_NAME = "GameID Bazaar.apk";
+
+      const backBtn = document.getElementById("back-btn");
+      const downloadBtn = document.getElementById("download-btn");
+      const downloadBtnLabel = document.getElementById("download-btn-label");
+      const statusNote = document.getElementById("status-note");
+      const toastBar = document.getElementById("toast-bar");
+
+      let toastTimer = null;
+      function showToast(msg) {
+        if (!msg) return;
+        toastBar.textContent = msg;
+        toastBar.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastBar.classList.remove("show");
+        }, 2800);
+      }
+
+      function getSafeApkUrl() {
+        const resolved = new URL(APK_RELATIVE_PATH, window.location.href);
+        if (resolved.protocol !== "https:" && resolved.protocol !== "http:") {
+          return "";
+        }
+        if (!resolved.pathname.toLowerCase().endsWith(".apk")) {
+          return "";
+        }
+        return resolved.href;
+      }
+
+      function sanitizeDownloadFileName(rawName) {
+        const cleaned = String(rawName || "GameID Bazaar.apk")
+          .replace(/[\\/:*?"<>|]/g, "")
+          .trim();
+        if (!cleaned) return "GameID Bazaar.apk";
+        return cleaned.toLowerCase().endsWith(".apk") ? cleaned : cleaned + ".apk";
+      }
+
+      function triggerAnchorDownload(href, filename) {
+        const a = document.createElement("a");
+        a.href = href;
+        a.setAttribute("download", filename);
+        a.rel = "noopener noreferrer";
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+
+      if (backBtn) {
+        backBtn.addEventListener("click", function () {
+          if (window.history.length > 1) {
+            window.history.back();
+          } else {
+            window.location.replace(new URL("../splash", window.location.href).href);
+          }
+        });
+      }
+
+      if (downloadBtn) {
+        downloadBtn.addEventListener("click", async function () {
+          downloadBtnLabel.textContent = "ডাউনলোড করুন";
+
+          if (!navigator.onLine) {
+            statusNote.textContent = "ইন্টারনেট সংযোগ চালু করে আবার চেষ্টা করুন।";
+            statusNote.classList.add("error");
+            showToast("ইন্টারনেট সংযোগ পাওয়া যায়নি।");
+            return;
+          }
+
+          const apkUrl = getSafeApkUrl();
+          if (!apkUrl) {
+            statusNote.textContent = "APK ফাইলের পাথ সঠিক নয়।";
+            statusNote.classList.add("error");
+            showToast("ফাইল পাথ যাচাই করা যায়নি।");
+            return;
+          }
+
+          const safeFileName = sanitizeDownloadFileName(DOWNLOAD_FILE_NAME);
+          downloadBtn.disabled = true;
+          statusNote.textContent = "APK ফাইল ডাউনলোড শুরু হচ্ছে...";
+          statusNote.classList.remove("error");
+
+          try {
+            const response = await fetch(apkUrl, { cache: "no-store" });
+            if (!response.ok) {
+              throw new Error("File not found");
+            }
+            const blob = await response.blob();
+            const blobUrl = URL.createObjectURL(blob);
+            triggerAnchorDownload(blobUrl, safeFileName);
+            setTimeout(function () {
+              URL.revokeObjectURL(blobUrl);
+            }, 15000);
+
+            statusNote.textContent = "ডাউনলোড শুরু হয়েছে। Downloads ফোল্ডার চেক করুন।";
+            showToast("ডাউনলোড শুরু হয়েছে।");
+          } catch (_) {
+            // CORS বা বড় ফাইলের ক্ষেত্রে সরাসরি ডাউনলোড লিংক ফলব্যাক
+            triggerAnchorDownload(apkUrl, safeFileName);
+            statusNote.textContent = "ডাউনলোড লিংক চালু করা হয়েছে।";
+            showToast("ডাউনলোড শুরু হয়েছে।");
+          } finally {
+            downloadBtn.disabled = false;
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
 
