@@ -471,10 +471,10 @@
       background: #94a3b8;
     }
     .step-fallback-badge.active-step {
-      background: #16a34a;
+      background: #2e7d32;
     }
     .step-fallback-badge.cancel-step {
-      background: #dc2626;
+      background: #d50000;
     }
     .step-time {
       margin-top: 4px;
@@ -488,7 +488,7 @@
       flex: 1;
       height: 4px;
       margin-top: 12px;
-      background: #e2e8f0;
+      background: #eeeeee;
       border-radius: 999px;
     }
 
@@ -564,12 +564,12 @@
       padding: 11px 14px;
       border: none;
       border-radius: 999px;
-      background: linear-gradient(90deg, #7c3aed 0%, #ef4444 100%);
+      background: linear-gradient(90deg, #8e2de2 0%, #fd1d1d 100%);
       color: #ffffff;
-      font-size: 14.5px;
+      font-size: 16px;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 6px 14px rgba(239, 68, 68, 0.2);
+      box-shadow: 0 6px 14px rgba(253, 29, 29, 0.22);
       transition: transform 0.15s ease;
     }
     .item-video-btn:active {
@@ -593,6 +593,7 @@
       padding: 16px;
       cursor: pointer;
       text-align: center;
+      transition: transform 0.25s ease, opacity 0.25s ease;
     }
     .gift-emoji {
       font-size: 48px;
@@ -607,12 +608,13 @@
     .log-box {
       min-height: 196px;
       background: var(--bg-card);
-      border: 1px solid var(--border-soft);
+      border: 1px solid #eeeeee;
       border-radius: 14px;
       padding: 12px;
       display: flex;
       flex-direction: column;
       justify-content: center;
+      transition: transform 0.25s ease, opacity 0.25s ease;
     }
     .log-heading {
       text-align: center;
@@ -646,7 +648,7 @@
       height: 40px;
       border: none;
       border-radius: 999px;
-      background: #16a34a;
+      background: #1b5e20;
       color: #ffffff;
       font-size: 13px;
       font-weight: 800;
@@ -654,7 +656,7 @@
       transition: background 0.15s ease;
     }
     .item-action-btn:hover {
-      background: #15803d;
+      background: #43a047;
     }
     .item-action-btn:disabled {
       opacity: 0.6;
@@ -1330,7 +1332,7 @@
     });
 
     const ASSET_BASE = "assets/";
-    const DEFAULT_USER_AVATAR = `${ASSET_BASE}profile_user.png`;
+    const DEFAULT_USER_AVATAR = `${ASSET_BASE}profile.png`;
     const DEFAULT_BANNER_IMG = `${ASSET_BASE}idd.png`;
     const LAST_UID_KEY = "gameid_bazaar_last_uid";
     const LEGACY_UID_KEY = "active_auth_uid_v1";
@@ -1417,7 +1419,6 @@
     const rulesModal = document.getElementById("rules-modal");
     const shopPlusSlot = document.getElementById("bnav-plus-slot");
 
-    /* IMPORTANT TOAST HELPER */
     let toastTimer = null;
     function showImportantToast(msg, type = "info") {
       if (!floatingToastEl || !msg) return;
@@ -1429,7 +1430,7 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         floatingToastEl.classList.remove("show");
-      }, 2400);
+      }, 2000);
     }
 
     function isSafeExternalUrl(rawUrl) {
@@ -1631,7 +1632,7 @@
 
     function openWhatsAppSupportLink() {
       if (!isConnectedNow()) {
-        showImportantToast("ইন্টারনেট সংযোগ নেই।", "error");
+        showImportantToast("নেটওয়ার্ক সমস্যা হয়েছে", "error");
         return;
       }
       const targetUrl = buildWhatsAppLaunchUrl(help);
@@ -1920,24 +1921,43 @@
       return Number.isNaN(dt.getTime()) ? null : dt;
     }
 
+    // Java onBindCustomView-এর মতো dd-MMM-yyyy hh:mm a এবং dd/MM/yyyy HH:mm:ss (AM/PM) পার্সিং
     function parseCreatedMillis(dateStr, officeTimeStr) {
       let createdMillis = -1;
       const dClean = String(dateStr || "").trim();
       const oClean = String(officeTimeStr || "").trim();
+      const monthMap = {
+        jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
+        jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11
+      };
 
       if (dClean) {
-        const parsedD = Date.parse(dClean.replace(/\s+/g, " "));
-        if (!Number.isNaN(parsedD)) createdMillis = parsedD;
+        const m1 = dClean.match(/^(\d{1,2})-([A-Za-z]{3})-(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?$/i);
+        if (m1) {
+          const mon = monthMap[m1[2].toLowerCase()];
+          if (mon !== undefined) {
+            let hr = Number(m1[4]);
+            const mer = (m1[7] || "").toUpperCase();
+            if (mer === "PM" && hr < 12) hr += 12;
+            if (mer === "AM" && hr === 12) hr = 0;
+            const dt = new Date(Number(m1[3]), mon, Number(m1[1]), hr, Number(m1[5]), Number(m1[6] || 0));
+            if (!Number.isNaN(dt.getTime())) createdMillis = dt.getTime();
+          }
+        }
+        if (createdMillis <= 0) {
+          const parsedD = Date.parse(dClean.replace(/\s+/g, " "));
+          if (!Number.isNaN(parsedD)) createdMillis = parsedD;
+        }
       }
 
       if (createdMillis <= 0 && oClean) {
-        const m = oClean.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2}):(\d{2})(?:\s*(AM|PM))?/i);
-        if (m) {
-          let hr = Number(m[4]);
-          const mer = (m[7] || "").toUpperCase();
+        const m2 = oClean.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2}):(\d{2})(?:\s*(AM|PM))?$/i);
+        if (m2) {
+          let hr = Number(m2[4]);
+          const mer = (m2[7] || "").toUpperCase();
           if (mer === "PM" && hr < 12) hr += 12;
           if (mer === "AM" && hr === 12) hr = 0;
-          const dt = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), hr, Number(m[5]), Number(m[6]));
+          const dt = new Date(Number(m2[3]), Number(m2[2]) - 1, Number(m2[1]), hr, Number(m2[5]), Number(m2[6]));
           if (!Number.isNaN(dt.getTime())) createdMillis = dt.getTime();
         } else {
           const parsedO = Date.parse(oClean);
@@ -2064,7 +2084,7 @@
         : cleanKey;
 
       if (uid) {
-        const rawFirst = (childValue["First Name"] ?? childValue["Frist Name"] ?? "");
+        const rawFirst = (childValue["Frist Name"] ?? childValue["First Name"] ?? "");
         const rawLast = childValue["Last Name"] ?? "";
         const rawProf = childValue["Profile"] ?? "";
         const rawBadge = childValue["Verified Badge"] ?? "";
@@ -2300,7 +2320,7 @@
     async function openShopUploadModal() {
       if (!enforceLoginGuard()) return;
       if (!isConnectedNow()) {
-        showImportantToast("ইন্টারনেট সংযোগ নেই।", "error");
+        showImportantToast("নেটওয়ার্ক সমস্যা হয়েছে", "error");
         return;
       }
       if (!isUserStateSynced) {
@@ -2364,7 +2384,7 @@
       else if (!levelVal) validationError = "আইডি লেভেল লিখুন।";
       else if (!priceVal || Number(priceVal) <= 0) validationError = "সঠিক বিক্রয় মূল্য লিখুন।";
       else if (!chk1.checked && !chk2.checked) validationError = "যোগাযোগের মাধ্যম সিলেক্ট করুন।";
-      else if (!isConnectedNow()) validationError = "ইন্টারনেট সংযোগ নেই।";
+      else if (!isConnectedNow()) validationError = "নেটওয়ার্ক সমস্যা হয়েছে";
 
       if (validationError) {
         showImportantToast(validationError, "error");
@@ -2758,7 +2778,7 @@
       }
 
       if (!isConnectedNow()) {
-        showImportantToast("ইন্টারনেট সংযোগ নেই।", "error");
+        showImportantToast("নেটওয়ার্ক সমস্যা হয়েছে", "error");
         return;
       }
 
@@ -2805,7 +2825,7 @@
 
         if (!orderTx || !orderTx.committed) {
           if (alreadySent) {
-            showImportantToast("ইতিমধ্যে পেমেন্ট জানানো হয়েছে।", "warning");
+            showImportantToast("ইতিমধ্যে জানানো হয়েছে", "warning");
           } else if (orderMissing) {
             showImportantToast("অর্ডার তথ্য খুঁজে পাওয়া যায়নি।", "error");
           } else {
@@ -2937,6 +2957,7 @@
       });
     }
 
+    /* EXACT JAVA onBindCustomView LOGIC */
     function buildOrderItemCard(itemMap, pos, currentUid) {
       const singleBuyerId = itemMap["id Buyer"] != null ? String(itemMap["id Buyer"]).trim() : "";
       if (!currentUid || singleBuyerId !== currentUid) {
@@ -2946,13 +2967,18 @@
       const isBuyerActionBusy = [false];
       const orderKy = itemMap["ky"] != null ? String(itemMap["ky"]).trim() : "";
 
-      /* 30 DAYS AUTO DELETE CHECK */
+      // ৩০ দিন অতিক্রম করলে ky দিয়ে by (Id_Buy_User_ibu) নোড থেকে অটো ডিলিট চেক
+      let isExpired30Days = false;
       const thirtyDaysMillis = 30 * 24 * 60 * 60 * 1000;
       const nowCurrentMillis = Date.now();
+
       const dateStr = itemMap["Date"] != null ? String(itemMap["Date"]).trim() : "";
       const officeTimeStr = itemMap["Office Time"] != null ? String(itemMap["Office Time"]).trim() : "";
       const createdMillis = parseCreatedMillis(dateStr, officeTimeStr);
-      const isExpired30Days = createdMillis > 0 && (nowCurrentMillis - createdMillis) >= thirtyDaysMillis;
+
+      if (createdMillis > 0 && (nowCurrentMillis - createdMillis) >= thirtyDaysMillis) {
+        isExpired30Days = true;
+      }
 
       const itemUid = itemMap["Uid"] != null ? String(itemMap["Uid"]).trim() : "";
 
@@ -3077,7 +3103,7 @@
 
           <div id="frame_layout1_${pos}" class="item-frame-layout">
             <div id="design_${pos}" class="gift-cover" title="লগইন তথ্য দেখতে ট্যাপ করুন">
-              <div class="gift-emoji">🎁</div>
+              <div id="lottie1_${pos}" class="gift-emoji">🎁</div>
               <div class="gift-hint">লগইন তথ্য দেখতে এখানে ট্যাপ করুন</div>
             </div>
 
@@ -3141,6 +3167,7 @@
       const button1 = card.querySelector(`#button1_${pos}`);
       const frame_layout1 = card.querySelector(`#frame_layout1_${pos}`);
       const design = card.querySelector(`#design_${pos}`);
+      const lottie1 = card.querySelector(`#lottie1_${pos}`);
       const log_linear = card.querySelector(`#log_linear_${pos}`);
       const linear48_row = card.querySelector(`#linear48_${pos}`);
       const log_account = card.querySelector(`#log_account_${pos}`);
@@ -3166,19 +3193,19 @@
       Time.textContent = rawDate.replace(" ", "\n");
 
       const progTimeVal = itemMap["Progress Time"] != null ? String(itemMap["Progress Time"]).trim() : "";
-      Progress_time.style.display = progTimeVal ? "block" : "none";
-      if (progTimeVal) Progress_time.textContent = progTimeVal.replace(" ", "\n");
+      Progress_time.style.display = progTimeVal === "" ? "none" : "block";
+      if (progTimeVal !== "") Progress_time.textContent = progTimeVal.replace(" ", "\n");
 
       const cmpTimeVal = itemMap["Cmp Time"] != null ? String(itemMap["Cmp Time"]).trim() : "";
-      Cmp_time.style.display = cmpTimeVal ? "block" : "none";
-      if (cmpTimeVal) Cmp_time.textContent = cmpTimeVal.replace(" ", "\n");
+      Cmp_time.style.display = cmpTimeVal === "" ? "none" : "block";
+      if (cmpTimeVal !== "") Cmp_time.textContent = cmpTimeVal.replace(" ", "\n");
 
       const mSendTimeVal = itemMap["Money Send Time"] != null ? String(itemMap["Money Send Time"]).trim() : "";
-      Money_send_time.style.display = mSendTimeVal ? "block" : "none";
-      if (mSendTimeVal) Money_send_time.textContent = mSendTimeVal.replace(" ", "\n");
+      Money_send_time.style.display = mSendTimeVal === "" ? "none" : "block";
+      if (mSendTimeVal !== "") Money_send_time.textContent = mSendTimeVal.replace(" ", "\n");
 
       const idEmailVal = itemMap["id Email"] != null ? String(itemMap["id Email"]).trim() : "";
-      if (!idEmailVal) {
+      if (idEmailVal === "") {
         frame_layout1.style.display = "none";
       } else {
         log_email.textContent = idEmailVal;
@@ -3186,64 +3213,80 @@
       }
 
       const idPassVal = itemMap["id Password"] != null ? String(itemMap["id Password"]).trim() : "";
-      pass_body.style.display = idPassVal ? "flex" : "none";
-      if (idPassVal) log_password.textContent = idPassVal;
+      pass_body.style.display = idPassVal === "" ? "none" : "flex";
+      if (idPassVal !== "") log_password.textContent = idPassVal;
 
       const idBackupVal = itemMap["id Backup"] != null ? String(itemMap["id Backup"]).trim() : "";
-      back_body.style.display = idBackupVal ? "flex" : "none";
-      if (idBackupVal) log_backup.textContent = idBackupVal;
+      back_body.style.display = idBackupVal === "" ? "none" : "flex";
+      if (idBackupVal !== "") log_backup.textContent = idBackupVal;
 
-      const currentStatus = itemMap["Status"] != null ? String(itemMap["Status"]).trim() : "";
-
-      progress_linear.style.background = "#e2e8f0";
-      complete_linear.style.background = "#e2e8f0";
-      money_send_linear.style.background = "#e2e8f0";
-
-      setStepAssetIcon(pending, pending_badge, "ic_pnd.png", "active-step");
-      setStepAssetIcon(progress, progress_badge, "ic_prg.png", "");
-      setStepAssetIcon(complete, complete_badge, "ic_cmp.png", "");
-      setStepAssetIcon(money_send, money_send_badge, "ic_pmy.png", "");
+      const currentStatus = itemMap["Status"] != null ? String(itemMap["Status"]) : "";
 
       if (currentStatus === "Pending") {
+        progress_linear.style.background = "#eeeeee";
+        complete_linear.style.background = "#eeeeee";
+        money_send_linear.style.background = "#eeeeee";
+        setStepAssetIcon(pending, pending_badge, "ic_pnd.png", "active-step");
+        setStepAssetIcon(progress, progress_badge, "ic_prg.png", "");
+        setStepAssetIcon(complete, complete_badge, "ic_cmp.png", "");
+        setStepAssetIcon(money_send, money_send_badge, "ic_pmy.png", "");
         new_btn_linear.style.display = "none";
         plan_body.style.display = "flex";
         frame_layout1.style.display = "none";
-      } else if (currentStatus === "Progress") {
-        progress_linear.style.background = "#16a34a";
+      }
+      if (currentStatus === "Progress") {
+        progress_linear.style.background = "#2e7d32";
+        complete_linear.style.background = "#eeeeee";
+        money_send_linear.style.background = "#eeeeee";
+        setStepAssetIcon(pending, pending_badge, "ic_pnd.png", "active-step");
         setStepAssetIcon(progress, progress_badge, "ic_prb.png", "active-step");
+        setStepAssetIcon(complete, complete_badge, "ic_cmp.png", "");
+        setStepAssetIcon(money_send, money_send_badge, "ic_pmy.png", "");
         new_btn_linear.style.display = "none";
         plan_body.style.display = "none";
         frame_layout1.style.display = "none";
-      } else if (currentStatus === "Complete") {
-        progress_linear.style.background = "#16a34a";
-        complete_linear.style.background = "#16a34a";
+      }
+      if (currentStatus === "Complete") {
+        progress_linear.style.background = "#2e7d32";
+        complete_linear.style.background = "#2e7d32";
+        money_send_linear.style.background = "#eeeeee";
+        setStepAssetIcon(pending, pending_badge, "ic_pnd.png", "active-step");
         setStepAssetIcon(progress, progress_badge, "ic_prb.png", "active-step");
         setStepAssetIcon(complete, complete_badge, "ic_dne.png", "active-step");
+        setStepAssetIcon(money_send, money_send_badge, "ic_pmy.png", "");
         new_btn_linear.style.display = "block";
         plan_body.style.display = "none";
-        if (idEmailVal) frame_layout1.style.display = "block";
-      } else if (currentStatus === "Money Send") {
-        progress_linear.style.background = "#16a34a";
-        complete_linear.style.background = "#16a34a";
-        money_send_linear.style.background = "#16a34a";
+        frame_layout1.style.display = "block";
+      }
+      if (currentStatus === "Money Send") {
+        progress_linear.style.background = "#2e7d32";
+        complete_linear.style.background = "#2e7d32";
+        money_send_linear.style.background = "#2e7d32";
+        setStepAssetIcon(pending, pending_badge, "ic_pnd.png", "active-step");
         setStepAssetIcon(progress, progress_badge, "ic_prb.png", "active-step");
         setStepAssetIcon(complete, complete_badge, "ic_dne.png", "active-step");
         setStepAssetIcon(money_send, money_send_badge, "ic_pam.png", "active-step");
         new_btn_linear.style.display = "none";
         plan_body.style.display = "none";
-        if (idEmailVal) frame_layout1.style.display = "block";
-      } else if (currentStatus === "Cancel") {
-        progress_linear.style.background = "#16a34a";
-        complete_linear.style.background = "#dc2626";
+        frame_layout1.style.display = "block";
+      }
+      if (currentStatus === "Cancel") {
+        progress_linear.style.background = "#2e7d32";
+        complete_linear.style.background = "#d50000";
+        money_send_linear.style.background = "#eeeeee";
+        setStepAssetIcon(pending, pending_badge, "ic_pnd.png", "active-step");
         setStepAssetIcon(progress, progress_badge, "ic_prb.png", "active-step");
         setStepAssetIcon(complete, complete_badge, "ic_bto.png", "cancel-step");
+        setStepAssetIcon(money_send, money_send_badge, "ic_pmy.png", "");
         new_btn_linear.style.display = "none";
         plan_body.style.display = "none";
         frame_layout1.style.display = "none";
-      } else if (currentStatus === "Money Refund") {
-        progress_linear.style.background = "#16a34a";
-        complete_linear.style.background = "#16a34a";
-        money_send_linear.style.background = "#dc2626";
+      }
+      if (currentStatus === "Money Refund") {
+        progress_linear.style.background = "#2e7d32";
+        complete_linear.style.background = "#2e7d32";
+        money_send_linear.style.background = "#d50000";
+        setStepAssetIcon(pending, pending_badge, "ic_pnd.png", "active-step");
         setStepAssetIcon(progress, progress_badge, "ic_prb.png", "active-step");
         setStepAssetIcon(complete, complete_badge, "ic_dne.png", "active-step");
         setStepAssetIcon(money_send, money_send_badge, "ic_jesn.png", "cancel-step");
@@ -3252,109 +3295,152 @@
         frame_layout1.style.display = "none";
       }
 
+      // ইউজারের নাম, প্রোফাইল ছবি ও ভেরিফাইড ব্যাজ সেট করা
       verify.classList.remove("visible");
       profile.src = DEFAULT_USER_AVATAR;
 
-      const applyBadgeUrlToImg = (badgeCode) => {
-        const bLink = getBadgeAssetByCode(badgeCode);
-        if (bLink && bLink.trim() && bLink.trim().toLowerCase() !== "null") {
-          verify.src = resolveAssetPath(bLink.trim(), "");
-          verify.classList.add("visible");
-        } else {
-          verify.classList.remove("visible");
-        }
-      };
-
-      if (itemUid) {
-        let mFirst = Nkm[itemUid] != null ? String(Nkm[itemUid]).trim() : "";
-        let mLast = Km[itemUid] != null ? String(Km[itemUid]).trim() : "";
-        if (mFirst.toLowerCase() === "null") mFirst = "";
-        if (mLast.toLowerCase() === "null") mLast = "";
+      if (itemUid !== "") {
+        let mFirst = (itemUid in Nkm && Nkm[itemUid] != null) ? String(Nkm[itemUid]).trim() : "";
+        let mLast = (itemUid in Km && Km[itemUid] != null) ? String(Km[itemUid]).trim() : "";
+        if ("null" === mFirst.toLowerCase()) mFirst = "";
+        if ("null" === mLast.toLowerCase()) mLast = "";
         const mFullName = `${mFirst} ${mLast}`.trim();
-        if (mFullName) user.textContent = mFullName;
+        if (mFullName !== "") {
+          user.textContent = mFullName;
+        }
 
-        const mProf = Pt[itemUid] != null ? String(Pt[itemUid]).trim() : "";
-        if (mProf && mProf.toLowerCase() !== "null") profile.src = resolveAssetPath(mProf, DEFAULT_USER_AVATAR);
+        const mProf = (itemUid in Pt && Pt[itemUid] != null) ? String(Pt[itemUid]).trim() : "";
+        if (mProf !== "" && "null" !== mProf.toLowerCase()) {
+          profile.src = resolveAssetPath(mProf, DEFAULT_USER_AVATAR);
+        }
 
-        const mBadge = vb[itemUid] != null ? String(vb[itemUid]).trim() : "";
-        applyBadgeUrlToImg(mBadge);
+        const mBadge = (itemUid in vb && vb[itemUid] != null) ? String(vb[itemUid]).trim() : "";
+        if (mBadge !== "" && "false" !== mBadge.toLowerCase() && "null" !== mBadge.toLowerCase()) {
+          let bLink = "";
+          if ("red" === mBadge.toLowerCase()) bLink = rd;
+          else if ("green" === mBadge.toLowerCase()) bLink = gr;
+          else if ("blue" === mBadge.toLowerCase()) bLink = bl;
+
+          if (bLink && bLink.trim() !== "" && "null" !== bLink.trim().toLowerCase()) {
+            verify.src = resolveAssetPath(bLink.trim(), "");
+            verify.classList.add("visible");
+          }
+        }
 
         if (!fetchedUserUids.has(itemUid)) {
           fetchedUserUids.add(itemUid);
           get(ref(db, `ibasu customer app/${itemUid}`)).then((uSnap) => {
-            if (!uSnap || !uSnap.exists()) return;
-            let fN = (uSnap.child("First Name").val() ?? uSnap.child("Frist Name").val() ?? "");
-            fN = String(fN).trim();
+            if (!uSnap.exists()) return;
+            const rawF = uSnap.child("Frist Name").val() ?? uSnap.child("First Name").val();
+            let fN = rawF != null ? String(rawF).trim() : "";
             let lN = uSnap.child("Last Name").val() != null ? String(uSnap.child("Last Name").val()).trim() : "";
-            if (fN.toLowerCase() === "null") fN = "";
-            if (lN.toLowerCase() === "null") lN = "";
+            if ("null" === fN.toLowerCase()) fN = "";
+            if ("null" === lN.toLowerCase()) lN = "";
+            const fullN = `${fN} ${lN}`.trim();
 
-            if (fN) Nkm[itemUid] = fN;
-            if (lN) Km[itemUid] = lN;
-
-            const pU = uSnap.child("Profile").val() != null ? String(uSnap.child("Profile").val()).trim() : "";
-            if (pU && pU.toLowerCase() !== "null") {
-              Pt[itemUid] = pU;
+            if (fullN !== "") {
+              Nkm[itemUid] = fN;
+              Km[itemUid] = lN;
+              user.textContent = fullN;
             }
 
-            const bS = uSnap.child("Verified Badge").val() != null ? String(uSnap.child("Verified Badge").val()).trim() : "";
-            if (bS) {
-              vb[itemUid] = bS;
+            const pU = uSnap.child("Profile").val() != null ? String(uSnap.child("Profile").val()).trim() : "";
+            if (pU !== "" && "null" !== pU.toLowerCase()) {
+              Pt[itemUid] = pU;
+              profile.src = resolveAssetPath(pU, DEFAULT_USER_AVATAR);
+            } else {
+              profile.src = DEFAULT_USER_AVATAR;
+            }
+
+            const bS = uSnap.child("Verified Badge").val() != null ? String(uSnap.child("Verified Badge").val()).trim() : "false";
+            vb[itemUid] = bS;
+
+            if ("false" === bS.toLowerCase() || "null" === bS.toLowerCase() || bS === "") {
+              verify.classList.remove("visible");
+            } else {
+              let bUrl = "";
+              if ("red" === bS.toLowerCase()) bUrl = rd;
+              else if ("green" === bS.toLowerCase()) bUrl = gr;
+              else if ("blue" === bS.toLowerCase()) bUrl = bl;
+
+              if (bUrl && bUrl.trim() !== "" && "null" !== bUrl.trim().toLowerCase()) {
+                verify.src = resolveAssetPath(bUrl.trim(), "");
+                verify.classList.add("visible");
+              } else {
+                verify.classList.remove("visible");
+              }
             }
 
             persistUserMetaCache(itemUid);
-            applySellerMetaToDomForUid(itemUid);
           }).catch(() => {});
         }
       }
 
+      card.style.display = "block";
+
       button1.addEventListener("click", () => {
         if (!isConnectedNow()) {
-          showImportantToast("ইন্টারনেট সংযোগ নেই।", "error");
+          showImportantToast("নেটওয়ার্ক সমস্যা হয়েছে", "error");
           return;
         }
-        const vid = itemMap["id Video"] != null ? String(itemMap["id Video"]).trim() : "";
-        if (isSafeExternalUrl(vid)) {
-          window.open(vid, "_blank", "noopener,noreferrer");
-        } else {
-          showImportantToast("ভিডিও লিংক পাওয়া যায়নি।", "warning");
-        }
+        try {
+          const vid = itemMap["id Video"] != null ? String(itemMap["id Video"]) : "";
+          if (vid && vid.trim() !== "" && isSafeExternalUrl(vid.trim())) {
+            window.open(vid.trim(), "_blank", "noopener,noreferrer");
+          }
+        } catch (_) {}
       });
 
-      const idAccountVal = itemMap["id Account"] != null ? String(itemMap["id Account"]).trim() : "";
-      if (!idAccountVal) {
+      const idAccountVal = itemMap["id Account"] != null ? String(itemMap["id Account"]) : "";
+      if (idAccountVal === "") {
+        log_account.style.display = "none";
         if (linear48_row) linear48_row.style.display = "none";
       } else {
+        log_account.style.display = "inline";
         if (linear48_row) linear48_row.style.display = "flex";
         log_account.textContent = idAccountVal;
       }
 
       button4.addEventListener("click", (ev) => {
         ev.stopPropagation();
-        if (isAccountSuspended) {
-          openSuspendModal();
-          return;
-        }
         if (isBuyerActionBusy[0]) return;
 
-        const st = itemMap["Status"] != null ? String(itemMap["Status"]).trim() : "";
+        const st = itemMap["Status"] != null ? String(itemMap["Status"]) : "";
         if (st === "Money Send") {
-          showImportantToast("ইতিমধ্যে পেমেন্ট জানানো হয়েছে।", "warning");
-          return;
-        }
-        if (!isConnectedNow()) {
-          showImportantToast("ইন্টারনেট সংযোগ নেই।", "error");
-          return;
-        }
+          showImportantToast("ইতিমধ্যে জানানো হয়েছে", "warning");
+        } else {
+          if (!isConnectedNow()) {
+            showImportantToast("নেটওয়ার্ক সমস্যা হয়েছে", "error");
+            return;
+          }
 
-        isBuyerActionBusy[0] = true;
-        button4.disabled = true;
-        openConfirmModalForOrder(itemMap);
-        isBuyerActionBusy[0] = false;
-        button4.disabled = false;
+          isBuyerActionBusy[0] = true;
+          button4.disabled = true;
+          _Custom_Loading(true);
+
+          get(ref(db, ".info/connected")).then((connSnap) => {
+            const isOnline = connSnap.val();
+            if (!isConnectedNow() || isOnline == null || !isOnline) {
+              isBuyerActionBusy[0] = false;
+              button4.disabled = false;
+              _Custom_Loading(false);
+              showImportantToast("নেটওয়ার্ক সমস্যা হয়েছে", "error");
+              return;
+            }
+
+            isBuyerActionBusy[0] = false;
+            button4.disabled = false;
+            _Custom_Loading(false);
+            openConfirmModalForOrder(itemMap);
+          }).catch(() => {
+            isBuyerActionBusy[0] = false;
+            button4.disabled = false;
+            _Custom_Loading(false);
+          });
+        }
       });
 
-      /* AUTO REFUND TO BUYER ON CANCELLED ORDER */
+      // --- ডাবল পেমেন্ট/রিফান্ড ঠেকাতে শুধু বর্তমান orderKy-এর জন্য নিরাপদ Transaction ---
       const singleOrderKey = itemMap["ky"] != null ? String(itemMap["ky"]).trim() : "";
       const singleOrderStatus = itemMap["Status"] != null ? String(itemMap["Status"]).trim() : "";
 
@@ -3368,9 +3454,8 @@
       const singlePriceValue = Math.max(0.0, parsedSinglePrice);
 
       if (
-        singleBuyerId &&
-        singleOrderKey &&
-        currentUid === singleBuyerId &&
+        singleBuyerId !== "" &&
+        singleOrderKey !== "" &&
         "Cancel" === singleOrderStatus &&
         singlePriceValue > 0.0 &&
         isConnectedNow() &&
@@ -3378,17 +3463,29 @@
       ) {
         refundedOrderKeys.add(singleOrderKey);
         const buyerRef = ref(db, `ibasu customer app/${singleBuyerId}`);
+
         runTransaction(buyerRef, (currentData) => {
-          if (!currentData || typeof currentData !== "object") return currentData;
+          if (currentData == null || typeof currentData !== "object") {
+            return currentData;
+          }
+
+          // ইতিমধ্যে এই orderKey দিয়ে ব্যালেন্স যোগ হয়ে থাকলে দ্বিতীয়বার আর যোগ করবে না
           if (currentData.addedOrders && currentData.addedOrders[singleOrderKey] != null) {
             return currentData;
           }
+
           let currentBalance = 0.0;
           if (currentData["Withraw Balance"] != null) {
-            const parsedBal = parseFloat(String(currentData["Withraw Balance"]));
-            currentBalance = Number.isNaN(parsedBal) ? 0.0 : parsedBal;
+            try {
+              currentBalance = parseFloat(String(currentData["Withraw Balance"]));
+              if (Number.isNaN(currentBalance)) currentBalance = 0.0;
+            } catch (_) {
+              currentBalance = 0.0;
+            }
           }
-          if (currentBalance < 0.0) currentBalance = 0.0;
+          if (currentBalance < 0.0) {
+            currentBalance = 0.0;
+          }
 
           const updatedBalance = Math.max(0.0, currentBalance + singlePriceValue);
           currentData["Withraw Balance"] = String(Math.floor(updatedBalance));
@@ -3396,67 +3493,84 @@
             currentData.addedOrders = {};
           }
           currentData.addedOrders[singleOrderKey] = singleOrderKey;
+
           return currentData;
         }).catch(() => {});
       }
 
-      /* EXPIRY COUNTDOWN -> AUTO CANCEL & REFUND LOG */
-      const expVal = itemMap["expiry"] != null ? String(itemMap["expiry"]).trim() : "";
+      const expVal = itemMap["expiry"] != null ? String(itemMap["expiry"]) : "";
+      try {
+        localStorage.setItem(`shop_exp_${singleOrderKey || pos}`, expVal);
+      } catch (_) {}
+
       if (
         currentStatus !== "Money Send" &&
         currentStatus !== "Complete" &&
         currentStatus !== "Progress" &&
         expVal !== "0" &&
-        expVal !== ""
+        expVal.trim() !== ""
       ) {
-        const liveTimeVal = Number(LiveTime);
-        const expTimeVal = Number(expVal);
-        if (!Number.isNaN(liveTimeVal) && !Number.isNaN(expTimeVal)) {
+        let liveTimeVal = 0.0;
+        let expTimeVal = 0.0;
+        let validTimes = false;
+        try {
+          liveTimeVal = parseFloat(LiveTime);
+          expTimeVal = parseFloat(expVal);
+          validTimes = !Number.isNaN(liveTimeVal) && !Number.isNaN(expTimeVal);
+        } catch (_) {
+          validTimes = false;
+        }
+
+        if (validTimes) {
           if (liveTimeVal >= expTimeVal) {
             if (currentStatus === "Cancel") {
               plan_body.style.display = "none";
-            } else if (isConnectedNow()) {
-              const targetDate = parseCompact14ToDate(expVal);
-              const formattedTime = targetDate ? formatDisplayDateTime(targetDate) : "";
-              const itemKy = itemMap["ky"] != null ? String(itemMap["ky"]).trim() : "";
+            } else {
+              if (isConnectedNow()) {
+                const inputTimeStr = expVal.trim();
+                const targetDate = parseCompact14ToDate(inputTimeStr);
+                const formattedTime = targetDate ? formatDisplayDateTime(targetDate) : "Invalid date format";
 
-              if (itemKy && formattedTime) {
-                update(ref(db, `Id_Buy_User_ibu/${itemKy}`), {
-                  Status: "Cancel",
-                  "Progress Time": formattedTime,
-                  expiry: "0",
-                  "Cmp Time": formattedTime
-                }).catch(() => {});
-              }
+                const itemKy = itemMap["ky"] != null ? String(itemMap["ky"]) : "";
+                if (itemKy !== "") {
+                  update(ref(db, `Id_Buy_User_ibu/${itemKy}`), {
+                    Status: "Cancel",
+                    "Progress Time": formattedTime,
+                    expiry: "0",
+                    "Cmp Time": formattedTime
+                  }).catch(() => {});
+                }
 
-              let sellerTrxName = "";
-              if (itemUid) {
-                const n1 = Nkm[itemUid] != null ? String(Nkm[itemUid]) : "";
-                const k1 = Km[itemUid] != null ? String(Km[itemUid]) : "";
-                sellerTrxName = `${n1} ${k1}`.trim();
-              }
+                let sellerTrxName = "";
+                if (itemUid !== "" && (itemUid in Nkm) && (itemUid in Km)) {
+                  const n1 = Nkm[itemUid] != null ? String(Nkm[itemUid]) : "";
+                  const k1 = Km[itemUid] != null ? String(Km[itemUid]) : "";
+                  sellerTrxName = `${n1} ${k1}`.trim();
+                }
 
-              const trxRef = ref(db, "Transaction_History");
-              const trxKey = push(trxRef).key;
-              if (trxKey) {
-                update(ref(db, `Transaction_History/${trxKey}`), {
-                  Hold: "Refund",
-                  Number: itemUid,
-                  TrxId: sellerTrxName,
-                  Amount: itemMap["id Price"] != null ? String(itemMap["id Price"]) : "0",
-                  Status: "Complete",
-                  date: formatDisplayDateTime(new Date()),
-                  Uid: itemMap["id Buyer"] != null ? String(itemMap["id Buyer"]) : "",
-                  Key: trxKey
-                }).catch(() => {});
+                const trxKey = push(ref(db, "Transaction_History")).key;
+                if (trxKey != null) {
+                  update(ref(db, `Transaction_History/${trxKey}`), {
+                    Hold: "Refund",
+                    Number: itemUid,
+                    TrxId: sellerTrxName,
+                    Amount: itemMap["id Price"] != null ? String(itemMap["id Price"]) : "0",
+                    Status: "Complete",
+                    date: formatDisplayDateTime(new Date()),
+                    Uid: itemMap["id Buyer"] != null ? String(itemMap["id Buyer"]) : "",
+                    Key: trxKey
+                  }).catch(() => {});
+                }
               }
             }
           } else {
-            const futureDate = parseCompact14ToDate(expVal);
+            const futureDate = parseCompact14ToDate(expVal.trim());
             if (futureDate) {
               const futureMillis = futureDate.getTime();
               const updateTick = () => {
-                const diffMillis = futureMillis - Date.now();
+                const nowMillis = Date.now();
+                const diffMillis = futureMillis - nowMillis;
+
                 if (diffMillis > 0) {
                   const totalSeconds = Math.floor(diffMillis / 1000);
                   const days = Math.floor(totalSeconds / 86400);
@@ -3478,39 +3592,78 @@
               updateTick();
               const intervalId = setInterval(updateTick, 1000);
               activeCountdownTimers.set(pos, intervalId);
+            } else {
+              document.getElementById("textViewResult").textContent = "Invalid date format";
             }
           }
         }
       }
 
-      /* GIFT BOX <-> CREDENTIALS TOGGLE */
-      design.addEventListener("click", () => {
-        design.classList.add("hidden");
+      log_email.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        copyToClipboard(log_email.textContent, "ইমেইল কপি হয়েছে");
+      });
+
+      log_password.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        copyToClipboard(log_password.textContent, "পাসওয়ার্ড কপি হয়েছে");
+      });
+
+      log_backup.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        copyToClipboard(log_backup.textContent, "ব্যাকআপ কোড কপি হয়েছে");
+      });
+
+      log_linear.classList.add("hidden");
+      design.classList.remove("hidden");
+      design.style.transform = "scale(1)";
+      design.style.opacity = "1";
+
+      const revealLogBox = () => {
         log_linear.classList.remove("hidden");
+        log_linear.style.transform = "scale(0)";
+        log_linear.style.opacity = "0";
+        requestAnimationFrame(() => {
+          log_linear.style.transform = "scale(1)";
+          log_linear.style.opacity = "1";
+        });
+        design.style.transform = "scale(0)";
+        design.style.opacity = "0";
+        setTimeout(() => {
+          design.classList.add("hidden");
+          design.style.transform = "scale(1)";
+          design.style.opacity = "1";
+        }, 250);
+      };
+
+      lottie1?.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        revealLogBox();
+      });
+
+      design.addEventListener("click", () => {
+        revealLogBox();
       });
 
       log_linear.addEventListener("click", (ev) => {
-        if (ev.target === log_email || ev.target.closest(`#log_email_${pos}`)) {
-          ev.stopPropagation();
-          copyToClipboard(log_email.textContent, "ইমেইল কপি হয়েছে।");
-          return;
-        }
-        if (ev.target === log_password || ev.target.closest(`#log_password_${pos}`)) {
-          ev.stopPropagation();
-          copyToClipboard(log_password.textContent, "পাসওয়ার্ড কপি হয়েছে।");
-          return;
-        }
-        if (ev.target === log_backup || ev.target.closest(`#log_backup_${pos}`)) {
-          ev.stopPropagation();
-          copyToClipboard(log_backup.textContent, "ব্যাকআপ কোড কপি হয়েছে।");
-          return;
-        }
         if (ev.target === button4 || ev.target.closest(`#button4_${pos}`)) {
           ev.stopPropagation();
           return;
         }
-        log_linear.classList.add("hidden");
         design.classList.remove("hidden");
+        design.style.transform = "scale(0)";
+        design.style.opacity = "0";
+        requestAnimationFrame(() => {
+          design.style.transform = "scale(1)";
+          design.style.opacity = "1";
+        });
+        log_linear.style.transform = "scale(0)";
+        log_linear.style.opacity = "0";
+        setTimeout(() => {
+          log_linear.classList.add("hidden");
+          log_linear.style.transform = "scale(1)";
+          log_linear.style.opacity = "1";
+        }, 250);
       });
 
       return card;
