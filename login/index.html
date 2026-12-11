@@ -852,7 +852,6 @@
       }
     }
 
-    // লগইন থাকলে লিংক দিয়ে লগইন পেজে এলে হোমে নিয়ে যাবে; লগইন না থাকলে লগইন পেজেই থাকবে
     if (NkTuri) {
       onAuthStateChanged(NkTuri, async (user) => {
         if (isSigningIn) return;
@@ -1228,7 +1227,6 @@
         if (!NkTuri || !db) {
           isSigningIn = false;
           setCustomLoading(false);
-          showToast("Firebase কনফিগারেশন পাওয়া যায়নি, firebase-config.js চেক করুন।");
           return;
         }
 
@@ -1237,7 +1235,6 @@
         if (!currentUser || !currentUser.uid) {
           isSigningIn = false;
           setCustomLoading(false);
-          showToast("সেশন পাওয়া যায়নি, আবার চেষ্টা করুন।");
           return;
         }
       } catch (err) {
@@ -1281,8 +1278,6 @@
           rawError.includes("connect")
         ) {
           showToast("ইন্টারনেট সংযোগ চেক করুন!");
-        } else {
-          showToast("লগইন করা যায়নি: " + (err?.code || err?.message || "আবার চেষ্টা করুন।"));
         }
         return;
       }
@@ -1305,10 +1300,9 @@
           if (typeObj != null) dbAccountType = String(typeObj).trim();
           if (dbAccountType.toLowerCase() === "null") dbAccountType = "";
         }
-      } catch (dbErr) {
+      } catch (_) {
         isSigningIn = false;
         setCustomLoading(false);
-        showToast("ibasu customer app পারমিশন এরর: " + (dbErr?.message || "Permission denied"));
         return;
       }
 
@@ -1352,10 +1346,9 @@
           localStorage.setItem("active_auth_uid_v1", currentUid);
           localStorage.removeItem("user_logged_out_v1");
         } catch (_) {}
-      } catch (updErr) {
+      } catch (_) {
         isSigningIn = false;
         setCustomLoading(false);
-        showToast("ডিভাইস আপডেট পারমিশন এরর: " + (updErr?.message || "Permission denied"));
         return;
       }
 
@@ -1379,7 +1372,6 @@
 
       isSigningIn = false;
       setCustomLoading(false);
-      showToast("লগইন সফল হয়েছে!");
       goHomeIfNotThere();
     });
   </script>
