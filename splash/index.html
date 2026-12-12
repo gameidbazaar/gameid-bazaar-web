@@ -4,7 +4,52 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>GameID Bazaar — Splash</title>
+
+  <title>GameID Bazaar</title>
+  <meta
+    name="description"
+    content="গেম আইডি বাজার হলো বাংলাদেশের গেমিং অ্যাকাউন্ট ও গেম আইডি কেনাবেচার মার্কেটপ্লেস। নিরাপদ ও সহজে গেম আইডি সংগ্রহ করুন গেম আইডি বাজারে।"
+  />
+  <meta
+    name="keywords"
+    content="গেম আইডি বাজার, গেম আইডি বাজার বিডি, GameID Bazaar, GameID Bazaar BD, gameid bazaar, game id bazaar, গেমিং আইডি বাজার, গেম আইডি কেনাবেচা, গেমিং আইডি বাংলাদেশ"
+  />
+  <meta name="robots" content="index, follow" />
+  <meta name="author" content="গেম আইডি বাজার" />
+  <link rel="canonical" href="https://gameidbazaar.github.io/splash/" />
+  <link rel="icon" type="image/png" href="../assets/logo.png" />
+  <link rel="apple-touch-icon" href="../assets/logo.png" />
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="bn_BD" />
+  <meta property="og:site_name" content="গেম আইডি বাজার" />
+  <meta property="og:title" content="গেম আইডি বাজার" />
+  <meta
+    property="og:description"
+    content="গেম আইডি বাজার — বাংলাদেশের গেমিং আইডি ও অ্যাকাউন্ট মার্কেটপ্লেস।"
+  />
+  <meta property="og:url" content="https://gameidbazaar.github.io/splash/" />
+  <meta property="og:image" content="https://gameidbazaar.github.io/assets/logo.png" />
+
+  <!-- Schema Markup for Google Search -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "গেম আইডি বাজার",
+    "alternateName": [
+      "GameID Bazaar",
+      "গেম আইডি বাজার বাংলা",
+      "গেম আইডি বাজার বিডি",
+      "GameID Bazaar BD"
+    ],
+    "url": "https://gameidbazaar.github.io/splash/",
+    "inLanguage": "bn-BD",
+    "description": "গেম আইডি বাজার — বাংলাদেশের গেমিং আইডি ও অ্যাকাউন্ট মার্কেটপ্লেস।"
+  }
+  </script>
+
   <style>
     * { box-sizing: border-box; }
     html, body {
@@ -361,20 +406,20 @@
   <div class="splash-root">
     <div id="linear2">
       <div id="cardview1">
-        <img id="imageview1" alt="GameID Bazaar Splash" />
+        <img id="imageview1" alt="গেম আইডি বাজার" />
         <div id="fallback-brand" class="fallback-brand hidden">
           <div class="fallback-badge">GB</div>
-          <div style="font-size:18px;font-weight:800;">GameID Bazaar</div>
+          <div style="font-size:18px;font-weight:800;">গেম আইডি বাজার</div>
         </div>
       </div>
     </div>
 
     <div id="linear3">
       <div class="desktop-brand-header">
-        <span class="desktop-pill">GameID Bazaar</span>
+        <span class="desktop-pill">গেম আইডি বাজার</span>
         <h1 class="desktop-heading">স্বাগতম!</h1>
       </div>
-      <div id="textview1">GameID Bazaar অ্যাপসে প্রবেশ করার জন্য লগইন অথবা রেজিস্ট্রেশন করুন।</div>
+      <div id="textview1">গেম আইডি বাজার (GameID Bazaar) অ্যাপসে প্রবেশ করার জন্য লগইন অথবা রেজিস্ট্রেশন করুন।</div>
       <button id="button1" type="button">লগইন করুন</button>
       <button id="button2" type="button">রেজিস্ট্রেশন করুন</button>
     </div>
@@ -409,22 +454,31 @@
     const ref = fbConfig.ref;
     const onValue = fbConfig.onValue;
 
-    let hasRedirectedLogin = false;
+    const LOGGED_OUT_FLAG_KEY = "user_logged_out_v1";
+    let hasRedirectedHome = false;
 
-    function goLoginIfNotThere() {
-      if (hasRedirectedLogin) return;
-      const loginUrl = new URL("../login", window.location.href).href;
-      if (window.location.href !== loginUrl) {
-        hasRedirectedLogin = true;
-        window.location.replace(loginUrl);
+    function isLoggedOutSession() {
+      try {
+        return localStorage.getItem(LOGGED_OUT_FLAG_KEY) === "1";
+      } catch (_) {
+        return false;
       }
     }
 
-    // ইউজার আগে থেকে লগইন থাকলে এই লিংকে ঢুকলে লগইন পেজে নিয়ে যাবে
+    function goHomeIfNotThere() {
+      if (hasRedirectedHome) return;
+      const homeUrl = new URL("../home/", window.location.href).href;
+      if (window.location.href !== homeUrl) {
+        hasRedirectedHome = true;
+        window.location.replace(homeUrl);
+      }
+    }
+
+    // ইউজার আগে থেকে লগইন থাকলে এই লিংকে ঢুকলে সরাসরি হোম পেজে নিয়ে যাবে
     if (auth) {
       onAuthStateChanged(auth, (user) => {
-        if (user && user.uid) {
-          goLoginIfNotThere();
+        if (!isLoggedOutSession() && user && user.uid) {
+          goHomeIfNotThere();
         }
       });
     }
@@ -520,11 +574,11 @@
     }
 
     button1.addEventListener("click", () => {
-      goRoute("../login");
+      goRoute("../login/");
     });
 
     button2.addEventListener("click", () => {
-      goRoute("../register");
+      goRoute("../register/");
     });
 
     function checkNetworkConnection() {
